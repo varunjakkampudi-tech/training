@@ -384,6 +384,19 @@ btn.<span class="tok-fn">addEventListener</span>(<span class="tok-str">"click"</
 <span class="tok-tag">&lt;ThemeCtx.Provider</span> value={theme}<span class="tok-tag">&gt;</span><span class="tok-tag">&lt;App/&gt;&lt;/ThemeCtx.Provider&gt;</span>
 
 <span class="tok-key">const</span> theme = <span class="tok-fn">useContext</span>(ThemeCtx); <span class="tok-com">// consume anywhere below</span></pre></div>
+      <figure class="fig">
+        <svg viewBox="0 0 640 200" role="img" aria-label="Context value flowing down the tree to any consumer, bypassing intermediate props">
+          <rect x="270" y="18" width="140" height="42" rx="8" class="bxf"/><text x="340" y="44" text-anchor="middle" class="s-lbl" font-size="11" fill="#fff">ThemeCtx.Provider</text>
+          <rect x="120" y="92" width="120" height="40" rx="8" class="bx"/><text x="180" y="117" text-anchor="middle" class="s-sub" font-size="10">Header (no props)</text>
+          <rect x="400" y="92" width="120" height="40" rx="8" class="bx"/><text x="460" y="117" text-anchor="middle" class="s-sub" font-size="10">Sidebar (no props)</text>
+          <rect x="400" y="156" width="120" height="40" rx="8" class="bxg"/><text x="460" y="181" text-anchor="middle" class="s-sub" font-size="10" fill="#166534">ThemeToggle (reads it!)</text>
+          <path d="M330,60 L200,92" class="arl"/>
+          <path d="M350,60 L460,92" class="arl"/>
+          <path d="M460,132 L460,156" class="arl"/>
+          <text x="340" y="78" text-anchor="middle" class="s-sub" font-size="9">no "theme" prop passed at any level</text>
+        </svg>
+        <figcaption>The provider's value skips straight to whichever descendant calls <code class="inline">useContext</code>, no matter how deep — avoiding prop-drilling through components that don't care about the value.</figcaption>
+      </figure>
       <div class="callout warn"><b>Perf caveat:</b> Every consumer re-renders when the context value changes. Split contexts, memoize the value, or use a state library for high-frequency updates.</div>
     </section>
 
@@ -707,6 +720,21 @@ btn.<span class="tok-fn">addEventListener</span>(<span class="tok-str">"click"</
       <div class="code"><div class="code-head"><span>useSelector + useDispatch</span><button class="copy">Copy</button></div><pre><span class="tok-key">const</span> value = <span class="tok-fn">useSelector</span>(s =&gt; s.counter.value);
 <span class="tok-key">const</span> dispatch = <span class="tok-fn">useDispatch</span>();
 <span class="tok-fn">dispatch</span>(<span class="tok-fn">increment</span>());</pre></div>
+      <figure class="fig">
+        <svg viewBox="0 0 660 160" role="img" aria-label="Redux unidirectional data flow: component dispatches action, reducer computes new state, store notifies subscribed components">
+          <defs><marker id="amRx" markerWidth="9" markerHeight="9" refX="7" refY="3" orient="auto"><path class="arh" d="M0,0 L7,3 L0,6 Z"/></marker></defs>
+          <rect x="20" y="50" width="130" height="56" rx="10" class="bx"/><text x="85" y="74" text-anchor="middle" class="s-lbl" font-size="11">Component</text><text x="85" y="91" text-anchor="middle" class="s-sub" font-size="9">onClick =&gt; dispatch()</text>
+          <rect x="200" y="12" width="130" height="48" rx="10" class="bxf"/><text x="265" y="32" text-anchor="middle" class="s-lbl" font-size="11" fill="#fff">Action</text><text x="265" y="49" text-anchor="middle" class="s-sub" font-size="9" fill="#fff">{type, payload}</text>
+          <rect x="380" y="12" width="130" height="48" rx="10" class="bx"/><text x="445" y="32" text-anchor="middle" class="s-lbl" font-size="11">Reducer</text><text x="445" y="49" text-anchor="middle" class="s-sub" font-size="9">(slice logic)</text>
+          <rect x="200" y="90" width="130" height="56" rx="10" class="bxg"/><text x="265" y="114" text-anchor="middle" class="s-lbl" font-size="11" fill="#166534">Store</text><text x="265" y="131" text-anchor="middle" class="s-sub" font-size="9" fill="#166534">new state tree</text>
+          <rect x="440" y="90" width="180" height="56" rx="10" class="bx"/><text x="530" y="114" text-anchor="middle" class="s-lbl" font-size="11">useSelector subscribers</text><text x="530" y="131" text-anchor="middle" class="s-sub" font-size="9">re-render if slice changed</text>
+          <path d="M150,68 L198,42" class="arl" marker-end="url(#amRx)"/>
+          <path d="M330,36 L378,36" class="arl" marker-end="url(#amRx)"/>
+          <path d="M445,60 L300,90" class="arl" marker-end="url(#amRx)"/>
+          <path d="M330,118 L438,118" class="arl" marker-end="url(#amRx)"/>
+        </svg>
+        <figcaption>Data only flows one direction: a component dispatches a plain action object, the reducer computes a brand-new state from it (never mutating the old one directly — Immer just makes the syntax look mutable), and the store notifies every component whose selected slice changed.</figcaption>
+      </figure>
       <div class="callout"><b>Data flow:</b> Component → <code class="inline">dispatch(action)</code> → reducer computes new state → subscribed components re-render. Single source of truth, predictable, time-travel debuggable.</div>
     </section>
 
