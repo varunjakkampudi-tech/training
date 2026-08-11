@@ -359,6 +359,16 @@ Sitemap: https://site.com/sitemap.xml
         <li><b>INP:</b> break up long JS tasks, defer non-critical JS, avoid heavy main-thread work, use web workers.</li>
         <li><b>CLS:</b> set width/height on images/embeds, reserve space for ads, avoid inserting content above existing content, use <code class="inline">font-display: optional/swap</code>.</li>
       </ul>
+      <figure class="fig">
+        <svg viewBox="0 0 660 150" role="img" aria-label="Timeline of a page load showing when LCP, INP, and CLS are measured">
+          <line x1="30" y1="90" x2="620" y2="90" stroke="#e0a800" stroke-width="2"/>
+          <circle cx="30" cy="90" r="4" class="bxf"/><text x="30" y="112" text-anchor="middle" class="s-sub" font-size="9">0s: navigation start</text>
+          <circle cx="240" cy="90" r="6" class="bxg"/><text x="240" y="60" text-anchor="middle" class="s-lbl" font-size="10.5" fill="#166534">LCP</text><text x="240" y="112" text-anchor="middle" class="s-sub" font-size="9">largest element painted (&lt; 2.5s)</text>
+          <circle cx="400" cy="90" r="6" class="bx"/><text x="400" y="60" text-anchor="middle" class="s-lbl" font-size="10.5">INP</text><text x="400" y="112" text-anchor="middle" class="s-sub" font-size="9">slowest interaction (&lt; 200ms each)</text>
+          <circle cx="560" cy="90" r="6" class="bxr"/><text x="560" y="60" text-anchor="middle" class="s-lbl" font-size="10.5" fill="#b91c1c">CLS</text><text x="560" y="112" text-anchor="middle" class="s-sub" font-size="9">unexpected layout shifts (accumulated, &lt; 0.1)</text>
+        </svg>
+        <figcaption>LCP is a single point-in-time measurement (when the biggest above-the-fold element finishes painting); INP samples every user interaction across the page's whole lifetime and reports the worst; CLS accumulates every unexpected shift, so it's measured across the entire session, not one moment.</figcaption>
+      </figure>
       <div class="callout"><b>Field vs lab:</b> CrUX/Search Console = real-user field data (what ranks); Lighthouse/PageSpeed = lab data (for debugging).</div>
     </section>
 
