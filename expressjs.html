@@ -335,6 +335,21 @@ exports.create = <span class="tok-key">async</span> (req, res, next) =&gt; {
   <span class="tok-key">catch</span> (e) { <span class="tok-fn">next</span>(e); } <span class="tok-com">// forward to error middleware</span>
 };</pre></div>
       <div class="callout"><b>Why layers:</b> controllers stay thin (HTTP concerns), services hold reusable business logic (testable, framework-agnostic), models isolate data access.</div>
+      <figure class="fig">
+        <svg viewBox="0 0 660 150" role="img" aria-label="Request flowing through route, controller, service, and model layers and back">
+          <defs><marker id="amMv" markerWidth="9" markerHeight="9" refX="7" refY="3" orient="auto"><path class="arh" d="M0,0 L7,3 L0,6 Z"/></marker></defs>
+          <rect x="10" y="46" width="130" height="52" rx="10" class="bx"/><text x="75" y="68" text-anchor="middle" class="s-lbl" font-size="10.5">Route</text><text x="75" y="84" text-anchor="middle" class="s-sub" font-size="9">match path</text>
+          <rect x="170" y="46" width="130" height="52" rx="10" class="bx"/><text x="235" y="68" text-anchor="middle" class="s-lbl" font-size="10.5">Controller</text><text x="235" y="84" text-anchor="middle" class="s-sub" font-size="9">HTTP in/out only</text>
+          <rect x="330" y="46" width="130" height="52" rx="10" class="bxf"/><text x="395" y="68" text-anchor="middle" class="s-lbl" font-size="10.5" fill="#fff">Service</text><text x="395" y="84" text-anchor="middle" class="s-sub" font-size="9" fill="#fff">business logic</text>
+          <rect x="490" y="46" width="130" height="52" rx="10" class="bxg"/><text x="555" y="68" text-anchor="middle" class="s-lbl" font-size="10.5" fill="#166534">Model</text><text x="555" y="84" text-anchor="middle" class="s-sub" font-size="9" fill="#166534">DB query</text>
+          <path d="M140,60 L168,60" class="arl" marker-end="url(#amMv)"/>
+          <path d="M300,60 L328,60" class="arl" marker-end="url(#amMv)"/>
+          <path d="M460,60 L488,60" class="arl" marker-end="url(#amMv)"/>
+          <path d="M555,98 C555,120 235,120 235,98" class="arl" marker-end="url(#amMv)"/>
+          <text x="395" y="132" text-anchor="middle" class="s-sub" font-size="9">result bubbles back up to the controller, which sends the HTTP response</text>
+        </svg>
+        <figcaption>Each layer has one job: routes map a URL to a handler, controllers only translate HTTP in/out, services hold the actual business rules (and are easy to unit test without HTTP), and models are the only layer that touches the database.</figcaption>
+      </figure>
     </section>
 
     <!-- VALIDATION -->
@@ -365,6 +380,20 @@ app.<span class="tok-fn">use</span>((err, req, res, next) =&gt; {
   logger.<span class="tok-fn">error</span>({ err, path: req.path });
   res.<span class="tok-fn">status</span>(status).<span class="tok-fn">json</span>({ error: err.message });
 });</pre></div>
+      <figure class="fig">
+        <svg viewBox="0 0 640 150" role="img" aria-label="An error thrown in a route handler skips remaining middleware and jumps straight to the central error handler">
+          <defs><marker id="amEr" markerWidth="9" markerHeight="9" refX="7" refY="3" orient="auto"><path class="arh" d="M0,0 L7,3 L0,6 Z"/></marker></defs>
+          <rect x="10" y="20" width="120" height="46" rx="9" class="bx"/><text x="70" y="47" text-anchor="middle" class="s-sub" font-size="10">auth middleware</text>
+          <rect x="160" y="20" width="120" height="46" rx="9" class="bxr"/><text x="220" y="42" text-anchor="middle" class="s-sub" font-size="10" fill="#b91c1c">route handler</text><text x="220" y="57" text-anchor="middle" class="s-sub" font-size="9" fill="#b91c1c">throws / next(err)</text>
+          <rect x="310" y="20" width="120" height="46" rx="9" class="bx" opacity="0.35"/><text x="370" y="47" text-anchor="middle" class="s-sub" font-size="10">logger middleware</text>
+          <rect x="310" y="20" width="120" height="46" rx="9" fill="none" stroke="#dc2626" stroke-dasharray="4 3"/>
+          <rect x="200" y="96" width="240" height="46" rx="9" class="bxf"/><text x="320" y="118" text-anchor="middle" class="s-lbl" font-size="10.5" fill="#fff">Central error handler</text><text x="320" y="133" text-anchor="middle" class="s-sub" font-size="9" fill="#fff">(err, req, res, next) =&gt; {...}</text>
+          <path d="M130,43 L158,43" class="arl" marker-end="url(#amEr)"/>
+          <path d="M220,66 C220,90 260,90 280,96" class="arl" marker-end="url(#amEr)"/>
+          <text x="370" y="82" text-anchor="middle" class="s-sub" font-size="9">skipped!</text>
+        </svg>
+        <figcaption>Calling <code class="inline">next(err)</code> (or a thrown error inside an <code class="inline">async</code> handler wrapped with a catch-forwarder) makes Express skip every remaining normal middleware and jump directly to the first error-handling middleware — the one with 4 parameters.</figcaption>
+      </figure>
       <div class="callout tip"><b>Pattern:</b> Throw typed errors (a custom <code class="inline">AppError</code> with a <code class="inline">status</code>) from services; one central handler formats them consistently.</div>
     </section>
 
