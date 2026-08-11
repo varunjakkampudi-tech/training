@@ -284,6 +284,23 @@ dialog.querySelector(<span class="tok-str">"[autofocus], button"</span>).<span c
 <span class="tok-com">// Trap Tab within the dialog; Esc closes</span>
 <span class="tok-com">// On close: restore focus to the trigger</span>
 lastFocused.<span class="tok-fn">focus</span>();</pre></div>
+      <figure class="fig">
+        <svg viewBox="0 0 640 170" role="img" aria-label="Opening a modal traps Tab focus inside it in a cycle, and closing it restores focus to the button that opened it">
+          <defs><marker id="amFo" markerWidth="9" markerHeight="9" refX="7" refY="3" orient="auto"><path class="arh" d="M0,0 L7,3 L0,6 Z"/></marker></defs>
+          <rect x="20" y="70" width="130" height="46" rx="9" class="bxf"/><text x="85" y="98" text-anchor="middle" class="s-lbl" font-size="10.5" fill="#fff">"Open" button</text>
+          <rect x="230" y="20" width="180" height="130" rx="12" class="bxl"/>
+          <text x="320" y="42" text-anchor="middle" class="s-lbl" font-size="11">Dialog</text>
+          <rect x="250" y="54" width="140" height="30" rx="6" class="bxg"/><text x="320" y="74" text-anchor="middle" class="s-sub" font-size="9.5" fill="#166534">first field (autofocus)</text>
+          <rect x="250" y="92" width="140" height="30" rx="6" class="bx"/><text x="320" y="112" text-anchor="middle" class="s-sub" font-size="9.5">Cancel / Save</text>
+          <path d="M150,93 C190,93 190,45 248,65" class="arl" marker-end="url(#amFo)"/>
+          <path d="M320,84 L320,90" class="arl" marker-end="url(#amFo)"/>
+          <path d="M390,107 C420,107 420,65 392,65" class="arl" marker-end="url(#amFo)" stroke-dasharray="3 3"/>
+          <text x="440" y="60" class="s-sub" font-size="9">Tab wraps back to</text><text x="440" y="74" class="s-sub" font-size="9">the first field —</text><text x="440" y="88" class="s-sub" font-size="9">focus can't escape</text>
+          <path d="M320,20 C450,-10 500,150 150,116" class="arl" marker-end="url(#amFo)" stroke-dasharray="3 3"/>
+          <text x="470" y="150" text-anchor="middle" class="s-sub" font-size="9">Esc/close → focus RETURNS to the trigger button</text>
+        </svg>
+        <figcaption>While the dialog is open, Tab cycles only among its own focusable elements (a "focus trap") so a keyboard user can never tab behind it into the page; closing it restores focus exactly where the user left off.</figcaption>
+      </figure>
       <ul>
         <li><b>Visible focus:</b> never remove outlines without a replacement (<code class="inline">:focus-visible</code>).</li>
         <li><b>Route changes (SPA):</b> move focus to the new page's heading and announce it.</li>
