@@ -339,6 +339,18 @@ bus.<span class="tok-fn">emit</span>(<span class="tok-str">"order"</span>, <span
   (err) =&gt; err &amp;&amp; console.<span class="tok-fn">error</span>(err)
 );</pre></div>
       <div class="callout tip"><b>Backpressure:</b> <code class="inline">pipe</code>/<code class="inline">pipeline</code> automatically pause the source when the destination is slow — prevents memory blowups.</div>
+      <figure class="fig">
+        <svg viewBox="0 0 660 160" role="img" aria-label="Pipeline of readable, transform, and writable streams with backpressure signal" >
+          <defs><marker id="amSt" markerWidth="9" markerHeight="9" refX="7" refY="3" orient="auto"><path class="arh" d="M0,0 L7,3 L0,6 Z"/></marker></defs>
+          <rect x="20" y="40" width="150" height="56" rx="10" class="bx"/><text x="95" y="64" text-anchor="middle" class="s-lbl" font-size="11">Readable</text><text x="95" y="81" text-anchor="middle" class="s-sub" font-size="9">fs.createReadStream</text>
+          <rect x="250" y="40" width="150" height="56" rx="10" class="bxf"/><text x="325" y="64" text-anchor="middle" class="s-lbl" font-size="11" fill="#fff">Transform</text><text x="325" y="81" text-anchor="middle" class="s-sub" font-size="9" fill="#fff">zlib.createGzip</text>
+          <rect x="480" y="40" width="150" height="56" rx="10" class="bx"/><text x="555" y="64" text-anchor="middle" class="s-lbl" font-size="11">Writable</text><text x="555" y="81" text-anchor="middle" class="s-sub" font-size="9">fs.createWriteStream</text>
+          <path d="M170,68 L248,68" class="arl" marker-end="url(#amSt)"/>
+          <path d="M400,68 L478,68" class="arl" marker-end="url(#amSt)"/>
+          <rect x="200" y="112" width="280" height="34" rx="8" class="bxr"/><text x="340" y="134" text-anchor="middle" class="s-sub" font-size="9.5" fill="#b91c1c">writable.write() returns false → source .pause()'d until 'drain'</text>
+        </svg>
+        <figcaption>Chunks flow left to right through each stream. If the writable end can't keep up, it signals back (backpressure) and <code class="inline">pipe</code>/<code class="inline">pipeline</code> pause the readable source automatically — so a slow disk or network never causes unbounded memory growth.</figcaption>
+      </figure>
       <h3>Deep dive: custom streams, highWaterMark, object mode</h3>
       <div class="code"><div class="code-head"><span>Custom Transform stream</span><button class="copy">Copy</button></div><pre><span class="tok-key">const</span> { Transform } = <span class="tok-fn">require</span>(<span class="tok-str">"stream"</span>);
 <span class="tok-key">const</span> upper = <span class="tok-key">new</span> <span class="tok-fn">Transform</span>({
@@ -391,6 +403,18 @@ app.<span class="tok-fn">listen</span>(<span class="tok-num">3000</span>);</pre>
 } <span class="tok-key">else</span> {
   <span class="tok-fn">require</span>(<span class="tok-str">"./server"</span>); <span class="tok-com">// each worker runs the app</span>
 }</pre></div>
+      <figure class="fig">
+        <svg viewBox="0 0 640 190" role="img" aria-label="Cluster primary process forking one worker per CPU core, all sharing the same listening port">
+          <rect x="250" y="14" width="140" height="46" rx="10" class="bxf"/><text x="320" y="34" text-anchor="middle" class="s-lbl" font-size="11" fill="#fff">Primary process</text><text x="320" y="50" text-anchor="middle" class="s-sub" font-size="9" fill="#fff">forks N workers</text>
+          <rect x="30" y="96" width="120" height="52" rx="10" class="bx"/><text x="90" y="118" text-anchor="middle" class="s-sub" font-size="10">Worker 1</text><text x="90" y="134" text-anchor="middle" class="s-sub" font-size="9">core 1</text>
+          <rect x="170" y="96" width="120" height="52" rx="10" class="bx"/><text x="230" y="118" text-anchor="middle" class="s-sub" font-size="10">Worker 2</text><text x="230" y="134" text-anchor="middle" class="s-sub" font-size="9">core 2</text>
+          <rect x="310" y="96" width="120" height="52" rx="10" class="bx"/><text x="370" y="118" text-anchor="middle" class="s-sub" font-size="10">Worker 3</text><text x="370" y="134" text-anchor="middle" class="s-sub" font-size="9">core 3</text>
+          <rect x="450" y="96" width="120" height="52" rx="10" class="bx"/><text x="510" y="118" text-anchor="middle" class="s-sub" font-size="10">Worker 4</text><text x="510" y="134" text-anchor="middle" class="s-sub" font-size="9">core 4</text>
+          <path d="M300,60 L90,96" class="arl"/><path d="M310,60 L230,96" class="arl"/><path d="M330,60 L370,96" class="arl"/><path d="M340,60 L510,96" class="arl"/>
+          <rect x="180" y="164" width="280" height="22" rx="6" class="bxg"/><text x="320" y="180" text-anchor="middle" class="s-sub" font-size="9.5" fill="#166534">all 4 share the SAME port — OS load-balances incoming connections</text>
+        </svg>
+        <figcaption>The primary process itself handles no requests — it just forks one worker per CPU core. Each worker is a full, independent Node.js process (its own memory, its own event loop) and the OS distributes incoming connections across them, so a crash in one worker doesn't take the others down.</figcaption>
+      </figure>
       <div class="callout tip"><b>In production</b> use a process manager like <b>PM2</b> (cluster mode, restarts, logs) instead of hand-rolling clustering.</div>
     </section>
 
