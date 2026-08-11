@@ -317,6 +317,28 @@ console.<span class="tok-fn">log</span>(x); <span class="tok-com">// 10</span></
 <span class="tok-fn">first</span>();
 <span class="tok-com">// Stack grows:  [global] -> [first] -> [second] -> [third]</span>
 <span class="tok-com">// Then unwinds: third done -> second done -> first done</span></pre></div>
+      <figure class="fig">
+        <svg viewBox="0 0 640 260" role="img" aria-label="Call stack growing as first calls second calls third, then unwinding">
+          <defs><marker id="amCS" markerWidth="9" markerHeight="9" refX="7" refY="3" orient="auto"><path class="arh" d="M0,0 L7,3 L0,6 Z"/></marker></defs>
+          <text x="150" y="30" text-anchor="middle" class="s-lbl" font-size="12">Call stack (LIFO)</text>
+          <rect x="60" y="40" width="180" height="180" rx="10" class="bxl"/>
+          <rect x="76" y="166" width="148" height="34" rx="6" class="bx"/><text x="150" y="187" text-anchor="middle" class="s-sub" font-size="10.5">global()</text>
+          <rect x="76" y="126" width="148" height="34" rx="6" class="bx"/><text x="150" y="147" text-anchor="middle" class="s-sub" font-size="10.5">first()</text>
+          <rect x="76" y="86" width="148" height="34" rx="6" class="bx"/><text x="150" y="107" text-anchor="middle" class="s-sub" font-size="10.5">second()</text>
+          <rect x="76" y="46" width="148" height="34" rx="6" class="bxf"/><text x="150" y="67" text-anchor="middle" class="s-sub" font-size="10.5" fill="#fff">third() ← top</text>
+          <path d="M270,63 C330,63 330,63 380,63" class="arl" marker-end="url(#amCS)"/>
+          <text x="420" y="58" class="s-sub" font-size="9.5">3. third() pushed</text>
+          <text x="420" y="73" class="s-sub" font-size="9.5">runs, logs, then pops</text>
+          <path d="M270,103 C330,103 330,103 380,103" class="arl" marker-end="url(#amCS)"/>
+          <text x="420" y="98" class="s-sub" font-size="9.5">2. second() pushed,</text>
+          <text x="420" y="113" class="s-sub" font-size="9.5">calls third()</text>
+          <path d="M270,143 C330,143 330,143 380,143" class="arl" marker-end="url(#amCS)"/>
+          <text x="420" y="138" class="s-sub" font-size="9.5">1. first() pushed,</text>
+          <text x="420" y="153" class="s-sub" font-size="9.5">calls second()</text>
+          <text x="150" y="240" text-anchor="middle" class="s-lbl" font-size="10.5">Pops in reverse: third → second → first</text>
+        </svg>
+        <figcaption>Each call pushes a new frame on top of the stack; the top frame always runs next. When a function returns, its frame is popped — so nested calls always finish in the reverse order they started (LIFO).</figcaption>
+      </figure>
       <div class="callout warn"><b>Stack overflow:</b> if a function calls itself forever with no base case, the stack keeps growing until the engine throws <code class="inline">RangeError: Maximum call stack size exceeded</code>. Every recursion needs a stopping condition.</div>
     </section>
 
@@ -388,6 +410,21 @@ sayBye();                <span class="tok-com">// ❌ TypeError: sayBye is not a
 }
 <span class="tok-fn">wrapper</span>();</pre></div>
       <div class="callout tip"><b>Rule of thumb:</b> to know what a variable refers to, read <em>outward</em> from where it's used — current block → enclosing function → … → global. The first match wins; this path is the <b>scope chain</b>.</div>
+      <figure class="fig">
+        <svg viewBox="0 0 640 260" role="img" aria-label="Scope chain lookup walking outward from inner to outer to global scope">
+          <rect x="30" y="30" width="580" height="210" rx="12" class="bxl"/>
+          <text x="52" y="54" class="s-lbl" font-size="11.5">Global scope — const g = "global"</text>
+          <rect x="48" y="66" width="544" height="152" rx="10" class="bx"/>
+          <text x="68" y="90" class="s-lbl" font-size="11.5">outer() scope — const o = "outer"</text>
+          <rect x="64" y="100" width="512" height="96" rx="10" class="bxg"/>
+          <text x="84" y="124" class="s-lbl" font-size="11.5" fill="#166534">inner() scope — const i = "inner"</text>
+          <text x="84" y="144" class="s-sub" font-size="10" fill="#166534">console.log(g, o, i) looks up each name:</text>
+          <text x="104" y="162" class="s-sub" font-size="9.5" fill="#166534">i → found right here (own scope)</text>
+          <text x="104" y="178" class="s-sub" font-size="9.5">o → not here → found in outer()</text>
+          <text x="84" y="210" class="s-sub" font-size="9.5">g → not here, not in outer() → found in global</text>
+        </svg>
+        <figcaption>Looking up a variable walks <em>outward</em> through each enclosing scope — inner → outer → global — stopping at the first match. This nested path is the scope chain, fixed by where the code is written (lexical scope), not by who calls it.</figcaption>
+      </figure>
     </section>
 
     <!-- CLOSURES -->
@@ -479,6 +516,32 @@ Object.<span class="tok-fn">freeze</span>(user);   <span class="tok-com">// make
 <span class="tok-com">// Optional chaining + nullish coalescing</span>
 <span class="tok-key">const</span> city = user?.address?.city ?? <span class="tok-str">"N/A"</span>;</pre></div>
       <div class="callout"><b>Property descriptors:</b> Use <code class="inline">Object.defineProperty</code> to control <code class="inline">writable</code>, <code class="inline">enumerable</code>, and <code class="inline">configurable</code>, or to define getters/setters.</div>
+      <h3>Shorthand, computed keys, and merging</h3>
+      <div class="code"><div class="code-head"><span>Object literal shorthand &amp; computed keys</span><button class="copy">Copy</button></div><pre><span class="tok-key">const</span> name = <span class="tok-str">"Aria"</span>, age = <span class="tok-num">25</span>;
+<span class="tok-key">const</span> user = { name, age };          <span class="tok-com">// shorthand: same as {name: name, age: age}</span>
+
+<span class="tok-key">const</span> field = <span class="tok-str">"role"</span>;
+<span class="tok-key">const</span> withComputed = { [field]: <span class="tok-str">"admin"</span> }; <span class="tok-com">// computed key -> {role: "admin"}</span>
+
+<span class="tok-com">// Merge: later sources win on conflicting keys</span>
+<span class="tok-key">const</span> merged = Object.<span class="tok-fn">assign</span>({}, defaults, overrides); <span class="tok-com">// mutates 1st arg, returns it</span>
+<span class="tok-key">const</span> merged2 = { ...defaults, ...overrides };    <span class="tok-com">// spread — same result, more idiomatic</span></pre></div>
+      <h3>Iterating objects</h3>
+      <div class="code"><div class="code-head"><span>for...in vs Object.entries</span><button class="copy">Copy</button></div><pre><span class="tok-com">// for...in walks enumerable keys INCLUDING inherited ones — rarely what you want</span>
+<span class="tok-key">for</span> (<span class="tok-key">const</span> key <span class="tok-key">in</span> user) {
+  <span class="tok-key">if</span> (Object.prototype.<span class="tok-fn">hasOwnProperty</span>.<span class="tok-fn">call</span>(user, key)) console.<span class="tok-fn">log</span>(key);
+}
+
+<span class="tok-com">// Object.entries + for...of — only own enumerable props, cleaner</span>
+<span class="tok-key">for</span> (<span class="tok-key">const</span> [key, value] <span class="tok-key">of</span> Object.<span class="tok-fn">entries</span>(user)) {
+  console.<span class="tok-fn">log</span>(key, value);
+}
+
+<span class="tok-com">// Build a new object from entries (map -> object round trip)</span>
+<span class="tok-key">const</span> doubled = Object.<span class="tok-fn">fromEntries</span>(
+  Object.<span class="tok-fn">entries</span>({ a: <span class="tok-num">1</span>, b: <span class="tok-num">2</span> }).<span class="tok-fn">map</span>(([k, v]) =&gt; [k, v * <span class="tok-num">2</span>])
+); <span class="tok-com">// { a: 2, b: 4 }</span></pre></div>
+      <div class="callout tip"><b>Prefer</b> <code class="inline">Object.entries</code>/<code class="inline">Object.keys</code> over <code class="inline">for...in</code> — they only see the object's own properties, never inherited ones, so you don't need the <code class="inline">hasOwnProperty</code> guard.</div>
     </section>
 
     <!-- ARRAYS -->
@@ -524,6 +587,20 @@ s.<span class="tok-fn">padStart</span>(<span class="tok-num">12</span>, <span cl
 <span class="tok-key">const</span> name = <span class="tok-str">"Aria"</span>;
 <span class="tok-key">const</span> msg = <span class="tok-str">`Hello ${name}, len=${name.length}`</span>; <span class="tok-com">// template literal</span></pre></div>
       <div class="callout tip"><b>Strings are immutable</b> — every method returns a new string. Repeated concatenation in loops is costly; prefer <code class="inline">array.join("")</code>.</div>
+      <h3>Tagged templates (how libraries like styled-components work)</h3>
+      <p>Putting a function name right before a template literal turns it into a <b>tagged template</b> — the function receives the literal string pieces and the interpolated values <em>separately</em>, letting it transform or escape them before combining.</p>
+      <div class="code"><div class="code-head"><span>Writing your own tag function</span><button class="copy">Copy</button></div><pre><span class="tok-key">function</span> <span class="tok-fn">highlight</span>(strings, ...values) {
+  <span class="tok-key">return</span> strings.<span class="tok-fn">reduce</span>((out, str, i) =&gt;
+    out + str + (values[i] !== <span class="tok-key">undefined</span> ? <span class="tok-str">`&lt;b&gt;${values[i]}&lt;/b&gt;`</span> : <span class="tok-str">""</span>), <span class="tok-str">""</span>);
+}
+<span class="tok-key">const</span> name = <span class="tok-str">"Aria"</span>, score = <span class="tok-num">98</span>;
+<span class="tok-fn">highlight</span><span class="tok-str">`Player ${name} scored ${score}`</span>;
+<span class="tok-com">// "Player &lt;b&gt;Aria&lt;/b&gt; scored &lt;b&gt;98&lt;/b&gt;"</span></pre></div>
+      <h3>Unicode &amp; grapheme gotchas</h3>
+      <div class="code"><div class="code-head"><span>.length lies about emoji &amp; combined characters</span><button class="copy">Copy</button></div><pre><span class="tok-str">"😀"</span>.length;              <span class="tok-com">// 2 — it's a surrogate pair, not 1 "character"</span>
+[...<span class="tok-str">"😀"</span>].length;           <span class="tok-com">// 1 — spread iterates by code point, correctly</span>
+<span class="tok-str">"café"</span>.<span class="tok-fn">normalize</span>(<span class="tok-str">"NFC"</span>);   <span class="tok-com">// combine "e" + accent into a single é for comparison</span></pre></div>
+      <div class="callout warn"><b>Don't use <code class="inline">.length</code> to count "characters"</b> for user-facing text with emoji/accents — use <code class="inline">[...str].length</code> or <code class="inline">Intl.Segmenter</code> for real grapheme counting.</div>
     </section>
 
     <!-- THIS -->
@@ -575,6 +652,20 @@ Animal.prototype.<span class="tok-fn">speak</span> = <span class="tok-key">funct
 dog.<span class="tok-fn">speak</span>();                 <span class="tok-com">// found on Animal.prototype</span>
 Object.<span class="tok-fn">getPrototypeOf</span>(dog) === Animal.prototype; <span class="tok-com">// true</span></pre></div>
       <div class="callout"><b>Chain:</b> <code class="inline">dog</code> → <code class="inline">Animal.prototype</code> → <code class="inline">Object.prototype</code> → <code class="inline">null</code>. Methods live on the prototype (shared), not per-instance (memory-efficient).</div>
+      <figure class="fig">
+        <svg viewBox="0 0 640 170" role="img" aria-label="Prototype chain from a dog instance up through Animal.prototype and Object.prototype to null">
+          <defs><marker id="amPC" markerWidth="9" markerHeight="9" refX="7" refY="3" orient="auto"><path class="arh" d="M0,0 L7,3 L0,6 Z"/></marker></defs>
+          <rect x="20" y="55" width="120" height="56" rx="10" class="bxf"/><text x="80" y="79" text-anchor="middle" class="s-lbl" font-size="11" fill="#fff">dog</text><text x="80" y="96" text-anchor="middle" class="s-sub" font-size="9" fill="#fff">own: name="Rex"</text>
+          <rect x="178" y="55" width="150" height="56" rx="10" class="bx"/><text x="253" y="79" text-anchor="middle" class="s-lbl" font-size="11">Animal.prototype</text><text x="253" y="96" text-anchor="middle" class="s-sub" font-size="9">has: speak()</text>
+          <rect x="366" y="55" width="150" height="56" rx="10" class="bx"/><text x="441" y="79" text-anchor="middle" class="s-lbl" font-size="11">Object.prototype</text><text x="441" y="96" text-anchor="middle" class="s-sub" font-size="9">has: toString(), etc.</text>
+          <rect x="554" y="63" width="66" height="40" rx="10" class="bxl"/><text x="587" y="88" text-anchor="middle" class="s-lbl" font-size="11">null</text>
+          <path d="M140,83 L178,83" class="arl" marker-end="url(#amPC)"/>
+          <path d="M328,83 L366,83" class="arl" marker-end="url(#amPC)"/>
+          <path d="M516,83 L554,83" class="arl" marker-end="url(#amPC)"/>
+          <text x="320" y="135" text-anchor="middle" class="s-sub" font-size="9.5">dog.speak() → not on dog → walk [[Prototype]] link → found on Animal.prototype</text>
+        </svg>
+        <figcaption>A property lookup that misses on the instance walks each <code class="inline">[[Prototype]]</code> link to the right until it finds the property or reaches <code class="inline">null</code> — that walk is prototypal inheritance.</figcaption>
+      </figure>
       <h3>What “prototype” means without the jargon</h3>
       <p>Every object has a hidden link to a <b>fallback object</b>. When you read <code class="inline">obj.something</code> and <code class="inline">obj</code> doesn't have it, JS follows that link and checks the fallback, then the fallback's fallback, and so on — until it finds the property or hits <code class="inline">null</code>. That chain of fallbacks <em>is</em> inheritance in JavaScript.</p>
       <div class="code"><div class="code-head"><span>Lookups walk the chain</span><button class="copy">Copy</button></div><pre><span class="tok-key">const</span> arr = [<span class="tok-num">1</span>, <span class="tok-num">2</span>, <span class="tok-num">3</span>];
