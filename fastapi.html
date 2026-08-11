@@ -309,6 +309,21 @@ app = <span class="tok-fn">FastAPI</span>(title=<span class="tok-str">"Shop API"
         <li><b>Overrides</b> — <code class="inline">app.dependency_overrides</code> makes testing trivial.</li>
         <li><b>Class dependencies</b> — a callable class works as a dependency too.</li>
       </ul>
+      <figure class="fig">
+        <svg viewBox="0 0 640 170" role="img" aria-label="FastAPI resolves each Depends() before calling the route, sharing one instance per request, then runs cleanup after the response">
+          <defs><marker id="amDi" markerWidth="9" markerHeight="9" refX="7" refY="3" orient="auto"><path class="arh" d="M0,0 L7,3 L0,6 Z"/></marker></defs>
+          <rect x="10" y="20" width="150" height="46" rx="9" class="bx"/><text x="85" y="42" text-anchor="middle" class="s-lbl" font-size="10.5">Depends(get_db)</text><text x="85" y="57" text-anchor="middle" class="s-sub" font-size="9">yields session</text>
+          <rect x="10" y="80" width="150" height="46" rx="9" class="bx"/><text x="85" y="102" text-anchor="middle" class="s-lbl" font-size="10.5">Depends(pagination)</text><text x="85" y="117" text-anchor="middle" class="s-sub" font-size="9">skip/limit</text>
+          <rect x="240" y="50" width="150" height="56" rx="10" class="bxf"/><text x="315" y="72" text-anchor="middle" class="s-lbl" font-size="11" fill="#fff">Route handler</text><text x="315" y="89" text-anchor="middle" class="s-sub" font-size="9" fill="#fff">receives both values</text>
+          <rect x="470" y="50" width="150" height="56" rx="10" class="bxg"/><text x="545" y="72" text-anchor="middle" class="s-lbl" font-size="11" fill="#166534">Response sent</text><text x="545" y="89" text-anchor="middle" class="s-sub" font-size="9" fill="#166534">then cleanup runs</text>
+          <path d="M160,43 L238,68" class="arl" marker-end="url(#amDi)"/>
+          <path d="M160,103 L238,78" class="arl" marker-end="url(#amDi)"/>
+          <path d="M390,78 L468,78" class="arl" marker-end="url(#amDi)"/>
+          <path d="M545,106 C545,145 85,145 85,66" class="arl" marker-end="url(#amDi)" stroke-dasharray="3 3"/>
+          <text x="315" y="148" text-anchor="middle" class="s-sub" font-size="9">after the response, code after `yield` in get_db() runs (db.close())</text>
+        </svg>
+        <figcaption>Each <code class="inline">Depends()</code> is resolved once per request (and cached if reused by multiple sub-dependencies), passed into the handler, and — for generator dependencies using <code class="inline">yield</code> — the code after the yield runs as cleanup once the response has been sent.</figcaption>
+      </figure>
     </section>
 
     <!-- ASYNC -->
@@ -434,6 +449,20 @@ oauth2 = <span class="tok-fn">OAuth2PasswordBearer</span>(tokenUrl=<span class="
 <span class="tok-op">@app.get</span>(<span class="tok-str">"/me"</span>)
 <span class="tok-key">async def</span> <span class="tok-fn">me</span>(user=<span class="tok-fn">Depends</span>(current_user)):
     <span class="tok-key">return</span> user</pre></div>
+      <figure class="fig">
+        <svg viewBox="0 0 660 180" role="img" aria-label="OAuth2 password flow: client sends credentials to token endpoint, receives a JWT, then sends it as a bearer token on every subsequent request">
+          <defs><marker id="amJw" markerWidth="9" markerHeight="9" refX="7" refY="3" orient="auto"><path class="arh" d="M0,0 L7,3 L0,6 Z"/></marker></defs>
+          <rect x="10" y="60" width="120" height="56" rx="10" class="bx"/><text x="70" y="92" text-anchor="middle" class="s-lbl" font-size="11">Client</text>
+          <rect x="260" y="20" width="150" height="56" rx="10" class="bxf"/><text x="335" y="42" text-anchor="middle" class="s-lbl" font-size="11" fill="#fff">POST /token</text><text x="335" y="59" text-anchor="middle" class="s-sub" font-size="9" fill="#fff">verify user+pass</text>
+          <rect x="260" y="104" width="150" height="56" rx="10" class="bxg"/><text x="335" y="126" text-anchor="middle" class="s-lbl" font-size="11" fill="#166534">GET /me</text><text x="335" y="143" text-anchor="middle" class="s-sub" font-size="9" fill="#166534">Authorization: Bearer &lt;jwt&gt;</text>
+          <rect x="520" y="60" width="120" height="56" rx="10" class="bx"/><text x="580" y="92" text-anchor="middle" class="s-lbl" font-size="11">current_user()</text>
+          <path d="M130,74 L258,48" class="arl" marker-end="url(#amJw)"/><text x="195" y="52" class="s-sub" font-size="8.5">1. username+password</text>
+          <path d="M258,48 C210,80 190,90 130,100" class="arl" marker-end="url(#amJw)"/><text x="150" y="115" class="s-sub" font-size="8.5">2. signed JWT back</text>
+          <path d="M130,100 L258,128" class="arl" marker-end="url(#amJw)"/><text x="160" y="150" class="s-sub" font-size="8.5">3. every later request sends the JWT</text>
+          <path d="M410,128 L518,92" class="arl" marker-end="url(#amJw)"/><text x="450" y="98" class="s-sub" font-size="8.5">4. Depends() decodes + verifies</text>
+        </svg>
+        <figcaption>The client trades credentials for a signed JWT once, then attaches it as a Bearer token on every request; <code class="inline">current_user()</code> decodes and verifies the signature (and expiry) on each call — no server-side session storage needed.</figcaption>
+      </figure>
       <div class="callout"><b>Scopes:</b> OAuth2 scopes + a <code class="inline">Security()</code> dependency implement fine-grained, role/permission-based authorization.</div>
     </section>
 
