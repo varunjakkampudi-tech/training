@@ -189,7 +189,7 @@
           "title": "AWS",
           "href": "./aws.html",
           "status": "done",
-          "live": false,
+          "live": true,
           "desc": "Foundations, compute, messaging, serverless, containers, IaC, region strategy, interview recap.",
           "tags": [
             "EC2",
@@ -203,7 +203,7 @@
           "title": "Linux Administration",
           "href": "./linux.html",
           "status": "done",
-          "live": false,
+          "live": true,
           "desc": "Permissions, processes, systemd, networking, storage, scripting, cron, SSH, hardening.",
           "tags": [
             "systemd",
@@ -217,7 +217,7 @@
           "title": "Docker",
           "href": "./docker.html",
           "status": "done",
-          "live": false,
+          "live": true,
           "desc": "Images, Dockerfile, multi-stage, volumes, networks, Compose, real-world React/FastAPI/Express.",
           "tags": [
             "Multi-Stage",
