@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8" />
 <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-<meta name="description" content="Tech Learning Library — complete hands-on guides for JavaScript, React, Node.js, Express, MongoDB, FastAPI, REST API, SEO, Accessibility, and more. Interview handbooks with code, scenarios, and 100+ questions each." />
+<meta name="description" content="Tech Learning Library — complete hands-on guides for JavaScript, React, Node.js, Express, MongoDB, FastAPI, REST API, SEO, Accessibility, and more. Interview handbooks and focused practice labs." />
 <title>Tech Learning Library — Complete Interview & Reference Guides</title>
 <style>
   :root {
@@ -34,11 +34,12 @@
   .wrap { max-width: 1120px; margin: 0 auto; padding: 56px 24px 90px; }
   h2.section { font-size: 1.4rem; margin: 10px 0 22px; color: #cfe4fa; display: flex; align-items: center; gap: 10px; }
   h2.section::before { content: ""; width: 6px; height: 22px; background: var(--blue-mid); border-radius: 3px; }
-  .grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 20px; margin-bottom: 44px; }
+  .grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 20px; margin-bottom: 44px; }
   .card {
     background: var(--card); border: 1px solid var(--border); border-radius: 16px; padding: 24px;
     box-shadow: var(--shadow); transition: transform 0.18s, border-color 0.18s; position: relative; display: block;
   }
+  .card { min-width: 0; overflow-wrap: anywhere; }
   .card:hover { transform: translateY(-4px); border-color: var(--blue-mid); }
   .card.soon { opacity: 0.6; pointer-events: none; }
   .card .ico { font-size: 2.2rem; margin-bottom: 12px; }
@@ -54,20 +55,21 @@
   .empty { text-align: center; color: var(--muted); padding: 70px 20px; font-size: 1.02rem; }
   .admin-link { display: inline-block; margin-top: 6px; font-size: 0.8rem; color: #64b5f6; opacity: 0.65; }
   .admin-link:hover { opacity: 1; text-decoration: underline; }
-  @media (max-width: 1024px) { .grid { grid-template-columns: repeat(3, 1fr); } }
-  @media (max-width: 860px) { .grid { grid-template-columns: repeat(2, 1fr); } }
-  @media (max-width: 600px) { header.hero h1 { font-size: 2.1rem; } .grid { grid-template-columns: repeat(2, 1fr); gap: 14px; } .card { padding: 18px; } .card .ico { font-size: 1.9rem; } .card h3 { font-size: 1.1rem; } }
+  @media (max-width: 1024px) { .grid { grid-template-columns: repeat(3, minmax(0, 1fr)); } }
+  @media (max-width: 860px) { .grid { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+  @media (max-width: 600px) { header.hero h1 { font-size: 2.1rem; } .grid { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 14px; } .card { padding: 18px; } .card .ico { font-size: 1.9rem; } .card h3 { font-size: 1.1rem; } }
+  @media (max-width: 480px) { .grid { grid-template-columns: minmax(0, 1fr); } }
 </style>
 </head>
 <body>
   <header class="hero">
     <h1>Tech <span class="g">Learning Library</span></h1>
-    <p>Complete, hands-on interview &amp; reference handbooks — every guide packed with real code, real-world scenarios, production problems, machine coding, and 100+ interview questions.</p>
+    <p>Study practical engineering with focused labs, interview questions, and reference guides. Start with the full-stack learning path or choose a topic below.</p>
     <p class="path-entry"><a href="./learning-path.html">Start the full-stack learning path →</a></p>
     <div class="stats">
       <div><b id="doneCount">–</b><span>Guides Live</span></div>
       <div><b id="totalCount">–</b><span>Total Guides</span></div>
-      <div><b>100+</b><span>Qs / Guide</span></div>
+      <div><b>Labs</b><span>Hands-on Practice</span></div>
       <div><b>Free</b><span>Open Source</span></div>
     </div>
   </header>
