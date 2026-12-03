@@ -35,6 +35,20 @@
           ]
         },
         {
+          "id": "typescript",
+          "icon": "📘",
+          "title": "TypeScript",
+          "href": "./typescript.html",
+          "status": "wip",
+          "live": true,
+          "desc": "Strict types, unknown JSON, runtime narrowing, discriminated unions, and a tested API-boundary lab.",
+          "tags": [
+            "Strict mode",
+            "Narrowing",
+            "Practice lab"
+          ]
+        },
+        {
           "id": "react",
           "icon": "⚛️",
           "title": "React",
