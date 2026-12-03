@@ -1,6 +1,26 @@
 {
   "sections": [
     {
+      "id": "practice",
+      "title": "Algorithms and Testing",
+      "courses": [
+        {
+          "id": "dsa-testing",
+          "icon": "🧪",
+          "title": "DSA and Testing",
+          "href": "./dsa-testing.html",
+          "status": "wip",
+          "live": true,
+          "desc": "Binary search contracts, invariants, boundary tests, and production verification.",
+          "tags": [
+            "Binary Search",
+            "Node Test",
+            "Interview"
+          ]
+        }
+      ]
+    },
+    {
       "id": "frontend",
       "title": "Frontend",
       "courses": [
@@ -32,6 +52,20 @@
             "Event Loop",
             "Async",
             "Interview"
+          ]
+        },
+        {
+          "id": "typescript",
+          "icon": "📘",
+          "title": "TypeScript",
+          "href": "./typescript.html",
+          "status": "wip",
+          "live": true,
+          "desc": "Strict types, unknown JSON, runtime narrowing, discriminated unions, and a tested API-boundary lab.",
+          "tags": [
+            "Strict mode",
+            "Narrowing",
+            "Practice lab"
           ]
         },
         {

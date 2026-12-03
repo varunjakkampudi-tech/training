@@ -139,7 +139,7 @@
   <div class="brand">🎨 Material UI Guide</div>
   <a class="home-link" href="./index.html">← Learning Library</a>
   <div class="search"><input type="text" id="navSearch" placeholder="Filter topics…" /></div>
-  <nav id="nav">
+  <nav id="guide-nav">
     <a class="section-title">Foundations</a>
     <a href="#intro">Overview</a>
     <a href="#setup">Setup</a>
@@ -543,7 +543,7 @@
       });
     });
   });
-  const links = [...document.querySelectorAll("#nav a[href^='#']")];
+  const links = [...document.querySelectorAll("#guide-nav a[href^='#']")];
   const sections = links.map(l => document.querySelector(l.getAttribute("href"))).filter(Boolean);
   const spy = () => {
     let current = sections[0];
@@ -559,7 +559,7 @@
   });
   const sidebar = document.getElementById("sidebar");
   document.getElementById("menuBtn").addEventListener("click", () => sidebar.classList.toggle("open"));
-  document.querySelectorAll("#nav a[href^='#']").forEach(a => a.addEventListener("click", () => sidebar.classList.remove("open")));
+  document.querySelectorAll("#guide-nav a[href^='#']").forEach(a => a.addEventListener("click", () => sidebar.classList.remove("open")));
 </script>
 </body>
 </html>

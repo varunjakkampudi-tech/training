@@ -1,0 +1,44 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="description" content="Learn binary search invariants and build a test plan using boundary cases, a reference implementation, and production checks.">
+<title>DSA and testing: Find the first match</title>
+<style>
+:root { color-scheme: dark; font: 100%/1.65 system-ui, sans-serif; color:#eef5ff; background:#0b1a2b; }
+body { max-width:52rem; margin:auto; padding:1.25rem; overflow-wrap:anywhere; }
+a { color:#9bd0ff; text-underline-offset:.2em; } :focus-visible { outline:3px solid #aadfff; outline-offset:3px; }
+h1 { font-size:clamp(1.8rem,5vw,3rem); line-height:1.15; } h2 { margin-top:2.2rem; line-height:1.25; }
+pre { background:#142940; border:1px solid #527a9a; border-radius:.5rem; padding:1rem; overflow:auto; overflow-wrap:normal; } summary { cursor:pointer; }
+</style>
+</head>
+<body>
+<header><a href="./">← Learning Library</a><p>Foundations → interview practice · 50 minutes</p>
+<h1>DSA and testing: Find the first match</h1><p>Find an insertion point in a sorted list. Explain why the algorithm is correct, then try to break it with boundary tests.</p></header>
+<nav aria-label="On this page"><ul><li><a href="#model">Model the search</a></li><li><a href="#lab">Run the tests</a></li><li><a href="#production">Apply it to a real system</a></li></ul></nav>
+<main>
+<section id="model"><h2>1. Define the contract</h2><p>Given an ascending dense array of finite numbers and a finite target, return the first index whose value is greater than or equal to the target, or the array's length when none qualifies. Duplicates matter: for <code>[1, 3, 3, 7]</code> and target <code>3</code>, return <code>1</code>, not just any matching index.</p>
+<ul><li>A linear scan uses up to O(n) comparisons and does not need random access.</li><li>Binary search uses O(log n) comparisons with O(1) extra space when values are already sorted and array indexing is constant-time. Do not ignore the cost of sorting if you only need one query.</li></ul>
+<p><strong>Invariant:</strong> <code>[0, lo)</code> contains only values below target; <code>[hi, length)</code> contains only qualifying values. The candidate boundary lies from <code>lo</code> through <code>hi</code> inclusive. Move past <code>mid</code> if it is too small, or keep <code>mid</code> eligible by setting <code>hi = mid</code>. Each step shrinks the interval. When the endpoints meet, that position is the answer.</p>
+<pre tabindex="0" aria-label="Binary search example"><code>// Return the first index whose value is at least target.
+export function lowerBound(values, target) {
+  let lo = 0;
+  let hi = values.length;
+  while (lo &lt; hi) {
+    const mid = lo + Math.floor((hi - lo) / 2);
+    if (values[mid] &lt; target) lo = mid + 1;
+    else hi = mid;
+  }
+  return lo;
+}
+</code></pre></section>
+<section id="lab"><h2>2. Run the tests</h2><p>Save <a href="./examples/lower-bound.mjs" download>the algorithm</a> and <a href="./examples/lower-bound.test.mjs" download>the test file</a> beside each other, then run on Node 20 or later:</p><pre><code>node --test lower-bound.test.mjs</code></pre>
+<p>Eight focused cases cover empty input, equality, duplicates, negatives, and edge positions. A ninth compares against a simpler linear reference over 1,764 sorted input/target pairs and checks both sides of the partition. Exhaustive on these small fixtures does not mean exhaustive on all possible numbers.</p>
+<details><summary>Exercise: Catch an off-by-one bug</summary><p>Change <code>&lt;</code> to <code>&lt;=</code> in the decision. Explain why the duplicate case now fails. That variant finds the first value strictly greater than the target. Add a separate <code>upperBound</code> function and test the count as <code>upperBound(values, target) - lowerBound(values, target)</code>.</p></details></section>
+<section id="production"><h2>3. Apply it to a real system</h2><p>Imagine selecting the first delivery slot at or after a chosen time. Keep the comparator consistent with the ordering. Canonicalize timestamps and define a deterministic tie-breaker before selecting or paginating. For a large table, use an indexed ordered query instead of loading it into memory.</p>
+<ul><li><strong>Unit:</strong> Verify exact matches, duplicate timestamps, absent values, and an empty set.</li><li><strong>Integration:</strong> With a real test database, verify that records with identical timestamps appear once across pages using a composite cursor and that the ordering matches the query contract.</li><li><strong>Browser:</strong> Choose a time using the keyboard, verify the first eligible slot, then simulate a failed refetch and check that the selected time is kept.</li><li><strong>Performance:</strong> Compare baselines on representative data. Log the observed distribution and measure query and serialization costs separately. A green correctness test is not a throughput guarantee.</li></ul>
+<details><summary>Interview: Is a binary search always the best first choice?</summary><p>No. Unsorted data, expensive random access, or only one lookup can make a scan or an indexed storage query a better choice. State the input contract and expected query volume before choosing.</p></details></section>
+</main><footer><p>Continue with the <a href="./learning-path.html">four-week learning path</a> and the <a href="./typescript.html">TypeScript boundary lab</a>.</p></footer>
+</body>
+</html>

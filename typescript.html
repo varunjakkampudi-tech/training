@@ -1,0 +1,101 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="description" content="Learn TypeScript by validating untrusted ticket data, modeling UI states, and testing a strict API boundary.">
+<title>TypeScript: From unknown to trusted data</title>
+<style>
+:root { color-scheme: dark; font: 100%/1.65 system-ui, sans-serif; background: #0b1a2b; color: #eef5ff; }
+body { max-width: 52rem; margin: 0 auto; padding: 1.25rem; overflow-wrap: anywhere; }
+a { color: #9bd0ff; text-underline-offset: .2em; } a:focus-visible, pre:focus-visible { outline: 3px solid #aadfff; outline-offset: 3px; }
+h1 { font-size: clamp(1.8rem, 5vw, 3rem); line-height: 1.12; } h2 { margin-top: 2.2rem; line-height: 1.25; }
+pre { background: #142940; border: 1px solid #527a9a; border-radius: .5rem; padding: 1rem; overflow: auto; overflow-wrap: normal; }
+code { font-family: ui-monospace, monospace; } summary { cursor: pointer; } nav ul { padding-left: 1.5rem; } :target { scroll-margin-top: 1rem; }
+</style>
+</head>
+<body>
+<header><a href="./">← Learning Library</a><p>Foundations → production practice · 45 minutes</p>
+<h1>TypeScript: From unknown to trusted data</h1>
+<p>Start with an API response you cannot trust. Finish with a UI state the compiler can check and tests that cover bad data.</p></header>
+<nav aria-label="On this page"><ul><li><a href="#model">Model the data</a></li><li><a href="#lab">Run the lab</a></li><li><a href="#practice">Practice and interview questions</a></li></ul></nav>
+<main>
+<section id="model"><h2>1. Model the boundary</h2>
+<ol><li><strong>Foundation:</strong> <code>"normal" | "urgent"</code> allows two string literals. <code>string</code> would allow any string.</li>
+<li><strong>Boundary:</strong> Start with <code>unknown</code> for parsed JSON and check the values at runtime. <code>as Ticket</code> does not verify or convert the response. Invalid JSON itself fails during parsing and must be handled before this validator.</li>
+<li><strong>Reusable result:</strong> <code>Result&lt;T&gt;</code> carries a successful value of type <code>T</code> or a failure reason. Checking <code>result.ok</code> tells TypeScript which branch you have.</li>
+<li><strong>UI state:</strong> Model loading, success, and failure as separate variants. Avoid unrelated booleans such as <code>isLoading</code> and <code>hasError</code> when they let the UI represent impossible combinations.</li></ol>
+</section>
+<section id="lab"><h2>2. Run the ticket lab</h2>
+<p><a href="./examples/typescript-ticket.ts" download>Download the complete TypeScript example</a>. In a practice project with TypeScript 4.9 or later installed and Node available, run:</p>
+<pre><code>npx tsc --strict --target ES2020 --module commonjs --outDir dist typescript-ticket.ts
+node dist/typescript-ticket.js</code></pre>
+<p>Use an isolated project with no <code>"type": "module"</code> package setting for this command. The output should say <code>9 assertions passed</code>.</p>
+<pre tabindex="0" aria-label="TypeScript ticket example"><code>type Ticket = { id: string; priority: "normal" | "urgent" };
+type Result&lt;T&gt; = { ok: true; value: T } | { ok: false; reason: string };
+type TicketScreen =
+  | { status: "loading" }
+  | { status: "ready"; ticket: Ticket }
+  | { status: "failed"; reason: string };
+
+function parseTicket(input: unknown): Result&lt;Ticket&gt; {
+  if (typeof input !== "object" || input === null || Array.isArray(input)) {
+    return { ok: false, reason: "Expected an object" };
+  }
+  if (!("id" in input) || typeof input.id !== "string" || !input.id.trim()) {
+    return { ok: false, reason: "Expected a non-empty id" };
+  }
+  if (!("priority" in input) || (input.priority !== "normal" &amp;&amp; input.priority !== "urgent")) {
+    return { ok: false, reason: "Unknown priority" };
+  }
+  return { ok: true, value: { id: input.id.trim(), priority: input.priority } };
+}
+
+function toScreen(input: unknown): TicketScreen {
+  const result = parseTicket(input);
+  return result.ok
+    ? { status: "ready", ticket: result.value }
+    : { status: "failed", reason: result.reason };
+}
+
+function label(screen: TicketScreen): string {
+  switch (screen.status) {
+    case "loading": return "Loading";
+    case "ready": return screen.ticket.id + ": " + screen.ticket.priority;
+    case "failed": return "Invalid ticket: " + screen.reason;
+    default: {
+      const unreachable: never = screen;
+      throw new Error("Unhandled screen: " + JSON.stringify(unreachable));
+    }
+  }
+}
+
+const cases: ReadonlyArray&lt;readonly [unknown, string]&gt; = [
+  [{ id: " T-17 ", priority: "urgent" }, "T-17: urgent"],
+  [{ id: "T-18", priority: "normal" }, "T-18: normal"],
+  [null, "Invalid ticket: Expected an object"],
+  [[], "Invalid ticket: Expected an object"],
+  [{ priority: "normal" }, "Invalid ticket: Expected a non-empty id"],
+  [{ id: " ", priority: "normal" }, "Invalid ticket: Expected a non-empty id"],
+  [{ id: 17, priority: "normal" }, "Invalid ticket: Expected a non-empty id"],
+  [{ id: "T-17", priority: "critical" }, "Invalid ticket: Unknown priority"],
+];
+for (const [input, expected] of cases) {
+  if (label(toScreen(input)) !== expected) throw new Error("Fixture mismatch: " + expected);
+}
+if (label({ status: "loading" }) !== "Loading") throw new Error("Loading label mismatch");
+console.log("9 assertions passed");
+</code></pre>
+<p>The parser copies only validated fields. This example validates the data shape, not whether the caller is allowed to read the ticket or whether a referenced ID exists. For larger contracts, prefer a maintained runtime schema and test it against real producer versions.</p>
+</section>
+<section id="practice"><h2>3. Practice and interview questions</h2>
+<ol><li>Add a <code>not-found</code> screen state. Observe the error at <code>unreachable</code>; implement its label and add a test.</li>
+<li>Add a third supported priority, then add one test for it and keep one test for an unsupported priority.</li>
+<li>At the HTTP boundary, distinguish a 404 response, malformed JSON, and valid JSON with the wrong shape. Which should be retried? Write three separate tests before implementing your policy.</li></ol>
+<details><summary>Why prefer unknown to any at a boundary?</summary><p><code>unknown</code> forces consumers to narrow before using a value. <code>any</code> suppresses that check and can mask a bad assumption until runtime.</p></details>
+<details><summary>Does exhaustiveness protect against a newer server response?</summary><p>Only after validation. The switch covers compile-time variants; the runtime parser still needs a policy for unknown data. For this example it fails explicitly rather than pretending the value was supported.</p></details>
+</section>
+</main>
+<footer><p>Read the <a href="https://www.typescriptlang.org/docs/handbook/2/narrowing.html">TypeScript handbook on narrowing</a>. Review <a href="./javascript.html">JavaScript fundamentals</a> if you need a refresher.</p></footer>
+</body>
+</html>
