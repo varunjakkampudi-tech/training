@@ -1,12 +1,16 @@
 # 📚 Tech Learning Library
 
-A complete, self-contained **study & interview-prep library** of 14 in-depth technical guides — covering frontend, backend, web & APIs, and cloud/DevOps. Every guide is a single responsive HTML file with a searchable sidebar, copy-to-clipboard code blocks, real-world scenarios, and interview Q&A.
+A complete, self-contained **study & interview-prep library** of in-depth technical guides — covering frontend, backend, web & APIs, and cloud/DevOps. Every guide is a single responsive HTML file with a searchable sidebar, copy-to-clipboard code blocks, real-world scenarios, and interview Q&A.
 
 🔗 **Live site:** https://varunjakkampudi-tech.github.io/training/
 
+**Start here:** [Full-stack learning path](./learning-path.html). Follow a four-week plan, practice with a browser-based idempotency lab, and explain a production-oriented task board in a senior interview. The path complements the existing reference guides without changing which guides the catalog publishes.
+
 ---
 
-## 🌐 Guides
+## 🌐 Selected guides
+
+The live catalog reads `courses.json`; the table below is a quick reference, not a publication inventory.
 
 | # | Guide | Category | Highlights |
 |---|-------|----------|-----------|
@@ -24,6 +28,9 @@ A complete, self-contained **study & interview-prep library** of 14 in-depth tec
 | 12 | [AWS](https://varunjakkampudi-tech.github.io/training/aws.html) | Cloud & DevOps | 12 modules + hands-on Lambda & API Gateway serverless |
 | 13 | [Linux Administration](https://varunjakkampudi-tech.github.io/training/linux.html) | Cloud & DevOps | Permissions, systemd, networking, scripting, hardening |
 | 14 | [Docker](https://varunjakkampudi-tech.github.io/training/docker.html) | Cloud & DevOps | Multi-stage builds, Compose, React/FastAPI/Express |
+| 15 | [Frontend System Design](https://varunjakkampudi-tech.github.io/training/frontend-system-design.html) | System Design | Rendering, data flow, and UI scaling |
+| 16 | [Backend System Design](https://varunjakkampudi-tech.github.io/training/backend-system-design.html) | System Design | Architecture, storage, availability, and scaling |
+| 17 | [Redis](https://varunjakkampudi-tech.github.io/training/redis.html) | System Design | Cache patterns, persistence, replication, and operations |
 
 ---
 
@@ -41,24 +48,14 @@ A complete, self-contained **study & interview-prep library** of 14 in-depth tec
 
 ## 🚀 Running Locally
 
-No dependencies or build tools are required — just open the files in a browser:
+No dependencies or build are required. Serve the repository over HTTP so the homepage can fetch `courses.json`. The learning path can also be read without JavaScript or by opening its HTML directly.
 
 ```bash
 # Clone
 git clone https://github.com/varunjakkampudi-tech/training.git
 cd training
-
-# Open the library hub
-start index.html      # Windows
-# open index.html     # macOS
-# xdg-open index.html # Linux
-```
-
-Or serve it with any static server:
-
-```bash
-npx serve .
-# then visit http://localhost:3000
+python -m http.server 8000
+# Visit http://localhost:8000/
 ```
 
 ---
@@ -67,6 +64,12 @@ npx serve .
 
 ```
 index.html          # Library hub (links to all guides)
+learning-path.html  # Four-week path, capstone, and study lab
+learning-lab.js     # Deterministic browser simulation
+typescript.html     # Strict data-boundary lab
+dsa-testing.html    # Binary search and test design lab
+examples/           # Downloadable TypeScript/Node exercises
+courses.json        # Catalog and publication status
 javascript.html     # Frontend guides
 react.html
 materialui.html

@@ -1,0 +1,143 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="description" content="Four weeks of full-stack interview preparation, from DOM fundamentals to system design, with a task-board capstone and retry lab.">
+  <title>Full-stack learning path | Tech Learning Library</title>
+  <style>
+    :root { color-scheme: dark; background:#0b1a2b; color:#e8f1fb; font: 100%/1.65 system-ui, sans-serif; }
+    * { box-sizing:border-box; }
+    body { margin:0 auto; padding: 1.5rem clamp(1rem,4vw,2.5rem) 4rem; max-width:56rem; }
+    h1,h2,h3 { line-height:1.22; }
+    h1 { font-size:clamp(2rem,6vw,3.6rem); margin-bottom:.65rem; }
+    h2 { font-size:clamp(1.4rem,4vw,2.15rem); }
+    a { color:#9cdef4; text-underline-offset:.18em; }
+    :focus-visible { outline:3px solid #fbbf24; outline-offset:4px; }
+    .jump { display:flex; flex-wrap:wrap; gap:.5rem 1.2rem; margin:1.5rem 0; padding:1rem; border:1px solid #406680; border-radius:.7rem; }
+    .lede { font-size:1.15rem; color:#bdcfe0; }
+    main section { margin-top:2.65rem; }
+    .phase, .lab, details { background:#12263b; border:1px solid #406680; border-radius:.65rem; padding:1rem 1.25rem; margin:1.15rem 0; }
+    .phase h3 { margin-top:0; }
+    li + li { margin-top:.33rem; }
+    pre { max-width:100%; overflow:auto; background:#081420; padding:1rem; border-radius:.45rem; }
+    code { overflow-wrap:anywhere; }
+    pre code { overflow-wrap:normal; }
+    button { font:inherit; font-weight:700; background:#9cdef4; color:#071521; padding:.6rem .9rem; border:0; border-radius:.35rem; margin: .25rem .45rem .25rem 0; cursor:pointer; }
+    summary { cursor:pointer; font-weight:700; }
+    #lab-output { min-height:5rem; white-space:pre-wrap; overflow-wrap:anywhere; }
+  </style>
+  <script src="./learning-lab.js" defer></script>
+</head>
+<body>
+  <header>
+    <a href="./index.html">← All guides</a>
+    <h1>Full-stack learning path</h1>
+    <p class="lede">Build a task board from a keyboard-friendly page into an API-backed system you can design, debug, and defend in a senior interview.</p>
+    <p>Use this path to choose what to study first. The linked guides are reference material; the weekly evidence tells you when to move on.</p>
+  </header>
+  <nav class="jump" aria-label="On this page">
+    <a href="#plan">Four-week plan</a>
+    <a href="#capstone">Capstone</a>
+    <a href="#retry-lab">Retry lab</a>
+    <a href="#interview">Interview practice</a>
+  </nav>
+  <main>
+    <section id="plan" aria-labelledby="plan-title">
+      <h2 id="plan-title">Four-week plan</h2>
+      <p>For five study days a week, split three hours into 45 minutes of reading, 90 minutes of building, 30 minutes of testing, and 15 minutes of explaining what you learned without your notes. If a checkpoint fails, revisit it before adding a new technology.</p>
+      <article class="phase">
+        <h3>Week 1 · Foundations: browser, JavaScript, and HTTP</h3>
+        <p><strong>Read:</strong> <a href="./javascript.html">JavaScript</a>, <a href="./typescript.html">TypeScript boundary lab</a>, <a href="./restapi.html">REST API</a> (requests, responses, and status codes), and <a href="./accessibility.html">Accessibility</a> (semantics, focus, labels).</p>
+        <p><strong>Build:</strong> A static board with a labelled form, task list, and pending, empty, error, and success states. Put filter/sort logic in pure functions. A filtered-out task is not a deleted task.</p>
+        <p><strong>Evidence:</strong> Demonstrate keyboard add/edit/filter, prove a failed submission keeps the user's input, and explain why fetch can resolve even when the response is a 404.</p>
+      </article>
+      <article class="phase">
+        <h3>Week 2 · Implementation: UI state and a tested API</h3>
+        <p><strong>Read:</strong> <a href="./react.html">React</a>, then <a href="./nodejs.html">Node.js</a> and <a href="./expressjs.html">Express</a>, or choose <a href="./fastapi.html">FastAPI</a> instead. Pick one backend for the exercise.</p>
+        <p><strong>Practice:</strong> Use <a href="./dsa-testing.html">the DSA and testing lab</a> to compare a fast algorithm with a simple reference and design boundary, integration, and browser checks.</p>
+        <p><strong>Build:</strong> Read and write tasks through the API. Start without optimistic updates; give the user a retry action. Scope every task operation to their board membership on the server. Test valid creation, malformed input, access to a different board, and a failed database call.</p>
+        <p><strong>Evidence:</strong> Show HTTP request/response examples, one integration test for authorization, and a React test proving that a slow earlier filter response cannot replace the current result.</p>
+      </article>
+      <article class="phase">
+        <h3>Week 3 · Data, packaging, and operations</h3>
+        <p><strong>Read:</strong> <a href="./mongodb.html">MongoDB</a> (data modeling and indexes, if choosing MongoDB), <a href="./linux.html">Linux</a>, <a href="./docker.html">Docker</a>, <a href="./crossbrowser.html">Cross-Browser</a>, and <a href="./seo.html">SEO</a> (for the public project documentation, not the authenticated board).</p>
+        <p><strong>Build:</strong> Add persistent storage, cursor pagination, a health check, and structured request logs. Write an environment example with placeholders only. Run the same smoke test after the app restarts.</p>
+        <p><strong>Evidence:</strong> Explain which query the index serves, show pagination when tasks share a timestamp, and document what a healthy response does and does not prove.</p>
+      </article>
+      <article class="phase">
+        <h3>Week 4 · Advanced: scaling, failures, and system design</h3>
+        <p><strong>Read:</strong> <a href="./frontend-system-design.html">Frontend System Design</a>, <a href="./backend-system-design.html">Backend System Design</a>, <a href="./redis.html">Redis</a>, and <a href="./aws.html">AWS</a>.</p>
+        <p><strong>Build:</strong> Keep the core write behind one API and database. Model notifications with an outbox and retry-safe worker. Add a cache only after measuring a read bottleneck. Compare the cache outage, worker crash, and database failover scenarios.</p>
+        <p><strong>Evidence:</strong> Record a measured baseline, a runbook, and a five-minute design walkthrough. Separate architecture you built from changes you would make at higher load.</p>
+      </article>
+    </section>
+    <section id="capstone" aria-labelledby="capstone-title">
+      <h2 id="capstone-title">Capstone: team task board</h2>
+      <p>Start with boards, memberships, and tasks. Anonymous users cannot access private boards. A signed-in member can create tasks, paginate their board, and set a task's status. Real-time collaboration and attachments are deliberately out of scope.</p>
+      <h3>Request and notification flow</h3>
+      <pre tabindex="0"><code>Browser → API → authorize membership → validate input
+                                     ↓
+                           one database transaction
+                        task + request receipt + outbox
+                                     ↓
+                        response returned to browser
+                                     ↓
+                    worker reads committed outbox event
+                         → send notification → mark sent</code></pre>
+      <p>The worker may see an event more than once. A crash after sending but before marking it sent can lead to a duplicate; use a stable event ID with a receiver/provider that can deduplicate, and document the guarantee actually available.</p>
+      <h3>Contract and invariants</h3>
+      <ul>
+        <li><code>POST /boards/{boardId}/tasks</code>: return <code>201</code> with the new task. Replaying the same request key and payload returns the stored response; changing the payload under the same key returns <code>409</code>. The key is scoped to actor, board, and operation. Document retention and behavior after expiration.</li>
+        <li><code>GET /boards/{boardId}/tasks?cursor=…</code>: sort on a stable pair such as <code>(created_at, id)</code>, apply a board-bound opaque cursor, and return a next cursor only when more data exists. Test equal timestamps.</li>
+        <li><code>PATCH /boards/{boardId}/tasks/{id}</code>: reject stale edits with an explicit version precondition; if using HTTP <code>If-Match</code>, a mismatch returns <code>412</code>. Do not needlessly overwrite newer edits.</li>
+        <li>A unique constraint protects the scoped request key. The task, receipt, and outbox row must commit together; apply the test where the database commits but the client never receives the response.</li>
+      </ul>
+      <details>
+        <summary>Production follow-up: capacity, read path, and monitoring</summary>
+        <p>Example assumptions for discussion: 50,000 daily active users × 20 reads a day = about 11.6 average reads/s. A 10× peak factor gives approximately 116 reads/s. Write down what the assumed peak factor hides, such as a busy board concentrating traffic, and load-test query shape and connection usage before choosing a cache.</p>
+        <p>Start from an index aligned with board ID and pagination sort, then verify with a query plan. Track API latency percentiles, error rate, database saturation, and oldest unprocessed outbox age. Return a user-visible degraded state when notifications are delayed; creating the task is still a success if its database transaction committed.</p>
+      </details>
+      <details>
+        <summary>Review gates and handoff checklist</summary>
+        <ul>
+          <li>Unit tests cover filtering and validation. Integration tests cover database uniqueness, board membership, stale version handling, and outbox atomicity. A browser test covers keyboard use and failed submissions.</li>
+          <li>Document scale assumptions, the architecture diagram, setup commands, and two failure cases with expected recovery. Include actual measurements rather than unverified performance claims.</li>
+          <li>Use synthetic accounts and tasks. No production credentials, customer data, or paid cloud resources are required.</li>
+        </ul>
+      </details>
+    </section>
+    <section id="retry-lab" aria-labelledby="retry-title">
+      <h2 id="retry-title">Retry lab: one task, even if the response is lost</h2>
+      <p>This browser-only simulation models receipt tracking. It does not call an API or store data. Try losing the response, retrying the same request, and then reusing its key with a different title. Reset starts a fresh run. The written example works without JavaScript.</p>
+      <div class="lab" id="lab-controls" hidden>
+        <button type="button" data-lab="lose">Create and lose response</button>
+        <button type="button" data-lab="retry">Retry same request</button>
+        <button type="button" data-lab="conflict">Retry with changed title</button>
+        <button type="button" data-lab="reset">Reset</button>
+        <pre id="lab-output" role="status" aria-atomic="true"></pre>
+      </div>
+      <ol>
+        <li>Use key <code>req-1</code> and title <code>Write the test</code>. Let the server create task 1, then drop the response. The client only knows that it timed out.</li>
+        <li>Retry with the same key and title. The server finds its receipt and returns task 1 again. The stored task count stays at one.</li>
+        <li>Use the same key but title <code>Ship the feature</code>. The server returns <code>409</code>. A genuinely new create operation needs a new key.</li>
+      </ol>
+      <p>Now implement this with a real transaction and concurrent requests. The lab is synchronous and in memory: it is not evidence of crash safety or concurrency correctness.</p>
+    </section>
+    <section id="interview" aria-labelledby="interview-title">
+      <h2 id="interview-title">Interview practice</h2>
+      <details><summary>Why start with a modular monolith?</summary><p>A single deployable API and database simplify the first release and let related writes share one transaction. Extract a worker or service when you can name an operational reason, such as independent scaling or a separately owned subsystem. Draw the failure boundary you introduce.</p></details>
+      <details><summary>How do you prevent a slow search response from updating the wrong screen?</summary><p>Associate responses with a query key or generation, and ignore outcomes that no longer match the current query. Cancel when practical; still guard against stale results. Test by resolving two requests in reverse order.</p></details>
+      <details><summary>What breaks when the cache fails?</summary><p>The database becomes the read path. Cap concurrent misses and measure whether the database can sustain the fallback. For sensitive authorization, keep freshness requirements explicit and do not rely on stale state as proof of membership.</p></details>
+      <p>Explain the requirements, draw the write path, describe one failure you actually tested, and say what you would measure before changing the design.</p>
+      <h3>Primary references</h3>
+      <ul>
+        <li><a href="https://www.rfc-editor.org/rfc/rfc9110.html">RFC 9110: HTTP semantics</a></li>
+        <li><a href="https://www.w3.org/WAI/WCAG22/quickref/">W3C: WCAG 2.2 quick reference</a></li>
+        <li><a href="https://www.postgresql.org/docs/current/indexes-multicolumn.html">PostgreSQL: multicolumn indexes</a></li>
+        <li><a href="https://opentelemetry.io/docs/concepts/signals/">OpenTelemetry: signals</a></li>
+      </ul>
+    </section>
+  </main>
+</body>
+</html>
