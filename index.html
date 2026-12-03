@@ -28,6 +28,9 @@
   header.hero .stats div { text-align: center; }
   header.hero .stats b { display: block; font-size: 1.8rem; color: #64b5f6; }
   header.hero .stats span { color: var(--muted); font-size: 0.85rem; }
+  .path-entry { margin-top: 22px !important; }
+  .path-entry a { display: inline-block; padding: 9px 17px; color: #071521; background: #9cdef4; border-radius: 8px; font-weight: 700; }
+  a:focus-visible { outline: 3px solid #fff; outline-offset: 4px; }
   .wrap { max-width: 1120px; margin: 0 auto; padding: 56px 24px 90px; }
   h2.section { font-size: 1.4rem; margin: 10px 0 22px; color: #cfe4fa; display: flex; align-items: center; gap: 10px; }
   h2.section::before { content: ""; width: 6px; height: 22px; background: var(--blue-mid); border-radius: 3px; }
@@ -60,6 +63,7 @@
   <header class="hero">
     <h1>Tech <span class="g">Learning Library</span></h1>
     <p>Complete, hands-on interview &amp; reference handbooks — every guide packed with real code, real-world scenarios, production problems, machine coding, and 100+ interview questions.</p>
+    <p class="path-entry"><a href="./learning-path.html">Start the full-stack learning path →</a></p>
     <div class="stats">
       <div><b id="doneCount">–</b><span>Guides Live</span></div>
       <div><b id="totalCount">–</b><span>Total Guides</span></div>
@@ -68,11 +72,12 @@
     </div>
   </header>
 
-  <div class="wrap">
+  <main class="wrap">
     <div id="sections" aria-live="polite"></div>
-    <div id="loading" class="empty">Loading guides…</div>
+    <div id="loading" class="empty" hidden>Loading guides…</div>
+    <noscript><p class="empty">The live catalog needs JavaScript. The <a href="./learning-path.html"><u>full-stack learning path</u></a> and its guide links work without it.</p></noscript>
     <div id="empty" class="empty" hidden>No guides are live right now — check back soon.</div>
-  </div>
+  </main>
 
   <footer>
     📚 <b>Tech Learning Library</b> — built as a complete study &amp; interview resource. Hosted on GitHub Pages.
@@ -84,6 +89,7 @@
     var sectionsEl = document.getElementById('sections');
     var loadingEl = document.getElementById('loading');
     var emptyEl = document.getElementById('empty');
+    if (loadingEl) loadingEl.hidden = false;
     var doneEl = document.getElementById('doneCount');
     var totalEl = document.getElementById('totalCount');
 
@@ -141,7 +147,11 @@
       .catch(function () {
         if (loadingEl) loadingEl.hidden = true;
         emptyEl.hidden = false;
-        emptyEl.textContent = 'Could not load the guide library. Please refresh the page.';
+        emptyEl.textContent = 'Could not load the guide catalog. ';
+        var pathLink = el('a', null, 'Open the learning path instead.');
+        pathLink.href = './learning-path.html';
+        pathLink.style.textDecoration = 'underline';
+        emptyEl.appendChild(pathLink);
       });
   })();
   </script>
