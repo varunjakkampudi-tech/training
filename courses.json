@@ -324,6 +324,20 @@
             "Exactly-Once",
             "Patterns"
           ]
+        },
+        {
+          "id": "multitenant-saas",
+          "icon": "🏢",
+          "title": "Multi-tenant SaaS Design",
+          "href": "./multitenant-saas.html",
+          "status": "new",
+          "live": true,
+          "desc": "Tenant isolation, trusted context, PostgreSQL RLS, caches, jobs, migrations, and security testing.",
+          "tags": [
+            "Tenant isolation",
+            "RLS",
+            "System design"
+          ]
         }
       ]
     }
