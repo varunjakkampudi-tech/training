@@ -62,7 +62,7 @@ python -m http.server 8000
 
 ## Maintain the catalog
 
-The homepage reads [courses.json](courses.json). To add or revise a guide, edit its HTML page and catalog entry together. Use a repository-relative `href`; `live` controls whether the entry is public in the homepage catalog, while `status` describes the state of the material. A guide's absence from the catalog does not make its direct URL private on a static site.
+The homepage reads [courses.json](courses.json). To add or revise a guide, edit its HTML page and catalog entry together. Use a repository-relative `href`; `live: false` hides the entry from the homepage catalog, while `status` describes the state of the material. A guide's absence from the catalog does not make its direct URL private on a static site.
 
 Before publishing, serve the repository over HTTP. Check that the JSON parses, the intended entry appears on the homepage, its relative links open, and the guide is usable in a narrow viewport and with a keyboard. Changes to the learning path should also be checked from [learning-path.html](learning-path.html).
 
