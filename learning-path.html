@@ -67,8 +67,8 @@
       </article>
       <article class="phase">
         <h3>Week 4 · Advanced: scaling, failures, and system design</h3>
-        <p><strong>Read:</strong> <a href="./frontend-system-design.html">Frontend System Design</a>, <a href="./backend-system-design.html">Backend System Design</a>, <a href="./redis.html">Redis</a>, and <a href="./aws.html">AWS</a>.</p>
-        <p><strong>Build:</strong> Keep the core write behind one API and database. Model notifications with an outbox and retry-safe worker. Add a cache only after measuring a read bottleneck. Compare the cache outage, worker crash, and database failover scenarios.</p>
+        <p><strong>Read:</strong> <a href="./frontend-system-design.html">Frontend System Design</a>, <a href="./backend-system-design.html">Backend System Design</a>, <a href="./multitenant-saas.html">Multi-tenant SaaS Design</a>, <a href="./redis.html">Redis</a>, and <a href="./aws.html">AWS</a>.</p>
+        <p><strong>Build:</strong> Keep the core write behind one API and database. Model notifications with an outbox and retry-safe worker. Add a cache only after measuring a read bottleneck. For the multi-tenant lab, document the authorization matrix and prove tenant B cannot read or export tenant A data. Compare cache outage, worker crash, and database failover scenarios.</p>
         <p><strong>Evidence:</strong> Record a measured baseline, a runbook, and a five-minute design walkthrough. Separate architecture you built from changes you would make at higher load.</p>
       </article>
     </section>
