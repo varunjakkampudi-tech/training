@@ -30,7 +30,7 @@ The live catalog reads `courses.json`; the table below is a quick reference, not
 | 14 | [Docker](https://varunjakkampudi-tech.github.io/training/docker.html) | Cloud & DevOps | Multi-stage builds, Compose, React/FastAPI/Express |
 | 15 | [Frontend System Design](https://varunjakkampudi-tech.github.io/training/frontend-system-design.html) | System Design | Rendering, data flow, and UI scaling |
 | 16 | [Backend System Design](https://varunjakkampudi-tech.github.io/training/backend-system-design.html) | System Design | Architecture, storage, availability, and scaling |
-| 17 | [Redis](https://varunjakkampudi-tech.github.io/training/redis.html) | System Design | Cache patterns, persistence, replication, and operations |
+| 17 | [Redis](https://varunjakkampudi-tech.github.io/training/redis.html) | System Design | Cache patterns, persistence, replication, and operations |\n| 18 | [Multi-tenant SaaS Design](https://varunjakkampudi-tech.github.io/training/multitenant-saas.html) | System Design | Tenant isolation, authorization boundaries, RLS, jobs, caches, and migrations |
 
 ---
 
