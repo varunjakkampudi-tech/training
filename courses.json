@@ -330,7 +330,7 @@
           "icon": "🏢",
           "title": "Multi-tenant SaaS Design",
           "href": "./multitenant-saas.html",
-          "status": "new",
+          "status": "wip",
           "live": true,
           "desc": "Tenant isolation, trusted context, PostgreSQL RLS, caches, jobs, migrations, and security testing.",
           "tags": [
