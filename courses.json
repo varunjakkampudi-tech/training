@@ -326,6 +326,120 @@
           ]
         }
       ]
+    },
+{
+  "id": "workshops",
+  "title": "Hands-on Workshops and AWS DevOps Track",
+  "courses": [
+    {
+      "id": "web-platform-foundations",
+      "title": "Web Platform Foundations",
+      "desc": "A reservation form has to work at a busy shop even on slow devices and failed JavaScript downloads.",
+      "icon": "",
+      "href": "./web-platform-foundations.html",
+      "status": "wip",
+      "live": true,
+      "tags": [
+        "Hands-on workshop"
+      ]
+    },
+    {
+      "id": "cicd-infrastructure",
+      "title": "CI/CD and Infrastructure as Code",
+      "desc": "A ticket API deploy starts failing its smoke test while the previous service is still healthy.",
+      "icon": "",
+      "href": "./cicd-infrastructure.html",
+      "status": "wip",
+      "live": true,
+      "tags": [
+        "Hands-on workshop"
+      ]
+    },
+    {
+      "id": "kubernetes-orchestration",
+      "title": "Kubernetes and Orchestration",
+      "desc": "A revision starts but never becomes ready, while the stable pods still need to serve traffic.",
+      "icon": "",
+      "href": "./kubernetes-orchestration.html",
+      "status": "wip",
+      "live": true,
+      "tags": [
+        "Hands-on workshop"
+      ]
+    },
+    {
+      "id": "observability-sre",
+      "title": "Observability and Site Reliability Engineering",
+      "desc": "A booking service passes health checks but spends half its monthly error budget on slow requests.",
+      "icon": "",
+      "href": "./observability-sre.html",
+      "status": "wip",
+      "live": true,
+      "tags": [
+        "Hands-on workshop"
+      ]
+    },
+    {
+      "id": "application-security-privacy",
+      "title": "Application Security and Privacy",
+      "desc": "A help desk offers project-scoped customer tickets to agents and supervisors, with a limited retention policy.",
+      "icon": "",
+      "href": "./application-security-privacy.html",
+      "status": "wip",
+      "live": true,
+      "tags": [
+        "Hands-on workshop"
+      ]
+    },
+    {
+      "id": "git-team-workflows",
+      "title": "Git and Collaborative Engineering",
+      "desc": "Resolve a conflict, verify a reviewed release SHA, and revert a regression safely.",
+      "icon": "",
+      "href": "./git-team-workflows.html",
+      "status": "wip",
+      "live": true,
+      "tags": [
+        "Hands-on workshop"
+      ]
+    },
+    {
+      "id": "postgresql-booking",
+      "title": "SQL and PostgreSQL",
+      "desc": "Build a booking schema, test concurrent writes, and rehearse a database restore.",
+      "icon": "",
+      "href": "./postgresql-booking.html",
+      "status": "wip",
+      "live": true,
+      "tags": [
+        "Hands-on workshop"
+      ]
+    },
+    {
+      "id": "python-backend-foundations",
+      "title": "Python Backend Foundations",
+      "desc": "Parse, validate, and replay incident events with a tested CLI.",
+      "icon": "",
+      "href": "./python-backend-foundations.html",
+      "status": "wip",
+      "live": true,
+      "tags": [
+        "Hands-on workshop"
+      ]
+    },
+    {
+      "id": "aws-devops-track",
+      "title": "AWS DevOps Study Track",
+      "desc": "A 12–16 week study plan and incident API capstone with local release gates.",
+      "icon": "",
+      "href": "./aws-devops-track.html",
+      "status": "wip",
+      "live": true,
+      "tags": [
+        "Hands-on workshop"
+      ]
     }
+  ]
+}
   ]
 }

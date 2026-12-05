@@ -1,0 +1,74 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="description" content="Practice PostgreSQL schema design, SQL queries, concurrency, EXPLAIN, migrations and recovery with an isolated booking lab.">
+<title>SQL and PostgreSQL: Query, enforce, operate | Tech Learning Library</title>
+<style>
+:root{color-scheme:dark;background:#0b1a2b;color:#eef5ff;font:100%/1.65 system-ui,sans-serif}
+body{max-width:56rem;margin:auto;padding:1.25rem}a{color:#9bd0ff;text-underline-offset:.2em}
+:focus-visible{outline:3px solid #aadfff;outline-offset:3px}h1{line-height:1.15;font-size:clamp(1.8rem,5vw,3rem)}
+h2{line-height:1.25;margin-top:2.1rem}figure{margin:1rem 0}pre{background:#142940;border:1px solid #527a9a;padding:1rem;overflow:auto;border-radius:.5rem}
+code{font-family:ui-monospace,monospace}li+li{margin-top:.35rem}
+</style>
+</head>
+<body>
+<a href="#main">Skip to content</a>
+<header><a href="./index.html">Learning Library</a><p>Foundations → professional practice · 5 sessions</p>
+<h1>SQL and PostgreSQL: Query, enforce, operate</h1>
+<p>Build an incident-room reservation system with consistent bookings, explain its queries and verify you can recover its synthetic data. SQL expresses what result you want; PostgreSQL chooses a physical plan and enforces declared data rules.</p></header>
+<nav aria-label="On this page"><ul><li><a href="#schema">Schema and constraints</a></li><li><a href="#queries">Query patterns</a></li><li><a href="#transactions">Transactions</a></li><li><a href="#plans">Plans and indexes</a></li><li><a href="#operations">Migrations and recovery</a></li><li><a href="#lab">Run the lab</a></li><li><a href="#sources">References</a></li></ul></nav>
+<main id="main" tabindex="-1">
+<section id="schema"><h2>1. Model rows, relationships and invariants</h2>
+<p>A table stores rows with named typed columns. A primary key identifies one row. A foreign key ensures a reference to an allowed row, and a unique constraint or unique index enforces a key rule across candidate rows. Check constraints validate expressions per row; a check that evaluates to <code>NULL</code> does not fail, so use <code>NOT NULL</code> when a value must exist. Choose data types for domain meaning rather than presentation: the lab uses <code>timestamptz</code> for instants and explicit UTC inputs.</p>
+<figure><pre tabindex="0" aria-label="Room and reservation data model"><code>room                           reservation
+-----                          -----------
+room_id PK &lt;----------------- room_id FK
+name UNIQUE                    reservation_id PK
+                               starts_at + status
+                                  |
+                           only confirmed slots:
+                           UNIQUE(room_id, starts_at)</code></pre><figcaption>A room can have zero or many bookings. One confirmed reservation may use a room/start key. Cancelled history remains queryable. Exact-start uniqueness does not prevent arbitrary time interval overlap.</figcaption></figure>
+<p>Normalize room identity so every reservation references the same facts. Represent derived totals as a query first; memoizing them adds update and staleness tradeoffs. Keep row identifiers separate from mutable business names, and bind typed SQL parameters in application code rather than concatenating user-provided input.</p>
+</section>
+<section id="queries"><h2>2. Query at the right grain</h2>
+<ul><li><strong>Filter and project:</strong> Start with <code>SELECT</code>, <code>FROM</code>, <code>WHERE</code> and explicit <code>ORDER BY</code>. Never rely on incidental row order. Use <code>IS NULL</code> for null tests; <code>value = NULL</code> does not evaluate to true.</li>
+<li><strong>Join:</strong> An inner join returns matches. A left join keeps each left row even without a match. Put a right-table filter in the <code>ON</code> clause when left rows with no matching right row must remain. Avoid duplicate multiplication when joining one fact table to another; aggregate at the intended grain first if necessary.</li>
+<li><strong>Aggregate:</strong> <code>GROUP BY</code> compresses rows and <code>HAVING</code> filters groups; <code>WHERE</code> filters input rows. <code>COUNT(reservation_id)</code> does not count a left-join placeholder whose ID is null, unlike <code>COUNT(*)</code>.</li>
+<li><strong>Window:</strong> Keep row detail while ranking or comparing within a partition. Use <code>row_number() OVER (PARTITION BY room_id ORDER BY starts_at,reservation_id)</code> for a deterministic order. To filter by rank, use an outer query or CTE. For running totals, specify a frame when ties matter; the default with ordering is not always a row-by-row frame.</li>
+<li><strong>Pagination:</strong> A stable <code>(starts_at,reservation_id)</code> keyset cursor can avoid scanning a large offset and handles equal timestamps. Decide what changes to old rows should mean for cursor continuity; no sort order alone guarantees a frozen snapshot across requests.</li></ul>
+<p>Worked result: Atlas has two confirmed bookings, Beacon one, Cedar zero. Keeping Cedar requires the left join. Putting <code>status='confirmed'</code> into a final <code>WHERE</code> would erase its null-extended row.</p>
+</section>
+<section id="transactions"><h2>3. Design for overlapping requests</h2>
+<p><code>BEGIN</code> and <code>COMMIT</code> group operations that must succeed together. In PostgreSQL’s default Read Committed isolation, statements can see different committed snapshots inside one transaction. Do not implement “read if free, then insert” as your only booking safeguard: both requests can read “free” before either writes. An index/constraint is the invariant; the application translates a conflicting insert into a clear response.</p>
+<figure><pre tabindex="0" aria-label="Two sessions compete for the same reservation slot"><code>Session A: BEGIN → inserts confirmed slot → COMMIT → holds booking
+Session B: BEGIN → same key waits ---------→ cannot acquire same key
+                                               retry / report conflict</code></pre><figcaption>The competing insert can wait for the outcome of the first transaction. After A commits, the second identical insert fails uniqueness unless the statement uses a defined conflict-handling strategy. If A rolls back, the outcome may differ.</figcaption></figure>
+<p>Choose locks and isolation purposefully. A row lock protects an existing row, not every possible new row for an absent key. Optimistic version checks prevent lost updates, and serializable transactions can abort on contention; retry the <em>whole transaction</em> after a serialization failure with bounded backoff, not just its final query. Keep database transactions short and avoid holding locks during external calls.</p>
+<p><strong>Production choices:</strong> Distinguish expected uniqueness conflicts from timeouts and permanent data errors. Log safe correlation data, not booking payloads. For arbitrary intervals, use range types and an exclusion constraint or a separately justified concurrency-safe design; this lab intentionally models fixed-start slots only.</p>
+</section>
+<section id="plans"><h2>4. Read EXPLAIN before reaching for another index</h2>
+<p>Indexes trade faster lookup or ordered access for write overhead and storage. Match a composite B-tree to real filters and sort keys; a partial index applies only when the planner can show the query predicate implies its condition. A tiny table may rightly use a sequential scan even when an index exists.</p>
+<ol><li>Run <code>EXPLAIN</code> on a representative read. Identify scan method, join method, sort and estimated rows. Cost is a planner unit, not directly milliseconds.</li>
+<li>In an authorized test replica or synthetic fixture, use <code>EXPLAIN (ANALYZE, BUFFERS)</code> to compare estimated and actual rows, loops and buffer activity. <code>ANALYZE</code> here executes the statement, so do not casually use it for writes or expensive queries on production.</li>
+<li>Compare realistic data, statistics and workload before and after adding or changing an index. Check latency, write cost and lock impact. Treat large estimate errors as diagnostic clues, not automatic proof that an index will help.</li></ol>
+</section>
+<section id="operations"><h2>5. Safely change and recover data</h2>
+<p>For a new required field, expand with an additive change; deploy code that tolerates old and new rows; backfill in small resumable batches; validate and observe; then tighten constraints or retire old data only after consumers have switched. The lab compresses this into a single synthetic transaction for demonstration. On a large service, analyze lock behavior, schedule phases separately, and record checkpoints rather than running one long migration transaction. Do not assume application rollback can undo persisted data changes.</p>
+<p>Use a logical dump and restore drill to establish whether data really returns. Backups may need encrypted off-host storage, retention, verified access and periodic recovery drills. For tighter point-in-time objectives, evaluate physical base backups plus WAL archiving separately. Set an explicit tolerated loss window (RPO) and maximum downtime objective (RTO); measure them in a drill. Restore to a new isolated database, check counts and invariants, then run an app smoke test. The harness checks a logical restore, not point-in-time recovery.</p>
+</section>
+<section id="lab"><h2>6. Run the synthetic booking lab</h2>
+<p>Prerequisites: Python 3.10+ and PostgreSQL 17 command-line binaries <code>initdb</code>, <code>pg_ctl</code>, <code>psql</code> and <code>pg_dump</code> on PATH. Run as an ordinary user. Save the <a href="./examples/postgresql-booking.py" download>isolated test runner</a> and <a href="./examples/postgresql-booking.sql" download>schema and query script</a> in the same folder. The runner starts a temporary, password-authenticated loopback cluster on an available port, and stops it before removing the scratch folder. It never connects to an existing application database.</p>
+<pre><code>python postgresql-booking.py</code></pre>
+<p>Expect Atlas, Beacon and Cedar counts of 2, 1 and 0 before the concurrent test. The runner checks uniqueness and foreign keys, runs a ranked window query and a staged migration, proves a second transaction waits and later sees a uniqueness conflict, then restores into a separate temporary database and verifies it is independently writable. It prints an execution plan and a final <code>PASS:</code> line. Actual plan shape is machine- and data-dependent.</p>
+<ol><li>Move the join filter from <code>ON</code> to <code>WHERE</code> in a copy of the lab. Make the test fail for the right reason, and explain the difference.</li><li>Change the competing test in a copy so that A rolls back. State what B may do and why.</li><li>Compare a small versus skewed synthetic dataset. Record latency and row estimates; recommend an index only when the measurements warrant it.</li></ol>
+</section>
+<section id="sources"><h2>Official PostgreSQL 17 references</h2><ul>
+<li><a href="https://www.postgresql.org/docs/17/ddl-constraints.html">Constraints</a> and <a href="https://www.postgresql.org/docs/17/tutorial-window.html">window functions</a></li>
+<li><a href="https://www.postgresql.org/docs/17/transaction-iso.html">Transaction isolation</a> and <a href="https://www.postgresql.org/docs/17/using-explain.html">reading EXPLAIN</a></li>
+<li><a href="https://www.postgresql.org/docs/17/sql-altertable.html">ALTER TABLE</a> and <a href="https://www.postgresql.org/docs/17/backup.html">backup and restore</a></li>
+</ul></section>
+</main>
+</body>
+</html>

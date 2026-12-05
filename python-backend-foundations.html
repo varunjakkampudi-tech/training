@@ -1,0 +1,75 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="description" content="Learn Python backend foundations by building and testing a bounded incident-event processor, from language basics to packaging, resource lifecycles and async.">
+<title>Python backend foundations | Tech Learning Library</title>
+<style>
+:root{color-scheme:dark;background:#0b1a2b;color:#eef5ff;font:100%/1.65 system-ui,sans-serif}
+body{max-width:56rem;margin:auto;padding:1.25rem}a{color:#9bd0ff;text-underline-offset:.2em}
+:focus-visible{outline:3px solid #aadfff;outline-offset:3px}h1{line-height:1.15;font-size:clamp(1.8rem,5vw,3rem)}
+h2{line-height:1.25;margin-top:2.1rem}figure{margin:1rem 0}pre{background:#142940;border:1px solid #527a9a;padding:1rem;overflow:auto;border-radius:.5rem}
+code{font-family:ui-monospace,monospace}li+li{margin-top:.35rem}
+</style>
+</head>
+<body>
+<a href="#main">Skip to content</a>
+<header><a href="./index.html">Learning Library</a><p>Foundations → professional practice · 5 sessions</p>
+<h1>Python backend foundations</h1>
+<p>Build a dependency-free processor for synthetic incident events. Learn how Python values and failures behave, then make the program typed, testable, bounded and ready to become an application component.</p>
+<p>Start here before the <a href="./fastapi.html">FastAPI guide</a> if you are new to Python. The examples use Python 3.10 or later; choose a supported interpreter for deployed projects and pin what your CI verifies.</p></header>
+<nav aria-label="On this page"><ul><li><a href="#language">Language</a></li><li><a href="#boundary">Typing and input</a></li><li><a href="#resources">Resources and logs</a></li><li><a href="#packaging">Packaging</a></li><li><a href="#async">Concurrency</a></li><li><a href="#lab">Run the lab</a></li><li><a href="#sources">References</a></li></ul></nav>
+<main id="main" tabindex="-1">
+<section id="language"><h2>1. Values, flow and Python’s object model</h2>
+<p>Assignment binds a name to an object. Assigning an existing list to another name does not copy it, and a shallow copy does not copy nested values. For example, if <code>b = a</code> and <code>a</code> is a list, <code>b.append(1)</code> changes what both names refer to. Use <code>==</code> for value equality and <code>is None</code> for the singleton test. A dict maps hashable keys to values, a set tracks membership, and a list preserves order. A tuple may contain mutable values even though the tuple’s slots cannot change.</p>
+<ul><li>Indentation controls blocks. Think in predicates when using <code>if</code>, <code>elif</code>, <code>for</code> and <code>while</code>; empty containers and zero are falsy, not automatically invalid values.</li>
+<li>Prefer small functions with explicit inputs and return values. Mutable default arguments are created once when the function is defined; use <code>None</code> and construct a new list inside the function when appropriate.</li>
+<li>A <code>list</code> comprehension eagerly constructs values; a generator computes them as requested. Iterators can be exhausted, so do not assume you can iterate over the same stream twice. A streaming iterator can still retain unbounded state if your aggregation needs to remember every unique key.</li>
+<li>Use an immutable record for validated incident fields. A frozen dataclass prevents attribute reassignment; it is not deep immutability of any mutable objects stored inside it.</li></ul>
+</section>
+<section id="boundary"><h2>2. Separate external data from internal contracts</h2>
+<p>Python annotations are not runtime validation. Start an external JSON boundary with an unknown object, check its shape and allowed values, then return a typed object. The lab narrows a severity to <code>Literal["info", "warning", "critical"]</code> after validation. Type checks help at internal call sites; runtime fixtures are still needed at file, network and API entry points. Use structurally meaningful abstractions such as <code>Iterable</code> for behavior and <code>Protocol</code> for dependency boundaries instead of casting away uncertainty.</p>
+<figure><pre tabindex="0" aria-label="Incident event processing flow"><code>JSON Lines file -> bounded line reader -> parse and validate
+                                invalid -> safe error on stderr
+                                              (no result)
+                                valid -------> typed event
+                                                 |
+                                  same id + severity? ignore replay
+                                  same id + mismatch? reject
+                                  new id? increment count
+                                                 |
+                                        result JSON on stdout</code></pre><figcaption>Only validated fields reach aggregation. JSON syntax errors and semantic errors have safe diagnostics. An exact replay is ignored; conflicting metadata is rejected.</figcaption></figure>
+<p>In a production multi-process service, an in-memory set cannot deduplicate across workers or restarts. Translate this lab’s identity rule into a durable key and update its result and receipt in the same transaction. Measure cardinality and set retention before promising replay semantics across time.</p>
+</section>
+<section id="resources"><h2>3. Close resources and expose failures</h2>
+<p>Use <code>with</code> to scope files and connections; cleanup still runs when the block raises. Catch only errors you can translate, and preserve the cause with <code>raise ... from exc</code> for debugging. Domain errors should be separate from IO failures. A <code>finally</code> handles unconditional cleanup; do not return from it and accidentally mask an exception.</p>
+<p>Keep library imports side-effect free. Put CLI entry-point behavior behind <code>if __name__ == "__main__"</code>. Configure the named logger at process setup, not import time. The lab reserves standard output for result JSON, uses stderr for safe diagnostics, and returns exit code 2 on invalid input. A production service should use structured context such as request ID and a stable error code rather than dumping raw payloads or secrets.</p>
+<ul><li><strong>Unit tests:</strong> Inject <code>StringIO</code> to test malformed JSON, replay behavior, and limits without files.</li><li><strong>Integration test:</strong> Launch the CLI against synthetic fixtures and verify stdout, stderr and the exit code as a caller sees them.</li><li><strong>Performance:</strong> Use representative input to measure memory, event cardinality and processing time. The reader bounds individual lines and retains at most 10,000 distinct keys per run; it is not a distributed queue.</li></ul>
+</section>
+<section id="packaging"><h2>4. Structure and package a real project</h2>
+<ol><li>Create a virtual environment with <code>python -m venv .venv</code>. Use the environment’s interpreter, such as <code>.venv\Scripts\python.exe</code> on Windows or <code>.venv/bin/python</code> on Unix. This avoids changing the system interpreter and does not require activation.</li>
+<li>A small script can use the standard library directly. For a deployable package, use <code>pyproject.toml</code> to define build backend, supported Python versions, runtime requirements and optional CLI entry point. Separate importable source, tests and deployment configuration.</li>
+<li>Build and test the installed artifact in a clean environment so imports do not accidentally depend on the current checkout. Pin the resolved dependencies in CI/deploy as appropriate; distinguish direct dependencies from the complete environment lock. Run compile checks, reviewed type checks and tests separately.</li>
+<li>Use environment-dependent configuration without embedding credentials. Treat version updates as an observable change: run regression tests and smoke tests using pinned release inputs.</li></ol>
+</section>
+<section id="async"><h2>5. Choose concurrency based on the bottleneck</h2>
+<p>Start synchronously when the workload is simple. Threads can overlap blocking I/O; processes can isolate CPU-heavy jobs, with serialization overhead. Async tasks cooperate at await points: calling a blocking file/network API directly or doing heavy CPU work in an async handler can stall unrelated requests. Use async-compatible clients, appropriate worker boundaries, and explicit timeouts.</p>
+<p><code>asyncio.TaskGroup</code> (Python 3.11+) scopes related tasks and coordinates cancellation when one fails. Limit concurrency; use a semaphore or a bounded queue and define backpressure. Let cancellation propagate after cleanup, and decide how retries interact with side effects. Handle timeout and retry decisions at the operation boundary, with bounded retries and idempotency. The lab is intentionally synchronous and does not claim async throughput.</p>
+</section>
+<section id="lab"><h2>6. Run the incident processing lab</h2>
+<p>Save the <a href="./examples/python_incident_events.py" download>processor</a>, its <a href="./examples/test_python_incident_events.py" download>tests</a>, and the <a href="./examples/python-incidents.jsonl" download>synthetic replay fixture</a> in one folder. Run these commands inside that folder; no external packages or accounts are required.</p>
+<pre><code>python python_incident_events.py python-incidents.jsonl
+python -m unittest -v test_python_incident_events</code></pre>
+<p>Expect <code>{"critical": 1, "info": 0, "warning": 1}</code> and six passing tests. The fake warning event appears twice, so it counts once. Change the second copy’s severity: the command should fail with an error on stderr and no result JSON.</p>
+<p>Next, add an optional <code>source</code> field with a documented absence/default policy and a runtime test. Then design a persistent store where two workers cannot count an event twice; use the <a href="./postgresql-booking.html">PostgreSQL transaction lab</a> to reason about an enforced key.</p>
+</section>
+<section id="sources"><h2>Official references</h2><ul>
+<li><a href="https://docs.python.org/3.12/tutorial/datastructures.html">Python data structures</a> and <a href="https://docs.python.org/3.12/tutorial/errors.html">errors and exceptions</a>.</li>
+<li><a href="https://docs.python.org/3.12/library/typing.html">typing</a>, <a href="https://docs.python.org/3.12/library/unittest.html">unittest</a> and <a href="https://docs.python.org/3.12/howto/logging.html">logging HOWTO</a>.</li>
+<li><a href="https://docs.python.org/3.12/tutorial/venv.html">virtual environments</a> and the <a href="https://packaging.python.org/en/latest/guides/writing-pyproject-toml/">Python Packaging guide to pyproject.toml</a>.</li>
+<li><a href="https://docs.python.org/3.12/library/asyncio-task.html">asyncio tasks and task groups</a>.</li>
+</ul></section>
+</main>
+</body>
+</html>

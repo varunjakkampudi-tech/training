@@ -60,6 +60,22 @@ python -m http.server 8000
 
 ---
 
+## Hands-on workshops and AWS DevOps track
+
+Nine in-progress additions are listed separately in the catalog: eight subject workshops and a 12–16 week AWS DevOps study track. Start with Web Platform and Git, then exercise persistence and Python. The operations sequence covers CI/CD, Kubernetes, observability, and defensive application design. Use the [curriculum matrix](./CURRICULUM.md) to choose what to study next and to see what still needs verification.
+
+From the repository root:
+
+```sh
+python examples/check_training.py
+node --test examples/*.test.mjs
+python -m unittest discover -s examples -p "test_*.py"
+python examples/git-team-workflow.py
+```
+
+The PostgreSQL lab requires local PostgreSQL binaries, and creates and stops a disposable loopback cluster. The Terraform sample and live Kubernetes drill require their own tools and are not covered by the automated suite. No AWS resources are created by these checks.
+
+
 ## Maintain the catalog
 
 The homepage reads [courses.json](courses.json). To add or revise a guide, edit its HTML page and catalog entry together. Use a repository-relative `href`; `live: false` hides the entry from the homepage catalog, while `status` describes the state of the material. A guide's absence from the catalog does not make its direct URL private on a static site.
