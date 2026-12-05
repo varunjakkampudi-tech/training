@@ -1,0 +1,79 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="description" content="Learn Git locally, then collaborate through reviewed and protected GitHub pull requests with a complete conflict-and-revert lab.">
+<title>Git and GitHub team workflows | Tech Learning Library</title>
+<style>
+:root{color-scheme:dark;background:#0b1a2b;color:#eef5ff;font:100%/1.65 system-ui,sans-serif}
+body{max-width:54rem;margin:auto;padding:1.25rem}a{color:#9bd0ff;text-underline-offset:.2em}
+:focus-visible{outline:3px solid #aadfff;outline-offset:3px}
+h1{line-height:1.15;font-size:clamp(1.8rem,5vw,3rem)}h2{line-height:1.25;margin-top:2.1rem}
+figure{margin:1rem 0}pre{background:#142940;border:1px solid #527a9a;padding:1rem;overflow:auto;border-radius:.5rem}code{font-family:ui-monospace,monospace}li+li{margin-top:.35rem}
+</style>
+</head>
+<body>
+<a href="#main">Skip to content</a>
+<header><a href="./index.html">Learning Library</a><p>Foundations → professional practice · 3 sessions</p>
+<h1>Git and GitHub team workflows</h1><p>Trace a change from your working files to a protected branch, resolve a real conflict, and roll back a broken release without rewriting teammates’ history.</p>
+<p>Git records versions, locally. GitHub hosts repositories and adds pull requests, checks and access rules around Git commits. You can run every required lab without a network account.</p></header>
+<nav aria-label="On this page"><ul><li><a href="#model">Mental model</a></li><li><a href="#team">Team workflow</a></li><li><a href="#history">Branches and history</a></li><li><a href="#recovery">Recovery</a></li><li><a href="#lab">Practice lab</a></li><li><a href="#sources">References</a></li></ul></nav>
+<main id="main" tabindex="-1">
+<section id="model"><h2>1. Understand the three local views</h2>
+<p>Use Git 2.28 or later and a terminal. A repository stores commits and references; a checkout includes working files. A commit records a snapshot of what was staged, its parent(s), and metadata. A branch names a moving commit reference; <code>HEAD</code> usually names the checked-out branch. Detached <code>HEAD</code> points at a commit directly, so create a branch if you want to retain new commits.</p>
+<figure><pre tabindex="0" aria-label="Git local and remote flow"><code>Working tree --git add--&gt; index --git commit--&gt; local branch
+      ^                      ^                          |
+      |                      |                          | push
+ git diff              git diff --staged                v
+ (index vs files)      (HEAD vs index)           hosted branch
+                                                      |
+                 origin/main &lt;--------fetch----------+</code></pre><figcaption>Edits, staged snapshots and commits are different. Fetch refreshes remote-tracking refs such as <code>origin/main</code>; it does not by itself merge those refs into the currently checked-out branch.</figcaption></figure>
+<ol><li>Begin in a new disposable repo: <code>git init -b main</code>. Configure local <code>user.name</code> and <code>user.email</code>, add a text file and check <code>git status --short</code>.</li>
+<li>Stage just that file with <code>git add -- FILE</code>, edit it again, then compare <code>git diff</code> with <code>git diff --staged</code>. Commit only after reading what is staged.</li>
+<li>Inspect <code>git log --oneline --decorate --graph --all</code>. Make a second branch with <code>git switch -c BRANCH</code> and observe which reference moves after a commit.</li>
+</ol>
+<p>Commit small, coherent changes that compile independently where feasible. Ignore generated output and secrets before staging. Adding a tracked file to <code>.gitignore</code> does not untrack it, and publishing a secret calls for revocation/rotation rather than merely removing the current file.</p>
+</section>
+<section id="team"><h2>2. Collaborate without guessing which revision shipped</h2>
+<p><code>git clone</code> creates a local copy and ordinarily sets up <code>origin</code>. Know whether that remote points at the canonical repository or your fork; <code>git remote -v</code> shows URLs, not permission to write. Fetch and inspect before integrating. <code>git pull</code> fetches and integrates according to options/configuration; <code>git pull --ff-only</code> stops on divergence rather than making an integration choice for you.</p>
+<ol><li>Fetch <code>main</code>, branch from the intended base, and work outside the protected release branch. Open a pull request with the problem, scope, tests, rollout, recovery and linked context. Never commit production credentials or private data to the example.</li>
+<li>Review the actual changes and the immutable commit SHA. Require meaningful automated checks, review and appropriate push rules on the protected branch, if supported by the repository. When a new commit changes the PR, re-check the evidence rather than relying on an earlier green run.</li>
+<li>Choose a merge mode intentionally. A merge commit preserves branch ancestry; squash groups changes into one new commit; rebase-and-merge replays commits on the base and may produce new hashes. Record the resulting release SHA separately from the reviewed PR head.</li>
+<li>Prefer isolated environments and minimal CI permissions. Keep untrusted PR checks away from production credentials. Promote a build tied to the intended SHA, collect smoke evidence, and have a recovery plan before changing production.</li></ol>
+<p><strong>Real scenario:</strong> A ticket routing feature changes how urgent incidents reach on-call. An audit requirement lands first. Preserve both intents at the conflict and retest the complete routing behavior, not merely whether conflict markers are gone.</p>
+</section>
+<section id="history"><h2>3. Read history, choose the right integration</h2>
+<figure><pre tabindex="0" aria-label="Branch divergence and merge diagram"><code>                 A (audit on main) ---- M (resolved, two parents)
+                /                       /
+Base -----------                       /
+                \---- B (page on-call)-+</code></pre><figcaption>Branches share Base and diverge at A and B. The reviewed merge records both branches as ancestors. A fast-forward can move a branch reference only when the old tip is already an ancestor of the new tip.</figcaption></figure>
+<ul><li><strong>Merge:</strong> Good when shared branch ancestry should remain visible. For a conflict, read both sides and the base, use <code>git status</code> and <code>git diff</code> to scope it, edit the intended result, run relevant tests, stage resolved files, and finish. If you cannot safely resolve it, abort an in-progress merge instead of silently choosing a side.</li>
+<li><strong>Rebase:</strong> Useful for your own unpublished work when a team prefers linear history. Replaying onto another base changes parent links and ordinarily commit IDs. Do not rewrite a teammate’s/shared branch; verify team policy before any non-fast-forward update.</li>
+<li><strong>Cherry-pick:</strong> Useful for transplanting a selected fix to a maintained release line. It creates a commit on a different base and can omit dependencies; run tests on the resulting release branch.</li>
+<li><strong>Tags:</strong> Tag release revisions intentionally. A tag name alone is not proof of deployed software; also record immutable revision and artifact identifiers, and use signing where your release trust process requires it.</li></ul>
+</section>
+<section id="recovery"><h2>4. Diagnose first, then recover without surprise</h2>
+<ul><li><strong>Unstage without losing the working edit:</strong> <code>git restore --staged -- FILE</code>. Restoring the working-tree copy is a different operation and can discard unstaged work.</li>
+<li><strong>Undo a shared single-parent commit:</strong> <code>git revert SHA</code> records an inverse commit. It may conflict; test the resulting behavior. Do not blindly revert a merge: choosing a mainline parent changes the meaning and affects later merge ancestry.</li>
+<li><strong>Find a regression:</strong> Save unrelated changes, use a known good and bad revision with <code>git bisect</code>, and check each candidate with a reproducible test. Ambiguous, flaky or unsupported candidates can invalidate a diagnosis; reset the bisect session afterwards.</li>
+<li><strong>Find a lost local commit:</strong> Inspect the local reflog and create a protective reference to the right SHA before modifying anything. Reflogs are local and expire; they are not a backup strategy.</li></ul>
+<p>Resume service only after checking the result, including migration compatibility. A Git revert can restore code; it cannot automatically undo a database migration, message delivery or deployment configuration change. The <a href="./aws-devops-track.html">AWS DevOps track</a> explores that release boundary in depth.</p>
+</section>
+<section id="lab"><h2>5. Run the ticket routing lab</h2>
+<p>Download <a href="./examples/git-team-workflow.py" download>git-team-workflow.py</a> and run it with Python 3.10+ and Git 2.28+ installed:</p>
+<pre><code>python git-team-workflow.py</code></pre>
+<p>The script runs only against a disposable temporary repository with synthetic data and isolated Git configuration. It never touches a remote, makes a conflicting local edit in two branches, resolves it, verifies the fast-forward keeps the exact reviewed merge commit, and demonstrates a later single-parent revert. Expect a line starting with <code>PASS: conflict resolved</code>.</p>
+<ol><li>Before running, draw the expected graph. Explain why merging the old audit commit into <code>feature</code> creates a second parent, while promoting the resolved commit into <code>main</code> does not create a second merge.</li>
+<li>Change the conflict solution in a copy of the script so that audit is lost. Add a check for both requirements immediately after resolution; it should fail even if Git declares the merge clean.</li>
+<li>Explain why the revert left the bad commit as an ancestor. State what would need independent verification to deploy the fix to a real environment.</li></ol>
+<p>Go further: in a separate practice repo, introduce a fault between known-good and bad commits and bisect using a deterministic test. Write a mock pull request describing the conflict resolution, passing exact-SHA checks, and how you would abort a rollout.</p>
+</section>
+<section id="sources"><h2>Official references</h2><ul>
+<li><a href="https://git-scm.com/book/en/v2/Git-Branching-Basic-Branching-and-Merging">Pro Git: branching and merging</a></li>
+<li><a href="https://git-scm.com/docs/git-revert">git revert</a> and <a href="https://git-scm.com/docs/git-bisect">git bisect</a></li>
+<li><a href="https://docs.github.com/en/repositories/configuring-branches-and-merges-in-your-repository/managing-protected-branches/about-protected-branches">GitHub protected branches</a></li>
+</ul></section>
+</main>
+</body>
+</html>
