@@ -1,0 +1,99 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="description" content="A 12–16 week AWS DevOps track with local-first labs, deployment diagrams and an operational capstone.">
+<title>AWS DevOps practical track | Tech Learning Library</title>
+<style>
+:root{color-scheme:dark;font:100%/1.65 system-ui,sans-serif;color:#e8f1fb;background:#0b1a2b}
+*{box-sizing:border-box} body{max-width:67rem;margin:auto;padding:1.25rem clamp(1rem,4vw,2.5rem) 4rem}
+h1,h2,h3{line-height:1.2}h1{font-size:clamp(2.1rem,5.6vw,4rem);margin:.4em 0}
+a{color:#9cdef4;text-underline-offset:.18em}:focus-visible{outline:3px solid #fbbf24;outline-offset:4px}
+header p{max-width:72ch}nav,article,.note{border:1px solid #58738a;background:#12263b;border-radius:.7rem;padding:.8rem 1rem}
+nav{display:flex;flex-wrap:wrap;gap:.45rem 1rem}.skip:not(:focus){position:absolute;clip-path:inset(50%);width:1px;height:1px;overflow:hidden}
+section{margin-top:2.4rem}.weeks{display:grid;gap:1rem;grid-template-columns:repeat(auto-fit,minmax(min(100%,24rem),1fr))}
+article h3{margin:.25rem 0}code{overflow-wrap:anywhere}pre{background:#081420;border-radius:.45rem;max-width:100%;overflow:auto;padding:.85rem}
+pre code{overflow-wrap:normal}figure{margin:1rem 0}figcaption{color:#cad8e4}li+li{margin-top:.35rem}
+</style>
+</head>
+<body>
+<a class="skip" href="#main">Skip to main content</a>
+<header>
+<a href="./index.html">All guides</a>
+<h1>AWS DevOps practical track</h1>
+<p>Take a small incident ticketing API from a local process to a repeatable release, then prove you can detect failure, restore service, and explain the tradeoffs. Use this track alongside the <a href="./aws.html">AWS reference</a>, not instead of it.</p>
+<p class="note"><strong>Study plan:</strong> 2 hours a day, five days per week. Spend 25 minutes reading, 65 building, 20 verifying, and 10 recording what you observed. Core weeks take 120 hours; four optional weeks bring the track to 160 hours. No paid AWS deployment is required for the local labs. Hosted evidence is a separate milestone.</p>
+</header>
+<nav aria-label="On this page"><a href="#weeks">Weekly plan</a><a href="#release">Release flow</a><a href="#lab">Local lab</a><a href="#incident">Incident drill</a><a href="#exit">Capstone scorecard</a><a href="#sources">References</a></nav>
+<main id="main" tabindex="-1">
+<section id="weeks"><h2>Weekly plan</h2>
+<p>Move on only when you can reproduce the evidence independently. Keep a short engineering journal with commands, setup assumptions, failure symptoms, observed output, and unresolved questions.</p>
+<div class="weeks">
+<article><h3>1. Git, Linux and scripting</h3><p>Study commits, branches, review, file ownership and modes, shell quoting, exit status, pipes, processes and signals. Learn to distinguish a process that is alive from one that serves requests.</p><p><strong>Build and prove:</strong> Write a script that validates required configuration and starts your API. Kill the process intentionally; record the exit and restart path without masking errors. See <a href="./linux.html">Linux administration</a>.</p></article>
+<article><h3>2. Networks and HTTP</h3><p>Draw DNS resolution, TCP, TLS, HTTP, CIDR, subnets, routes, firewall decisions and reverse proxies. Distinguish binding to loopback from publishing a container port. Learn client versus server timeout budgets.</p><p><strong>Build and prove:</strong> Intentionally bind the service to the wrong local address. Compare connection refused, timeout and HTTP 503, then document which layer explained each result. See <a href="./restapi.html">REST API</a>.</p></article>
+<article><h3>3. Containers and reproducibility</h3><p>Cover image layers, digests, build context, multi-stage builds, non-root execution, environment variables, mounted storage, volumes, networks, limits and graceful shutdown.</p><p><strong>Build and prove:</strong> Package the API and a synthetic datastore with Compose. Recreate the API; verify stored tickets persist. Check graceful termination and note which files the image actually contains. See <a href="./docker.html">Docker</a>.</p></article>
+<article><h3>4. CI and artifacts</h3><p>Split lint, unit, integration and build gates. Separate package caches from release artifacts. Pin third-party actions to reviewed commit SHAs, use least privileges, and run untrusted PRs without deployment credentials.</p><p><strong>Build and prove:</strong> Make a test fail and show that the release job cannot run. Record the exact commit and image digest that passed, not merely a successful branch name.</p></article>
+<article><h3>5. AWS identity and boundaries</h3><p>Cover regions and Availability Zones, shared responsibility, IAM policies and role trust, temporary credentials, CloudTrail, and budget alerts. Budget alerts inform you; they are not hard spending caps.</p><p><strong>Build and prove:</strong> Draft a least-privilege design for build and deploy roles. For GitHub OIDC, constrain audience and repository plus approved branch or protected environment. Verify an untrusted context is outside the trust scope. No real credentials are needed for the design review.</p></article>
+<article><h3>6. AWS network and data path</h3><p>Design a VPC with public load balancers, private app tasks and private database access. Explain route tables, security groups, network ACLs, endpoint versus NAT tradeoffs, TLS at the edge and secrets delivery.</p><p><strong>Build and prove:</strong> Draw the ingress and egress rules for each hop. Trace a request to the database and deliberately remove one required path in your diagram; predict what fails before testing in a sandbox.</p></article>
+<article><h3>7. Infrastructure as code</h3><p>Learn Terraform resources, variables and validation, outputs, modules, provider locking, drift, imports, state and concurrency. Restrict access to remote state and plans because a hidden CLI value can still exist in stored data.</p><p><strong>Build and prove:</strong> Open the <a href="./examples/terraform-offline/main.tf">offline module</a> using <code>terraform_data</code> and run the commands inside <code>examples/terraform-offline</code>. Run <code>terraform fmt -check</code>, <code>terraform init -backend=false</code>, <code>terraform validate</code> and then <code>terraform plan</code>. Compare a configuration change against the earlier plan. Explain why your sandbox should reject an unexpected destructive diff.</p></article>
+<article><h3>8. ECS deployment and rollback</h3><p>Map ECR, ECS task definitions, the ECS service, Fargate, the load balancer and target groups. Separate the execution role from the app task role. Compare an image digest pin with a moving tag, and an application rollback with a schema rollback.</p><p><strong>Build and prove:</strong> Run the <a href="#lab">local release-gate lab</a>. For a real, authorized sandbox, enable the ECS deployment circuit breaker and collect the service event, prior completed task definition and smoke evidence.</p></article>
+<article><h3>9. Observability and reliability</h3><p>Instrument logs, metrics and traces with correlation IDs. Distinguish a service-level indicator (SLI), target (SLO) and error budget. Choose signals for traffic, errors, latency and saturation; avoid high-cardinality metric labels such as request IDs.</p><p><strong>Build and prove:</strong> Find one representative failing request using its log ID. Define availability using valid requests and count 5xx as bad; write down exclusions and ensure there is a low-traffic fallback alert.</p></article>
+<article><h3>10. Data recovery and security</h3><p>Cover backup retention, restore tests, RPO (acceptable data loss), RTO (time to restore), secret rotation, patching, dependency scanning and ingress restrictions. A successful backup task does not prove restore readiness.</p><p><strong>Build and prove:</strong> Restore fictional ticket data into an isolated copy. Compare row counts and sample records and measure elapsed time. Never overwrite the primary datastore during a practice restore.</p></article>
+<article><h3>11. Incident response and troubleshooting</h3><p>Establish impact, assign ownership, note a timeline, change one thing at a time and prefer reversible mitigation. Investigate events, resource saturation, migrations, downstream dependencies and health-check behavior.</p><p><strong>Build and prove:</strong> Run the <a href="#incident">failed-release drill</a>, write a blameless timeline and add a regression check that would have caught the exact failure.</p></article>
+<article><h3>12. Operate and defend the capstone</h3><p>Assemble the architecture, an operating dashboard, a release runbook and a cost/cleanup note. Defend your reliability decisions and identify what you have not deployed or measured.</p><p><strong>Build and prove:</strong> Demonstrate a known-good release, failed release, rollback, isolated restore and post-incident prevention. Use the <a href="#exit">scorecard</a> to distinguish local from hosted accomplishments.</p></article>
+<article><h3>13–16. Optional depth</h3><p><strong>13:</strong> Kubernetes Pods, Deployments, Services, requests/limits, readiness versus liveness, and a local rollout. <strong>14:</strong> Compare ECS, EKS and Lambda; write an ADR including operating burden and expected traffic. <strong>15:</strong> Test burst load, retry storms, queue backlog, and stop conditions without real user data. <strong>16:</strong> Run a time-boxed incident and rehearse a senior interview: explain one change you rejected and the evidence for that decision.</p></article>
+</div></section>
+<section id="release"><h2>Release flow: build once, verify before promotion</h2>
+<figure><pre tabindex="0"><code>Pull request -&gt; review + lint + tests + integration
+    |
+    v
+Merge -&gt; immutable image digest + provenance
+    |
+    v
+Protected deploy job -&gt; OIDC -&gt; short-lived AWS role
+    |
+    v
+Staging -&gt; readiness, smoke tests, service metrics
+    | pass                              | fail
+    v                                   v
+Promote the same digest          halt and evaluate rollback
+    |                                   |
+    v                                   v
+Production smoke + monitor       compatible schema? restore known-good
+                                  incompatible? follow recovery runbook</code></pre><figcaption>The deploy job promotes the tested digest, not a rebuilt image. Failed verification halts promotion; rolling back application code is conditional on data compatibility.</figcaption></figure>
+<p><strong>Migration pattern:</strong> Add a new nullable column first. Deploy code that works with old and new data, backfill and verify it, then enforce constraints and remove the old field in a separate release. If an irreversible migration has already run, follow the tested recovery procedure rather than blindly redeploying old code.</p>
+<p><strong>Professional evidence:</strong> Keep the commit SHA, image digest, deployment ID, environment, observability links, previous good version and the gate result together. Document who can change production and how you will recover if no prior release has stabilized.</p>
+</section>
+<section id="lab"><h2>Runnable local lab: release decision</h2>
+<p>Clone this repository and run the tests from its root. Requires Node.js 22 or newer and no packages, credentials or AWS resources.</p>
+<pre tabindex="0"><code>node --test examples/release-gate.test.mjs</code></pre>
+<p>Read the <a href="./examples/release-gate.mjs">release decision code</a> and its <a href="./examples/release-gate.test.mjs">tests</a>. Predict the four results before running: good evidence promotes; a failed probe with compatible data rolls back; incompatible data stops for recovery; absent or malformed evidence is rejected. Add a test showing a late failing probe overrides earlier success. The example models a decision, not an ECS scheduler, rollout controller, or deployment automation.</p>
+</section>
+<section id="incident"><h2>Incident drill: the ticket API only fails after deploy</h2>
+<ol>
+<li>Baseline: old build returns the expected synthetic ticket and readiness success. Record the known-good digest and current schema revision.</li>
+<li>Introduce a simple configuration mismatch in a local copy, then record the first bad probe, error symptom, correlation ID and time. Distinguish DNS/TLS, load-balancer health, application logs and database access rather than changing all layers at once.</li>
+<li>Pause promotion. If the migration is backward compatible, select the previous known-good revision and repeat readiness, ticket read/write, and symptom checks. If compatibility is unknown, stop and inspect it instead of assuming rollback is safe.</li>
+<li>Verify user recovery and record timestamps. Write the detection gap, cause, mitigation and two prevention actions with owners. Add a test for the exact mismatch.</li>
+</ol>
+</section>
+<section id="exit"><h2>Capstone scorecard</h2>
+<ul>
+<li><strong>Reproducibility:</strong> A second person can start the synthetic app and run tests from a clean checkout.</li>
+<li><strong>Change safety:</strong> Demonstrate one deliberately failed check that blocks promotion; for an authorized hosted deployment, also verify image digest and deployment identity in the provider.</li>
+<li><strong>Operations:</strong> Show one failure timeline, a tested rollback or recovery decision, alert rationale and measured restore time.</li>
+<li><strong>Security and costs:</strong> Show trust conditions and minimum permissions, avoid hard-coded secrets, and estimate costs before creating resources. Document cleanup responsibilities for each resource.</li>
+</ul>
+<p>Label each item <em>local-tested</em>, <em>hosted-verified</em>, or <em>not yet verified</em>. A diagram, Terraform plan, or local demonstration does not count as a deployed environment.</p>
+</section>
+<section id="sources"><h2>Official references</h2><ul>
+<li><a href="https://aws.amazon.com/training/learn-about/devops/">AWS DevOps learning</a> and <a href="https://docs.aws.amazon.com/wellarchitected/latest/framework/framework.html">AWS Well-Architected Framework</a></li>
+<li><a href="https://docs.github.com/en/actions/how-tos/secure-your-work/security-harden-deployments/oidc-in-aws">GitHub Actions OIDC for AWS</a></li>
+<li><a href="https://developer.hashicorp.com/terraform/language/state">Terraform state</a></li>
+<li><a href="https://docs.aws.amazon.com/AmazonECS/latest/developerguide/deployment-circuit-breaker.html">ECS deployment circuit breaker</a></li>
+<li><a href="https://opentelemetry.io/docs/concepts/signals/">OpenTelemetry signals</a> and <a href="https://kubernetes.io/docs/tutorials/kubernetes-basics/">Kubernetes basics</a></li>
+</ul></section>
+</main>
+</body>
+</html>

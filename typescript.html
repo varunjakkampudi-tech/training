@@ -18,7 +18,7 @@ code { font-family: ui-monospace, monospace; } summary { cursor: pointer; } nav 
 <header><a href="./">← Learning Library</a><p>Foundations → production practice · 45 minutes</p>
 <h1>TypeScript: From unknown to trusted data</h1>
 <p>Start with an API response you cannot trust. Finish with a UI state the compiler can check and tests that cover bad data.</p></header>
-<nav aria-label="On this page"><ul><li><a href="#model">Model the data</a></li><li><a href="#lab">Run the lab</a></li><li><a href="#practice">Practice and interview questions</a></li></ul></nav>
+<nav aria-label="On this page"><ul><li><a href="#model">Model the data</a></li><li><a href="#lab">Run the lab</a></li><li><a href="#practice">Practice and interview questions</a></li><li><a href="#progression">Professional progression</a></li></ul></nav>
 <main>
 <section id="model"><h2>1. Model the boundary</h2>
 <ol><li><strong>Foundation:</strong> <code>"normal" | "urgent"</code> allows two string literals. <code>string</code> would allow any string.</li>
@@ -94,6 +94,27 @@ console.log("9 assertions passed");
 <li>At the HTTP boundary, distinguish a 404 response, malformed JSON, and valid JSON with the wrong shape. Which should be retried? Write three separate tests before implementing your policy.</li></ol>
 <details><summary>Why prefer unknown to any at a boundary?</summary><p><code>unknown</code> forces consumers to narrow before using a value. <code>any</code> suppresses that check and can mask a bad assumption until runtime.</p></details>
 <details><summary>Does exhaustiveness protect against a newer server response?</summary><p>Only after validation. The switch covers compile-time variants; the runtime parser still needs a policy for unknown data. For this example it fails explicitly rather than pretending the value was supported.</p></details>
+</section>
+<section id="progression"><h2>4. From strict types to an evolving API</h2>
+<p><strong>Start with JavaScript values:</strong> A type describes what callers may supply at compile time; it is erased at runtime. Prefer inference for local variables and explicit annotations at public boundaries. A structural type matches compatible members, not a class name. Add a narrow literal union when a field really has a fixed vocabulary.</p>
+<h3>Reusable contracts without losing evidence</h3>
+<p>Use a constrained generic to preserve the fields of the concrete object rather than casting to the minimum contract. Indexed access can still be missing; with <code>noUncheckedIndexedAccess</code>, TypeScript includes <code>undefined</code> for arbitrary keys. <code>ReadonlyMap.get()</code> models this directly.</p>
+<pre tabindex="0" aria-label="Generic selection example"><code>function findById&lt;T extends { id: string }&gt;(
+  items: ReadonlyMap&lt;string, T&gt;, id: string
+): Result&lt;T&gt; {
+  const found = items.get(id);
+  return found === undefined
+    ? { ok: false, reason: "Not found" }
+    : { ok: true, value: found };
+}</code></pre>
+<p>For a new API field, decide if absence and explicit <code>undefined</code> have different meanings. <code>exactOptionalPropertyTypes</code> enforces the distinction for assignments unless <code>undefined</code> is explicitly included. In JSON, absent and <code>null</code> are distinct; object properties whose JavaScript value is <code>undefined</code> are omitted during JSON serialization. Use a nullable field where the wire contract deliberately distinguishes cleared from missing.</p>
+<h3>Production checklist</h3>
+<ol><li>Keep wire payload types separate from application types. Add producer-version fixtures to the validation layer before enabling a new variant.</li>
+<li>Use discriminants and exhaustive switches for finite states. Reserve conditional or mapped types for genuinely reusable transformations, not making imperative runtime logic look type-safe.</li>
+<li>Set a project <code>tsconfig</code> with explicit runtime target, module strategy and strictness. Run both a type-check and the runtime test suite; a transpiler may emit valid JavaScript without any type-check.</li>
+<li>Public packages need intentional declaration output and module resolution compatible with their consumers. Verify a sample consumer imports the built artifact rather than internal source paths.</li></ol>
+<p>Download the <a href="./examples/typescript-ticket-lookup.ts" download>strict lookup example</a>. From its folder, run <code>npx --package typescript@5.9.3 tsc --noEmit --strict --noUncheckedIndexedAccess --exactOptionalPropertyTypes --target ES2020 typescript-ticket-lookup.ts</code>, then run <code>node --experimental-strip-types typescript-ticket-lookup.ts</code> with Node 22. Expect a green type-check and two passing runtime assertions. Three <code>@ts-expect-error</code> cases prove that the compiler still rejects missing IDs, unchecked indexes, and explicitly undefined values for optional string fields.</p>
+<p>References: <a href="https://www.typescriptlang.org/docs/handbook/2/generics.html">TypeScript generics</a>, <a href="https://www.typescriptlang.org/tsconfig/noUncheckedIndexedAccess.html">unchecked index access</a>, and <a href="https://www.typescriptlang.org/tsconfig/exactOptionalPropertyTypes.html">optional property semantics</a>.</p>
 </section>
 </main>
 <footer><p>Read the <a href="https://www.typescriptlang.org/docs/handbook/2/narrowing.html">TypeScript handbook on narrowing</a>. Review <a href="./javascript.html">JavaScript fundamentals</a> if you need a refresher.</p></footer>
