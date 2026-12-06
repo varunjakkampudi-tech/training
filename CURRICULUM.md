@@ -1,6 +1,8 @@
 # Curriculum coverage matrix
 
-Draft quality tracker for the existing 21-entry catalog, not a publication inventory or a claim that all listed outcomes are currently taught. Match the catalog's live flags rather than revealing hidden guides. The [AWS DevOps track](./aws-devops-track.html), eight workshops below and additional DSA chapter are work in progress.
+Use this map to choose what to learn, what to practice, and what to verify next. The [course catalog](./courses.json) owns listing and visibility; the [learner evidence checklist](./LEARNER-EVIDENCE.md) owns lab commands, prerequisites and evidence boundaries. Neither catalog status nor one successful exercise certifies expertise.
+
+Start with the [four-week full-stack path](./learning-path.html) for a guided refresher, or the [AWS DevOps track](./aws-devops-track.html) for an operations-focused plan. Use each row's foundation as a self-check, then reproduce the local exercise and write down what the result did not prove.
 
 ## What counts as a verified lesson
 
@@ -10,46 +12,44 @@ Draft quality tracker for the existing 21-entry catalog, not a publication inven
 4. Tie claims to official, version-appropriate sources; record the affected runtime and verification commands.
 5. Record independent evidence for runnable exercises, local links/anchors and keyboard/mobile usability. Hosted functionality requires separate hosted verification. A draft, green build, or passing unit test alone does not mean a guide is complete.
 
-Status vocabulary: **inventory** = catalog entry mapped, lesson audit pending; **wip** = partial catalog content; **draft-expand** = new local content, full review pending; **hidden-review** = do not publish from a visibility flag alone. Record later lesson verification with actual test evidence, revision, and known gaps.
+## Course coverage by catalog order
 
-| Guide | Beginner outcomes to inventory | Professional outcomes to verify | Representative lab and exit evidence | State |
+**Local** means one or more bounded representative exercises have been run. **Shared** means an exercise belongs to another course; **Gap** means no dedicated runnable proof. **Hidden** means not listed in the catalog. The last column is a concrete remaining check, not a claim that it is the only missing advanced topic. The site is static: unlisted does not mean private.
+
+| Course ID | Foundation to explain | Representative practice | Evidence | Professional checkpoint still open |
 | --- | --- | --- | --- | --- |
-| [dsa-testing](./dsa-testing.html) | Arrays, maps, stacks and queues; invariants; Big-O | Trees, heaps, graphs, shortest paths, DP, testing levels and performance | Release dependencies; require independent order and cycle oracle | draft-expand |
-| [nextjs](./nextjs.html) | App Router, server/client split, layouts, data fetching | Caching, streaming, mutation, auth, errors, migration and deploy | Product catalog; verify freshness, auth and keyboard navigation | hidden-review |
-| [javascript](./javascript.html) | Values, equality, scope, closures, prototypes, arrays, promises | Microtasks, modules, iterators, cancellation, memory and performance | Cancelable typeahead; test stale responses and cleanup | inventory |
-| [typescript](./typescript.html) | Inference, unions, literals, interfaces, strict nulls, narrowing, unknown | Generics, mapped and conditional types, compiler options, declaration/module boundaries | Ticket responses; runtime cases plus negative compile fixtures | wip |
-| [react](./react.html) | JSX, events, state, effects, refs, context, routing | External cache, optimistic updates, concurrent rendering, error boundaries and profiling | Task board; prove race-safe updates and preserved input | inventory |
-| [materialui](./materialui.html) | Theme, common controls, responsive breakpoints and forms | Component slots, theming overrides, contrast, keyboard navigation and bundle cost | Accessible settings UI; verify focus and reduced motion | inventory |
-| [mongodb](./mongodb.html) | Documents, CRUD, aggregation, validation and indexing | Compound indexes, query plans, transactions, replication, sharding and backups | Ticket history feed; compare explain plans and restore sample | inventory |
-| [nodejs](./nodejs.html) | Modules, process, HTTP, buffers, event loop and errors | Streams, backpressure, workers, graceful shutdown, diagnostics and profiling | Streaming export; verify bounded memory and cancellation | inventory |
-| [expressjs](./expressjs.html) | Routes, middleware, validation and HTTP errors | Trust proxy configuration, identity, middleware order, observability and shutdown | Request API; integration-test identity and failure response | inventory |
-| [fastapi](./fastapi.html) | Typed routes, Pydantic, dependency injection and tests | Async boundaries, database sessions, migrations, concurrency and OpenAPI | Service reservation; contract test and database rollback | inventory |
-| [restapi](./restapi.html) | Methods, status codes, headers, resource naming and validation | ETags, idempotency, pagination, rate limits, versioning and contracts | Ticket create/read; verify same-key replay and stable cursor | inventory |
-| [seo](./seo.html) | Crawling, indexing, canonical, snippets and sitemap | Rendering, structured data, localization and web performance | Product content; compare source/rendered output and canonical URLs | inventory |
-| [accessibility](./accessibility.html) | Semantic HTML, accessible names, keyboard and forms | Focus management, status announcements, WCAG audit, zoom and assistive tech | Task board; record keyboard, screen-reader and reflow evidence | inventory |
-| [crossbrowser](./crossbrowser.html) | Feature detection, viewport, images and CSS fallbacks | Compatibility support policy, browser matrix and regression diagnosis | Responsive form; test Chromium, Firefox and WebKit | inventory |
-| [aws](./aws.html) | IAM, networking, compute, storage and messaging | ECS, serverless, protected CI, infrastructure as code, monitoring and recovery | Incident API; see local AWS DevOps draft; separate hosted proofs | draft-expand |
-| [linux](./linux.html) | Filesystem, users, ownership, processes, shell and networking | systemd, storage, investigation, patching and logs | Run a failed API as a service; identify exit cause and verify restart | inventory |
-| [docker](./docker.html) | Images, layers, ports, volumes, networks and Compose | Multi-stage builds, non-root users, caps, signals and shutdown | App/database lab; re-create app and verify storage and clean shutdown | inventory |
-| [frontend-system-design](./frontend-system-design.html) | Requirements, rendering, state, API lifecycle and accessibility | Virtualization, caching, SSR tradeoffs, design systems and observability | Activity feed; define latency and accessibility evidence | inventory |
-| [backend-system-design](./backend-system-design.html) | Capacity, data models, consistency, load distribution and caching | Outbox, duplicate delivery, sharding, isolation, recovery and SLOs | Multi-tenant task board; test isolation/replay and review recovery design | inventory |
-| [redis](./redis.html) | Data structures, expiration, cache patterns and clients | Persistence, eviction, replication, clusters, locks and hot keys | Product availability cache; measure fallback on cache loss | inventory |
-| [kafka](./kafka.html) | Logs, topics, partitions, producers, groups and offsets | Rebalance, ordering, replay, schemas, streams, lag and delivery semantics | Order stream; verify duplicate handling and schema changes | hidden-review |
+| dsa-testing | Arrays, maps, invariants, complexity | Binary search boundaries and dependency graph oracle | Local | Wider data structures, dynamic programming and larger graph costs |
+| nextjs | App Router and server-client boundaries | No release evidence claimed | Hidden | Pinned cache revalidation, loading, auth and deployment |
+| javascript | Values, closures, prototypes, promises | Cancelable typeahead under out-of-order responses | Local | Production transport and keyboard combobox |
+| typescript | Strict nulls, narrowing, unknown JSON | A typed lookup with runtime checks and negative compile cases | Local | Public declarations, module boundaries and package consumers |
+| react | State, effects, refs and component inputs | Independent optimistic changes, rejection and retry | Local | Ambiguous server commit reconciliation and resilient drafts |
+| materialui | Theme, slots, controls and breakpoints | Settings form, 320px layout and keyboard focus | Local | Contrast across states and manual assistive technology |
+| mongodb | Documents, indexes, aggregation, explain | Compound index and logical restore | Local | Point-in-time recovery and replication behavior |
+| nodejs | Event loop, async I/O, streams | Bounded stream production, abort and close | Local | Real cursor or filesystem processing and heap evidence |
+| expressjs | Ordered middleware, validation, errors | Request IDs, validation and controlled proxy metadata | Local | Production ingress and graceful shutdown evidence |
+| fastapi | Typed routes, Pydantic and dependency injection | OpenAPI responses and PostgreSQL rollback | Local | Deployment ingress, migrations and connection pooling |
+| restapi | Methods, status, conditional requests | Retry-After, replay safety and deadlines | Local | Persistent replay records and abortable real transport |
+| seo | Crawl, canonical, index and metadata | Compare source and rendered markup across two routes | Local | External crawler and indexing evidence |
+| accessibility | Semantics, keyboard, accessible names | Reservation form focus, validation and narrow reflow | Local | Manual screen-reader speech and actual zoom |
+| crossbrowser | Feature detection and graceful fallbacks | Narrow dialog and focus across three browser engines | Local | Native Safari, mobile devices and assistive technology |
+| aws | Identity, networks, compute and storage | S3 service continuation versus CLI resume in a loopback fixture | Local | Hosted IAM, target health, costs and authorized rollback |
+| linux | Processes, sockets, permissions and logs | No listener versus HTTP readiness in Linux | Local | Real systemd unit behavior in a suitable disposable VM |
+| docker | Images, volumes, networks and processes | Non-root image and replacement with unchanged data | Local | Crash durability and volume backup/restore |
+| frontend-system-design | Rendering, data flow and state ownership | Bounded activity feed and keyboard paging | Local | Stable server cursor and field interaction latency |
+| backend-system-design | Consistency, queues, transactions and recovery | Outbox replay across process exits | Local | Broker failures, relay concurrency and deduplication retention |
+| redis | Cache-aside, eviction, expiry and fallback | Real eviction/outage and separate process-local coalescing | Local | Multi-instance behavior and real origin load |
+| kafka | Topics, partitions, groups and offsets | No release evidence claimed | Hidden | Pinned broker restart, replay and schema evolution |
+| multitenant-saas | Identity, tenant keys and data boundaries | Real PostgreSQL tenant-policy fixture | Local | End-to-end cache, worker, export and tenant API boundaries |
+| web-platform-foundations | Semantic HTML, CSS layout, forms and HTTP | Real browser POST, 422 and 303 with and without JavaScript | Local | Durable writes and manual browser and accessibility matrix |
+| cicd-infrastructure | Immutable builds, deployment identity and drift | Digest-qualified release, readiness failure and schema check | Local | Registry provenance and authenticated deployment |
+| kubernetes-orchestration | Pods, Deployments, Services and probes | Readiness failure, Service HTTP and rollback on local kind | Local | Managed networking and real capacity or autoscaling |
+| observability-sre | Signals, SLIs, error budgets and runbooks | Pinned Prometheus to Alertmanager to local webhook | Local | Failed scrapes, delivery retries, secret handling and HA |
+| application-security-privacy | Trust boundaries and data minimization | Field projection and SQLite telemetry retention | Local | Production logging, backup retention and physical erasure |
+| git-team-workflows | History, branching, review and conflict resolution | Conflict and recovery in a temporary repository | Local | Organization protection and reviewer policy |
+| postgresql-booking | Relational constraints, queries and transactions | Conflict, schema expansion/contraction and named WAL recovery | Local | Managed backups, production lock behavior and recovery goals |
+| python-backend-foundations | Types, iterators, packaging and errors | Deterministic incident-event CLI and malformed inputs | Local | Long-running hosted collection and telemetry |
+| aws-devops-track | Linux, delivery, infrastructure and incident response | Rollout incident with exact artifact and rollback or schema block | Local | Authorized hosted recovery and real user-impact evidence |
 
-## Additions that fill distinct gaps
-
-Do not turn a cross-link into duplicate lessons. Teach fundamentals once, then tie the specialist guides to the original chapter and build on the same synthetic projects.
-
-| Planned course | Lesson groups | Demonstrable outcome | Primary reference |
-| --- | --- | --- | --- |
-| [Web platform foundations (workshop)](./web-platform-foundations.html) | Semantic HTML, forms, CSS cascade, layout, responsive design, DOM, events, HTTP, browser storage | Keyboard-friendly order form usable without JS | [Official material](https://developer.mozilla.org/en-US/curriculum/) |
-| [Git and collaborative engineering (workshop)](./git-team-workflows.html) | Commits, history, branching, review, merge vs rebase, recovery and CI hygiene | Resolve a conflict in a synthetic repo and prove restored state | [Official material](https://git-scm.com/book/en/v2) |
-| [SQL and PostgreSQL (workshop)](./postgresql-booking.html) | Modeling, joins, indexes, query plans, isolation, migrations, backup and restore | Build a reservation system and reproduce conflicting writes | [Official material](https://www.postgresql.org/docs/current/tutorial.html) |
-| [Python foundations (workshop)](./python-backend-foundations.html) | Types, packaging, virtual environments, exceptions, iterators, typing and concurrency | Transform incident fixtures with deterministic CLI and tests | [Official material](https://docs.python.org/3/tutorial/) |
-| [CI/CD and infrastructure as code (workshop)](./cicd-infrastructure.html) | Build artifacts, permissions, OIDC, pipelines, Terraform state, drift and rollback | Validate an offline module and [verify digest-pinned promotion, HTTP failure and schema-gated rollback](./cicd-infrastructure.html#artifact-recovery) locally | [Official material](https://developer.hashicorp.com/terraform/language/state) |
-| [Kubernetes and orchestration (workshop)](./kubernetes-orchestration.html) | Pods, Deployments, Services, probes, config, resources and rollouts | [Local kind lab](./kubernetes-orchestration.html#live-rollout): verify readiness failure, stable EndpointSlices and live Service HTTP, then prove rollback | [Official material](https://kubernetes.io/docs/tutorials/kubernetes-basics/) |
-| [Observability and SRE (workshop)](./observability-sre.html) | Signals, correlation, SLI/SLO, error budget, alerting, runbooks and postmortems | Use synthetic traces and run a latency incident drill | [Official material](https://opentelemetry.io/docs/concepts/) |
-| [Application security and privacy (workshop)](./application-security-privacy.html) | Trust boundaries, least privilege, secret management, dependency hygiene and retention | Defensive design review for a synthetic ticketing app; verify access boundaries | [Official material](https://owasp.org/www-project-application-security-verification-standard/) |
 
 ## Build order
 
