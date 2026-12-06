@@ -35,8 +35,8 @@ class CurriculumCoverageTests(unittest.TestCase):
                               self.validate("\n".join(invalid)))
 
     def test_hidden_course_cannot_be_labeled_local_or_linked(self):
-        labeled = self.matrix.replace("No release evidence claimed | Hidden",
-                                      "No release evidence claimed | Local", 1)
+        row = next(line for line in self.matrix.splitlines() if line.startswith("| nextjs |"))
+        labeled = self.matrix.replace(row, row.replace("| Hidden |", "| Local |"), 1)
         linked = self.matrix.replace("App Router and server-client boundaries",
                                      "[App Router](./nextjs.html)", 1)
         self.assertIn("nextjs: curriculum evidence level does not match catalog visibility",

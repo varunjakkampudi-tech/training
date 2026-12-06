@@ -18,6 +18,16 @@ class EvidenceChecklistTests(unittest.TestCase):
             temporary.write_text(text, encoding="utf-8")
             return check_evidence(self.courses, temporary)
 
+    def replace_hidden_cell(self, cell, value):
+        rows = self.matrix.splitlines()
+        matches = [index for index, row in enumerate(rows) if row.startswith("| nextjs |")]
+        self.assertEqual(len(matches), 1)
+        index = matches[0]
+        fields = rows[index].split("|")
+        fields[cell + 1] = f" {value} "
+        rows[index] = "|".join(fields)
+        return "\n".join(rows)
+
     def test_current_evidence_lines_up_with_catalog(self):
         self.assertEqual(self.validate(self.matrix), [])
 
@@ -27,22 +37,20 @@ class EvidenceChecklistTests(unittest.TestCase):
         self.assertIn("learner evidence rows must match catalog IDs in order", result)
 
     def test_hidden_course_cannot_be_changed_to_local(self):
-        result = self.validate(self.matrix.replace("| nextjs | Hidden |", "| nextjs | Local |"))
+        result = self.validate(self.replace_hidden_cell(1, "Local"))
         self.assertIn("nextjs: learner evidence scope does not match catalog visibility", result)
 
     def test_hidden_course_cannot_gain_a_link(self):
-        result = self.validate(self.matrix.replace("| nextjs | Hidden | No dedicated execution entry here",
-                                                   "| nextjs | Hidden | [Guide](./nextjs.html)"))
+        result = self.validate(self.replace_hidden_cell(2, "[Guide](./nextjs.html)"))
         self.assertIn("nextjs: hidden evidence row must use plain text without links or URLs", result)
 
     def test_hidden_other_columns_reject_absolute_links_and_plain_urls(self):
-        no_link = "Record the requirements without changing visibility"
         for address in ("[Guide](https://example.com/nextjs.html)",
                         "<https://example.com/nextjs.html>",
                         "https://example.com/nextjs.html",
                         "www.example.com/nextjs"):
             with self.subTest(address=address):
-                result = self.validate(self.matrix.replace(no_link, address))
+                result = self.validate(self.replace_hidden_cell(3, address))
                 self.assertIn("nextjs: hidden evidence row must use plain text without links or URLs", result)
 
     def test_missing_anchor_and_missing_owner_link_are_rejected(self):

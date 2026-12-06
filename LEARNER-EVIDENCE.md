@@ -13,7 +13,7 @@ Run commands from the repository root except where a setup guide says otherwise.
 | Course ID | Scope | Exercise owner and reproduction | Keep as evidence | Not proven by this run |
 | --- | --- | --- | --- | --- |
 | dsa-testing | Local | [DSA labs](./dsa-testing.html): `node --test examples/lower-bound.test.mjs examples/dependency-plan.test.mjs` | Boundary cases and exhaustive three-node graph oracle | Larger graph performance and algorithm coverage |
-| nextjs | Hidden | No dedicated execution entry here | Record the requirements without changing visibility | App Router cache and revalidation, auth and deploy |
+| nextjs | Hidden | Unlisted two tag production fixture | Count local origin reads and verify targeted refresh | Loading states, auth and deployment remain unverified |
 | javascript | Local | [Typeahead](./javascript.html#typeahead-lab): `node --test examples/cancelled-typeahead.test.mjs` | Stale results, debounce, error, disposal | Real transport and keyboard combobox |
 | typescript | Local | [Strict lookup](./typescript.html): pinned compiler command and runtime assertions in the guide | Strict compile and negative diagnostics | Full application module/declaration boundaries |
 | react | Local | [Optimistic board](./react.html#optimistic-recovery-lab): pinned local setup and board smoke in the guide | Row mutation, rejection and retry | Ambiguous server commit reconciliation |

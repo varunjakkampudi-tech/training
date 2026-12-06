@@ -149,6 +149,7 @@
     <a class="section-title">Data &amp; Caching</a>
     <a href="#data-fetching">15 · Data Fetching</a>
     <a href="#caching">16 · Caching &amp; Revalidation</a>
+    <a href="#tag-cache-lab">Lab: Verify targeted invalidation</a>
     <a href="#route-handlers">17 · Route Handlers (API)</a>
     <a href="#server-actions">18 · Server Actions &amp; Forms</a>
     <a href="#streaming">19 · Streaming &amp; Suspense</a>
@@ -654,20 +655,41 @@ PPR:  static shell now  +  dynamic parts streamed in  (best of both)</div>
         <tr><td><b>Full Route Cache</b></td><td>Rendered HTML/RSC of static routes</td><td>Redeploy, <code>revalidatePath</code></td></tr>
         <tr><td><b>Router Cache</b> (client)</td><td>Visited routes in the browser</td><td><code>router.refresh()</code>, time</td></tr>
       </table>
-      <div class="code"><div class="code-head"><span>Control caching per fetch</span><button class="copy">Copy</button></div><pre><span class="tok-fn">fetch</span>(url, { cache: <span class="tok-str">"force-cache"</span> });                 <span class="tok-com">// explicitly opt into caching (static)</span>
-<span class="tok-fn">fetch</span>(url, { next: { revalidate: 60 } });              <span class="tok-com">// ISR: refresh at most every 60s</span>
+      <div class="code"><div class="code-head"><span>Control caching per fetch</span><button class="copy">Copy</button></div><pre><span class="tok-fn">fetch</span>(url, { cache: <span class="tok-str">"force-cache"</span> });                 <span class="tok-com">// opt into the Data Cache; the route can still render dynamically</span>
+<span class="tok-fn">fetch</span>(url, { next: { revalidate: 60 } });              <span class="tok-com">// data can become stale after 60s and be revalidated</span>
 <span class="tok-fn">fetch</span>(url, { cache: <span class="tok-str">"no-store"</span> });                    <span class="tok-com">// SSR: always fresh, never cache</span>
 <span class="tok-fn">fetch</span>(url, { next: { tags: [<span class="tok-str">"posts"</span>] } });            <span class="tok-com">// tag it for on-demand invalidation</span></pre></div>
       <div class="code"><div class="code-head"><span>On-demand revalidation (e.g. after a mutation / CMS webhook)</span><button class="copy">Copy</button></div><pre><span class="tok-key">import</span> { revalidateTag, revalidatePath } <span class="tok-key">from</span> <span class="tok-str">"next/cache"</span>;
-<span class="tok-fn">revalidateTag</span>(<span class="tok-str">"posts"</span>);          <span class="tok-com">// bust every fetch tagged "posts"</span>
+<span class="tok-fn">revalidateTag</span>(<span class="tok-str">"posts"</span>, <span class="tok-str">"max"</span>);   <span class="tok-com">// refresh tagged data in the background</span>
 <span class="tok-fn">revalidatePath</span>(<span class="tok-str">"/blog"</span>);         <span class="tok-com">// rebuild a specific route's cache</span></pre></div>
       <div class="callout warn"><b>Common mistake:</b> expecting fresh data but a cached <code class="inline">fetch</code> silently serves stale results. When data must be live (dashboards, cart), use <code class="inline">no-store</code>; when it changes on an event, use tags + <code class="inline">revalidateTag</code>.</div>
       <div class="callout tip"><b>Next 15 note:</b> defaults shifted toward <em>less</em> aggressive caching (uncached <code class="inline">fetch</code> and Route Handlers are dynamic by default). Always be explicit about caching intent rather than relying on defaults.</div>
       <div class="keytk"><h4>✅ Key takeaways</h4><ul>
         <li>Four caches: request-memo, data, full-route, router. Learn what busts each.</li>
-        <li>Choose per fetch: <code class="inline">force-cache</code> (static), <code class="inline">revalidate</code> (ISR), <code class="inline">no-store</code> (dynamic), <code class="inline">tags</code> (on-demand).</li>
+        <li>Choose per fetch: <code class="inline">force-cache</code> (cached data), <code class="inline">revalidate</code> (time-based), <code class="inline">no-store</code> (bypass the Data Cache), <code class="inline">tags</code> (on-demand).</li>
       </ul></div>
     </section>
+
+    <section id="tag-cache-lab">
+      <h2><span class="num"></span> Workshop: Revalidate one tagged dataset in a production build</h2>
+      <p class="lead">An inventory editor needs a new stock revision immediately, but refreshing every catalog cache would cause needless origin traffic. Separate request-time page rendering from the two explicitly cached data reads.</p>
+      <p>This fixture pins Next.js 16.4.5, React 19.2.8 and Playwright 1.63.0, with a checked-in lockfile. Use Node.js 24 and the bundled Chromium. The synthetic origin and production server listen on loopback during verification only; no account, credentials or deployment is needed.</p>
+      <pre tabindex="0"><code>cd examples/next-tag-cache
+npm ci --ignore-scripts --no-audit --no-fund
+npx playwright install chromium
+npm run verify</code></pre>
+      <p>Inspect the <a href="./examples/next-tag-cache/app/page.jsx">server component and action</a>, <a href="./examples/next-tag-cache/app/layout.jsx">root layout</a>, <a href="./examples/next-tag-cache/package.json">pinned dependencies</a>, <a href="./examples/next-tag-cache/package-lock.json">lockfile</a> and <a href="./examples/next-tag-cache/verify.mjs">browser verifier</a>.</p>
+      <p><b>Data flow:</b> Browser → Next.js request-time rendering → tagged inventory and catalog fetches → loopback origin on cache misses. A built-in form submits a Server Action, which calls <code>updateTag</code> for inventory only and redirects. The following read must wait for fresh inventory without fetching catalog again.</p>
+      <ol>
+        <li>The verifier builds with <code>next build</code> and starts <code>next start</code>. No origin reads during build prove that <code>connection()</code> deferred the page to request time.</li>
+        <li>The origin changes both records from revision 1 to 2. A fresh browser context still sees 1 for each: it's not just the first browser's cache.</li>
+        <li>Submit <b>Refresh inventory</b>. The page shows inventory revision 2 and catalog revision 1. The origin recorded two inventory reads, one catalog read. A new context still sees the refreshed inventory without a new origin read.</li>
+      </ol>
+      <p><b>Troubleshooting:</b> reads on every request can mean missing <code>force-cache</code> or mismatched request URLs. Both counters advancing after the action can mean tags are shared too broadly. Compare counts from the origin, not just repeated page text.</p>
+      <p><b>Boundaries:</b> this is a single, production-mode process with synthetic data and the ordinary caching model, not a Cache Components example, CDN proof, or authorization guide. The fixture action refreshes a fixed tag; authenticate and authorize real mutations and invalidation triggers. Use <code>revalidateTag(tag, 'max')</code> when stale-while-revalidate is acceptable, and don't generalize one process's result to a distributed cache.</p>
+      <p>References: <a href="https://nextjs.org/docs/app/api-reference/functions/fetch">Next.js extended fetch</a>, <a href="https://nextjs.org/docs/app/api-reference/functions/updateTag">updateTag</a>, and <a href="https://nextjs.org/docs/app/api-reference/functions/connection">connection</a>.</p>
+    </section>
+
 
     <!-- 17. ROUTE HANDLERS -->
     <section id="route-handlers">
