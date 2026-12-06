@@ -1,10 +1,84 @@
 <!doctype html>
-<html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<title>Reservation filter | Training lab</title><style>
-body{font:1rem/1.6 system-ui,sans-serif;margin:1rem}main{max-width:38rem;margin:auto}fieldset{min-width:0;padding:1rem;border:1px solid #53687b}label{display:block;font-weight:600}
-input,button{font:inherit;padding:.4rem;max-width:100%;box-sizing:border-box}input:focus-visible,button:focus-visible,a:focus-visible{outline:3px solid #9b4100;outline-offset:3px}
-form div{margin-block:.7rem}@media(min-width:36rem){.filters{display:grid;grid-template-columns:1fr 1fr;gap:1rem}}
-</style><body><main><a href="../web-platform-foundations.html">Back to the course</a><h1>Search for tables</h1>
-<p>This offline exercise adds the filter to the URL. It does not create a booking or retrieve availability.</p><form method="get" action="./reservation-filter.html"><fieldset><legend>Reservation filters</legend>
-<div class="filters"><div><label for="date">Requested date</label><input id="date" name="date" type="date" required></div><div><label for="party">Number of guests</label><input id="party" name="party" type="number" min="1" max="8" step="1" required></div></div>
-<button type="submit">Apply filters</button></fieldset></form></main></body></html>
+<html lang="en">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Reservation filter | Training lab</title>
+<style>
+*{box-sizing:border-box}body{font:1rem/1.6 system-ui,sans-serif;margin:1rem;color:#172536;background:#fff}main{max-width:38rem;margin:auto}
+fieldset{min-inline-size:0;padding:1rem;border:1px solid #53687b}label{display:block;font-weight:600}
+input,button{font:inherit;padding:.4rem;max-inline-size:100%;min-inline-size:0}input:focus-visible,button:focus-visible,a:focus-visible,h2:focus{outline:3px solid #9b4100;outline-offset:3px}
+.filters>div{margin-block:.7rem;min-inline-size:0}.error,#error-alert{color:#8c1c13}#error-alert:empty{margin:0}#summary{margin-block:1rem}
+@media(min-width:36rem){.filters{display:grid;grid-template-columns:1fr 1fr;gap:1rem}}
+</style>
+<body><main>
+<a id="back" href="../web-platform-foundations.html">Back to the course</a>
+<h1>Search for tables</h1>
+<p>This offline exercise adds filters to the URL. It does not create a booking or retrieve availability.</p>
+<form method="get" action="./reservation-filter.html">
+<p id="error-alert" role="alert" aria-atomic="true"></p>
+<section id="summary" hidden>
+<h2 id="summary-heading" tabindex="-1">Check your filters</h2>
+<ul id="error-links"></ul>
+</section>
+<fieldset><legend>Reservation filters</legend>
+<div class="filters">
+<div><label for="date">Requested date</label><input id="date" name="date" type="date" required aria-describedby="date-error"><p class="error" id="date-error" hidden></p></div>
+<div><label for="party">Number of guests</label><input id="party" name="party" type="number" min="1" max="8" step="1" required aria-describedby="party-error"><p class="error" id="party-error" hidden></p></div>
+</div>
+<button id="apply" type="submit">Apply filters</button>
+</fieldset>
+</form>
+</main>
+<script>
+  const form = document.querySelector('form');
+  const alert = document.querySelector('#error-alert');
+  const summary = document.querySelector('#summary');
+  const links = document.querySelector('#error-links');
+  const fields = [
+    [document.querySelector('#date'), 'Enter a valid requested date.'],
+    [document.querySelector('#party'), 'Enter a whole number from 1 to 8.'],
+  ];
+  let submitted = false;
+  function renderErrors() {
+    links.replaceChildren();
+    for (const [field, message] of fields) {
+      const invalid = !field.validity.valid;
+      const description = document.getElementById(field.id + '-error');
+      description.textContent = invalid ? message : '';
+      description.hidden = !invalid;
+      if (!invalid) {
+        field.removeAttribute('aria-invalid');
+        continue;
+      }
+      field.setAttribute('aria-invalid', 'true');
+      const row = document.createElement('li');
+      const link = document.createElement('a');
+      link.href = '#' + field.id;
+      link.textContent = message;
+      link.addEventListener('click', event => {
+        event.preventDefault();
+        field.focus();
+      });
+      row.append(link);
+      links.append(row);
+    }
+    summary.hidden = links.childElementCount === 0;
+    return links.childElementCount;
+  }
+  form.addEventListener('submit', event => {
+    submitted = true;
+    const count = renderErrors();
+    if (!count) return;
+    event.preventDefault();
+    document.querySelector('#summary-heading').focus();
+    alert.textContent = count === 1 ? 'One filter needs attention.' : 'Two filters need attention.';
+  });
+  form.addEventListener('input', () => {
+    if (!submitted) return;
+    alert.textContent = '';
+    renderErrors();
+  });
+  // This is intentionally set only after handlers are installed. No JS means native validation.
+  form.noValidate = true;
+</script>
+</body></html>
