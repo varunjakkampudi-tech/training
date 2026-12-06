@@ -159,6 +159,7 @@
     <a class="section-title">Engineering</a>
     <a href="#performance">Performance</a>
     <a href="#a11y">Accessibility</a>
+    <a href="#settings-token-lab">Settings lab</a>
     <a href="#bestpractices">Best Practices</a>
     <a class="section-title">Interview</a>
     <a href="#scenario">Scenario Questions</a>
@@ -471,6 +472,44 @@
     </section>
 
     <!-- SCENARIO -->
+    <section id="settings-token-lab">
+      <h2>Runnable lab: workspace settings and theme tokens</h2>
+      <p>Build a two-panel settings page and an edit dialog with pinned Material UI 7.3.9. A central
+      <code>createTheme</code> defines the button palette, spacing step, 720 CSS px breakpoint, and shared
+      keyboard-focus style. Compare theme defaults with per-layout <code>sx</code> values: use the theme for design
+      decisions that must stay consistent, and <code>sx</code> for this page’s specific grid.</p>
+      <ol>
+        <li>Open the form at 320 CSS px. Predict how the cards stack and whether the dialog still fits.</li>
+        <li>Use Tab and Enter to open the named dialog. Submit only spaces. Check that the input keeps focus,
+        exposes an invalid state, and is described by the visible error. The alert markup can be verified
+        mechanically; spoken feedback still needs assistive-technology testing.</li>
+        <li>Tab in both directions without reaching background controls. Escape should restore the opener and
+        leave the status unchanged. Reopen, save a padded name, and verify the trimmed value in the status.</li>
+        <li>Change the breakpoint and spacing independently. Rerun the test to see whether its pixel boundary
+        or spacing assertion fails first. Explain which behavior should remain stable across a token change.</li>
+      </ol>
+      <p>From a local clone with Node.js 22+ and desktop Chrome already installed. Dependencies stay in the
+      lab folder; the verifier does not download a browser. Set <code>TRAINING_CHROME</code> to a local executable
+      if Chrome is not in its usual location.</p>
+      <div class="code"><div class="code-head"><span>Local terminal</span><button class="copy">Copy</button></div>
+      <pre>cd examples/mui-settings
+npm ci --ignore-scripts --no-audit --no-fund --cache .npm-cache
+npm test
+npm start</pre></div>
+      <p><code>npm start</code> is for manual practice at the printed loopback URL. The test closes its browser
+      and server automatically. The fixture has no account, backend, analytics, or persisted data.</p>
+      <p>Keep the runtime/browser versions, test output, and chosen tokens. Verified locally: rendered button
+      tokens and focus style, 320px reflow, the 719/720px layout boundary, dialog label/description, error and focus
+      semantics, and keyboard cancel/save. This is not a full contrast, WCAG, assistive-technology, cross-browser,
+      or native-device audit.</p>
+      <p>Inspect the <a href="./examples/mui-settings/app.jsx">settings fixture</a>,
+      <a href="./examples/mui-settings/verify.mjs">browser verifier</a>, and
+      <a href="./examples/mui-settings/package-lock.json">dependency lock</a>. References:
+      <a href="https://mui.com/material-ui/customization/theming/">MUI theming</a>,
+      <a href="https://mui.com/material-ui/customization/breakpoints/">breakpoints</a>,
+      <a href="https://mui.com/material-ui/api/dialog/">Dialog API</a>, and
+      <a href="https://mui.com/material-ui/react-text-field/">TextField error and label semantics</a>.</p>
+    </section>
     <section id="scenario">
       <h2><span class="num"></span> Scenario-Based Questions</h2>
       <div class="problem"><div class="p-head">Scenario 1 — Rebrand all buttons &amp; colors <span class="tag">Theming</span></div><div class="p-body">

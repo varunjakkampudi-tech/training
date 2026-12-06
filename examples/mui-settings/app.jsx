@@ -1,0 +1,93 @@
+import React, { useState } from 'react';
+import { createRoot } from 'react-dom/client';
+import Box from '@mui/material/Box';
+import Button from '@mui/material/Button';
+import CssBaseline from '@mui/material/CssBaseline';
+import Dialog from '@mui/material/Dialog';
+import DialogActions from '@mui/material/DialogActions';
+import DialogContent from '@mui/material/DialogContent';
+import DialogContentText from '@mui/material/DialogContentText';
+import DialogTitle from '@mui/material/DialogTitle';
+import Paper from '@mui/material/Paper';
+import TextField from '@mui/material/TextField';
+import Typography from '@mui/material/Typography';
+import { createTheme, ThemeProvider } from '@mui/material/styles';
+
+const theme = createTheme({
+  palette: { primary: { main: '#16436f', contrastText: '#ffffff' } },
+  breakpoints: { values: { xs: 0, sm: 480, md: 720, lg: 1100, xl: 1500 } },
+  spacing: 8,
+  components: {
+    MuiButton: {
+      styleOverrides: {
+        root: { minHeight: 44, '&.Mui-focusVisible': {
+          outline: '2px solid currentColor', outlineOffset: 2,
+          boxShadow: '0 0 0 5px #16436f',
+        } },
+      },
+    },
+  },
+});
+
+function Settings() {
+  const [open, setOpen] = useState(false);
+  const [name, setName] = useState('');
+  const [invalid, setInvalid] = useState(false);
+  const [saved, setSaved] = useState('');
+  function edit() {
+    setName(saved);
+    setInvalid(false);
+    setOpen(true);
+  }
+  function submit(event) {
+    event.preventDefault();
+    const cleaned = name.trim();
+    if (!cleaned) {
+      setInvalid(true);
+      event.currentTarget.elements.namedItem('displayName').focus();
+      return;
+    }
+    setSaved(cleaned);
+    setOpen(false);
+  }
+
+  return <Box component="main" sx={{ maxWidth: 950, mx: 'auto', p: { xs: 2, md: 3 } }}>
+    <Typography component="h1" variant="h4" sx={{ mb: 2 }}>Workspace settings</Typography>
+    <Box data-testid="settings-layout" sx={{ display: 'grid',
+      gap: { xs: 2, md: 3 }, gridTemplateColumns: { xs: 'minmax(0, 1fr)', md: 'repeat(2, minmax(0, 1fr))' } }}>
+      <Paper component="section" variant="outlined" sx={{ p: 2 }}>
+        <Typography component="h2" variant="h6">Profile</Typography>
+        <Typography role="status" sx={{ my: 1, overflowWrap: 'anywhere' }}>
+          {saved ? 'Saved display name: ' + saved : 'No display name saved.'}
+        </Typography>
+        <Button variant="contained" onClick={edit}>Edit display name</Button>
+      </Paper>
+      <Paper component="section" variant="outlined" sx={{ p: 2 }}>
+        <Typography component="h2" variant="h6">Storage note</Typography>
+        <Typography>Changes exist only in this tab. No account or server is used.</Typography>
+      </Paper>
+    </Box>
+    <Dialog open={open} onClose={() => setOpen(false)} fullWidth maxWidth="sm"
+      transitionDuration={0} aria-labelledby="profile-title" aria-describedby="profile-help">
+      <Box component="form" noValidate onSubmit={submit}>
+        <DialogTitle id="profile-title">Edit workspace profile</DialogTitle>
+        <DialogContent>
+          <DialogContentText id="profile-help">Choose a display name for this demo.</DialogContentText>
+          <TextField id="display-name" name="displayName" label="Display name" value={name}
+            onChange={event => { setName(event.target.value); if (invalid) setInvalid(false); }}
+            autoFocus fullWidth margin="normal" error={invalid}
+            helperText={invalid ? <span role="alert">Enter a display name.</span> : 'Required. Maximum 40 characters.'}
+            slotProps={{ htmlInput: { maxLength: 40, 'aria-required': true } }} />
+        </DialogContent>
+        <DialogActions>
+          <Button onClick={() => setOpen(false)}>Cancel</Button>
+          <Button variant="contained" type="submit">Save name</Button>
+        </DialogActions>
+      </Box>
+    </Dialog>
+  </Box>;
+}
+
+createRoot(document.getElementById('root')).render(
+  <ThemeProvider theme={theme}><CssBaseline /><Settings /></ThemeProvider>,
+);
