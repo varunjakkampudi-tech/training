@@ -18,7 +18,7 @@ Start with the [four-week full-stack path](./learning-path.html) for a guided re
 
 | Course ID | Foundation to explain | Representative practice | Evidence | Professional checkpoint still open |
 | --- | --- | --- | --- | --- |
-| dsa-testing | Arrays, maps, invariants, complexity | Binary search boundaries and dependency graph oracle | Local | Wider data structures, dynamic programming and larger graph costs |
+| dsa-testing | Arrays, maps, invariants, heaps and complexity | Binary search, dependency graph oracle, and a separate weighted route oracle | Local | Wider data structures, dynamic programming and larger graph costs |
 | nextjs | App Router and server-client boundaries | Local two tag production fixture | Hidden | Loading states, authorization and deployment remain unverified |
 | javascript | Values, closures, prototypes, promises | Cancelable typeahead under out-of-order responses | Local | Production transport and keyboard combobox |
 | typescript | Strict nulls, narrowing, unknown JSON | A typed lookup with runtime checks and negative compile cases | Local | Public declarations, module boundaries and package consumers |

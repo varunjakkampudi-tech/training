@@ -16,7 +16,7 @@ pre { background:#142940; border:1px solid #527a9a; border-radius:.5rem; padding
 <body>
 <header><a href="./">← Learning Library</a><p>Foundations → interview practice · 50 minutes</p>
 <h1>DSA and testing: Find the first match</h1><p>Find an insertion point in a sorted list. Explain why the algorithm is correct, then try to break it with boundary tests.</p></header>
-<nav aria-label="On this page"><ul><li><a href="#model">Model the search</a></li><li><a href="#lab">Run the tests</a></li><li><a href="#production">Apply it to a real system</a></li><li><a href="#dependencies">Deployment dependency lab</a></li></ul></nav>
+<nav aria-label="On this page"><ul><li><a href="#model">Model the search</a></li><li><a href="#lab">Run the tests</a></li><li><a href="#production">Apply it to a real system</a></li><li><a href="#dependencies">Deployment dependency lab</a></li><li><a href="#least-cost-routing">Least-cost routing lab</a></li></ul></nav>
 <main>
 <section id="model"><h2>1. Define the contract</h2><p>Given an ascending dense array of finite numbers and a finite target, return the first index whose value is greater than or equal to the target, or the array's length when none qualifies. Duplicates matter: for <code>[1, 3, 3, 7]</code> and target <code>3</code>, return <code>1</code>, not just any matching index.</p>
 <ul><li>A linear scan uses up to O(n) comparisons and does not need random access.</li><li>Binary search uses O(log n) comparisons with O(1) extra space when values are already sorted and array indexing is constant-time. Do not ignore the cost of sorting if you only need one query.</li></ul>
@@ -52,6 +52,28 @@ export function lowerBound(values, target) {
 <p>Primary references: <a href="https://algs4.cs.princeton.edu/42digraph/">Princeton directed graphs and topological order</a>; <a href="https://nodejs.org/api/test.html">Node.js test runner</a>.</p>
 </section>
 
+<section id="least-cost-routing"><h2>5. Find a least-cost route</h2>
+<p><strong>Scenario:</strong> A courier estimates transfer times from a depot to a pickup point. Road legs are directed and costs are nonnegative whole minutes. One direct leg takes 8 minutes, but a route through two transfer points takes 4. Fewer hops do not mean lower cost, so ordinary BFS does not solve this example. For equal nonnegative edge costs, BFS is sufficient.</p>
+<figure><pre tabindex="0"><code>depot ──8────────────────────────→ pickup
+  │                                  ↑
+  └─2→ transfer ──0→ hub ──2─────────┘</code></pre>
+<figcaption>Compare the direct 8-minute leg with depot to transfer (2), transfer to hub (0), and hub to pickup (2), for a total of 4 minutes.</figcaption></figure>
+<h3>From first idea to correctness</h3>
+<ol>
+<li>Keep the source at cost 0, unknown vertices at infinity, and an adjacency list for outgoing edges.</li>
+<li>Pop the lowest proposed cost from a min-heap. Skip it if the queue entry no longer equals the best known cost for that vertex.</li>
+<li>For each outgoing edge, try the settled cost plus the edge cost. Record and enqueue only strict improvements, storing a predecessor for path reconstruction.</li>
+<li>Return when the destination is <em>popped at its current best cost</em>, not when it first enters the heap. Trace predecessors back to the depot. An exhausted queue means no route.</li>
+</ol>
+<p><strong>Invariant:</strong> a current vertex popped at the lowest cost cannot have a cheaper undiscovered route. Any such route would have to cross from a settled predecessor to an unsettled vertex of smaller cost, which the relaxation would already have queued. Nonnegative costs are essential because after that crossing, later edges cannot lower the path cost. Zero-weight cycles are allowed: equal candidates never replace a predecessor.</p>
+<p><strong>Complexity:</strong> the lazy heap can retain old candidates and can grow to order <var>E</var> for <var>E</var> edges. Including validation and construction, the worst-case bound is <code>O(V + E log(E + 2))</code> time and <code>O(V + E)</code> space. An indexed heap instead keeps one heap entry per vertex. For negative edges, consider Bellman–Ford and detect negative cycles; this implementation rejects those edges. For a directed acyclic graph, topological relaxation is another option.</p>
+<h3>Run and interpret the tests</h3>
+<p>From the repository root with Node.js 20 or later, open the <a download href="./examples/cheapest-route.mjs">implementation</a> and <a download href="./examples/cheapest-route.test.mjs">test file</a>, then run:</p>
+<pre tabindex="0"><code>node --test examples/cheapest-route.test.mjs</code></pre>
+<p>Five tests check stale heap entries, delayed termination, zero cycles, parallel edges, malformed inputs, and a simple-path oracle. The oracle tries every simple path in each of 729 directed graphs and verifies cost and reconstructed path across 6,561 endpoint pairs. The case space is deliberately tiny; it does not measure large-graph latency or prove all future changes.</p>
+<p><strong>Professional boundary:</strong> the function accepts a static weighted snapshot, distinct node IDs and safe integer weights bounded by <code>floor(MAX_SAFE_INTEGER / V)</code>. It returns one optimal vertex route, not every route or a tie-break promise. If production edges represent scheduled departures, change over time, or are capped by vehicle capacity, model those constraints separately. Never round decimal prices implicitly; agree on an exact unit or type first.</p>
+<p>See <a href="https://ocw.mit.edu/courses/6-006-introduction-to-algorithms-spring-2020/ec187276db0faaa047d655979a44de7f_MIT6_006S20_r13.pdf">MIT 6.006 on Dijkstra and priority queues</a>.</p>
+</section>
 </main><footer><p>Continue with the <a href="./learning-path.html">four-week learning path</a> and the <a href="./typescript.html">TypeScript boundary lab</a>.</p></footer>
 </body>
 </html>

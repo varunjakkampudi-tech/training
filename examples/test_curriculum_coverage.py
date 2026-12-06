@@ -45,6 +45,9 @@ class CurriculumCoverageTests(unittest.TestCase):
                       self.validate(linked))
 
     def test_catalog_aligned_level_still_requires_matching_evidence(self):
-        changed = self.matrix.replace("graph oracle | Local", "graph oracle | Shared", 1)
+        row = next(line for line in self.matrix.splitlines() if line.startswith("| dsa-testing |"))
+        wrong_level = row.replace("| Local |", "| Shared |", 1)
+        self.assertNotEqual(row, wrong_level)
+        changed = self.matrix.replace(row, wrong_level, 1)
         self.assertIn("dsa-testing: curriculum evidence level disagrees with the learner checklist",
                       self.validate(changed))

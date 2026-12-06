@@ -11,7 +11,7 @@
           "href": "./dsa-testing.html",
           "status": "wip",
           "live": true,
-          "desc": "Binary search contracts, invariants, boundary tests, and production verification.",
+          "desc": "Binary search, deployment dependency ordering, weighted shortest paths, and verification with independent oracles.",
           "tags": [
             "Binary Search",
             "Node Test",
