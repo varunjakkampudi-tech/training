@@ -75,7 +75,7 @@ Baseline: 19 original guides other than the revised DSA and TypeScript lessons. 
 | React | State, events and components have worked examples. | Test race-safe optimistic updates, failure rollback and route transitions with a keyboard. |
 | Material UI | Setup, components and layout primitives covered. | Pin the component major, verify slots/theme overrides, contrast, dialog focus return and mobile layout. |
 | MongoDB | BSON, CRUD, indexes and aggregation covered. | Reproduce a compound-index plan and verify backup/restore on a disposable dataset. |
-| Node.js | libuv, event loop and module basics covered. | Prove backpressure and cancellation in a slow-reader export, including error cleanup. |
+| Node.js | [Slow-reader exercise](./nodejs.html#stream-backpressure-lab) verified on Node.js 22.23.2: only 5 of 80 objects generated before drain; completion, cancellation and sink error all close both streams. | Add an actual cursor or filesystem producer with cancellation and partial-output handling; object queue evidence is not a heap measurement. |
 | Express | Routing, middleware and error handling covered. | Test middleware order, same-request identity and proxy trust against a pinned server version. |
 | FastAPI | Pydantic v2, request parameters and dependency concepts covered. | Pin runtime/dependencies, then verify OpenAPI contract and transaction rollback with real PostgreSQL. |
 | REST API | Corrected retry example that excluded 429 despite recommending its header and treated all 5xx alike. | The new retry-decision lab checks replay, standard HTTP-date input, deadlines and exhausted attempts. A separately tested production client still needs abortable transport, persistence of idempotency outcomes and additional endpoint-specific contracts. |

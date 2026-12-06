@@ -331,14 +331,16 @@ bus.<span class="tok-fn">emit</span>(<span class="tok-str">"order"</span>, <span
         <tr><td>Duplex</td><td>TCP socket</td></tr>
         <tr><td>Transform</td><td>zlib gzip, crypto</td></tr>
       </table>
-      <div class="code"><div class="code-head"><span>Pipe with backpressure</span><button class="copy">Copy</button></div><pre><span class="tok-key">const</span> { pipeline } = <span class="tok-fn">require</span>(<span class="tok-str">"stream"</span>);
+      <div class="code"><div class="code-head"><span>Pipe with backpressure</span><button class="copy">Copy</button></div><pre>const fs = require("node:fs");
+const zlib = require("node:zlib");
+const { pipeline } = require("node:stream");
 <span class="tok-fn">pipeline</span>(
   fs.<span class="tok-fn">createReadStream</span>(<span class="tok-str">"big.log"</span>),
   zlib.<span class="tok-fn">createGzip</span>(),
   fs.<span class="tok-fn">createWriteStream</span>(<span class="tok-str">"big.log.gz"</span>),
   (err) =&gt; err &amp;&amp; console.<span class="tok-fn">error</span>(err)
 );</pre></div>
-      <div class="callout tip"><b>Backpressure:</b> <code class="inline">pipe</code>/<code class="inline">pipeline</code> automatically pause the source when the destination is slow — prevents memory blowups.</div>
+      <div class="callout tip"><b>Backpressure:</b> <code class="inline">pipe</code>/<code class="inline">pipeline</code> pause and resume a compliant source when the destination cannot keep up. This controls queue growth, not total process memory.</div>
       <figure class="fig">
         <svg viewBox="0 0 660 160" role="img" aria-label="Pipeline of readable, transform, and writable streams with backpressure signal" >
           <defs><marker id="amSt" markerWidth="9" markerHeight="9" refX="7" refY="3" orient="auto"><path class="arh" d="M0,0 L7,3 L0,6 Z"/></marker></defs>
@@ -347,9 +349,9 @@ bus.<span class="tok-fn">emit</span>(<span class="tok-str">"order"</span>, <span
           <rect x="480" y="40" width="150" height="56" rx="10" class="bx"/><text x="555" y="64" text-anchor="middle" class="s-lbl" font-size="11">Writable</text><text x="555" y="81" text-anchor="middle" class="s-sub" font-size="9">fs.createWriteStream</text>
           <path d="M170,68 L248,68" class="arl" marker-end="url(#amSt)"/>
           <path d="M400,68 L478,68" class="arl" marker-end="url(#amSt)"/>
-          <rect x="200" y="112" width="280" height="34" rx="8" class="bxr"/><text x="340" y="134" text-anchor="middle" class="s-sub" font-size="9.5" fill="#b91c1c">writable.write() returns false → source .pause()'d until 'drain'</text>
+          <rect x="200" y="112" width="280" height="34" rx="8" class="bxr"/><text x="340" y="134" text-anchor="middle" class="s-sub" font-size="9.5" fill="#b91c1c">write() returns false → source .pause()'d until 'drain'</text>
         </svg>
-        <figcaption>Chunks flow left to right through each stream. If the writable end can't keep up, it signals back (backpressure) and <code class="inline">pipe</code>/<code class="inline">pipeline</code> pause the readable source automatically — so a slow disk or network never causes unbounded memory growth.</figcaption>
+        <figcaption>Chunks flow left to right through each stream. If the writable end can't keep up, it signals back (backpressure) and <code class="inline">pipe</code>/<code class="inline">pipeline</code> pause the readable source until the sink drains, provided the source and transforms respect the stream contract.</figcaption>
       </figure>
       <h3>Deep dive: custom streams, highWaterMark, object mode</h3>
       <div class="code"><div class="code-head"><span>Custom Transform stream</span><button class="copy">Copy</button></div><pre><span class="tok-key">const</span> { Transform } = <span class="tok-fn">require</span>(<span class="tok-str">"stream"</span>);
@@ -361,10 +363,15 @@ bus.<span class="tok-fn">emit</span>(<span class="tok-str">"order"</span>, <span
   }
 });</pre></div>
       <ul>
-        <li><b>highWaterMark</b> — the internal buffer size that triggers backpressure (default 16KB for bytes, 16 objects in object mode).</li>
+        <li><b>highWaterMark</b> — a backpressure threshold, not a hard memory cap. It is measured in bytes or objects, and defaults depend on stream type and Node version.</li>
         <li><b>Object mode</b> — stream JS objects instead of buffers/strings.</li>
-        <li><b>Zero-copy</b> — <code class="inline">sendfile</code>/<code class="inline">pipe</code> avoid copying data through user space where possible.</li>
+        <li><b>Zero-copy</b> — <code class="inline">sendfile</code> can avoid a user-space data copy in supported transfers. Node stream <code class="inline">pipe()</code> manages flow but does not itself promise zero-copy.</li>
       </ul>
+      <div class="callout tip" id="stream-backpressure-lab"><b>Runnable exercise: streaming an export to a slow consumer.</b> Use Node.js 22+ from the repository root. Open the <a href="./examples/stream-backpressure.mjs">lab source</a> and <a href="./examples/stream-backpressure.test.mjs">regression tests</a>. No packages, network access, or account are required.</div>
+      <pre tabindex="0"><code>node examples/stream-backpressure.mjs
+node --test examples/stream-backpressure.test.mjs</code></pre>
+      <p>Imagine exporting 80 audit records to a slow downstream writer. The lab holds the first write until it can inspect both stream queues. On Node.js 22.23.2, the source paused after producing just five records: three queued at the source and two at the sink, including the in-flight write. No records had completed yet. Releasing the writer delivers all 80. In the other runs, cancellation and a synthetic sink error each stop production and destroy both streams exactly once. Verify this from the printed counters, then change the thresholds and predict what you will see.</p>
+      <p><strong>What the result covers:</strong> This measures queued objects at a controlled checkpoint, not heap bytes, disk behavior, or a universal maximum. In object mode, large individual records, transform queues, SDK buffering, and other concurrent requests still matter. In a real export, carry request cancellation into the producer's database cursor or upstream request as well as the Node pipeline; decide separately how to handle a partial file or response. See the official <a href="https://nodejs.org/docs/latest-v22.x/api/stream.html#buffering">stream buffering</a> and <a href="https://nodejs.org/docs/latest-v22.x/api/stream.html#streampipelinesource-transforms-destination-options">promise pipeline</a> documentation.</p>
     </section>
 
     <!-- FS -->
@@ -681,7 +688,7 @@ app.<span class="tok-fn">get</span>(<span class="tok-str">"/readyz"</span>, <spa
       <details class="qa"><summary>What is event loop starvation?</summary><div class="ans"><p>When microtasks/<code class="inline">nextTick</code> or a long sync block prevent the poll phase from processing I/O. Chunk work with <code class="inline">setImmediate</code> or offload to a worker.</p></div></details>
       <details class="qa"><summary>spawn vs exec vs fork?</summary><div class="ans"><p><code class="inline">spawn</code> streams output (large/long); <code class="inline">exec</code> buffers output for short shell commands; <code class="inline">fork</code> spawns a Node child with an IPC channel.</p></div></details>
       <details class="qa"><summary>Child process vs worker thread?</summary><div class="ans"><p>Child processes are isolated OS processes (run other programs, crash isolation); worker threads share memory in-process and suit CPU-bound JS.</p></div></details>
-      <details class="qa"><summary>What is highWaterMark?</summary><div class="ans"><p>The internal buffer size that triggers backpressure in a stream (default 16KB for bytes, 16 for object mode).</p></div></details>
+      <details class="qa"><summary>What is highWaterMark?</summary><div class="ans"><p>The buffering threshold that triggers backpressure, not a hard memory cap. Check the stream type, mode and Node version for the default.</p></div></details>
       <details class="qa"><summary>How do you make an endpoint idempotent?</summary><div class="ans"><p>Accept an <code class="inline">Idempotency-Key</code>, store the result per key, and return the cached response on retries — so duplicate POSTs don't double-process.</p></div></details>
       <details class="qa"><summary>What is a circuit breaker?</summary><div class="ans"><p>A resilience pattern that stops calling a failing dependency after a threshold, returning fast/fallback, then probes to recover — preventing cascading failures (e.g. opossum).</p></div></details>
       <details class="qa"><summary>Liveness vs readiness probe?</summary><div class="ans"><p>Liveness (<code class="inline">/healthz</code>) says the process is alive; readiness (<code class="inline">/readyz</code>) says dependencies are ready to serve traffic. Orchestrators use them to restart/route.</p></div></details>
