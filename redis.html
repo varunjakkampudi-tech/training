@@ -274,14 +274,14 @@
         <tr><td><code>TTL key</code> / <code>PTTL</code></td><td>Remaining life; -1 = no expiry, -2 = gone</td></tr>
         <tr><td><code>PERSIST key</code></td><td>Remove the TTL (make it permanent)</td></tr>
         <tr><td><code>RENAME key newkey</code></td><td>Rename a key</td></tr>
-        <tr><td><code>SCAN cursor</code></td><td>Iterate keys safely in batches (use this, not KEYS)</td></tr>
+        <tr><td><code>SCAN cursor</code></td><td>Iterate incrementally with a cursor (not a snapshot)</td></tr>
       </table>
-      <div class="callout warn"><b>Never run <code class="inline">KEYS *</code> in production.</b> It scans the entire keyspace in one blocking pass, freezing the server. Use <code class="inline">SCAN 0 MATCH user:* COUNT 100</code> which returns a cursor and iterates in small, non-blocking chunks.</div>
+      <div class="callout warn"><b>Never run <code class="inline">KEYS *</code> in production.</b> It scans the entire keyspace in one blocking pass, freezing the server. Use <code class="inline">SCAN 0 MATCH user:* COUNT 100</code> which returns a cursor after each incremental step. Continue until the cursor returns <code class="inline">0</code>, even on empty pages. <code class="inline">COUNT</code> is a work hint, not a result cap; results can repeat and keys changed mid-scan are not a snapshot. Make downstream processing duplicate-safe. See the <a href="https://redis.io/docs/latest/commands/scan/">Redis SCAN guarantees</a>.</div>
       <div class="code"><div class="code-head"><span>redis-cli — TTL &amp; SCAN</span><button class="copy">Copy</button></div><pre><span class="tok-cmd">SET</span> otp:alice 123456 <span class="tok-cmd">EX</span> 300   <span class="tok-com"># set + 5-min TTL in one atomic command</span>
 <span class="tok-cmd">TTL</span> otp:alice                    <span class="tok-com"># → 300, counting down</span>
 
 <span class="tok-com"># Iterate safely instead of KEYS *</span>
-<span class="tok-cmd">SCAN</span> 0 <span class="tok-cmd">MATCH</span> session:* <span class="tok-cmd">COUNT</span> 100  <span class="tok-com"># → cursor + up to ~100 keys</span></pre></div>
+<span class="tok-cmd">SCAN</span> 0 <span class="tok-cmd">MATCH</span> session:* <span class="tok-cmd">COUNT</span> 100  <span class="tok-com"># → cursor + matching keys; COUNT is not a cap</span></pre></div>
       <div class="realworld"><h4>🌍 TTL in practice</h4><p>TTL powers OTP codes (expire in minutes), cached DB rows (expire in seconds/minutes), rate-limit windows (expire per window), and sessions (sliding expiry). Setting a TTL is how you stop a cache from growing forever.</p></div>
     </section>
 
@@ -880,14 +880,15 @@ Client is redirected (MOVED/ASK) to the owning node.</div>
       <table>
         <tr><th>Control</th><th>Do this</th></tr>
         <tr><td>Network</td><td>Bind to private interfaces; firewall port 6379; never expose to the internet</td></tr>
-        <tr><td>Auth</td><td>Require a strong password (<code>requirepass</code>) and use <b>ACLs</b> for per-user, per-command permissions</td></tr>
+        <tr><td>Auth</td><td>Use named <a href="https://redis.io/docs/latest/operate/oss_and_stack/management/security/acl/">ACL users</a> with distinct secrets. Inspect permissions for both the application and the default user; migrate clients before disabling an identity they still use.</td></tr>
         <tr><td>TLS</td><td>Enable TLS for client and replication traffic</td></tr>
-        <tr><td>Dangerous commands</td><td><code>rename-command</code> to disable/rename <code>FLUSHALL</code>, <code>CONFIG</code>, <code>KEYS</code>, <code>DEBUG</code></td></tr>
+        <tr><td>Dangerous commands</td><td>Grant exact application commands and key patterns. Do not give applications administrative commands; keep administration in a separate identity.</td></tr>
         <tr><td>Protected mode</td><td>Keep it on (blocks external access when no password/bind set)</td></tr>
       </table>
-      <div class="code"><div class="code-head"><span>redis-cli — ACL (least privilege)</span><button class="copy">Copy</button></div><pre><span class="tok-cmd">ACL SETUSER</span> app on &gt;strongpass ~app:* +@read +@write -@dangerous
-<span class="tok-com"># user "app" can only touch app:* keys, read/write, no dangerous cmds</span></pre></div>
-      <div class="callout warn"><b>Never do this:</b> run Redis bound to <code class="inline">0.0.0.0</code> with no password. Attackers scan for it, run <code class="inline">CONFIG SET</code> to write SSH keys or cron jobs, and take the host. Bind private + require auth + firewall.</div>
+      <div class="code"><div class="code-head"><span>redis-cli — ACL (least privilege)</span><button class="copy">Copy</button></div><pre><span class="tok-cmd">ACL SETUSER</span> app reset on &gt;replace-with-lab-secret ~app:* -@all +get +set +del
+<span class="tok-com"># run inside a disposable redis-cli session; reset replaces prior rules
+<span class="tok-com"># verify GET app:demo works, GET other:demo and CONFIG GET are denied</span></span></pre></div>
+      <div class="callout warn"><b>Never do this:</b> run Redis bound to <code class="inline">0.0.0.0</code> with no password. An unauthenticated, reachable datastore can expose or lose its contents. Bind private + require auth + firewall.</div>
     </section>
 
     <!-- 35 -->
@@ -1013,8 +1014,8 @@ Why: durable, at-least-once delivery with retries — via BullMQ/Sidekiq/Celery<
       <h2><span class="num"></span> Common Mistakes &amp; Anti-Patterns</h2>
       <table>
         <tr><th>Mistake</th><th>Fix</th></tr>
-        <tr><td><code>KEYS *</code> in production</td><td>Use <code>SCAN</code> (non-blocking, cursor-based)</td></tr>
-        <tr><td>No <code>maxmemory</code> / eviction policy</td><td>Set both so Redis never OOM-kills the host</td></tr>
+        <tr><td><code>KEYS *</code> in production</td><td>Use incremental <code>SCAN</code>; read through cursor 0 and tolerate duplicates</td></tr>
+        <tr><td>No <code>maxmemory</code> / eviction policy</td><td>Set an appropriate policy and allow memory headroom for buffers, persistence and the operating system; maxmemory is not a process RSS cap</td></tr>
         <tr><td>Big keys (giant list/hash/set)</td><td>Split them; find with <code>--bigkeys</code></td></tr>
         <tr><td>Caching without invalidation or TTL</td><td>Delete/update on write + always set a TTL</td></tr>
         <tr><td>Using Pub/Sub for jobs</td><td>Use Streams (acks, retries, replay)</td></tr>
