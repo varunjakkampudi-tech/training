@@ -1,0 +1,11 @@
+route:
+  receiver: loopback
+  group_by: [alertname, service]
+  group_wait: 4s
+  group_interval: 2s
+  repeat_interval: 60s
+receivers:
+  - name: loopback
+    webhook_configs:
+      - url: http://127.0.0.1:18080/notifications
+        send_resolved: true
