@@ -1,0 +1,11 @@
+groups:
+  - name: training-pipeline
+    rules:
+      - alert: TrainingCheckoutUnhealthy
+        expr: training_checkout_healthy == 0
+        for: 4s
+        labels:
+          service: checkout
+          severity: training
+        annotations:
+          summary: Synthetic checkout fixture is unhealthy
