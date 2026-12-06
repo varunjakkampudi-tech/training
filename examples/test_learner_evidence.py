@@ -54,7 +54,11 @@ class EvidenceChecklistTests(unittest.TestCase):
                 self.assertIn("nextjs: hidden evidence row must use plain text without links or URLs", result)
 
     def test_missing_anchor_and_missing_owner_link_are_rejected(self):
-        result = self.validate(self.matrix.replace("#typeahead-lab", "#does-not-exist")
-                               .replace("[Optimistic board](./react.html#optimistic-recovery-lab)", "No owner"))
+        row = next(line for line in self.matrix.splitlines() if line.startswith("| react |"))
+        fields = row.split("|")
+        self.assertIn("[", fields[3])
+        fields[3] = " No owner "
+        without_owner = self.matrix.replace(row, "|".join(fields), 1)
+        result = self.validate(without_owner.replace("#typeahead-lab", "#does-not-exist", 1))
         self.assertIn("javascript: missing evidence fragment ./javascript.html#does-not-exist", result)
         self.assertIn("react: reproducible evidence needs an owner link", result)

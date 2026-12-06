@@ -320,6 +320,23 @@ npm start</code></pre>
         <li><strong>Clean up on navigation:</strong> abort owned pending work when the board unmounts. A local cancellation does not imply rollback on a remote server.</li>
       </ol>
       <p>The developer test commands verify the reducer. This worked example was also exercised in Chrome with keyboard activation and focus checks. It does not prove screen-reader behavior, network delivery, persistence or server ordering. For a real API, reconcile an uncertain timeout against canonical server state, use appropriate request identities, and preserve drafts separately if the workflow requires them. See React's <a href="https://react.dev/reference/react/useReducer">useReducer</a>, <a href="https://react.dev/reference/react/useEffect">effect cleanup</a> and <a href="https://react.dev/reference/react/useOptimistic">useOptimistic</a> references.</p>
+      <h3 id="draft-recovery-lab">Production exercise: switch tickets without losing an unsent draft</h3>
+      <p><strong>Scenario:</strong> A support agent starts a note on Refund, switches to Address, then reloads the page. The note is not a committed ticket update. It should stay attached to Refund without overwriting a newly changed server record.</p>
+      <figure><pre tabindex="0"><code>Ticket ID → key the editor → read only that ticket’s draft
+                              ├─ same revision → restore draft
+                              ├─ other revision → show both, require choice
+                              └─ storage denied → keep this tab’s edit, warn on reload
+User changes note → write versioned browser envelope → report success or failure</code></pre>
+      <figcaption>React resets each editor by ticket key. A browser draft is a separate record that restores only for the matching ticket and revision. A different revision requires review before editing.</figcaption></figure>
+      <p>Use the pinned React fixture setup above, then add <code class="inline">/drafts</code> to the printed loopback origin. Type different notes in Refund and Address, use their buttons with the keyboard, and reload on Refund. The note should return without contaminating Address. Next, open <b>Open updated refund revision</b>: the old draft is visible separately, while the current server text stays in the read-only editor. Press <b>Use saved draft</b> to adopt it and return keyboard focus to the editor; <b>Discard local draft</b> restores the current server text for that ticket only.</p>
+      <p>Read the <a href="./examples/react-optimistic/draft-app.jsx">React editor</a>, <a href="./examples/react-optimistic/draft-store.mjs">storage adapter</a>, <a href="./examples/react-optimistic/draft-store.test.mjs">storage tests</a>, and <a href="./examples/react-optimistic/verify-drafts.py">Chromium smoke check</a>. Run the automated browser check from <code class="inline">examples/react-optimistic</code> with Python 3.10 or later in a disposable environment:</p>
+      <pre tabindex="0"><code>npm ci --ignore-scripts
+npm test
+python -m pip install playwright==1.62.0
+python -m playwright install --only-shell chromium
+python -B verify-drafts.py</code></pre>
+      <p><strong>Evidence:</strong> the Chromium 131.0.6778.0 smoke ran at 320 CSS pixels and verified keyboard activation and focus return, ticket isolation, reload recovery, deliberate revision adoption, and no write request leaving the fixture. An injected quota failure retains unsaved work while switching tickets in the same tab, but does not pretend to survive reload. Storage unit tests cover invalid envelopes and access failures.</p>
+      <p><strong>Boundaries:</strong> the revision link is a synthetic snapshot, not a live save or merge API. Browser storage can be cleared, is scoped to origin, and the fixture assumes one active tab per origin. Do not put tokens, customer notes or regulated data into this teaching adapter. A product still needs an explicit data policy, authenticated save and server reconciliation, concurrent-tab decisions, and separate manual assistive-technology checks. See React’s <a href="https://react.dev/learn/preserving-and-resetting-state">preserving and resetting state</a> guide and the <a href="https://html.spec.whatwg.org/multipage/webstorage.html">Web Storage standard</a>.</p>
     </section>
 
     <!-- RENDERING -->

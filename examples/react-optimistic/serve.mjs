@@ -2,18 +2,35 @@ import { build } from 'esbuild';
 import { createServer } from 'node:http';
 import { fileURLToPath } from 'node:url';
 
-const entry = fileURLToPath(new URL('./app.jsx', import.meta.url));
-const bundle = await build({ entryPoints: [entry], bundle: true, write: false, minify: true,
-  platform: 'browser', format: 'iife', define: { 'process.env.NODE_ENV': '"production"' } });
-const html = `<!doctype html><html lang="en"><meta charset="utf-8">
-<meta name="viewport" content="width=device-width,initial-scale=1"><title>Optimistic support board</title>
+async function bundle(name) {
+  const entry = fileURLToPath(new URL(name, import.meta.url));
+  const built = await build({ entryPoints: [entry], bundle: true, write: false, minify: true,
+    platform: 'browser', format: 'iife', define: { 'process.env.NODE_ENV': '"production"' } });
+  return built.outputFiles[0].contents;
+}
+
+function page(title, entry) {
+  return `<!doctype html><html lang="en"><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1"><title>${title}</title>
 <style>body{font:1rem/1.6 system-ui;color:#162940;margin:1rem auto;max-width:44rem;padding:0 1rem}
 button{font:inherit;min-height:2.75rem;padding:.4rem .7rem;margin:.2rem}[aria-disabled=true]{opacity:.65}
-li{margin:1rem 0}li p{margin:.25rem 0}:focus-visible{outline:3px solid #14538c;outline-offset:3px}</style>
-<div id="root"></div><script src="/app.js" defer></script></html>`;
+li{margin:1rem 0}li p{margin:.25rem 0}:focus-visible{outline:3px solid #14538c;outline-offset:3px}
+textarea{display:block;box-sizing:border-box;width:100%;padding:.65rem;font:inherit}
+blockquote{overflow-wrap:anywhere;white-space:pre-wrap}</style>
+<div id="root"></div><script src="${entry}" defer></script></html>`;
+}
+
+const [board, drafts] = await Promise.all([bundle('./app.jsx'), bundle('./draft-app.jsx')]);
+const routes = new Map([
+  ['/', ['text/html; charset=utf-8', page('Optimistic support board', '/app.js')]],
+  ['/app.js', ['text/javascript; charset=utf-8', board]],
+  ['/drafts', ['text/html; charset=utf-8', page('Recovering per-ticket drafts', '/drafts.js')]],
+  ['/drafts.js', ['text/javascript; charset=utf-8', drafts]],
+]);
+
 const server = createServer((request, response) => {
-  const content = request.url === '/' ? ['text/html; charset=utf-8', html]
-    : request.url === '/app.js' ? ['text/javascript; charset=utf-8', bundle.outputFiles[0].contents] : null;
+  const path = request.url?.split('?')[0]; // Query selects the synthetic revision; it is never echoed.
+  const content = routes.get(path);
   if (request.method !== 'GET' || !content) return response.writeHead(404).end();
   response.writeHead(200, { 'Content-Type': content[0], 'Cache-Control': 'no-store' }).end(content[1]);
 });
