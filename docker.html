@@ -149,6 +149,8 @@
     <a href="#multistage">Multi-Stage Builds</a>
     <a class="section-title">Data &amp; Network</a>
     <a href="#volumes">Volumes &amp; Storage</a>
+    <a href="#volume-replacement-lab">Lab: Keep data after replacement</a>
+    <a href="#volume-restore-lab">Lab: Prove volume backup and restore</a>
     <a href="#network">Networking</a>
     <a href="#env">Env &amp; Secrets</a>
     <a href="#compose">Docker Compose</a>
@@ -609,6 +611,22 @@ volumes:
 ./examples/docker-volume-replacement/verify.ps1</code></pre>
       <ol><li>The first stage checks the script and creates a marker, but the runtime copies only the checked application and cannot see the marker. Using the same base in both stages demonstrates file selection, not a smaller base image.</li><li>The runtime declares and proves UID 1000 through HTTP on private container loopback. It writes a synthetic ticket to the uniquely named volume, not the container filesystem.</li><li>The first container stops gracefully and is removed. A different container reuses the volume and returns the original ticket, then stops gracefully.</li></ol>
       <p>The fixture deletes only its own labeled containers, image tag and volume. It does not prune Docker, publish a host port or make a global change. Build cache and the explicitly pulled base may remain. A volume is not a backup, a crash-consistency guarantee, or a multi-writer coordination mechanism. See Docker's <a href="https://docs.docker.com/build/building/multi-stage/">multi-stage builds</a> and <a href="https://docs.docker.com/engine/storage/volumes/">volume lifecycle</a>.</p>
+    </section>
+    <section id="volume-restore-lab">
+      <h2><span class="num"></span> Workshop: Prove a Docker volume backup can be restored</h2>
+      <p>A separate container surviving a restart proves persistence, not recovery. Assume a release changes inventory files and the team has to recover the last known-good snapshot. Verify the data, not just the extractor's exit code.</p>
+      <p>Prerequisites: Python 3.10+ and a local Linux Docker engine (Docker Desktop in Linux mode on Windows works). The lab uses a pinned image, no published ports, no host directories, and only disposable volumes. <a href="./examples/docker-volume-restore.py" download>Download the verifier</a> or run it from the repository root:</p>
+      <pre tabindex="0"><code>docker pull node@sha256:ebfe2f90462722a7a4de65e91990e97fe0d401c70e0e762c5b53302f905ec1c1
+python -B examples/docker-volume-restore.py</code></pre>
+      <p><b>Recovery flow:</b> quiesced files → archive plus expected SHA-256 → validate archive → restore into an empty volume → compare paths, digests and a representative application record. A checksum mismatch stops before extraction.</p>
+      <ol>
+        <li>Write two sample files, then stop writing. The backup container mounts the source read-only and generates an archive and checksum in a separate artifact volume.</li>
+        <li>Change the source afterward. Corrupt a separate copy of the archive and verify the rejected destination stays empty. Restore only the verified archive into a different destination.</li>
+        <li>Confirm that the two original paths and content digests match, the original inventory value is usable, and the after-snapshot file is absent. Note that a valid restore does not include writes after the backup.</li>
+      </ol>
+      <p><b>Troubleshooting:</b> if the image is missing, verify the digest and pull it explicitly. If a digest differs, don't overwrite the trusted manifest to make it pass. Restore into a fresh volume and only switch traffic after verifying the restored application's data and readiness.</p>
+      <p><b>Production boundary:</b> this measures a tiny local file restore, not a production recovery objective or database crash consistency. Filesystem archives alone are not safe backups for a live database; use its supported backup method. Store verified backups on separate infrastructure with an authenticated checksum or signature, and test recovery timing and permissions in the target environment. The lab removes only the fixture it created, including its archive.</p>
+      <p>Reference: <a href="https://docs.docker.com/engine/storage/volumes/#back-up-restore-or-migrate-data-volumes">Docker volume backup and restore</a>.</p>
     </section>
     <section id="operations-rollout">
       <h2><span class="num"></span> Hands-on: confirm that a rollout serves users</h2>
