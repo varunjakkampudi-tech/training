@@ -2134,6 +2134,7 @@
       <a href="#module-3">3 · Serverless &amp; Containers</a>
       <a href="#module-4">4 · IaC &amp; Region Selection</a>
       <a href="#module-5">5 · Storage Services</a>
+      <a href="#s3-pagination-lab">Lab: bounded S3 inventory</a>
       <a href="#module-6">6 · Networking &amp; Delivery</a>
       <a href="#module-7">7 · Databases &amp; Caching</a>
       <a href="#module-8">8 · Security &amp; Identity</a>
@@ -8450,6 +8451,40 @@ Browser -> S3 static website</p>
                 </div>
             </section>
 
+    <section class="section section-anchor" id="s3-pagination-lab" data-searchable aria-labelledby="s3-pagination-title">
+      <h2 id="s3-pagination-title">Hands-on: resume a bounded S3 inventory</h2>
+      <p>Time: about 25 minutes after setup. Imagine an operations job must inventory archived reports in small batches and restart without missing a key. This exercise runs the real AWS CLI with a synthetic five-report inventory. It does not use an AWS account, contact hosted S3, fetch object contents, or modify a bucket.</p>
+
+      <figure aria-labelledby="s3-pagination-flow">
+        <figcaption id="s3-pagination-flow">Two independent pagination layers</figcaption>
+        <pre><code>CLI caller   --page-size 2--&gt; local ListObjectsV2 fixture
+             &lt;-------------- 2 keys + service NextContinuationToken
+CLI caller   --max-items 2-&gt; bounded result + CLI NextToken
+next process --starting-token (unchanged)-&gt; next bounded result
+                                          repeat until no CLI token</code></pre>
+      </figure>
+
+      <h3>Setup and run</h3>
+      <p>Use Python 3.10+ and Docker with Linux containers. Download the
+        <a href="./examples/aws-s3-pagination/verify.py">verifier</a> and
+        <a href="./examples/aws-s3-pagination/fixture.mjs">fixture</a> to the same directory, or run the following from a clone. Image retrieval is a one-time registry step, not an AWS API call. The exercise itself refuses to pull images.</p>
+      <pre><code>docker pull node@sha256:116b800c3754b440ee0aa3ed2f20f5bf3d99a554bfd9adeea09ea8017f6e85f5
+docker pull public.ecr.aws/aws-cli/aws-cli@sha256:60216609894490414bd7b7e59738bd5fccbc885d131dd2d862c704766307c25d
+python -B examples/aws-s3-pagination/verify.py</code></pre>
+      <p>The verifier creates a disposable Docker network namespace with no external network, binds the fixture only to its loopback interface, and starts the CLI in that namespace. It publishes no ports, passes no credentials, disables instance metadata, and mounts only the fixture source read-only. Temporary CLI containers remove themselves; the verifier stops the fixture in a finally block. If interrupted forcibly, identify only the matching <code>training-aws-pagination-</code> container created by your run and stop it.</p>
+
+      <h3>Interpret the observed results</h3>
+      <ol>
+        <li><strong>One service page:</strong> <code>--no-paginate --max-keys 2</code> returns exactly two keys and <code>NextContinuationToken</code>. Replay that token with <code>--continuation-token</code> to retrieve the next raw page.</li>
+        <li><strong>Automatic aggregation:</strong> <code>--page-size 2</code> still returns all five keys. It bounds each service request, not the complete command result.</li>
+        <li><strong>Process restart:</strong> pair <code>--page-size 2</code> with <code>--max-items 2</code>. Replay the CLI's <code>NextToken</code> via <code>--starting-token</code> without decoding it. Verify 2 + 2 + 1 unique keys, with no token after the last batch.</li>
+        <li><strong>Failure:</strong> an invalid raw continuation token causes a nonzero exit and an <code>InvalidArgument</code> service error. Do not silently restart from page one on a malformed or rejected checkpoint.</li>
+      </ol>
+
+      <h3>Production design exercise</h3>
+      <p>Sketch an inventory worker that stores the listing parameters and CLI token together. Commit a token only after its page of reports is durably processed. If the worker dies after processing but before checkpointing, the page may be replayed: deduplicate effects by a stable business key, or write effects and checkpoint transactionally where possible. Distinguish this from listing a live, changing bucket, which is not a frozen snapshot.</p>
+      <p><strong>Evidence boundary:</strong> the test proves pagination and failure handling with AWS CLI v2.43.3 on a deterministic local response fixture. It does not prove IAM permissions, live S3 semantics or performance, crash-safe checkpoint persistence, versioning, cross-account access, or AWS billing. See the official <a href="https://docs.aws.amazon.com/cli/latest/userguide/cli-usage-pagination.html">AWS CLI pagination guide</a> and <a href="https://docs.aws.amazon.com/cli/latest/reference/s3api/list-objects-v2.html">ListObjectsV2 command reference</a>.</p>
+    </section>
             <section class="section section-anchor" id="module-6" data-searchable>
                 <div class="section-header">
                     <div>
