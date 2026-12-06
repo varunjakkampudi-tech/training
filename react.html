@@ -308,6 +308,18 @@ btn.<span class="tok-fn">addEventListener</span>(<span class="tok-str">"click"</
   <span class="tok-key">return</span> <span class="tok-tag">&lt;button</span> onClick={() =&gt; <span class="tok-fn">setCount</span>(count + <span class="tok-num">1</span>)}<span class="tok-tag">&gt;</span>{count}<span class="tok-tag">&lt;/button&gt;</span>;
 }</pre></div>
       <div class="callout warn"><b>Never mutate state directly.</b> React detects changes by comparing references. Push into a new array/object instead: <code class="inline">setItems([...items, x])</code>, not <code class="inline">items.push(x)</code>. Mutating won't re-render.</div>
+      <div class="callout tip" id="optimistic-recovery-lab"><b>Runnable React exercise: optimistic update, rejection, and recovery.</b> Use Node.js 22+ and a local clone. Look at the <a href="./examples/react-optimistic/app.jsx">React board</a>, <a href="./examples/react-optimistic/model.mjs">state model</a>, <a href="./examples/react-optimistic/model.test.mjs">regression tests</a> and <a href="./examples/react-optimistic/package-lock.json">pinned dependency lock</a>.</div>
+      <pre tabindex="0"><code>cd examples/react-optimistic
+npm ci --ignore-scripts
+npm test
+npm start</code></pre>
+      <p>The first install downloads the pinned React 19.3.1 tools. The fixture then builds locally and prints a loopback URL. It never contacts an API or uses real accounts. Open the URL and, using <kbd>Tab</kbd> and <kbd>Space</kbd>, toggle the refund and then the address while the refund is saving. The refund appears complete immediately, then reopens on a known rejection. The address succeeds independently and must stay complete. Retry the refund, then switch to Notes while a new toggle is pending; focus should land on the Notes heading, and returning to the board starts a fresh fixture.</p>
+      <ol>
+        <li><strong>Keep confirmed and pending separate:</strong> derive the display from the pending intent or the confirmed server value.</li>
+        <li><strong>Settle only the matching operation:</strong> permit one in-flight change per row, but let independent rows progress. Roll back only a known rejection, leave unrelated rows untouched, and preserve an accessible way to retry.</li>
+        <li><strong>Clean up on navigation:</strong> abort owned pending work when the board unmounts. A local cancellation does not imply rollback on a remote server.</li>
+      </ol>
+      <p>The developer test commands verify the reducer. This worked example was also exercised in Chrome with keyboard activation and focus checks. It does not prove screen-reader behavior, network delivery, persistence or server ordering. For a real API, reconcile an uncertain timeout against canonical server state, use appropriate request identities, and preserve drafts separately if the workflow requires them. See React's <a href="https://react.dev/reference/react/useReducer">useReducer</a>, <a href="https://react.dev/reference/react/useEffect">effect cleanup</a> and <a href="https://react.dev/reference/react/useOptimistic">useOptimistic</a> references.</p>
     </section>
 
     <!-- RENDERING -->

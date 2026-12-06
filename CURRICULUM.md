@@ -72,7 +72,7 @@ Baseline: 19 original guides other than the revised DSA and TypeScript lessons. 
 | --- | --- | --- |
 | Next.js | App Router, project structure and interview examples exist; hidden. | Pin a supported major; prove fetch/cache revalidation, auth boundary and loading/error states in a runnable App Router project. |
 | JavaScript | [Typeahead lab](./javascript.html#typeahead-lab) verifies a stale response cannot paint, plus debounce, current error and teardown. | Extend the result-list fixture with a production transport contract and accessible keyboard selection if building a real combobox. |
-| React | State, events and components have worked examples. | Test race-safe optimistic updates, failure rollback and route transitions with a keyboard. |
+| React | [Optimistic board](./react.html#optimistic-recovery-lab) verifies independent row updates, rejection, retry and keyboard route/focus behavior on pinned React 19.3.1. | Add canonical server reconciliation for ambiguous writes and dedicated accessibility and draft-preservation evidence. |
 | Material UI | Setup, components and layout primitives covered. | Pin the component major, verify slots/theme overrides, contrast, dialog focus return and mobile layout. |
 | MongoDB | BSON, CRUD, indexes and aggregation covered. | Reproduce a compound-index plan and verify backup/restore on a disposable dataset. |
 | Node.js | [Slow-reader exercise](./nodejs.html#stream-backpressure-lab) verified on Node.js 22.23.2: only 5 of 80 objects generated before drain; completion, cancellation and sink error all close both streams. | Add an actual cursor or filesystem producer with cancellation and partial-output handling; object queue evidence is not a heap measurement. |
