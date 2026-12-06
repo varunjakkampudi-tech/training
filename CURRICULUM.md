@@ -19,7 +19,7 @@ Start with the [four-week full-stack path](./learning-path.html) for a guided re
 | Course ID | Foundation to explain | Representative practice | Evidence | Professional checkpoint still open |
 | --- | --- | --- | --- | --- |
 | dsa-testing | Arrays, maps, invariants, complexity | Binary search boundaries and dependency graph oracle | Local | Wider data structures, dynamic programming and larger graph costs |
-| nextjs | App Router and server-client boundaries | No release evidence claimed | Hidden | Pinned cache revalidation, loading, auth and deployment |
+| nextjs | App Router and server-client boundaries | Local two tag production fixture | Hidden | Loading states, authorization and deployment remain unverified |
 | javascript | Values, closures, prototypes, promises | Cancelable typeahead under out-of-order responses | Local | Production transport and keyboard combobox |
 | typescript | Strict nulls, narrowing, unknown JSON | A typed lookup with runtime checks and negative compile cases | Local | Public declarations, module boundaries and package consumers |
 | react | State, effects, refs and component inputs | Independent optimistic changes, rejection and retry | Local | Ambiguous server commit reconciliation and resilient drafts |
@@ -70,7 +70,7 @@ Baseline: 19 original guides other than the revised DSA and TypeScript lessons. 
 
 | Guide | Current evidence or concrete correction | Next proof needed before marking the guide verified |
 | --- | --- | --- |
-| Next.js | App Router, project structure and interview examples exist; hidden. | Pin a supported major; prove fetch/cache revalidation, auth boundary and loading/error states in a runnable App Router project. |
+| Next.js | App Router, project structure and interview examples exist; hidden. | Pinned Next.js 16.4.5 local production checks distinguish the tagged refresh from unrelated cache entries. Auth boundaries, loading/error states and deployment remain unverified. |
 | JavaScript | [Typeahead lab](./javascript.html#typeahead-lab) verifies a stale response cannot paint, plus debounce, current error and teardown. | Extend the result-list fixture with a production transport contract and accessible keyboard selection if building a real combobox. |
 | React | [Optimistic board](./react.html#optimistic-recovery-lab) verifies independent row updates, rejection, retry and keyboard route/focus behavior on pinned React 19.3.1. | Add canonical server reconciliation for ambiguous writes and dedicated accessibility and draft-preservation evidence. |
 | Material UI | [Settings dialog](./materialui.html#settings-token-lab): pinned MUI 7.3.9, rendered theme tokens, 320px reflow, exact 720px breakpoint, validation and keyboard focus return in Chrome. | Audit contrast across states, manual screen-reader output and other target browsers/devices. |
