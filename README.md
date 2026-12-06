@@ -6,6 +6,8 @@ A complete, self-contained **study & interview-prep library** of in-depth techni
 
 **Start here:** [Full-stack learning path](./learning-path.html). Follow a four-week plan, practice with a browser-based idempotency lab, and explain a production-oriented task board in a senior interview. The path complements the existing reference guides without changing which guides the catalog publishes.
 
+**Track your practice:** Use the [learner evidence checklist](./LEARNER-EVIDENCE.md) to reproduce a lab for each course and record what still needs manual or hosted verification.
+
 ---
 
 ## 🌐 Selected guides

@@ -5,6 +5,7 @@ import json
 from pathlib import Path
 from urllib.parse import unquote, urlsplit
 from urllib.request import urlopen
+import re
 import sys
 
 
@@ -31,6 +32,41 @@ class Document(HTMLParser):
             self.ids[attrs["id"]] += 1
         if tag == "a" and attrs.get("href"):
             self.hrefs.append(attrs["href"])
+
+
+def check_evidence(courses, path=ROOT / "LEARNER-EVIDENCE.md"):
+    rows = []
+    problems = []
+    for line in path.read_text(encoding="utf-8").splitlines():
+        if not line.startswith("| ") or line.startswith(("| Course ID ", "| --- ")):
+            continue
+        fields = [value.strip() for value in line.split("|")[1:-1]]
+        if len(fields) != 5 or not all(fields):
+            problems.append(f"invalid or incomplete learner evidence row: {line}")
+            continue
+        slug, scope, reproduction, _, _ = fields
+        rows.append((slug, scope))
+        links = re.findall(r"\]\((\./[^)]+)\)", reproduction)
+        if scope in {"Local", "Shared"} and not links:
+            problems.append(f"{slug}: reproducible evidence needs an owner link")
+        # Hidden inventory rows permit plain words, not addresses or link markup.
+        if scope == "Hidden" and any(re.fullmatch(r"[\w (),-]+", field) is None for field in fields):
+            problems.append(f"{slug}: hidden evidence row must use plain text without links or URLs")
+        for href in links:
+            url = urlsplit(href)
+            target = (ROOT / unquote(url.path)).resolve()
+            if not target.is_relative_to(ROOT) or not target.is_file():
+                problems.append(f"{slug}: missing evidence link {href}")
+            elif url.fragment and target.suffix == ".html" and not Document(target).ids[unquote(url.fragment)]:
+                problems.append(f"{slug}: missing evidence fragment {href}")
+    if [slug for slug, _ in rows] != [course["id"] for course in courses]:
+        problems.append("learner evidence rows must match catalog IDs in order")
+    visibility = {course["id"]: course["live"] for course in courses}
+    for slug, scope in rows:
+        listed = visibility.get(slug)
+        if scope not in {"Local", "Shared", "Gap", "Hidden"} or (listed is not None and listed == (scope == "Hidden")):
+            problems.append(f"{slug}: learner evidence scope does not match catalog visibility")
+    return problems
 
 
 def main(base_url=None):
@@ -66,6 +102,7 @@ def main(base_url=None):
                 problems.append(f"{path.name}: missing {href}")
             elif url.fragment and target.suffix == ".html" and not Document(target).ids[unquote(url.fragment)]:
                 problems.append(f"{path.name}: missing fragment {href}")
+    problems.extend(check_evidence(courses))
     if problems:
         print("\n".join(problems), file=sys.stderr)
         return 1
