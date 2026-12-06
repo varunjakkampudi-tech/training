@@ -63,3 +63,29 @@ Do not turn a cross-link into duplicate lessons. Teach fundamentals once, then t
 The [HTTP rollout lab](./aws-devops-track.html#http-rollout) connects AWS, Linux, Docker and the DevOps path. Test both the actual HTTP readiness contrast and safe rollback with `node --test examples/http-rollout-lab.test.mjs`. This closes one operations exercise gap, not each specialist guide review or hosted-platform validation.
 
 Separate Docker verification on Docker Desktop Engine 29.8.0 used two temporary containers from a local Node 22 image: a container-loopback listener returned 200 inside but was unreachable through the Windows loopback port mapping; binding to the container interfaces restored host HTTP 200. The test containers were removed. This is local networking evidence only.
+
+## Specialist guide depth review: first pass
+
+Baseline: 19 original guides other than the revised DSA and TypeScript lessons. Section inventories and targeted examples were checked to identify practical gaps; this is not an all-topic accuracy or accessibility sign-off. “Corrected” means the named defect was addressed, not the entire guide was verified. Next.js and Kafka remain hidden pending separate review.
+
+| Guide | Current evidence or concrete correction | Next proof needed before marking the guide verified |
+| --- | --- | --- |
+| Next.js | App Router, project structure and interview examples exist; hidden. | Pin a supported major; prove fetch/cache revalidation, auth boundary and loading/error states in a runnable App Router project. |
+| JavaScript | Execution contexts and temporal dead zone have examples. | Test a canceled typeahead against late responses and assert no stale UI update or listener leak. |
+| React | State, events and components have worked examples. | Test race-safe optimistic updates, failure rollback and route transitions with a keyboard. |
+| Material UI | Setup, components and layout primitives covered. | Pin the component major, verify slots/theme overrides, contrast, dialog focus return and mobile layout. |
+| MongoDB | BSON, CRUD, indexes and aggregation covered. | Reproduce a compound-index plan and verify backup/restore on a disposable dataset. |
+| Node.js | libuv, event loop and module basics covered. | Prove backpressure and cancellation in a slow-reader export, including error cleanup. |
+| Express | Routing, middleware and error handling covered. | Test middleware order, same-request identity and proxy trust against a pinned server version. |
+| FastAPI | Pydantic v2, request parameters and dependency concepts covered. | Pin runtime/dependencies, then verify OpenAPI contract and transaction rollback with real PostgreSQL. |
+| REST API | Corrected retry example that excluded 429 despite recommending its header and treated all 5xx alike. | Turn the decision exercise into executable cases for replay, HTTP-date input, deadlines and exhausted attempts. |
+| SEO | Crawl/indexing, robots and sitemaps covered. | Compare source and rendered canonical tags and metadata across two routes; document indexability limits. |
+| Accessibility | Semantic markup, ARIA and WCAG basics covered. | Audit a live form with keyboard-only, 400% zoom and screen-reader error announcement evidence. |
+| Cross-browser | Engines, feature detection and fallbacks covered. | Run the same small responsive-form assertions in Chromium, Firefox and WebKit; record versions and modal/focus behavior. |
+| AWS | Four-guide rollout lab is live; only synthetic local evidence. | Trace identity, task startup, target health and rollback in an expressly approved sandbox; no hosted claim until then. |
+| Linux | Processes, systemd, storage and troubleshooting material exist. | In a disposable Linux environment, distinguish missing socket, failed unit and downstream HTTP 503 and verify recovery. |
+| Docker | Corrected destructive shortcut and default host publish address; loopback boundary separately demonstrated. | Exercise multi-stage build, non-root execution, state persistence and graceful restart using synthetic data. |
+| Frontend system design | Broad rendering and performance coverage with few executable examples. | Instrument a synthetic activity feed; justify pagination/virtualization with measurable latency and keyboard usability. |
+| Backend system design | Capacity, request path and architecture covered; multi-tenant isolation has a separate verified SQL lab. | Prove duplicate outbox delivery is harmless after replay and that recovery meets the stated measurement target. |
+| Redis | Corrected cursor guarantees, ACL grant guidance and the process-memory cap claim. | Prove cache fallback under key eviction and server interruption using disposable data. |
+| Kafka | Log abstraction, architecture and streaming topics covered; hidden. | Run a pinned local broker and prove consumer restart, safe replay, and schema compatibility before exposing the guide. |

@@ -222,13 +222,16 @@
     <section id="cli">
       <h2><span class="num"></span> Core CLI</h2>
       <div class="code"><div class="code-head"><span>Everyday commands</span><button class="copy">Copy</button></div><pre><span class="tok-cmd">docker</span> build -t myapp:1.0 .        <span class="tok-com"># build image from Dockerfile</span>
-<span class="tok-cmd">docker</span> run -d -p 3000:3000 --name web myapp:1.0
-<span class="tok-cmd">docker</span> ps        / <span class="tok-cmd">docker</span> ps -a  <span class="tok-com"># running / all containers</span>
+<span class="tok-cmd">docker</span> run -d -p 127.0.0.1:3000:3000 --name web myapp:1.0
+<span class="tok-cmd">docker</span> ps
+<span class="tok-cmd">docker</span> ps -a                      <span class="tok-com"># list all containers</span>
 <span class="tok-cmd">docker</span> logs -f web
 <span class="tok-cmd">docker</span> exec -it web sh            <span class="tok-com"># shell into a container</span>
-<span class="tok-cmd">docker</span> stop web  / <span class="tok-cmd">docker</span> rm web
-<span class="tok-cmd">docker</span> images   / <span class="tok-cmd">docker</span> rmi myapp:1.0
-<span class="tok-cmd">docker</span> system prune -af          <span class="tok-com"># clean up (⚠️ removes unused)</span></pre></div>
+<span class="tok-cmd">docker</span> stop web
+<span class="tok-cmd">docker</span> rm web                     <span class="tok-com"># remove only this lab container</span>
+<span class="tok-cmd">docker</span> image ls
+<span class="tok-cmd">docker</span> system df                  <span class="tok-com"># inspect usage without deleting anything</span></pre></div>
+      <div class="callout warn"><b>Keep cleanup scoped:</b> Stop and remove only the lab container you created; remove its image separately only if you know you no longer need it. Engine-wide <a href="https://docs.docker.com/reference/cli/docker/system/prune/">system prune</a> is not routine exercise cleanup: it can remove stopped containers, unused networks, images, and build cache across projects. The <code class="inline">-a</code> flag includes images not used by a container; <code class="inline">-f</code> skips the confirmation.</div>
     </section>
 
     <!-- DOCKERFILE -->
@@ -595,7 +598,7 @@ volumes:
         <tr><td>Volume</td><td><code>-v name:/path</code></td></tr>
         <tr><td>Env file</td><td><code>--env-file .env</code></td></tr>
         <tr><td>Compose up</td><td><code>docker compose up -d --build</code></td></tr>
-        <tr><td>Clean up</td><td><code>docker system prune -af</code></td></tr>
+        <tr><td>Inspect disk usage</td><td><code>docker system df</code></td></tr>
       </table>
     </section>
 

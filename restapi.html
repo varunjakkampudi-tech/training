@@ -516,12 +516,16 @@ If-Match: "v3"       <span class="tok-com"># only update if still version 3</spa
         <tr><td>Request deduplication</td><td>Drop duplicate in-flight/replayed requests</td></tr>
         <tr><td>Bulkhead</td><td>Isolate resource pools so one dependency can't sink all</td></tr>
       </table>
-      <div class="code"><div class="code-head"><span>Client retry with backoff + jitter</span><button class="copy">Copy</button></div><pre><span class="tok-key">for</span> (attempt = <span class="tok-num">0</span>; attempt &lt; <span class="tok-num">3</span>; attempt++) {
-  res = <span class="tok-key">await</span> <span class="tok-fn">call</span>();
-  <span class="tok-key">if</span> (res.ok || res.status &lt; <span class="tok-num">500</span>) <span class="tok-key">break</span>;   <span class="tok-com">// don't retry 4xx</span>
-  <span class="tok-key">await</span> <span class="tok-fn">sleep</span>(<span class="tok-fn">rand</span>() * <span class="tok-num">2</span> ** attempt * <span class="tok-num">100</span>); <span class="tok-com">// backoff + jitter</span>
-}</pre></div>
-      <div class="callout"><b>Honor <code class="inline">Retry-After</code></b> on 429/503 and only retry idempotent/safe operations (or those with an idempotency key).</div>
+      <div class="code"><div class="code-head"><span>Retry decision (pseudocode)</span><button class="copy">Copy</button></div><pre>Start one overall deadline and a bounded attempt count.
+Send using a per-attempt timeout within the remaining deadline.
+If the operation is not known to be safe to replay, stop after failure.
+If the outcome is not a retryable failure under the endpoint contract, return it.
+If this was the last attempt, return it without sleeping.
+Use jittered backoff. With a valid Retry-After, wait at least that long.
+If the delay would leave no time for another attempt, return without retrying.
+Wait, then try again using the same idempotency key when applicable.</pre></div>
+      <div class="callout"><b>Decide twice:</b> Is the failure transient, and can this request be replayed? A documented policy might consider 429, 502, 503, and 504, but none alone makes a write safe to repeat. An idempotency key is useful only if the server contract recognizes and enforces it; preserve the request and key across attempts. Parse <code class="inline">Retry-After</code> as nonnegative seconds or an HTTP date, honoring the wait or declining to retry if the deadline is too close. See <a href="https://www.rfc-editor.org/rfc/rfc9110.html#section-9.2.2">HTTP idempotency</a>, <a href="https://www.rfc-editor.org/rfc/rfc9110.html#section-10.2.3">Retry-After</a>, and <a href="https://www.rfc-editor.org/rfc/rfc6585.html#section-4">HTTP 429</a>.</div>
+      <p><strong>Review exercise:</strong> A report-creation request timed out after the server might have committed it. With no idempotency contract, check the report status instead of sending another POST. For a retryable GET with 2 seconds left and <code class="inline">Retry-After: 3</code>, return the last result rather than retrying early. A retryable GET with 10 seconds left and the same header can retry if its attempt budget allows it.</p>
     </section>
 
     <section id="webhooks">
@@ -587,7 +591,7 @@ GET  /reports/7/status   -&gt; 303 See Other  Location: /reports/7</pre></div>
       <details class="qa"><summary>How do you secure webhooks?</summary><div class="ans"><p>Verify an HMAC signature over the raw body with a shared secret (timing-safe compare), respond 2xx fast, process async, and dedupe by event ID (idempotent).</p></div></details>
       <details class="qa"><summary>How do you design a long-running operation?</summary><div class="ans"><p>Return <code class="inline">202 Accepted</code> with a status URL; the client polls the status endpoint, which returns progress and finally 303/200 with the result.</p></div></details>
       <details class="qa"><summary>How do you dedupe duplicate requests?</summary><div class="ans"><p>Use an idempotency key or event ID; store processed keys and short-circuit repeats, returning the original result.</p></div></details>
-      <details class="qa"><summary>Which errors are safe to retry?</summary><div class="ans"><p>Transient 5xx (500/502/503/504) and 429 (respect <code class="inline">Retry-After</code>). Don't retry 4xx like 400/401/403/404/422 — the request itself is wrong.</p></div></details>
+      <details class="qa"><summary>Which errors are safe to retry?</summary><div class="ans"><p>Retry only a transient outcome covered by the endpoint policy and a request safe to replay. Respect valid <code class="inline">Retry-After</code> on 429 or 503 within the overall deadline. Most 4xx responses are not blindly retryable; for 401, follow the documented authentication flow.</p></div></details>
     </section>
 
     <!-- CHEAT SHEET -->
