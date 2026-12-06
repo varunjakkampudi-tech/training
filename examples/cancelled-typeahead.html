@@ -1,0 +1,56 @@
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Slow response typeahead lab</title>
+<style>
+body{max-width:42rem;margin:1.5rem auto;padding:0 1rem;font:1rem/1.55 system-ui;color:#18263a}
+label{display:block;font-weight:700}input,button{font:inherit;min-height:2.7rem;padding:.35rem}
+input{width:min(100%,22rem);box-sizing:border-box}button{display:block;margin-top:1rem}
+:focus-visible{outline:3px solid #075b9b;outline-offset:3px}
+</style>
+<main>
+  <p><a href="../javascript.html#typeahead-lab">Back to the JavaScript lesson</a></p>
+  <h1>Keep the newest result</h1>
+  <p>Type <code>a</code>, wait briefly for its request to start, then add <code>l</code>. The demo's synthetic response for <code>a</code> is intentionally slow and ignores cancellation. It must not replace the narrower <code>al</code> result.</p>
+  <label for="catalog-search">Filter the synthetic catalog</label>
+  <input id="catalog-search" type="search" autocomplete="off" aria-describedby="status">
+  <p id="status" role="status">Type to look up an item.</p>
+  <ul id="results" aria-label="Catalog results"></ul>
+  <button id="detach" type="button">End the exercise</button>
+</main>
+<script type="module">
+  import { bindTypeahead } from './cancelled-typeahead.mjs';
+  const input = document.querySelector('#catalog-search');
+  const status = document.querySelector('#status');
+  const results = document.querySelector('#results');
+  const catalog = ['Alpha', 'Atlas', 'Beta', 'Gamma'];
+  const search = query => new Promise(resolve => {
+    // Deliberately ignores the controller's signal to model a legacy transport.
+    const normalized = query.toLowerCase();
+    setTimeout(() => resolve(catalog.filter(label => label.toLowerCase().startsWith(normalized))),
+      normalized === 'a' ? 900 : 100);
+  });
+  const dispose = bindTypeahead(input, { search, delayMs: 120, render(update) {
+    results.replaceChildren();
+    switch (update.state) {
+      case 'idle': status.textContent = 'Type to look up an item.'; break;
+      case 'loading': status.textContent = 'Looking up ' + update.query + '…'; break;
+      case 'error': status.textContent = 'The look-up failed. Try again.'; break;
+      case 'results':
+        status.textContent = update.items.length + ' result(s) for ' + update.query + '.';
+        for (const label of update.items) {
+          const item = document.createElement('li');
+          item.textContent = label;
+          results.append(item);
+        }
+    }
+  } });
+  document.querySelector('#detach').addEventListener('click', () => {
+    dispose();
+    input.disabled = true;
+    results.replaceChildren();
+    status.textContent = 'Exercise ended. Refresh to restart.';
+  }, { once: true });
+</script>
+</html>

@@ -71,7 +71,7 @@ Baseline: 19 original guides other than the revised DSA and TypeScript lessons. 
 | Guide | Current evidence or concrete correction | Next proof needed before marking the guide verified |
 | --- | --- | --- |
 | Next.js | App Router, project structure and interview examples exist; hidden. | Pin a supported major; prove fetch/cache revalidation, auth boundary and loading/error states in a runnable App Router project. |
-| JavaScript | Execution contexts and temporal dead zone have examples. | Test a canceled typeahead against late responses and assert no stale UI update or listener leak. |
+| JavaScript | [Typeahead lab](./javascript.html#typeahead-lab) verifies a stale response cannot paint, plus debounce, current error and teardown. | Extend the result-list fixture with a production transport contract and accessible keyboard selection if building a real combobox. |
 | React | State, events and components have worked examples. | Test race-safe optimistic updates, failure rollback and route transitions with a keyboard. |
 | Material UI | Setup, components and layout primitives covered. | Pin the component major, verify slots/theme overrides, contrast, dialog focus return and mobile layout. |
 | MongoDB | BSON, CRUD, indexes and aggregation covered. | Reproduce a compound-index plan and verify backup/restore on a disposable dataset. |
