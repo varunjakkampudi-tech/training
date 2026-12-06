@@ -1,0 +1,26 @@
+{
+  "AWSTemplateFormatVersion": "2010-09-09",
+  "Description": "Local lint fixture only: a synthetic receipts queue and dead-letter queue.",
+  "Resources": {
+    "ReceiptsDeadLetter": {
+      "Type": "AWS::SQS::Queue",
+      "Properties": {
+        "MessageRetentionPeriod": 1209600,
+        "SqsManagedSseEnabled": true
+      }
+    },
+    "ReceiptsQueue": {
+      "Type": "AWS::SQS::Queue",
+      "Properties": {
+        "MessageRetentionPeriod": 345600,
+        "ReceiveMessageWaitTimeSeconds": 10,
+        "VisibilityTimeout": 45,
+        "SqsManagedSseEnabled": true,
+        "RedrivePolicy": {
+          "deadLetterTargetArn": { "Fn::GetAtt": ["ReceiptsDeadLetter", "Arn"] },
+          "maxReceiveCount": 4
+        }
+      }
+    }
+  }
+}
