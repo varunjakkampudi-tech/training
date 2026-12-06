@@ -27,7 +27,10 @@ async function serveHealth(readActive) {
     const phase = request.url === '/staging/ready' ? 'staging' : 'production';
     try {
       const selected = phase === 'staging' ? staging : await readActive();
-      response.writeHead(selected?.data[phase] ? 200 : 503, { 'Content-Type': 'application/json' })
+      const ready = selected?.data[phase];
+      const headers = { 'Content-Type': 'application/json' };
+      if (!ready) headers['Retry-After'] = '1';
+      response.writeHead(ready ? 200 : 503, headers)
         .end(JSON.stringify({ digest: selected?.sha256 ?? null }));
     } catch {
       response.writeHead(503, { 'Content-Type': 'application/json' })
@@ -38,18 +41,19 @@ async function serveHealth(readActive) {
   await once(server, 'listening');
   const url = 'http://127.0.0.1:' + server.address().port;
   return {
-    async probe(release, stage) {
+    async probe(release, stage, check, onProbe) {
       if (stage === 'staging') staging = release;
       const reply = await fetch(url + '/' + stage + '/ready', { signal: AbortSignal.timeout(3000) });
       const body = await reply.json();
       assert.equal(body.digest, release.sha256, 'probe hit a different release');
+      onProbe?.({ check, status: reply.status, digest: body.digest, retryAfter: reply.headers.get('retry-after') });
       return reply.status;
     },
     close: () => new Promise((done, fail) => server.close(error => error ? fail(error) : done())),
   };
 }
 
-export async function runArtifactLab(mode = 'rollback') {
+export async function runArtifactLab(mode = 'rollback', { onProbe } = {}) {
   if (!modes.includes(mode)) throw new RangeError('Choose a documented lab mode.');
   const parent = resolve(tmpdir());
   const directory = await mkdtemp(join(parent, prefix));
@@ -82,7 +86,7 @@ export async function runArtifactLab(mode = 'rollback') {
       if (activeDigest === candidate.sha256) return load('candidate.json', activeDigest);
       return null;
     });
-    const baseline = await server.probe(stable, 'production');
+    const baseline = await server.probe(stable, 'production', 'baseline', onProbe);
     assert.equal(baseline, 200);
     const evidence = { baseline, previous: previous.sha256, candidate: candidate.sha256,
       staging: null, production: null, restored: null, schema: 1 };
@@ -91,7 +95,7 @@ export async function runArtifactLab(mode = 'rollback') {
     }
     const tested = await load('candidate.json', candidate.sha256);
     if (!tested) return await result('digest-rejected');
-    evidence.staging = await server.probe(tested, 'staging');
+    evidence.staging = await server.probe(tested, 'staging', 'candidate-staging', onProbe);
     if (evidence.staging !== 200) return await result('staging-rejected');
 
     // Stage and promotion select the same bytes. No rebuilding between checks.
@@ -100,13 +104,13 @@ export async function runArtifactLab(mode = 'rollback') {
     await activate(promoted);
     // Model a migration already applied by another authorized step, not a real database.
     evidence.schema = mode === 'schema-block' ? 2 : 1;
-    evidence.production = await server.probe(promoted, 'production');
+    evidence.production = await server.probe(promoted, 'production', 'candidate-production', onProbe);
     if (evidence.production === 200) return await result('promoted');
 
     const restore = await load('previous.json', previous.sha256);
     if (!restore?.data.compatibleSchemas.includes(evidence.schema)) return await result('recovery-required');
     await activate(restore);
-    evidence.restored = await server.probe(restore, 'production');
+    evidence.restored = await server.probe(restore, 'production', 'restored', onProbe);
     assert.equal(evidence.restored, 200);
     return await result('rolled-back');
   } finally {
