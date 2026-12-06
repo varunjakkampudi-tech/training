@@ -12,7 +12,7 @@ Run commands from the repository root except where a setup guide says otherwise.
 
 | Course ID | Scope | Exercise owner and reproduction | Keep as evidence | Not proven by this run |
 | --- | --- | --- | --- | --- |
-| dsa-testing | Local | [DSA labs](./dsa-testing.html): `node --test examples/lower-bound.test.mjs examples/dependency-plan.test.mjs` | Boundary cases and exhaustive three-node graph oracle | Larger graph performance and algorithm coverage |
+| dsa-testing | Local | [DSA labs](./dsa-testing.html): `node --test examples/lower-bound.test.mjs examples/dependency-plan.test.mjs`; [least-cost routing](./dsa-testing.html#least-cost-routing): `node --test examples/cheapest-route.test.mjs` | Boundary cases, exhaustive topology oracle, and 6,561 weighted routing endpoint cases | Larger graph performance and wider data structures/dynamic programming |
 | nextjs | Hidden | Unlisted two tag production fixture | Count local origin reads and verify targeted refresh | Loading states, auth and deployment remain unverified |
 | javascript | Local | [Typeahead](./javascript.html#typeahead-lab): `node --test examples/cancelled-typeahead.test.mjs` | Stale results, debounce, error, disposal | Real transport and keyboard combobox |
 | typescript | Local | [Strict lookup](./typescript.html): pinned compiler command and runtime assertions in the guide | Strict compile and negative diagnostics | Full application module/declaration boundaries |
