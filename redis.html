@@ -166,6 +166,7 @@
     <a href="#leaderboard">29 · Leaderboards</a>
     <a href="#queue">30 · Job Queues</a>
     <a href="#cache-fallback-lab">Lab: Cache fallback under eviction and outage</a>
+      <a href="#cache-singleflight-lab">Lab: Coalesce concurrent cache refills</a>
     <a href="#realtime">31 · Real-Time Systems</a>
     <a class="section-title">Production</a>
     <a href="#performance">32 · Performance Tuning</a>
@@ -833,6 +834,26 @@ python -B examples/redis-cache-fallback.py</pre></div>
       <div class="callout warn"><b>Boundaries:</b> the Linux container has a 32 MiB memory cap, no network, no published ports, no persistent storage and only synthetic data. Redis <code class="inline">maxmemory</code> is an eviction threshold, not the container's memory cap. The script removes its own uniquely labeled container. This is a single-reader correctness check, not a latency, failover, production driver, or stampede test.</div>
       <p>Production follow-through: set a short cache operation deadline, monitor unavailable separately from ordinary misses, and protect the origin with bounded concurrency or single-flight loading when a hot key disappears. Test both stale-value policy and origin failure before declaring the service resilient.</p>
       <p>Sources: <a href="https://redis.io/docs/latest/develop/reference/eviction/">Redis key eviction</a>, <a href="https://redis.io/docs/latest/develop/use-cases/cache-aside/nodejs/">Redis cache-aside guide</a>, and <a href="https://docs.docker.com/engine/network/drivers/none/">Docker none networking</a>.</p>
+    </section>
+
+    <section id="cache-singleflight-lab">
+      <h2><span class="num"></span> Workshop: Keep a cold hot key from flooding your origin</h2>
+      <p class="lead">An inventory cache miss during a sale can be correct and still take the store down: every concurrent request tries to refill the same key. Learn to measure that overload and collapse it into one origin read within a process.</p>
+      <p>Prerequisites: Node.js 22 or newer. Run from the repository root, or download the <a href="examples/cache-singleflight.mjs" download>implementation</a> and <a href="examples/cache-singleflight.test.mjs" download>tests</a> to the same folder. No packages, servers, accounts, or real data are used.</p>
+      <div class="code"><div class="code-head"><span>Local terminal</span><button class="copy">Copy</button></div><pre>node --test examples/cache-singleflight.test.mjs</pre></div>
+      <p><b>Request flow:</b> use a tenant-scoped key; read the cache; on a miss, join the in-flight operation for that key or become its leader. The leader rechecks the cache, reads the origin once if still needed, then fills the cache before settling. Each waiter uses the same result; success and failure both release the in-flight entry.</p>
+      <div class="code"><div class="code-head"><span>Cache miss and refill flow</span><button class="copy">Copy</button></div><pre>Request → cache lookup → hit: return
+                       → miss: join key already loading → await shared result
+                       → miss: become leader → cache recheck → origin if cold
+                                              → cache refill → settle all waiters</pre></div>
+      <ol>
+        <li>Compare the two variants: the fixture holds the origin open, so all 16 cold reads overlap. Without coordination there are 16 origin calls; with coordination, one. All 16 results are correct, and a warm read adds no origin calls.</li>
+        <li>Force an origin error. Both waiters get the same failure; the next read can recover because a rejected operation is not cached as an in-flight value.</li>
+        <li>Abort one caller with an <code class="inline">AbortSignal</code>. Its wait stops; the other caller still gets its result. Then block one tenant key and verify a different tenant key returns independently.</li>
+      </ol>
+      <div class="callout warn"><b>Boundaries:</b> this is deterministic Node concurrency with an in-memory fixture, not a Redis load benchmark or a cluster-wide lock. Give origin operations a real deadline, bound distinct keys and origin concurrency, and choose an explicit stale-data policy. Keep a per-tenant key and include the representation, not just a product ID. With multiple instances, each instance can still perform its own load.</div>
+      <p><b>Debug it:</b> If origin calls stay at 16, first compare the exact keys and confirm the shared entry is registered before starting work. If waiting requests never finish, inspect the origin deadline and whether a failed load releases its entry. To operate it, chart requests, cache misses, refill starts and failures, coalesced waiters and the age of in-flight work. For real Redis eviction and outage, run the <a href="#cache-fallback-lab">separate Docker fixture</a>.</p>
+      <p>Reference: <a href="https://redis.io/docs/latest/develop/use-cases/cache-aside/">Redis cache-aside and stampede patterns</a>.</p>
     </section>
 
     <section id="realtime">
