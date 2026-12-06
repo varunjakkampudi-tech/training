@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict';
 import { spawn } from 'node:child_process';
 import { once } from 'node:events';
-import { mkdtemp, readFile, realpath, rm } from 'node:fs/promises';
+import { lstat, mkdtemp, readFile, realpath, rm } from 'node:fs/promises';
 import { createServer } from 'node:http';
 import { tmpdir } from 'node:os';
 import { basename, dirname, join, resolve } from 'node:path';
@@ -10,38 +10,41 @@ import { setTimeout as sleep } from 'node:timers/promises';
 const paths = {
   '/examples/reservation-filter.html': 'text/html',
 };
-const server = createServer(async (req, res) => {
+const fixture = await readFile(new URL('./reservation-filter.html', import.meta.url));
+const server = createServer((req, res) => {
   const path = new URL(req.url, 'http://127.0.0.1').pathname;
   if (!Object.hasOwn(paths, path)) { res.writeHead(404).end(); return; }
   res.writeHead(200, {'Content-Type': paths[path] + '; charset=utf-8'});
-  res.end(await readFile(new URL('./reservation-filter.html', import.meta.url)));
+  res.end(fixture);
 });
-server.listen(0, '127.0.0.1');
-await once(server, 'listening');
-const base = await realpath(tmpdir());
-const profile = await mkdtemp(join(base, 'training-form-chrome-'));
-const chrome = process.env.TRAINING_CHROME || (process.platform === 'win32'
-  ? 'C:/Program Files/Google/Chrome/Application/chrome.exe' : 'chromium');
-const child = spawn(chrome, ['--headless=new', '--no-first-run', '--no-default-browser-check',
-  '--disable-background-networking', '--remote-debugging-address=127.0.0.1',
-  '--remote-debugging-port=0', '--window-size=900,700', '--user-data-dir=' + profile,
-  'about:blank'], { windowsHide: true, stdio: 'ignore' });
-const exited = new Promise((resolve) => {
-  child.once('exit', resolve);
-  child.once('error', resolve);
-});
-let socket;
+let base, profile, identity, child, exited, socket, spawnError;
 try {
+  server.listen(0, '127.0.0.1');
+  await once(server, 'listening');
+  base = await realpath(tmpdir());
+  profile = await mkdtemp(join(base, 'training-form-chrome-'));
+  identity = await lstat(profile, {bigint:true});
+  const chrome = process.env.TRAINING_CHROME || (process.platform === 'win32'
+    ? 'C:/Program Files/Google/Chrome/Application/chrome.exe' : 'chromium');
+  child = spawn(chrome, ['--headless=new', '--no-first-run', '--no-default-browser-check',
+    '--disable-background-networking', '--remote-debugging-address=127.0.0.1',
+    '--remote-debugging-port=0', '--window-size=900,700', '--user-data-dir=' + profile,
+    'about:blank'], { windowsHide: true, stdio: 'ignore' });
+  exited = new Promise((resolve) => {
+    child.once('exit', () => resolve(true));
+    child.once('error', error => { spawnError = error; resolve(true); });
+  });
   const portFile = join(profile, 'DevToolsActivePort');
   let debug;
   for (let attempt = 0; attempt < 60; attempt++) {
+    if (spawnError) throw spawnError;
     try { debug = (await readFile(portFile, 'utf8')).split(/\s+/)[0]; break; } catch {}
     await sleep(100);
   }
   assert.ok(debug, 'temporary Chrome debug endpoint absent');
   const origin = 'http://127.0.0.1:' + debug;
-  const version = await (await fetch(origin + '/json/version')).json();
-  const targets = await (await fetch(origin + '/json/list')).json();
+  const version = await (await fetch(origin + '/json/version', {signal:AbortSignal.timeout(5000)})).json();
+  const targets = await (await fetch(origin + '/json/list', {signal:AbortSignal.timeout(5000)})).json();
   socket = new WebSocket(targets.find(t => t.type === 'page').webSocketDebuggerUrl);
   await once(socket, 'open');
   let index = 0;
@@ -162,16 +165,31 @@ try {
   console.log(version.Browser + ': keyboard, GET, native no-JS validation, alert/invalid AX and 320 CSS px reflow passed.');
   console.log('AX semantics only: no screen reader speech, physical zoom or WCAG conformance claimed.');
 } finally {
-  if (socket?.readyState === WebSocket.OPEN) socket.close();
-  if (child.exitCode === null) {
-    // This is the exact isolated browser process spawned above, not the user's browser.
-    child.kill();
-    await Promise.race([exited, sleep(4000)]);
+  try {
+    if (socket?.readyState === WebSocket.OPEN || socket?.readyState === WebSocket.CONNECTING) socket.close();
+    if (child?.pid && child.exitCode === null && child.signalCode === null) {
+      // Only the exact Chrome process spawned above, never the user's browser.
+      child.kill();
+      assert.equal(await Promise.race([exited, sleep(4000, false, {ref:false})]), true,
+        'Chrome did not exit; refusing to remove its active profile');
+    }
+  } finally {
+    server.closeAllConnections();
+    if (server.listening) {
+      await new Promise((ok, fail) => server.close(error => error ? fail(error) : ok()));
+    }
   }
-  server.closeAllConnections();
-  await new Promise((ok, fail) => server.close(error => error ? fail(error) : ok()));
-  const path = resolve(profile);
-  assert.equal(dirname(path), base);
-  assert.ok(basename(path).startsWith('training-form-chrome-'));
-  await rm(path, { recursive: true, maxRetries: 7, retryDelay: 200 });
+  if (profile) {
+    const path = resolve(profile);
+    assert.equal(dirname(path), base);
+    assert.ok(basename(path).startsWith('training-form-chrome-'));
+    const current = await lstat(path, {bigint:true});
+    assert.ok(current.isDirectory() && !current.isSymbolicLink(), 'Profile changed or is a link');
+    assert.equal(await realpath(path), path, 'Profile resolved to a different path');
+    if (identity) {
+      assert.equal(current.ino, identity.ino, 'Profile directory was replaced');
+      assert.equal(current.dev, identity.dev, 'Profile device changed');
+    }
+    await rm(path, {recursive:true, maxRetries:7, retryDelay:200});
+  }
 }
