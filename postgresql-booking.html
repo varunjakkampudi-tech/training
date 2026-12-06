@@ -18,7 +18,7 @@ code{font-family:ui-monospace,monospace}li+li{margin-top:.35rem}
 <header><a href="./index.html">Learning Library</a><p>Foundations → professional practice · 5 sessions</p>
 <h1>SQL and PostgreSQL: Query, enforce, operate</h1>
 <p>Build an incident-room reservation system with consistent bookings, explain its queries and verify you can recover its synthetic data. SQL expresses what result you want; PostgreSQL chooses a physical plan and enforces declared data rules.</p></header>
-<nav aria-label="On this page"><ul><li><a href="#schema">Schema and constraints</a></li><li><a href="#queries">Query patterns</a></li><li><a href="#transactions">Transactions</a></li><li><a href="#plans">Plans and indexes</a></li><li><a href="#operations">Migrations and recovery</a></li><li><a href="#lab">Run the lab</a></li><li><a href="#sources">References</a></li></ul></nav>
+<nav aria-label="On this page"><ul><li><a href="#schema">Schema and constraints</a></li><li><a href="#queries">Query patterns</a></li><li><a href="#transactions">Transactions</a></li><li><a href="#plans">Plans and indexes</a></li><li><a href="#operations">Migrations and recovery</a></li><li><a href="#lab">Run the lab</a></li><li><a href="#expand-contract">Rolling schema changes</a></li><li><a href="#sources">References</a></li></ul></nav>
 <main id="main" tabindex="-1">
 <section id="schema"><h2>1. Model rows, relationships and invariants</h2>
 <p>A table stores rows with named typed columns. A primary key identifies one row. A foreign key ensures a reference to an allowed row, and a unique constraint or unique index enforces a key rule across candidate rows. Check constraints validate expressions per row; a check that evaluates to <code>NULL</code> does not fail, so use <code>NOT NULL</code> when a value must exist. Choose data types for domain meaning rather than presentation: the lab uses <code>timestamptz</code> for instants and explicit UTC inputs.</p>
@@ -64,10 +64,26 @@ Session B: BEGIN → same key waits ---------→ cannot acquire same key
 <p>Expect Atlas, Beacon and Cedar counts of 2, 1 and 0 before the concurrent test. The runner checks uniqueness and foreign keys, runs a ranked window query and a staged migration, proves a second transaction waits and later sees a uniqueness conflict, then restores into a separate temporary database and verifies it is independently writable. It prints an execution plan and a final <code>PASS:</code> line. Actual plan shape is machine- and data-dependent.</p>
 <ol><li>Move the join filter from <code>ON</code> to <code>WHERE</code> in a copy of the lab. Make the test fail for the right reason, and explain the difference.</li><li>Change the competing test in a copy so that A rolls back. State what B may do and why.</li><li>Compare a small versus skewed synthetic dataset. Record latency and row estimates; recommend an index only when the measurements warrant it.</li></ol>
 </section>
+<section id="expand-contract"><h2>7. Lab: roll out a schema change across application versions</h2>
+<p>A service is renaming a shipment field from <code>region</code> to <code>delivery_zone</code>. The meaning and value domain stay the same. Both releases may receive traffic during a rolling deploy, so renaming the column in one step would break older SQL.</p>
+<figure><pre tabindex="0" aria-label="Expand and contract compatibility sequence"><code>Legacy SQL
+  -&gt; add nullable column and mirror old/new writes
+  -&gt; migrate historical rows in resumable batches
+  -&gt; validate; test application rollback with both columns present
+  -&gt; drain old API, workers, jobs and other consumers
+  -&gt; enforce new field and remove old column</code></pre><figcaption>Before contraction, a legacy release can still run against the expanded schema. After contraction, use a verified compatible release or a rehearsed forward recovery instead.</figcaption></figure>
+<ol>
+<li>Save the <a href="./examples/postgresql-expand-contract.py" download>Python verifier</a>. Prerequisites are Python 3.10+, a local Docker Engine and the exact PostgreSQL 17.6 image already available locally. Obtain that version from the <a href="https://hub.docker.com/_/postgres">Docker Official Image listing</a> if needed; the runner does not pull or publish ports.</li>
+<li>Run <code>python -B examples/postgresql-expand-contract.py</code> from a clone, or <code>python -B postgresql-expand-contract.py</code> next to the downloaded file. It opens only a new network-disabled container; all SQL is synthetic.</li>
+<li>Predict these checkpoints before running: fallback reads the historical row, both application versions write via their own column, discrepant values fail, and early <code>VALIDATE CONSTRAINT</code> fails. The first batch updates two rows; an older writer updates another row between batches, so the resumed batch updates one and the next updates zero.</li>
+<li>Confirm the old release can still read and write after successful validation. Once old consumers are assumed drained in the fixture, the new SQL remains writable after contraction, while old SQL fails with <code>42703</code>. Restore or forward repair cannot be inferred from an application rollback alone.</li>
+</ol>
+<p><strong>Production design:</strong> the fixture installs the bridge and check in one short transaction, then exercises each batch in a separate transaction. In this design <code>NOT VALID</code> skips the initial scan, not enforcement for subsequent writes. Benchmarks, lock queues under load, replication lag, standby behavior, verification of every live consumer and destructive recovery require a separate drill. Pick and monitor a bounded lock budget; run the historical backfill in small commits; measure drift and old-client traffic; preserve a deliberate compatibility window before contracting. A live service may need a different bridge when the two fields cannot be mapped without loss.</p>
+</section>
 <section id="sources"><h2>Official PostgreSQL 17 references</h2><ul>
 <li><a href="https://www.postgresql.org/docs/17/ddl-constraints.html">Constraints</a> and <a href="https://www.postgresql.org/docs/17/tutorial-window.html">window functions</a></li>
 <li><a href="https://www.postgresql.org/docs/17/transaction-iso.html">Transaction isolation</a> and <a href="https://www.postgresql.org/docs/17/using-explain.html">reading EXPLAIN</a></li>
-<li><a href="https://www.postgresql.org/docs/17/sql-altertable.html">ALTER TABLE</a> and <a href="https://www.postgresql.org/docs/17/backup.html">backup and restore</a></li>
+<li><a href="https://www.postgresql.org/docs/17/sql-altertable.html">ALTER TABLE</a>, <a href="https://www.postgresql.org/docs/17/sql-createtrigger.html">CREATE TRIGGER</a> and <a href="https://www.postgresql.org/docs/17/backup.html">backup and restore</a></li>
 </ul></section>
 </main>
 </body>
