@@ -18,7 +18,7 @@ code{font-family:ui-monospace,monospace}li+li{margin-top:.35rem}
 <header><a href="./index.html">Learning Library</a><p>Foundations → professional practice · 5 sessions</p>
 <h1>SQL and PostgreSQL: Query, enforce, operate</h1>
 <p>Build an incident-room reservation system with consistent bookings, explain its queries and verify you can recover its synthetic data. SQL expresses what result you want; PostgreSQL chooses a physical plan and enforces declared data rules.</p></header>
-<nav aria-label="On this page"><ul><li><a href="#schema">Schema and constraints</a></li><li><a href="#queries">Query patterns</a></li><li><a href="#transactions">Transactions</a></li><li><a href="#plans">Plans and indexes</a></li><li><a href="#operations">Migrations and recovery</a></li><li><a href="#lab">Run the lab</a></li><li><a href="#expand-contract">Rolling schema changes</a></li><li><a href="#sources">References</a></li></ul></nav>
+<nav aria-label="On this page"><ul><li><a href="#schema">Schema and constraints</a></li><li><a href="#queries">Query patterns</a></li><li><a href="#transactions">Transactions</a></li><li><a href="#plans">Plans and indexes</a></li><li><a href="#operations">Migrations and recovery</a></li><li><a href="#lab">Run the lab</a></li><li><a href="#expand-contract">Rolling schema changes</a></li><li><a href="#point-in-time-recovery">Point-in-time recovery</a></li><li><a href="#sources">References</a></li></ul></nav>
 <main id="main" tabindex="-1">
 <section id="schema"><h2>1. Model rows, relationships and invariants</h2>
 <p>A table stores rows with named typed columns. A primary key identifies one row. A foreign key ensures a reference to an allowed row, and a unique constraint or unique index enforces a key rule across candidate rows. Check constraints validate expressions per row; a check that evaluates to <code>NULL</code> does not fail, so use <code>NOT NULL</code> when a value must exist. Choose data types for domain meaning rather than presentation: the lab uses <code>timestamptz</code> for instants and explicit UTC inputs.</p>
@@ -79,6 +79,23 @@ Session B: BEGIN → same key waits ---------→ cannot acquire same key
 <li>Confirm the old release can still read and write after successful validation. Once old consumers are assumed drained in the fixture, the new SQL remains writable after contraction, while old SQL fails with <code>42703</code>. Restore or forward repair cannot be inferred from an application rollback alone.</li>
 </ol>
 <p><strong>Production design:</strong> the fixture installs the bridge and check in one short transaction, then exercises each batch in a separate transaction. In this design <code>NOT VALID</code> skips the initial scan, not enforcement for subsequent writes. Benchmarks, lock queues under load, replication lag, standby behavior, verification of every live consumer and destructive recovery require a separate drill. Pick and monitor a bounded lock budget; run the historical backfill in small commits; measure drift and old-client traffic; preserve a deliberate compatibility window before contracting. A live service may need a different bridge when the two fields cannot be mapped without loss.</p>
+</section>
+<section id="point-in-time-recovery"><h2>8. Lab: restore before an accidental delete</h2>
+<p>A healthy backup job is not evidence that its recovery chain works. This offline incident drill verifies a physical PostgreSQL 17.6 base backup, archives WAL (write-ahead log), then actually restores a new data directory to a named point before an accidental destructive transaction.</p>
+<figure aria-labelledby="pitr-flow"><figcaption id="pitr-flow">Recovery timeline and decision</figcaption><pre><code>base: [1] -- WAL adds 2 -- before_incident -- valid 3 -- destructive 999
+              \_______________ replay here __/
+restore: [1, 2]     stop at target; verify data before considering cutover
+missing archive: recovery refuses to start instead of pretending to reach target</code></pre></figure>
+<p>Requires Python 3.10+, Docker with Linux containers, and the exact image below available locally. An image pull accesses the registry; the verifier itself starts only disposable containers with no external network, host mounts, credentials, or published ports.</p>
+<pre><code>docker pull postgres@sha256:00bc86618629af00d2937fdc5a5d63db3ff8450acf52f0636ec813c7f4902929
+python -B examples/postgresql-pitr.py</code></pre>
+<p>Alternatively, save and run the <a href="./examples/postgresql-pitr.py" download>standalone verifier</a>. The primary and restore use separate data directories and private Unix sockets inside a fresh container. It validates the backup with <code>pg_verifybackup</code>, checks that the target WAL segment finished archiving, and verifies that the restored server explicitly reached the named target. Without the archive, the same base backup cannot reach the target.</p>
+<ol>
+<li>Explain why row <code>2</code> proves the drill replayed archived WAL rather than merely booting the base backup.</li>
+<li>Row <code>3</code> was a valid write after the target. Record it as known business data loss to reconcile, separately from destructive row <code>999</code>. A recovery point objective is an agreed maximum loss, not the observed row count from this lab.</li>
+<li>Record restore-copy-to-verified-query time as a lab observation. Production recovery time must also account for detection, approval, archive retrieval, verification, and application traffic cutover.</li>
+</ol>
+<p><strong>Limits:</strong> The small local backup and archive share one disposable container. This proves neither crash durability nor off-host archive retention, managed point-in-time recovery, cross-region recovery, production RPO/RTO, or application failover. See the PostgreSQL 17 guides to <a href="https://www.postgresql.org/docs/17/continuous-archiving.html">continuous archiving and PITR</a> and <a href="https://www.postgresql.org/docs/17/runtime-config-wal.html#RUNTIME-CONFIG-WAL-RECOVERY-TARGET">recovery targets</a>.</p>
 </section>
 <section id="sources"><h2>Official PostgreSQL 17 references</h2><ul>
 <li><a href="https://www.postgresql.org/docs/17/ddl-constraints.html">Constraints</a> and <a href="https://www.postgresql.org/docs/17/tutorial-window.html">window functions</a></li>
