@@ -159,6 +159,7 @@
     <a href="#caching">Caching</a>
     <a href="#observability">Observability</a>
     <a href="#testing">Testing</a>
+    <a href="#openapi-rollback-lab">Lab: OpenAPI and PostgreSQL rollback</a>
     <a href="#deploy">Deployment</a>
     <a class="section-title">Interview</a>
     <a href="#scenario">Scenario Questions</a>
@@ -551,6 +552,22 @@ client = <span class="tok-fn">TestClient</span>(app)
     </section>
 
     <!-- DEPLOY -->
+    <section id="openapi-rollback-lab">
+      <h2><span class="num"></span> Workshop: Prove the OpenAPI contract and transaction rollback</h2>
+      <p>Build one synthetic packing-slot endpoint. It writes the reservation first and a receipt record second. Reuse a receipt with a new reservation reference to make PostgreSQL reject the second write. Both writes belong to one transaction, so the new reservation must also disappear. A retry with a new receipt can then commit both records.</p>
+      <p>Run the <a href="./examples/fastapi-openapi-rollback.py" download>contract and transaction verifier</a> in a project-local environment. Tested with Python 3.14.6, FastAPI 0.139.2, Pydantic 2.13.4, HTTPX 0.28.1, psycopg2 2.9.12, and the pinned PostgreSQL 17.6 image. Dependency setup below is for an empty environment; the verifier itself installs nothing.</p>
+      <div class="code"><div class="code-head"><span>Local terminal</span><button class="copy">Copy</button></div><pre>python -m pip install fastapi==0.139.2 pydantic==2.13.4 httpx==0.28.1 psycopg2==2.9.12
+docker pull postgres@sha256:ef257d85f76e48da1c64832459b59fcaba1a4dac97bf5d7450c77753542eee94
+python -B examples/fastapi-openapi-rollback.py</pre></div>
+      <ol>
+        <li>Read <code class="inline">/openapi.json</code> through the ASGI app. Check that both request fields are required, their patterns match validation, and response schemas are referenced for HTTP 201, 409 and 422.</li>
+        <li>Send a successful reservation, a deliberate second-write conflict and a malformed request. Verify the exact API status and the validation field. Independently query PostgreSQL for both tables to confirm the failed reservation wrote nothing.</li>
+        <li>Retry with a new receipt and verify both rows are present. The lab deletes its uniquely labeled container and randomized loopback port mapping. It uses a private generated password, temporary data storage and no existing PostgreSQL instance.</li>
+      </ol>
+      <p><b>Evidence boundary:</b> HTTP requests are in-process via ASGI transport; PostgreSQL 17.6 is real. This does not prove connection pooling, network ingress, schema evolution, or exactly-once request handling.</p>
+      <p>Sources: <a href="https://fastapi.tiangolo.com/advanced/additional-responses/">FastAPI response schemas</a>, <a href="https://www.postgresql.org/docs/17/tutorial-transactions.html">PostgreSQL transactions</a>, and <a href="https://www.python-httpx.org/advanced/transports/#asgi-transport">HTTPX ASGI transport</a>.</p>
+    </section>
+
     <section id="deploy">
       <h2><span class="num"></span> Deployment</h2>
       <div class="code"><div class="code-head"><span>Gunicorn + Uvicorn workers, Docker</span><button class="copy">Copy</button></div><pre><span class="tok-com"># Multiple workers to use all cores</span>
