@@ -1,0 +1,160 @@
+#Requires -Version 7
+[CmdletBinding()]
+param(
+    [Parameter(Mandatory)][string]$KindExecutable,
+    [Parameter(Mandatory)][string]$KubectlExecutable
+)
+
+Set-StrictMode -Version Latest
+$ErrorActionPreference = 'Stop'
+$PSNativeCommandUseErrorActionPreference = $false
+$kind = (Resolve-Path -LiteralPath $KindExecutable).Path
+$kubectl = (Resolve-Path -LiteralPath $KubectlExecutable).Path
+$manifest = Join-Path $PSScriptRoot 'rollout.yaml'
+$nodeImage = 'kindest/node:v1.34.11@sha256:44e222ee2132dab25ff87301682f89eb82c7880ea3a1bf543bfe9708fd08d67d'
+$workloadImage = 'docker.io/library/busybox@sha256:66a6306db78bf2dbf3487f293aa8d6990d8e506fdffab9cc43fe422becf886e4'
+
+function Assert-Lab([bool]$Condition, [string]$Message) {
+    if (!$Condition) { throw $Message }
+}
+
+Assert-Lab ((Get-FileHash -Algorithm SHA256 -LiteralPath $kind).Hash -eq
+    '4b22adaa135368c5a465d56bbd8e520cbea87272a06ca00b6078e7b81515c9fc') 'Use the official Windows AMD64 kind v0.33.0 executable.'
+Assert-Lab ((Get-FileHash -Algorithm SHA256 -LiteralPath $kubectl).Hash -eq
+    '8e352ca98d4cbba570731b0254705f88ef11dc0fd831d845e8b5bd21003bd778') 'Use the official Windows AMD64 kubectl v1.34.11 executable.'
+Assert-Lab (![bool]$env:DOCKER_HOST) 'Unset DOCKER_HOST for this lab; only a verified local Docker endpoint is supported.'
+$dockerEndpoint = (docker context inspect --format '{{.Endpoints.docker.Host}}' | Out-String).Trim()
+Assert-Lab ($LASTEXITCODE -eq 0 -and $dockerEndpoint -match '^npipe:/+\./pipe/[^/]+$') 'A Windows local Docker named pipe is required; no remote Docker hosts.'
+$engine = (docker info --format '{{.OSType}} {{.Architecture}}' | Out-String).Trim()
+Assert-Lab ($LASTEXITCODE -eq 0 -and $engine -eq 'linux x86_64') 'This fixture uses a Docker Linux AMD64 engine and pinned AMD64 images.'
+
+$cluster = 'training-rollout-' + [guid]::NewGuid().ToString('N').Substring(0, 12)
+$context = "kind-$cluster"
+$temp = Join-Path ([IO.Path]::GetTempPath()) $cluster
+$config = Join-Path $temp 'kind.yaml'
+$kubeconfig = Join-Path $temp 'kubeconfig'
+$patchFile = Join-Path $temp 'readiness.json'
+$providerWas = $env:KIND_EXPERIMENTAL_PROVIDER
+$creating = $false
+$tempOwned = $false
+
+function Invoke-LabKube([string[]]$Arguments) {
+    $result = & $kubectl --kubeconfig $kubeconfig --context $context --request-timeout=15s @Arguments
+    if ($LASTEXITCODE -ne 0) { throw "kubectl exited $LASTEXITCODE for: $($Arguments -join ' ')" }
+    $result
+}
+
+function Read-LabJson([string[]]$Arguments) {
+    (Invoke-LabKube $Arguments | Out-String) | ConvertFrom-Json -Depth 100
+}
+
+function Get-LabEndpoints {
+    $data = Read-LabJson @('get', 'endpointslices', '-l', 'kubernetes.io/service-name=app', '-o', 'json')
+    foreach ($slice in $data.items) {
+        foreach ($endpoint in $slice.endpoints) {
+            if ($endpoint.conditions.ready -eq $true) { $endpoint }
+        }
+    }
+}
+
+function Await-LabEndpoints {
+    $deadline = [Diagnostics.Stopwatch]::StartNew()
+    do {
+        $ready = @(Get-LabEndpoints)
+        if ($ready.Count -eq 2) { return $ready }
+        Start-Sleep -Milliseconds 500
+    } until ($deadline.Elapsed.TotalSeconds -gt 15)
+    throw "Expected two ready Service endpoints, found $($ready.Count)."
+}
+
+function Read-ServiceBody([object]$Endpoint, [string]$ServiceAddress) {
+    $body = Invoke-LabKube @('exec', $Endpoint.targetRef.name, '--',
+        'wget', '-T', '3', '-qO-', ("http://{0}:80/" -f $ServiceAddress))
+    Assert-Lab (($body | Out-String).Trim() -ceq 'healthy-v1') 'Service did not return healthy-v1 over ClusterIP.'
+}
+
+try {
+    $env:KIND_EXPERIMENTAL_PROVIDER = 'docker'
+    $existing = @(& $kind get clusters)
+    Assert-Lab ($LASTEXITCODE -eq 0 -and $cluster -cnotin $existing) 'Cluster inventory unavailable or generated name already in use.'
+    New-Item -ItemType Directory -Path $temp | Out-Null
+    $tempOwned = $true
+    Set-Content -LiteralPath $config -Encoding utf8 -Value @(
+        'kind: Cluster',
+        'apiVersion: kind.x-k8s.io/v1alpha4',
+        'networking:',
+        '  apiServerAddress: "127.0.0.1"',
+        'nodes:',
+        '  - role: control-plane'
+    )
+    Set-Content -LiteralPath $patchFile -Encoding utf8 -Value '{"spec":{"template":{"spec":{"containers":[{"name":"demo","readinessProbe":{"httpGet":{"path":"/absent"}}}]}}}}'
+
+    $creating = $true
+    & $kind create cluster --name $cluster --config $config --kubeconfig $kubeconfig --image $nodeImage --wait 100s
+    Assert-Lab ($LASTEXITCODE -eq 0) 'Disposable cluster bootstrap failed; no rollout evidence was produced.'
+    $isolated = Read-LabJson @('config', 'view', '--minify', '-o', 'json')
+    Assert-Lab ($isolated.'current-context' -ceq $context -and @($isolated.clusters).Count -eq 1 -and
+        $isolated.clusters[0].cluster.server -match '^https://127\.0\.0\.1:[0-9]+$') 'Refusing to write: kubeconfig is not the newly created loopback context.'
+    $versions = Read-LabJson @('version', '-o', 'json')
+    Assert-Lab ($versions.clientVersion.gitVersion -eq 'v1.34.11' -and
+        $versions.serverVersion.gitVersion -eq 'v1.34.11') 'Unexpected client/server version; do not count an unpinned run as verified.'
+    docker exec "$cluster-control-plane" crictl pull $workloadImage
+    Assert-Lab ($LASTEXITCODE -eq 0) 'Could not preload the pinned workload into the disposable node.'
+
+    Invoke-LabKube @('apply', '-f', $manifest)
+    Invoke-LabKube @('rollout', 'status', 'deployment/rollout-demo', '--timeout=40s')
+    $stable = @(Await-LabEndpoints)
+    $stableIds = @($stable | ForEach-Object { $_.targetRef.uid })
+    $service = Read-LabJson @('get', 'service', 'app', '-o', 'json')
+    Read-ServiceBody $stable[0] $service.spec.clusterIP
+    Write-Output 'Baseline: two ready endpoints, ClusterIP returned healthy-v1.'
+
+    Invoke-LabKube @('patch', 'deployment', 'rollout-demo', '--type=strategic', '--patch-file', $patchFile)
+    $candidate = $null
+    $deadline = [Diagnostics.Stopwatch]::StartNew()
+    do {
+        $pods = Read-LabJson @('get', 'pods', '-l', 'app=rollout-demo', '-o', 'json')
+        $candidate = $pods.items | Where-Object {
+            $_.metadata.uid -notin $stableIds -and $_.status.phase -eq 'Running' -and
+            @($_.status.conditions | Where-Object { $_.type -eq 'Ready' -and $_.status -eq 'False' }).Count -eq 1
+        } | Select-Object -First 1
+        if ($candidate) { break }
+        Start-Sleep -Milliseconds 500
+    } until ($deadline.Elapsed.TotalSeconds -gt 15)
+    Assert-Lab ([bool]$candidate) 'Expected a Running candidate with Ready=False.'
+
+    $waiting = & $kubectl --kubeconfig $kubeconfig --context $context --request-timeout=15s rollout status deployment/rollout-demo --timeout=6s 2>&1
+    $waitCode = $LASTEXITCODE
+    Assert-Lab ($waitCode -ne 0 -and ($waiting | Out-String) -match 'timed out waiting|exceeded its progress deadline') 'Expected an unfinished or deadline-exceeded rollout, not an unrelated kubectl failure.'
+    $during = @(Get-LabEndpoints)
+    Assert-Lab ($during.Count -eq 2 -and
+        @($during | Where-Object { $_.targetRef.uid -notin $stableIds }).Count -eq 0) 'The unready candidate received a ready Service endpoint or stable endpoints were lost.'
+    Read-ServiceBody $during[0] $service.spec.clusterIP
+    Write-Output 'Failed rollout: Running / not Ready candidate has no ready endpoint, both stable endpoints still serve healthy-v1.'
+
+    Invoke-LabKube @('rollout', 'undo', 'deployment/rollout-demo')
+    Invoke-LabKube @('rollout', 'status', 'deployment/rollout-demo', '--timeout=40s')
+    $restored = @(Await-LabEndpoints)
+    Assert-Lab (@($restored | Where-Object { $_.targetRef.uid -eq $candidate.metadata.uid }).Count -eq 0) 'Failed candidate is still a ready endpoint.'
+    Read-ServiceBody $restored[0] $service.spec.clusterIP
+    Write-Output 'PASS: rollback completed, two ready endpoints and healthy-v1 restored.'
+} finally {
+    try {
+        if ($creating) {
+            & $kind delete cluster --name $cluster --kubeconfig $kubeconfig
+            Assert-Lab ($LASTEXITCODE -eq 0) "Could not clean up owned cluster $cluster; inspect that exact name only."
+            $remaining = @(& $kind get clusters)
+            Assert-Lab ($LASTEXITCODE -eq 0 -and $cluster -cnotin $remaining) "Could not confirm cleanup of owned cluster $cluster."
+        }
+    } finally {
+        $env:KIND_EXPERIMENTAL_PROVIDER = $providerWas
+        if ($tempOwned) {
+            foreach ($file in $config, $kubeconfig, $patchFile) {
+                if (Test-Path -LiteralPath $file -PathType Leaf) { Remove-Item -LiteralPath $file }
+            }
+            if ((Test-Path -LiteralPath $temp) -and !(Get-ChildItem -LiteralPath $temp -Force)) {
+                Remove-Item -LiteralPath $temp
+            }
+        }
+    }
+}
