@@ -49,8 +49,9 @@ def check_evidence(courses, path=ROOT / "LEARNER-EVIDENCE.md"):
         links = re.findall(r"\]\((\./[^)]+)\)", reproduction)
         if scope in {"Local", "Shared"} and not links:
             problems.append(f"{slug}: reproducible evidence needs an owner link")
-        if scope == "Hidden" and links:
-            problems.append(f"{slug}: hidden evidence row must not link to a guide")
+        # Hidden inventory rows permit plain words, not addresses or link markup.
+        if scope == "Hidden" and any(re.fullmatch(r"[\w (),-]+", field) is None for field in fields):
+            problems.append(f"{slug}: hidden evidence row must use plain text without links or URLs")
         for href in links:
             url = urlsplit(href)
             target = (ROOT / unquote(url.path)).resolve()

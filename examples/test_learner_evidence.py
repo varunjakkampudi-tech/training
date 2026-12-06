@@ -33,7 +33,17 @@ class EvidenceChecklistTests(unittest.TestCase):
     def test_hidden_course_cannot_gain_a_link(self):
         result = self.validate(self.matrix.replace("| nextjs | Hidden | No dedicated execution entry here",
                                                    "| nextjs | Hidden | [Guide](./nextjs.html)"))
-        self.assertIn("nextjs: hidden evidence row must not link to a guide", result)
+        self.assertIn("nextjs: hidden evidence row must use plain text without links or URLs", result)
+
+    def test_hidden_other_columns_reject_absolute_links_and_plain_urls(self):
+        no_link = "Record the requirements without changing visibility"
+        for address in ("[Guide](https://example.com/nextjs.html)",
+                        "<https://example.com/nextjs.html>",
+                        "https://example.com/nextjs.html",
+                        "www.example.com/nextjs"):
+            with self.subTest(address=address):
+                result = self.validate(self.matrix.replace(no_link, address))
+                self.assertIn("nextjs: hidden evidence row must use plain text without links or URLs", result)
 
     def test_missing_anchor_and_missing_owner_link_are_rejected(self):
         result = self.validate(self.matrix.replace("#typeahead-lab", "#does-not-exist")
