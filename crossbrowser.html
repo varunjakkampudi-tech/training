@@ -157,6 +157,7 @@
     <a href="#jscompat">JS Compatibility</a>
     <a href="#events">Events &amp; Quirks</a>
     <a class="section-title">Quality</a>
+    <a href="#reservation-dialog-lab">Lab: Three-engine modal and reflow proof</a>
     <a href="#testing">Testing</a>
     <a href="#tools">Tools</a>
     <a href="#bestpractices">Best Practices</a>
@@ -385,6 +386,18 @@ input, button { font: inherit; }</pre></div>
     </section>
 
     <!-- TESTING -->
+    <section id="reservation-dialog-lab">
+      <h2><span class="num"></span> Workshop: Test the same modal in three browser engines</h2>
+      <p>Use <a href="./examples/reservation-filter.html">the reservation filter</a>. Submit an empty form at a narrow viewport, then choose Open filter help. The native modal gives its close button initial focus and makes the background inert. Escape and the Close help button both return focus to the opener. If scripting or the modal API is unavailable, the help remains available as an inline disclosure.</p>
+      <p>Use Node.js 22+ and Playwright 1.63.0 with the matching Chromium, Firefox and WebKit downloads. If using a separate dependency folder, set <code class="inline">TRAINING_PLAYWRIGHT</code> to its absolute <code class="inline">node_modules/playwright</code> directory. From the repository:</p>
+      <div class="code"><div class="code-head"><span>Local terminal</span><button class="copy">Copy</button></div><pre>npm install --no-save --package-lock=false playwright@1.63.0
+npx playwright@1.63.0 install chromium firefox webkit
+node examples/verify-reservation-dialog.mjs</pre></div>
+      <p><a href="./examples/verify-reservation-dialog.mjs" download>Download the browser verifier</a>. It serves only the fixture on loopback. The same checks cover 320 CSS pixel layout before validation, after validation and while the modal is open; initial focus; Tab and Shift+Tab isolation from the background; close and Escape focus restoration; and fallback behavior.</p>
+      <p><b>Observed on Windows:</b> Chromium 153.0.8010.12, Firefox 155.0 and Playwright WebKit 26.6. Engines need not expose the same transient focus target during Tab cycling; the check requires that focus does not reach the background and a modal control remains reachable. This does not establish Safari or mobile-browser coverage, a physical browser-zoom result, or screen-reader speech.</p>
+      <p>References: <a href="https://html.spec.whatwg.org/multipage/interactive-elements.html#the-dialog-element">HTML dialog</a>, <a href="https://www.w3.org/WAI/ARIA/apg/patterns/dialog-modal/">WAI modal dialog pattern</a>, and <a href="https://playwright.dev/docs/browsers">Playwright browser builds</a>.</p>
+    </section>
+
     <section id="testing">
       <h2><span class="num"></span> Testing Across Browsers</h2>
       <ul>
