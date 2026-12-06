@@ -650,11 +650,27 @@ app.<span class="tok-fn">get</span>(<span class="tok-str">"/readyz"</span>, <spa
         <tr><td>Rate limiting</td><td>Per-user/IP, distributed via Redis</td></tr>
         <tr><td>Queues</td><td>BullMQ for background jobs / decoupling</td></tr>
       </table>
-      <div class="code"><div class="code-head"><span>Graceful shutdown</span><button class="copy">Copy</button></div><pre>process.<span class="tok-fn">on</span>(<span class="tok-str">"SIGTERM"</span>, <span class="tok-key">async</span> () =&gt; {
-  server.<span class="tok-fn">close</span>();          <span class="tok-com">// stop accepting new connections</span>
-  <span class="tok-key">await</span> db.<span class="tok-fn">close</span>();          <span class="tok-com">// drain resources</span>
-  process.<span class="tok-fn">exit</span>(<span class="tok-num">0</span>);
+      <h3 id="http-drain-lab">Production exercise: drain HTTP before closing the database</h3>
+      <p><strong>Failure mode:</strong> <code class="inline">server.close()</code> starts shutdown but does not by itself await existing HTTP traffic. Closing the database immediately, then calling <code class="inline">process.exit(0)</code>, can cut off the accepted requests you meant to finish.</p>
+      <figure><pre tabindex="0"><code>SIGTERM → mark draining → stop listening
+                              │
+              in-flight response finishes (or socket deadline)
+                              │
+                      close shared pool → allow natural exit</code></pre><figcaption>Stop new work first, let accepted responses finish where possible, and close shared dependencies last. The network deadline can force the remaining HTTP sockets closed.</figcaption></figure>
+      <p>In this Node.js 22+ HTTP/1.1 example, <code class="inline">drain.isDraining()</code> can make readiness false and let handlers decline fresh work on existing connections. In the actual service, align load-balancer propagation and the grace period with the orchestrator. Check the return value and log a forced drain; use an external termination deadline for work that never quiesces.</p>
+      <div class="code"><div class="code-head"><span>Connect the drain to the signal</span><button class="copy">Copy</button></div><pre>const drain = createHttpDrain(server, () =&gt; pool.close());
+
+process.on('SIGTERM', () =&gt; {
+  void drain.stop(AbortSignal.timeout(15_000)).then(({ forced }) =&gt; {
+    if (forced) console.warn('HTTP drain deadline expired');
+  }).catch((error) =&gt; {
+    console.error('Shutdown failed', error);
+    process.exitCode = 1;
+  });
 });</pre></div>
+      <p>Open the <a href="./examples/http-drain.mjs">drain implementation</a> and <a href="./examples/http-drain.test.mjs">loopback HTTP tests</a>, then run this from the repository root:</p>
+      <pre tabindex="0"><code>node --test examples/http-drain.test.mjs</code></pre>
+      <p><strong>Inspect:</strong> an accepted response completes before resources close, a fresh connection is refused, a parked response is cut off at the simulated deadline, and a resource close failure reaches the caller. The HTTP test drives the signal controlling the deadline, not a process-level SIGTERM. A forced close does not undo an accepted write or cancel arbitrary running code. WebSocket upgrades, HTTP/2, background workers and external load balancers need separate handling. See the official <a href="https://nodejs.org/docs/latest-v22.x/api/http.html#serverclosecallback">server.close</a> and <a href="https://nodejs.org/docs/latest-v22.x/api/http.html#servercloseallconnections">closeAllConnections</a> documentation.</p>
     </section>
 
     <!-- SCENARIO -->
