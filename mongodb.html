@@ -375,6 +375,7 @@
     <a href="#changestreams">Change Streams</a>
     <a class="section-title">Security &amp; Ops</a>
     <a href="#security">Security</a>
+    <a href="#compound-index-restore-lab">Lab: Compound index and logical restore</a>
     <a href="#backup">Backup &amp; Restore</a>
     <a href="#atlas">Atlas</a>
     <a href="#compass">Compass</a>
@@ -1301,6 +1302,20 @@ mongorestore --uri=<span class="tok-str">"$MONGODB_URI"</span> --db=shop ./backu
     </section>
 
     <!-- ATLAS -->
+    <section id="compound-index-restore-lab">
+      <h2><span class="num"></span> Workshop: Explain a ticket query and verify the restore</h2>
+      <p>Investigate an inventory of 1,200 synthetic tickets. The feed filters one tenant and state using equality, then sorts by newest first. Compare the optimizer's actual winning plan before and after adding <code class="inline">{tenant:1,status:1,createdAt:-1}</code>. The fixture uses numeric timestamps and unique time values to make the expected order unambiguous.</p>
+      <p>Prerequisites: Python 3.10+ and a local Linux Docker engine. The runner only uses the pinned MongoDB 8.2.4 image, wants no remote Docker endpoint, and will not pull it on your behalf. <a href="./examples/mongodb-index-restore.py" download>Download the workshop runner</a>.</p>
+      <div class="code"><div class="code-head"><span>Local terminal</span><button class="copy">Copy</button></div><pre>docker pull mongo@sha256:6f55a078e025aa29fea2826c82f67ff2f774b82efd816c4c30bbfe67904f0bb8
+python -B examples/mongodb-index-restore.py</pre></div>
+      <ol>
+        <li>Without this index, verify the winning plan contains <code class="inline">COLLSCAN</code> and <code class="inline">SORT</code>, examining 1,200 documents. With the index, verify <code class="inline">IXSCAN</code> names the intended index, no explicit sort stage is needed, and 34 documents are examined and returned. Document counts are not a latency measurement.</li>
+        <li>Dump the fixture database using a logical archive, then restore to a new database namespace on the same disposable server. Verify old and restored data agree for all 1,200 sorted rows, status totals (396 closed, 408 open, 396 pending), the three newest matching IDs, and exact ordered index keys. Check that the restored query again uses the intended index, and that restoring did not modify the source.</li>
+      </ol>
+      <div class="callout warn"><b>Disposable drill only:</b> the runner creates an isolated container with capped RAM and tmpfs mounts, no external container network or host ports, and no durable output. It sets a 16 MiB index-build minimum free-space threshold only inside this tiny fixture; do not copy that threshold to production. This proves logical restoration of quiescent data, not point-in-time recovery, availability, recovery time objectives, or real backup retention.</div>
+      <p>Primary sources: <a href="https://www.mongodb.com/docs/manual/tutorial/equality-sort-range-guideline/">Equality, Sort, Range guidance</a>, <a href="https://www.mongodb.com/docs/manual/reference/explain-results/">explain results</a>, <a href="https://www.mongodb.com/docs/database-tools/mongorestore/">mongorestore</a>, and <a href="https://www.mongodb.com/docs/manual/reference/parameters/#mongodb-parameter-param.indexBuildMinAvailableDiskSpaceMB">index-build free-space parameter</a>.</p>
+    </section>
+
     <section id="atlas">
       <h2><span class="num">31</span> MongoDB Atlas</h2>
       <p class="lead">Atlas is MongoDB's fully-managed cloud service (AWS/GCP/Azure) — it runs, scales, secures, and backs up your clusters.</p>
