@@ -1,0 +1,50 @@
+import json
+from pathlib import Path
+from tempfile import TemporaryDirectory
+import unittest
+
+from check_training import ROOT, check_curriculum
+
+
+class CurriculumCoverageTests(unittest.TestCase):
+    def setUp(self):
+        catalog = json.loads((ROOT / "courses.json").read_text(encoding="utf-8-sig"))
+        self.courses = [course for section in catalog["sections"] for course in section["courses"]]
+        self.matrix = (ROOT / "CURRICULUM.md").read_text(encoding="utf-8")
+
+    def validate(self, text):
+        with TemporaryDirectory(prefix="training-curriculum-") as directory:
+            path = Path(directory) / "curriculum.md"
+            path.write_text(text, encoding="utf-8")
+            return check_curriculum(self.courses, path)
+
+    def test_current_matrix_tracks_every_course(self):
+        self.assertEqual(self.validate(self.matrix), [])
+
+    def test_missing_or_reordered_course_is_rejected(self):
+        rows = self.matrix.splitlines()
+        row = next(line for line in rows if line.startswith("| multitenant-saas |"))
+        missing = rows.copy()
+        missing.remove(row)
+        reordered = rows.copy()
+        pos = reordered.index(row)
+        reordered[pos - 1], reordered[pos] = reordered[pos], reordered[pos - 1]
+        for invalid in (missing, reordered):
+            with self.subTest(invalid=invalid is missing):
+                self.assertIn("curriculum rows must match catalog IDs in order",
+                              self.validate("\n".join(invalid)))
+
+    def test_hidden_course_cannot_be_labeled_local_or_linked(self):
+        labeled = self.matrix.replace("No release evidence claimed | Hidden",
+                                      "No release evidence claimed | Local", 1)
+        linked = self.matrix.replace("App Router and server-client boundaries",
+                                     "[App Router](./nextjs.html)", 1)
+        self.assertIn("nextjs: curriculum evidence level does not match catalog visibility",
+                      self.validate(labeled))
+        self.assertIn("nextjs: hidden curriculum row must be plain text without links or URLs",
+                      self.validate(linked))
+
+    def test_catalog_aligned_level_still_requires_matching_evidence(self):
+        changed = self.matrix.replace("graph oracle | Local", "graph oracle | Shared", 1)
+        self.assertIn("dsa-testing: curriculum evidence level disagrees with the learner checklist",
+                      self.validate(changed))

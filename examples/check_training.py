@@ -69,6 +69,49 @@ def check_evidence(courses, path=ROOT / "LEARNER-EVIDENCE.md"):
     return problems
 
 
+def check_curriculum(courses, path=ROOT / "CURRICULUM.md", evidence=ROOT / "LEARNER-EVIDENCE.md"):
+    """Keep the coverage map aligned without treating a local lab as full mastery."""
+    heading = "## Course coverage by catalog order"
+    headings = path.read_text(encoding="utf-8").splitlines()
+    if headings.count(heading) != 1:
+        return ["curriculum must contain exactly one course coverage section"]
+    problems = []
+    rows = []
+    content = headings[headings.index(heading) + 1:]
+    for line in content:
+        if line.startswith("## "):
+            break
+        if not line.startswith("| ") or line.startswith(("| Course ID ", "| --- ")):
+            continue
+        fields = [field.strip() for field in line.strip("|").split("|")]
+        if len(fields) != 5 or not all(fields):
+            problems.append(f"invalid or incomplete curriculum row: {line}")
+            continue
+        slug, _, _, level, _ = fields
+        rows.append((slug, level))
+        if level not in {"Local", "Shared", "Gap", "Hidden"}:
+            problems.append(f"{slug}: invalid curriculum evidence level {level}")
+        if level == "Hidden" and any(re.fullmatch(r"[\w (),-]+", field) is None for field in fields):
+            problems.append(f"{slug}: hidden curriculum row must be plain text without links or URLs")
+
+    if [slug for slug, _ in rows] != [course["id"] for course in courses]:
+        problems.append("curriculum rows must match catalog IDs in order")
+    catalog_visibility = {course["id"]: course["live"] for course in courses}
+    for slug, level in rows:
+        if slug in catalog_visibility and catalog_visibility[slug] == (level == "Hidden"):
+            problems.append(f"{slug}: curriculum evidence level does not match catalog visibility")
+
+    evidence_levels = {}
+    for line in evidence.read_text(encoding="utf-8").splitlines():
+        fields = [field.strip() for field in line.split("|")[1:-1]]
+        if len(fields) == 5 and fields[0] in catalog_visibility:
+            evidence_levels[fields[0]] = fields[1]
+    for slug, level in rows:
+        if slug in catalog_visibility and evidence_levels.get(slug) != level:
+            problems.append(f"{slug}: curriculum evidence level disagrees with the learner checklist")
+    return problems
+
+
 def main(base_url=None):
     catalog = json.loads((ROOT / "courses.json").read_text(encoding="utf-8-sig"))
     courses = [course for section in catalog["sections"] for course in section["courses"]]
@@ -103,6 +146,7 @@ def main(base_url=None):
             elif url.fragment and target.suffix == ".html" and not Document(target).ids[unquote(url.fragment)]:
                 problems.append(f"{path.name}: missing fragment {href}")
     problems.extend(check_evidence(courses))
+    problems.extend(check_curriculum(courses))
     if problems:
         print("\n".join(problems), file=sys.stderr)
         return 1
