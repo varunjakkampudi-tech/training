@@ -8,6 +8,9 @@
 fieldset{min-inline-size:0;padding:1rem;border:1px solid #53687b}label{display:block;font-weight:600}
 input,button{font:inherit;padding:.4rem;max-inline-size:100%;min-inline-size:0}input:focus-visible,button:focus-visible,a:focus-visible,h2:focus{outline:3px solid #9b4100;outline-offset:3px}
 .filters>div{margin-block:.7rem;min-inline-size:0}.error,#error-alert{color:#8c1c13}#error-alert:empty{margin:0}#summary{margin-block:1rem}
+dialog{max-inline-size:min(32rem,calc(100% - 2rem));max-block-size:calc(100% - 2rem);border:2px solid #53687b;overflow:auto}
+dialog:not([open]){display:none}
+dialog::backdrop{background:rgb(0 0 0 / .45)}.dialog-actions{display:flex;gap:.6rem;flex-wrap:wrap}
 @media(min-width:36rem){.filters{display:grid;grid-template-columns:1fr 1fr;gap:1rem}}
 </style>
 <body><main>
@@ -28,9 +31,19 @@ input,button{font:inherit;padding:.4rem;max-inline-size:100%;min-inline-size:0}i
 <button id="apply" type="submit">Apply filters</button>
 </fieldset>
 </form>
+<p><button id="open-help" type="button" hidden>Open filter help</button></p>
+<details id="inline-help"><summary>Filter help</summary><p>Choose a date and enter a whole number from 1 to 8. Applying the filter changes the URL only.</p></details>
+<dialog id="filter-help" aria-labelledby="help-title">
+<h2 id="help-title">Reservation filter help</h2>
+<p>Choose a date and enter a whole number from 1 to 8. Applying the filter changes the URL only.</p>
+<form method="dialog" class="dialog-actions">
+<button id="close-help" value="close" autofocus>Close help</button>
+</form>
+<p><a id="help-guide" href="../web-platform-foundations.html#lab">Read the form exercise</a></p>
+</dialog>
 </main>
 <script>
-  const form = document.querySelector('form');
+  const form = document.querySelector('form[method=get]');
   const alert = document.querySelector('#error-alert');
   const summary = document.querySelector('#summary');
   const links = document.querySelector('#error-links');
@@ -80,5 +93,14 @@ input,button{font:inherit;padding:.4rem;max-inline-size:100%;min-inline-size:0}i
   });
   // This is intentionally set only after handlers are installed. No JS means native validation.
   form.noValidate = true;
+
+  const help = document.querySelector('#filter-help');
+  const opener = document.querySelector('#open-help');
+  if (typeof help.showModal === 'function') {
+    opener.hidden = false;
+    document.querySelector('#inline-help').hidden = true;
+    opener.addEventListener('click', () => help.showModal());
+    help.addEventListener('close', () => opener.focus());
+  }
 </script>
 </body></html>
