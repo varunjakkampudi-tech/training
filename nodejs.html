@@ -381,6 +381,27 @@ node --test examples/stream-backpressure.test.mjs</code></pre>
 <span class="tok-key">await</span> fs.<span class="tok-fn">writeFile</span>(<span class="tok-str">"out.txt"</span>, data);
 <span class="tok-key">const</span> files = <span class="tok-key">await</span> fs.<span class="tok-fn">readdir</span>(<span class="tok-str">"."</span>);
 <span class="tok-com">// Avoid readFileSync in servers — it blocks the event loop</span></pre></div>
+      <h3 id="staged-file-export-lab">Production exercise: publish an export only after its stream completes</h3>
+      <p>A nightly audit job serves yesterday’s last successful export while today's synthetic log is still copying. Writing directly to the published filename opens the door to an empty or incomplete file. Instead, keep the old result visible until the complete new result is ready.</p>
+      <figure>
+        <pre tabindex="0"><code>Immutable source → read stream → byte counter → private sibling .part
+                                               pipeline finishes │
+                                         check cancellation again │
+                                                    rename ───────┴→ published file
+
+       Read error, write error or cancellation before rename → remove .part
+                                                               leave prior output</code></pre>
+        <figcaption>The output name is updated only after the pipeline closes successfully. Failure before publication takes the cleanup path rather than changing the published name.</figcaption>
+      </figure>
+      <div class="callout tip"><b>Run from the repository root with Node.js 22 or later.</b> Read the <a href="./examples/file-export.mjs">export implementation</a> and <a href="./examples/file-export.test.mjs">filesystem tests</a>. The tests use synthetic bytes and create and remove their own temporary directory. They need no service, credentials, or package install.</div>
+      <pre tabindex="0"><code>node --test examples/file-export.test.mjs</code></pre>
+      <p><strong>Expected:</strong> the complete file matches the source byte for byte, a canceled copy keeps the previous output, and source-open and rename failures leave no partial file. Empty input is a valid complete output. On failure, check the actual error before retrying; a destination directory is not a valid output filename.</p>
+      <ul>
+        <li><b>Streaming and shutdown:</b> <code class="inline">pipeline</code> handles backpressure and destroys streams on cancellation. Progress counts bytes read into the pipeline, not bytes safely written. Queue limits are thresholds, not measurements of process memory.</li>
+        <li><b>Publication point:</b> a private, exclusively created staging file lives beside the output, so the publish step does not move across volumes. The code checks cancellation just before <code class="inline">rename</code>; cancellation cannot undo a rename once started. With an old result, new readers see the replacement after publication on the tested filesystem; this does not change bytes already opened by another reader.</li>
+        <li><b>Production boundary:</b> use immutable input, one writer and a trusted directory with controlled paths. This is not a path-authorization or symlink-hardening example. Crash durability before a power failure, distributed storage, and competing publishers need separate designs and tests. For example, if the process dies before cleanup, a stale owned staging file can remain.</li>
+      </ul>
+      <p><strong>Interview checkpoint:</strong> If the product requires two workers to race safely, what identifies the winner? Explain why file replacement alone is not compare-and-swap, then sketch lease or generation checks and a cleanup policy. Review the official Node.js <a href="https://nodejs.org/docs/latest-v22.x/api/stream.html#streampipelinesource-transforms-destination-options">promise pipeline</a> and <a href="https://nodejs.org/docs/latest-v22.x/api/fs.html#fspromisesrenameoldpath-newpath">file rename</a> documentation.</p>
     </section>
 
     <!-- HTTP -->
