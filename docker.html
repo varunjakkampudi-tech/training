@@ -602,6 +602,14 @@ volumes:
       </table>
     </section>
 
+    <section id="volume-replacement-lab">
+      <h2><span class="num"></span> Build the image, replace the container, keep the data</h2>
+      <p>Run the <a href="./examples/docker-volume-replacement/verify.ps1">Windows PowerShell 7 lab</a> from a local checkout with Docker Desktop using a local Linux AMD64 engine. Review the <a href="./examples/docker-volume-replacement/Dockerfile">multi-stage Dockerfile</a>, <a href="./examples/docker-volume-replacement/task.mjs">synthetic app</a>, and the checked-in build-context allowlist at <code>examples/docker-volume-replacement/.dockerignore</code>.</p>
+      <pre tabindex="0"><code>docker pull node@sha256:be8204d4bd327363357f532187b752ff62759c31bedf98e9e18fc08c9cbd605c
+./examples/docker-volume-replacement/verify.ps1</code></pre>
+      <ol><li>The first stage checks the script and creates a marker, but the runtime copies only the checked application and cannot see the marker. Using the same base in both stages demonstrates file selection, not a smaller base image.</li><li>The runtime declares and proves UID 1000 through HTTP on private container loopback. It writes a synthetic ticket to the uniquely named volume, not the container filesystem.</li><li>The first container stops gracefully and is removed. A different container reuses the volume and returns the original ticket, then stops gracefully.</li></ol>
+      <p>The fixture deletes only its own labeled containers, image tag and volume. It does not prune Docker, publish a host port or make a global change. Build cache and the explicitly pulled base may remain. A volume is not a backup, a crash-consistency guarantee, or a multi-writer coordination mechanism. See Docker's <a href="https://docs.docker.com/build/building/multi-stage/">multi-stage builds</a> and <a href="https://docs.docker.com/engine/storage/volumes/">volume lifecycle</a>.</p>
+    </section>
     <section id="operations-rollout">
       <h2><span class="num"></span> Hands-on: confirm that a rollout serves users</h2>
       <p>Trace the difference between the application listener, published port and readiness response. Run the <a href="./aws-devops-track.html#http-rollout">local HTTP rollout lab</a> before mapping the same evidence to a real service.</p>
