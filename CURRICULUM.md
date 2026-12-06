@@ -78,7 +78,7 @@ Baseline: 19 original guides other than the revised DSA and TypeScript lessons. 
 | Node.js | libuv, event loop and module basics covered. | Prove backpressure and cancellation in a slow-reader export, including error cleanup. |
 | Express | Routing, middleware and error handling covered. | Test middleware order, same-request identity and proxy trust against a pinned server version. |
 | FastAPI | Pydantic v2, request parameters and dependency concepts covered. | Pin runtime/dependencies, then verify OpenAPI contract and transaction rollback with real PostgreSQL. |
-| REST API | Corrected retry example that excluded 429 despite recommending its header and treated all 5xx alike. | Turn the decision exercise into executable cases for replay, HTTP-date input, deadlines and exhausted attempts. |
+| REST API | Corrected retry example that excluded 429 despite recommending its header and treated all 5xx alike. | The new retry-decision lab checks replay, standard HTTP-date input, deadlines and exhausted attempts. A separately tested production client still needs abortable transport, persistence of idempotency outcomes and additional endpoint-specific contracts. |
 | SEO | Crawl/indexing, robots and sitemaps covered. | Compare source and rendered canonical tags and metadata across two routes; document indexability limits. |
 | Accessibility | Semantic markup, ARIA and WCAG basics covered. | Audit a live form with keyboard-only, 400% zoom and screen-reader error announcement evidence. |
 | Cross-browser | Engines, feature detection and fallbacks covered. | Run the same small responsive-form assertions in Chromium, Firefox and WebKit; record versions and modal/focus behavior. |
