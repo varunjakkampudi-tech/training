@@ -61,3 +61,5 @@ Do not turn a cross-link into duplicate lessons. Teach fundamentals once, then t
 ## DevOps lab verification checkpoint
 
 The [HTTP rollout lab](./aws-devops-track.html#http-rollout) connects AWS, Linux, Docker and the DevOps path. Test both the actual HTTP readiness contrast and safe rollback with `node --test examples/http-rollout-lab.test.mjs`. This closes one operations exercise gap, not each specialist guide review or hosted-platform validation.
+
+Separate Docker verification on Docker Desktop Engine 29.8.0 used two temporary containers from a local Node 22 image: a container-loopback listener returned 200 inside but was unreachable through the Windows loopback port mapping; binding to the container interfaces restored host HTTP 200. The test containers were removed. This is local networking evidence only.
