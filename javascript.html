@@ -1258,6 +1258,16 @@ onmessage = (e) =&gt; postMessage(<span class="tok-fn">fib</span>(e.data.n));</p
         <tr><td>Cancellation (<code>AbortController</code>)</td><td>Stale search / route change</td></tr>
         <tr><td>Retry + backoff</td><td>Flaky networks / rate limits</td></tr>
       </table>
+      <div class="callout tip" id="typeahead-lab"><b>Runnable exercise: prevent a late search from replacing a newer result.</b> Try the <a href="./examples/cancelled-typeahead.html">synthetic browser demo</a>, inspect the <a href="./examples/cancelled-typeahead.mjs">request controller</a>, and run the <a href="./examples/cancelled-typeahead.test.mjs">deterministic tests</a> with Node.js 22+.</div>
+      <pre tabindex="0"><code>node --test examples/cancelled-typeahead.test.mjs
+python -m http.server 8000 --bind 127.0.0.1</code></pre>
+      <p>With the local server running, open <code>http://127.0.0.1:8000/examples/cancelled-typeahead.html</code>. Type <code>a</code>, wait just long enough for the search to start (about a quarter second), then add <code>l</code>. <code>al</code> shows only Alpha. When the original <code>a</code> would have returned Alpha and Atlas, the screen must still show just Alpha. Try clearing the input or ending the exercise while a lookup is in flight. Stop the local server with <kbd>Ctrl+C</kbd> when done.</p>
+      <ol>
+        <li><b>Debounce:</b> Cancel the old timer so rapid typing does not start a request for every keypress.</li>
+        <li><b>Abort:</b> Ask the old request to stop. For <code>fetch</code>, pass the <code>signal</code> in the request options. The demo deliberately ignores the signal to model a dependency that does not support cancellation.</li>
+        <li><b>Gate render:</b> Apply either success or failure only if its revision is still current. On blank input or teardown, invalidate previous revisions, clear the timer, abort the pending request, and on teardown remove the input listener.</li>
+      </ol>
+      <p>The tests hold and settle promises in a chosen order instead of relying on network timing. This is a result list, not an interactive autocomplete combobox; keyboard selection, caching, rate limits and production API handling are outside the fixture. See the <a href="https://dom.spec.whatwg.org/#aborting-ongoing-activities">DOM abort contract</a> and <a href="https://fetch.spec.whatwg.org/#dom-request-signal">Fetch request signal</a>.</p>
     </section>
 
     <!-- OBJECT INTERNALS -->
