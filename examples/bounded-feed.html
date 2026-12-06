@@ -1,0 +1,106 @@
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Bounded activity feed</title>
+<style>
+*{box-sizing:border-box}body{font:1.05rem/1.55 system-ui,sans-serif;margin:1rem auto;max-width:44rem;padding:0 1rem;color:#182a39}
+button{font:inherit;min-height:2.75rem;margin:.2rem;padding:.25rem .65rem}
+:focus-visible{outline:3px solid #125889;outline-offset:3px}
+.feed-row{border-bottom:1px solid #b8c9d5;padding:.35rem .25rem}
+.feed-row span{display:block;color:#36536c}
+#measurement{position:absolute;left:-10000px;width:36rem;visibility:hidden}
+</style>
+<main>
+  <p><a href="../frontend-system-design.html#bounded-feed-lab">Back to frontend systems lesson</a></p>
+  <h1>Bounded activity feed</h1>
+  <p>The same 1,200 synthetic records are available, but this view renders just one page.</p>
+  <h2 id="page-heading" tabindex="-1"></h2>
+  <nav aria-label="Activity pages">
+    <button id="previous" type="button">Previous page</button>
+    <button id="next" type="button">Next page</button>
+    <button id="last" type="button">Last page</button>
+  </nav>
+  <button id="compare" type="button">Compare full and paginated render</button>
+  <p id="comparison" role="status"></p>
+  <ol id="feed" aria-labelledby="page-heading"></ol>
+  <ol id="measurement" aria-hidden="true"></ol>
+</main>
+<script type="module">
+import { median, pageOf } from './bounded-feed.mjs';
+const records = Array.from({ length: 1200 }, (_, i) => ({
+  id: i + 1, verb: i % 2 ? 'Reviewed ticket' : 'Opened ticket',
+}));
+const feed = document.querySelector('#feed');
+const measurement = document.querySelector('#measurement');
+const heading = document.querySelector('#page-heading');
+const previous = document.querySelector('#previous');
+const next = document.querySelector('#next');
+const last = document.querySelector('#last');
+const comparison = document.querySelector('#comparison');
+let current = 1;
+
+function renderRows(target, items) {
+  const fragment = document.createDocumentFragment();
+  for (const row of items) {
+    const item = document.createElement('li');
+    item.className = 'feed-row';
+    item.dataset.record = row.id;
+    item.textContent = 'Activity ' + row.id;
+    const detail = document.createElement('span');
+    detail.textContent = row.verb;
+    item.append(detail);
+    fragment.append(item);
+  }
+  target.replaceChildren(fragment);
+}
+
+function show(requested, focus) {
+  const page = pageOf(records, requested);
+  current = page.page;
+  heading.textContent = 'Page ' + page.page + ' of ' + page.totalPages +
+    ' · activities ' + page.first + '–' + page.last;
+  feed.start = page.first;
+  renderRows(feed, page.items);
+  previous.disabled = page.previousDisabled;
+  next.disabled = page.nextDisabled;
+  last.disabled = page.nextDisabled;
+  if (focus) heading.focus();
+}
+
+previous.addEventListener('click', () => show(current - 1, true));
+next.addEventListener('click', () => show(current + 1, true));
+last.addEventListener('click', () => show(Number.MAX_SAFE_INTEGER, true));
+
+function sample(rows) {
+  measurement.replaceChildren();
+  void measurement.offsetHeight; // Stabilize the empty list before measuring the insert.
+  const start = performance.now();
+  renderRows(measurement, rows);
+  void measurement.offsetHeight; // Include synchronous style/layout, not paint.
+  const ms = performance.now() - start;
+  return { ms, rows: measurement.children.length,
+    elements: measurement.querySelectorAll('*').length };
+}
+
+document.querySelector('#compare').addEventListener('click', () => {
+  const page = pageOf(records, current).items;
+  sample(records);
+  sample(page);
+  const full = [], paged = [];
+  for (let i = 0; i < 7; ++i) {
+    if (i % 2 === 0) {
+      full.push(sample(records)); paged.push(sample(page));
+    } else {
+      paged.push(sample(page)); full.push(sample(records));
+    }
+  }
+  measurement.replaceChildren();
+  const report = (samples) => samples[0].rows + ' rows / ' + samples[0].elements +
+    ' elements / ' + median(samples.map(x => x.ms)).toFixed(2) + ' ms median';
+  comparison.textContent = 'Full: ' + report(full) + '; paged: ' + report(paged) + '.';
+});
+
+show(1, false);
+</script>
+</html>
