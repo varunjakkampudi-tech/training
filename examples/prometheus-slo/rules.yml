@@ -1,0 +1,17 @@
+groups:
+  - name: training-checkout
+    interval: 1s
+    rules:
+      - record: training:checkout_request_rate:4s
+        expr: sum(rate(training_checkout_requests_total{job="training"}[4s]))
+      - record: training:checkout_error_ratio:4s
+        expr: sum(rate(training_checkout_requests_total{job="training",outcome="error"}[4s])) / training:checkout_request_rate:4s
+      - record: training:checkout_error_ratio:10s
+        expr: sum(rate(training_checkout_requests_total{job="training",outcome="error"}[10s])) / sum(rate(training_checkout_requests_total{job="training"}[10s]))
+      - alert: CheckoutErrorBudgetBurn
+        expr: (training:checkout_error_ratio:4s > 0.20) and (training:checkout_error_ratio:10s > 0.20) and (training:checkout_request_rate:4s >= 3)
+        for: 3s
+        labels:
+          severity: training
+        annotations:
+          summary: Synthetic checkout has breached both error windows

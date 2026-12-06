@@ -13,5 +13,25 @@
 <section id="lesson-4"><h2>4. Incident response and learning</h2><p>Assign one incident lead, record the timeline, protect evidence, and prefer reversible mitigations. After restoring service, verify sustained recovery at the user boundary. Capture preventive actions with owners and deadlines in a blameless review.</p><p><strong>Check your understanding:</strong> Choose mitigation when p95 rises after a release and queue depth rises while error rate stays low. Set an observation window and a criterion to revert.</p></section>
 <section id="lesson-5"><h2>5. Operational tradeoffs</h2><p>SLOs are internal reliability targets, not automatically contracts. Handle low traffic, asynchronous operations and missing telemetry explicitly. Audit the impact of normalization and cardinality on cost and usefulness.</p><p><strong>Check your understanding:</strong> Write a synthetic on-call handoff with impact, timeline, hypothesis, action, and remaining risk.</p></section></div>
 <section id="lab"><h2>Run the lab</h2><p><a href="./examples/operations_check.py">Open the exercise</a>. Run python -m unittest discover -s examples -p test_operations_check.py. Inspect the 99.8% / 2x fixture and the zero-traffic behavior. Then extend the test with a second synthetic traffic window. The exercise calculates simple burn ratios; it does not deploy an OpenTelemetry collector or implement a production paging policy.</p><p><strong>Evidence to keep:</strong> Runtime/tool versions, input, expected result, observed result and any limitation. Use synthetic data only.</p></section>
-<section id="sources"><h2>Primary references and related courses</h2><ul><li><a href="https://opentelemetry.io/docs/concepts/signals/">OpenTelemetry signals</a></li><li><a href="./backend-system-design.html">Backend system design</a></li></ul></section>
+<section id="prometheus-alert-lab"><h2>Live Prometheus drill: recognize and clear an error-budget burn alert</h2>
+<p>Follow a request through a local synthetic checkout, a real Prometheus scrape and rule evaluation, and the
+alert state API. This fills the gap between calculating a burn ratio on paper and observing how an alert
+actually changes state.</p>
+<ol class="flow"><li>Synthetic HTTP 200/503</li><li>Scraped success/error counters</li><li>Short and long
+error ratios</li><li>Sustained breach and traffic floor</li><li>Pending, firing, then cleared</li></ol>
+<p>On Windows x64 with Node.js 22+, use the <a href="./examples/prometheus-slo/README.md">checksum-verified
+Prometheus setup</a>. In <code>examples/prometheus-slo</code>, run <code>node verify.mjs</code>. The drill uses
+Prometheus 3.16.0 and a disposable local time-series database; it does not install a global service.</p>
+<p>For the lab’s 90% objective, a 20% error ratio is 2× burn. The <a href="./examples/prometheus-slo/rules.yml">rules</a>
+require a ratio greater than 20% in both windows (4s and 10s), a 3 req/s traffic floor and 3s of sustained
+breach. These intervals are deliberately too short for a real paging policy. The
+<a href="./examples/prometheus-slo/verify.mjs">verifier</a> checks that low traffic stays inactive despite high errors, then observes a healthy
+baseline, pending, firing, and
+inactive after the long window contains healthy traffic only.</p>
+<p><strong>Practice and evidence:</strong> Before running, predict why the short window rises first and why the
+test waits longer than the first 200 after recovery. Record tool versions, both ratios, observed alert states,
+and what a longer window or higher minimum volume trades away. Distinguish an empty result, zero errors at
+nonzero traffic, and a failed scrape. This checks Prometheus evaluation, not Alertmanager delivery, a
+production SLO, a real user outage, or an AWS managed service.</p></section>
+<section id="sources"><h2>Primary references and related courses</h2><ul><li><a href="https://prometheus.io/docs/prometheus/latest/configuration/alerting_rules/">Prometheus alerting rules</a></li><li><a href="https://prometheus.io/docs/prometheus/latest/querying/api/">Prometheus HTTP API</a></li><li><a href="https://opentelemetry.io/docs/concepts/signals/">OpenTelemetry signals</a></li><li><a href="./backend-system-design.html">Backend system design</a></li></ul></section>
 </main><footer><a href="./">Back to Training</a></footer></body></html>
