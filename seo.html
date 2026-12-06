@@ -152,6 +152,7 @@
     <a href="#structured">Structured Data</a>
     <a class="section-title">Technical</a>
     <a href="#cwv">Core Web Vitals</a>
+    <a href="#source-rendered-lab">Lab: Source vs rendered SEO signals</a>
     <a href="#rendering">JS SEO &amp; Rendering</a>
     <a href="#mobile">Mobile &amp; HTTPS</a>
     <a href="#intl">International SEO</a>
@@ -388,6 +389,16 @@ Sitemap: https://site.com/sitemap.xml
     </section>
 
     <!-- MOBILE -->
+    <section id="source-rendered-lab">
+      <h2><span class="num"></span> Workshop: Compare HTTP source and browser-rendered SEO signals</h2>
+      <p>Audit two synthetic routes. The public product has an absolute self-canonical and stable description in source and after hydration. The intentionally broken preview sends <code class="inline">noindex</code> in source, then removes it in Chrome while changing its canonical and description. Both return HTTP 200. The sitemap lists only the public product; fixture robots.txt allows crawling both.</p>
+      <p>Run the <a href="./examples/seo-source-rendered.py" download>dependency-free browser audit</a> with Python 3.10+ and an existing Chrome/Chromium. Set <code class="inline">TRAINING_CHROME</code> to the exact executable if the default path differs. The script compares raw HTTP head tags against the DOM dumped by a real browser using an isolated profile and a loopback-only server.</p>
+      <div class="code"><div class="code-head"><span>Local terminal</span><button class="copy">Copy</button></div><pre>python -B examples/seo-source-rendered.py</pre></div>
+      <p>The audit fails if the public URL's stable metadata changes, if the expected preview drift is not observable, or if the preview is listed in the sitemap. A browser showing the preview without <code class="inline">noindex</code> does not mean Google will render or index it: Google documents that it may skip JavaScript when it sees <code class="inline">noindex</code> in the initial response. If the preview must stay out of search results, keep its noindex directive stable; use access control separately for confidential previews.</p>
+      <div class="callout warn"><b>Evidence boundary:</b> this compares source and Chrome DOM for two local routes. A canonical is a preference, not a guarantee; robots allow and sitemap membership are not an indexing decision. No live crawler rendering, chosen canonical, index membership, rich results, or ranking were measured. On a real site, use authenticated Search Console URL Inspection to verify what Google observed.</div>
+      <p>Sources: <a href="https://developers.google.com/search/docs/crawling-indexing/javascript/javascript-seo-basics">Google JavaScript SEO basics</a>, <a href="https://developers.google.com/search/docs/crawling-indexing/consolidate-duplicate-urls">canonicalization</a>, and <a href="https://developers.google.com/search/docs/crawling-indexing/block-indexing">noindex guidance</a>.</p>
+    </section>
+
     <section id="mobile">
       <h2><span class="num"></span> Mobile &amp; HTTPS</h2>
       <ul>
