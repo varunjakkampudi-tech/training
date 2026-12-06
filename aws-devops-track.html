@@ -25,7 +25,7 @@ pre code{overflow-wrap:normal}figure{margin:1rem 0}figcaption{color:#cad8e4}li+l
 <p>Take a small incident ticketing API from a local process to a repeatable release, then prove you can detect failure, restore service, and explain the tradeoffs. Use this track alongside the <a href="./aws.html">AWS reference</a>, not instead of it.</p>
 <p class="note"><strong>Study plan:</strong> 2 hours a day, five days per week. Spend 25 minutes reading, 65 building, 20 verifying, and 10 recording what you observed. Core weeks take 120 hours; four optional weeks bring the track to 160 hours. No paid AWS deployment is required for the local labs. Hosted evidence is a separate milestone.</p>
 </header>
-<nav aria-label="On this page"><a href="#weeks">Weekly plan</a><a href="#release">Release flow</a><a href="#lab">Local lab</a><a href="#http-rollout">HTTP rollout lab</a><a href="#incident">Incident drill</a><a href="#exit">Capstone scorecard</a><a href="#sources">References</a></nav>
+<nav aria-label="On this page"><a href="#weeks">Weekly plan</a><a href="#release">Release flow</a><a href="#lab">Local lab</a><a href="#http-rollout">HTTP rollout lab</a><a href="#incident">Incident drill</a><a href="#release-incident">Release incident lab</a><a href="#exit">Capstone scorecard</a><a href="#sources">References</a></nav>
 <main id="main" tabindex="-1">
 <section id="weeks"><h2>Weekly plan</h2>
 <p>Move on only when you can reproduce the evidence independently. Keep a short engineering journal with commands, setup assumptions, failure symptoms, observed output, and unresolved questions.</p>
@@ -94,6 +94,41 @@ node --test examples/http-rollout-lab.test.mjs</code></pre>
 <li>Pause promotion. If the migration is backward compatible, select the previous known-good revision and repeat readiness, ticket read/write, and symptom checks. If compatibility is unknown, stop and inspect it instead of assuming rollback is safe.</li>
 <li>Verify user recovery and record timestamps. Write the detection gap, cause, mitigation and two prevention actions with owners. Add a test for the exact mismatch.</li>
 </ol>
+</section>
+<section id="release-incident"><h2>Cross-course capstone: recover a failed release</h2>
+<p>In this local incident, a synthetic release passes staging but fails the production readiness probe. Decide
+what clients may replay, whether the old build can read the active schema, and what evidence would justify
+declaring recovery. This is the execution companion to the incident drill above.</p>
+<ol class="flow"><li>Verify the baseline digest</li><li>Stage the exact candidate bytes</li><li>Observe production
+HTTP 503</li><li>Separate client retry from the release decision</li><li>Restore and probe, or stop for recovery</li></ol>
+<p>From the repository root in PowerShell (Node.js 22+, no installation, credentials, or cloud resources):</p>
+<pre tabindex="0"><code>node examples/release-incident-capstone.mjs rollback
+node examples/release-incident-capstone.mjs schema-block
+node --test examples/release-incident-capstone.test.mjs</code></pre>
+<p>The <a href="./examples/release-incident-capstone.mjs">executable</a> feeds the status and Retry-After from a
+real loopback response into the <a href="./restapi.html#retry-lab">HTTP retry policy</a>. An eligible GET can retry
+after 1 second within the modeled budget; an uncontracted POST and a GET with only 500 ms left stop. The policy
+does not send another request or sleep. The <a href="./cicd-infrastructure.html#artifact-recovery">release lab</a>
+separately selects the previous digest only if the modeled schema is compatible, then verifies it through a real
+readiness probe. Never use a possible client retry to ignore a failing release gate.</p>
+<h3>Record your evidence</h3>
+<ol>
+<li>Predict the status sequence and final digest for both runs, then record your commit SHA, Node version, and
+both JSON results. The rollback sequence is 200 / 200 / 503 / 200; the schema-block sequence ends at 503
+without a recovery claim.</li>
+<li>Explain the effect of a shorter retry budget and why replay safety must come from the write contract.
+Use the recorded digest to distinguish a successful probe against the candidate from recovery on the old build.</li>
+<li>Use the <a href="./observability-sre.html#lesson-4">incident review</a> format: report the symptom,
+mitigation decision, probe-to-probe restore time (rollback only) and residual impact. Specify one prevention
+action, its owner, and the test that will verify it. Ask a teammate to run both commands and compare outcomes,
+not timing.</li>
+<li>Extend the test in a disposable branch: create a case for a longer Retry-After that exceeds the available
+budget, then explain what telemetry would tell you whether the change reduces overload.</li>
+</ol>
+<p><strong>Evidence boundary:</strong> Label the exact-digest HTTP checks and retry decisions
+<em>local-tested</em>. The schema is simulated, timings measure only one local probe-to-probe interval, and one
+green readiness probe proves neither sustained recovery nor user-visible success. Real migration or restore,
+AWS/ECS rollout, SLO, alert delivery, and end-user smoke are <em>not yet verified</em> by this drill.</p>
 </section>
 <section id="exit"><h2>Capstone scorecard</h2>
 <ul>
