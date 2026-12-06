@@ -559,6 +559,16 @@ echo <span class="tok-str">"Done ✓"</span></pre></div>
       </table>
     </section>
 
+    <section id="process-socket-lab">
+      <h2><span class="num"></span> Process, socket, HTTP: isolate the failing layer</h2>
+      <p>A running process, a listening socket and a healthy HTTP response are separate facts. From the repository root on Docker Desktop with a local Linux engine and PowerShell, run the <a href="./examples/linux-process-socket.mjs">synthetic lab</a> inside a disposable container:</p>
+      <pre tabindex="0"><code>$lab = (Resolve-Path ./examples/linux-process-socket.mjs).Path
+docker run --rm --network none --read-only --user 1000:1000 --cap-drop ALL --security-opt no-new-privileges --memory 128m --pids-limit 32 --mount "type=bind,source=$lab,target=/lab.mjs,readonly" node@sha256:be8204d4bd327363357f532187b752ff62759c31bedf98e9e18fc08c9cbd605c node /lab.mjs</code></pre>
+      <p>Only this script is mounted, read-only. Nothing is published to the host; the server binds container loopback. Docker may pull the pinned image the first time. Expect these cases:</p>
+      <ol><li>No fixture: <code>ECONNREFUSED</code>, no listener.</li><li>Startup failure: exit 23 and a synthetic log entry, no listener.</li><li>Running but not bound: Linux PID visible, no listening socket.</li><li>Degraded: PID and listening socket present, HTTP 503.</li><li>Recovery: PID and listening socket present, HTTP 200, then no residual listener.</li></ol>
+      <p>On a Linux service host, start with <code>systemctl status SERVICE</code> and <code>journalctl -u SERVICE</code> for supervisor and startup evidence, then <code>ss -ltnp</code> in the service's network namespace and an HTTP request to the agreed readiness endpoint. A refusal on this loopback fixture means no listener at the tested endpoint; it does not diagnose a remote firewall or prove every interface was checked. A 503 means an HTTP responder was reachable, not that the dependency or application is healthy. Change one layer at a time and repeat the same probe.</p>
+      <p>The fixture reads Linux process and TCP tables so it does not need extra container packages. The <a href="https://www.kernel.org/doc/html/latest/networking/proc_net_tcp.html">kernel documentation</a> notes that the TCP proc table is deprecated; use <a href="https://man7.org/linux/man-pages/man8/ss.8.html">ss</a> for normal investigation. This container does not run systemd or test automated unit restart. See the <a href="https://www.freedesktop.org/software/systemd/man/latest/systemctl.html">systemctl manual</a> and <a href="https://docs.docker.com/engine/network/drivers/none/">Docker none network reference</a>.</p>
+    </section>
     <section id="operations-rollout">
       <h2><span class="num"></span> Hands-on: confirm that a rollout serves users</h2>
       <p>Diagnose a missing listener, a running but unready process and a user-facing HTTP error. Run the <a href="./aws-devops-track.html#http-rollout">local HTTP rollout lab</a> before mapping the same evidence to a real service.</p>
