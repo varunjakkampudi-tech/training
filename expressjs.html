@@ -157,6 +157,7 @@
     <a class="section-title">Features</a>
     <a href="#upload">File Upload</a>
     <a href="#logging">Logging</a>
+    <a href="#middleware-proxy-lab">Lab: Middleware, request identity and proxy boundary</a>
     <a href="#testing">Testing</a>
     <a href="#perf">Performance</a>
     <a class="section-title">Deep Dive</a>
@@ -468,6 +469,20 @@ app.<span class="tok-fn">get</span>(<span class="tok-str">"/x"</span>, (req, res
     </section>
 
     <!-- TESTING -->
+    <section id="middleware-proxy-lab">
+      <h2><span class="num"></span> Workshop: Prove middleware order and a specific proxy topology</h2>
+      <p>Run one synthetic ticket endpoint as a direct server and behind a separate loopback reverse proxy. Middleware assigns a server-generated request ID, parses a capped JSON body, and validates the topic before it reaches the handler. An async boundary in the handler checks that concurrent requests retain their own request context.</p>
+      <p>Run the <a href="./examples/express-middleware-proxy.mjs" download>Express 5.2.1 verifier</a> with Node.js 22+. An existing installation can be selected by setting <code class="inline">TRAINING_EXPRESS</code> to its absolute package directory. The verifier installs nothing; for an empty local environment only:</p>
+      <div class="code"><div class="code-head"><span>Local terminal</span><button class="copy">Copy</button></div><pre>npm install --no-save --package-lock=false express@5.2.1
+node examples/express-middleware-proxy.mjs</pre></div>
+      <ol>
+        <li>Assert that malformed JSON produces 400, an oversized body 413, an invalid topic 422, and an unmatched route 404. The business counter stays at zero, and every response still has the same request ID in its response header and body.</li>
+        <li>Send three valid requests concurrently. Verify distinct IDs and that each response still carries the ID assigned to that request. With proxy trust disabled, the app derives client IP and protocol from the direct connection and uses the request Host, rather than forwarding headers. Behind the controlled proxy, the app uses the proxy's generated forwarding values; the proxy constructs a new allowlisted header set.</li>
+      </ol>
+      <div class="callout warn"><b>Boundary:</b> three synthetic listeners bind only ephemeral localhost ports and close at the end. The forwarded HTTPS metadata is synthetic; there is no TLS session. Do not copy loopback trust to production without verifying which peers can reach the backend and whether the last trusted proxy consistently overwrites forwarding headers. In a deployment, restrict access to the origin and configure trust for its exact topology.</div>
+      <p>References: <a href="https://expressjs.com/en/guide/behind-proxies/">Express behind proxies</a>, <a href="https://expressjs.com/en/guide/writing-middleware.html">Express middleware order</a>, and <a href="https://nodejs.org/api/async_context.html#class-asynclocalstorage">Node.js AsyncLocalStorage</a>.</p>
+    </section>
+
     <section id="testing">
       <h2><span class="num"></span> Testing</h2>
       <div class="code"><div class="code-head"><span>Supertest</span><button class="copy">Copy</button></div><pre><span class="tok-fn">test</span>(<span class="tok-str">"POST /users creates"</span>, <span class="tok-key">async</span> () =&gt; {
