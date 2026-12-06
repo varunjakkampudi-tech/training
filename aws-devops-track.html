@@ -25,7 +25,7 @@ pre code{overflow-wrap:normal}figure{margin:1rem 0}figcaption{color:#cad8e4}li+l
 <p>Take a small incident ticketing API from a local process to a repeatable release, then prove you can detect failure, restore service, and explain the tradeoffs. Use this track alongside the <a href="./aws.html">AWS reference</a>, not instead of it.</p>
 <p class="note"><strong>Study plan:</strong> 2 hours a day, five days per week. Spend 25 minutes reading, 65 building, 20 verifying, and 10 recording what you observed. Core weeks take 120 hours; four optional weeks bring the track to 160 hours. No paid AWS deployment is required for the local labs. Hosted evidence is a separate milestone.</p>
 </header>
-<nav aria-label="On this page"><a href="#weeks">Weekly plan</a><a href="#release">Release flow</a><a href="#lab">Local lab</a><a href="#incident">Incident drill</a><a href="#exit">Capstone scorecard</a><a href="#sources">References</a></nav>
+<nav aria-label="On this page"><a href="#weeks">Weekly plan</a><a href="#release">Release flow</a><a href="#lab">Local lab</a><a href="#http-rollout">HTTP rollout lab</a><a href="#incident">Incident drill</a><a href="#exit">Capstone scorecard</a><a href="#sources">References</a></nav>
 <main id="main" tabindex="-1">
 <section id="weeks"><h2>Weekly plan</h2>
 <p>Move on only when you can reproduce the evidence independently. Keep a short engineering journal with commands, setup assumptions, failure symptoms, observed output, and unresolved questions.</p>
@@ -69,6 +69,23 @@ Production smoke + monitor       compatible schema? restore known-good
 <p>Clone this repository and run the tests from its root. Requires Node.js 22 or newer and no packages, credentials or AWS resources.</p>
 <pre tabindex="0"><code>node --test examples/release-gate.test.mjs</code></pre>
 <p>Read the <a href="./examples/release-gate.mjs">release decision code</a> and its <a href="./examples/release-gate.test.mjs">tests</a>. Predict the four results before running: good evidence promotes; a failed probe with compatible data rolls back; incompatible data stops for recovery; absent or malformed evidence is rejected. Add a test showing a late failing probe overrides earlier success. The example models a decision, not an ECS scheduler, rollout controller, or deployment automation.</p>
+</section>
+<section id="http-rollout"><h2>Runnable operations lab: readiness, promotion and rollback</h2>
+<p><strong>Outcome:</strong> Demonstrate the difference between a running process, a healthy target, and a working user request. Requires Node.js 22 or newer. All servers bind to ephemeral ports on <code>127.0.0.1</code>, use synthetic data, and close after the exercise. No packages, Docker daemon, credentials, or cloud charges are needed.</p>
+<figure><pre tabindex="0"><code>Client -&gt; loopback router -&gt; stable revision -&gt; demo ticket
+                    |
+                    +-&gt; candidate probe: /live 200, /ready 503
+                        dependency repaired -&gt; readiness 200 but ticket smoke 404
+                        ticket restored -&gt; readiness 200 + ticket smoke 200
+                        promote -&gt; regress (503) -&gt; route back to stable (200)</code></pre><figcaption>A candidate can answer its liveness endpoint while remaining unfit to serve user traffic. Readiness and a ticket smoke check are separate conditions.</figcaption></figure>
+<pre tabindex="0"><code>node examples/http-rollout-lab.mjs
+node --test examples/http-rollout-lab.test.mjs</code></pre>
+<p>Open the <a href="./examples/http-rollout-lab.mjs">lab source</a> and <a href="./examples/http-rollout-lab.test.mjs">assertions</a>. First, predict the status and revision on each hop. Look for the stable ticket before promotion and after both rejection cases, the candidate ticket after promotion, a 503 when the synthetic dependency regresses, and a stable 200 after rollback. The tests assert these issued HTTP requests, revision identities, and response bodies, not just printed decisions.</p>
+<h3>Troubleshooting checkpoints</h3>
+<ul><li><strong>Connection refused:</strong> No listener may be bound at the address and port you reached. On Linux use <code>ss -ltnp</code> to distinguish listening sockets from merely running processes; from Windows use <code>Get-NetTCPConnection -State Listen</code>. A timeout instead may reflect packet filtering, an unreachable path or an upstream that never responds. A real HTTP 503 means some HTTP server answered; identify whether it was the proxy or target before restarting anything.</li>
+<li><strong>Container boundary:</strong> In a container mapped to the host, binding the application to container loopback can make it unreachable via the mapping. Bind the application to the intended container interface; restrict host publication to loopback for local-only development. See <a href="https://docs.docker.com/engine/network/port-publishing/">Docker port publishing</a>.</li>
+<li><strong>AWS boundary:</strong> An ALB health check uses the target group's configured port, path, matcher, and thresholds. Check target health and reason codes before changing the task. A real ALB can fail open if all registered targets are unhealthy, unlike this toy router. See <a href="https://docs.aws.amazon.com/elasticloadbalancing/latest/application/target-group-health-checks.html">ALB health checks</a> and <a href="https://docs.aws.amazon.com/AmazonECS/latest/developerguide/deployment-circuit-breaker.html">ECS deployment circuit breaker</a>.</li></ul>
+<p><strong>Professional follow-up:</strong> Define a readiness timeout, select an alert for consecutive failed user requests and explain how you would preserve service during draining. Do not restart on every downstream outage; define what liveness should prove independently. The toy router keeps its target until explicitly changed and runs all listeners in one process; it does not verify container networking, graceful draining, database rollback, or a hosted AWS environment.</p>
 </section>
 <section id="incident"><h2>Incident drill: the ticket API only fails after deploy</h2>
 <ol>
