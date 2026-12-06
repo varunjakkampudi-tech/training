@@ -1,0 +1,13 @@
+{
+  "name": "training-react-optimistic-lab",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "test": "node --test model.test.mjs",
+    "start": "node serve.mjs"
+  },
+  "engines": { "node": ">=22" },
+  "dependencies": { "react": "19.3.1", "react-dom": "19.3.1" },
+  "devDependencies": { "esbuild": "0.28.2" }
+}
