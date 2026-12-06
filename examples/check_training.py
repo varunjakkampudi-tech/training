@@ -10,7 +10,7 @@ import sys
 
 ROOT = Path(__file__).resolve().parents[1]
 REVISED = (
-    "aws", "docker", "linux", "multitenant-saas", "redis", "restapi",
+    "aws", "docker", "linux", "multitenant-saas", "nodejs", "redis", "restapi",
     "aws-devops-track", "git-team-workflows", "postgresql-booking",
     "python-backend-foundations", "web-platform-foundations",
     "cicd-infrastructure", "kubernetes-orchestration", "observability-sre",

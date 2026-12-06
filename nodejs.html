@@ -390,6 +390,7 @@ bus.<span class="tok-fn">emit</span>(<span class="tok-str">"order"</span>, <span
 app.<span class="tok-fn">get</span>(<span class="tok-str">"/health"</span>, (req, res) =&gt; res.<span class="tok-fn">json</span>({ ok: <span class="tok-key">true</span> }));
 app.<span class="tok-fn">listen</span>(<span class="tok-num">3000</span>);</pre></div>
       <div class="callout tip"><b>See the Express guide</b> for middleware, routing, validation, and error handling in depth.</div>
+      <p><strong>Client reliability:</strong> Run the <a href="./restapi.html#retry-lab">HTTP retry-decision lab</a> to see why a transient response and a safe-to-replay request must both be present before retrying.</p>
     </section>
 
     <!-- CLUSTER -->
