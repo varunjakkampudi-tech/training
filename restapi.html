@@ -503,6 +503,12 @@ If-Match: "v3"       <span class="tok-com"># only update if still version 3</spa
         <tr><td><code>If-Unmodified-Since</code></td><td>Write only if not changed since a date</td></tr>
       </table>
       <div class="callout warn"><b>Lost update problem:</b> Two clients read v3, both write — the second silently overwrites the first. <code class="inline">If-Match</code> makes the stale write fail with 412 instead.</div>
+      <div class="callout tip" id="conditional-document-lab"><b>Runnable lab: protect a concurrent edit with a strong ETag.</b>
+      <p>Run <code class="inline">node --test examples/http-conditional-document.test.mjs</code> on Node.js 22+. Read the <a href="./examples/http-conditional-document.mjs" download>loopback server</a> and <a href="./examples/http-conditional-document.test.mjs" download>client tests</a>. No packages are needed.</p>
+      <ol><li>Read version 1 and cache the ETag. Predict why the matching <code>If-None-Match</code> response has status 304 and no body, but an old tag after an edit gets 200 and the new content.</li>
+      <li>Send two competing PUTs with the original strong tag. One succeeds; the other gets 412. Read the winner's document, reconcile intentionally, and only then choose whether to retry with the new tag.</li>
+      <li>Compare missing, weak and invalid conditions. Missing gets 428; a weak tag cannot satisfy the write; invalid content leaves the revision unchanged.</li></ol>
+      <p><strong>Boundary:</strong> this fixture accepts only a single version tag and rejects unsupported tag lists and wildcards by design. In production, use standards-compliant parsing, a durable compare-and-swap write across instances, and authorization. ETags do not replace an operation idempotency key.</p></div>
     </section>
 
     <section id="resilience">
