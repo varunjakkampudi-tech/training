@@ -165,6 +165,7 @@
     <a href="#distributed-lock">28 · Distributed Locks</a>
     <a href="#leaderboard">29 · Leaderboards</a>
     <a href="#queue">30 · Job Queues</a>
+    <a href="#cache-fallback-lab">Lab: Cache fallback under eviction and outage</a>
     <a href="#realtime">31 · Real-Time Systems</a>
     <a class="section-title">Production</a>
     <a href="#performance">32 · Performance Tuning</a>
@@ -818,6 +819,22 @@ Client is redirected (MOVED/ASK) to the owning node.</div>
     </section>
 
     <!-- 31 -->
+    <section id="cache-fallback-lab">
+      <h2><span class="num"></span> Workshop: Keep inventory reads correct when Redis loses data</h2>
+      <p class="lead">Build evidence for two separate recovery paths: an evicted key is a cache miss; a stopped Redis process is an unavailable dependency. The same synthetic inventory record remains available from the authoritative source in both cases.</p>
+      <p>Prerequisites: Python 3.10+, a local Linux Docker engine (Windows Docker Desktop in Linux mode works), and the exact Redis image printed below. The script does not pull automatically; download the image separately only if needed. <a href="examples/redis-cache-fallback.py" download>Download the workshop script</a> or run it from the repository:</p>
+      <div class="code"><div class="code-head"><span>Local terminal</span><button class="copy">Copy</button></div><pre>docker pull redis@sha256:bb186d083732f669da90be8b0f975a37812b15e913465bb14d845db72a4e3e08
+python -B examples/redis-cache-fallback.py</pre></div>
+      <ol>
+        <li>Read the fixture through a cold cache. The first read returns the origin's <code class="inline">stock=7</code> and populates Redis; the second returns the same value without another origin read.</li>
+        <li>Drive real <code class="inline">allkeys-lru</code> eviction at <code class="inline">maxmemory 2mb</code> with at most 128 writes of 64 KiB each. Assert the target is absent, <code class="inline">evicted_keys &gt; 0</code>, and <code class="inline">expired_keys = 0</code>. The next two reads prove fallback then refill.</li>
+        <li>Stop Redis with <code class="inline">SHUTDOWN NOSAVE</code> while leaving the disposable container alive so its client can attempt the Unix socket. Confirm the client reports a connection failure and the origin still returns the same stock. The expected final counts are two hits, two misses, one unavailable read, and three origin reads.</li>
+      </ol>
+      <div class="callout warn"><b>Boundaries:</b> the Linux container has a 32 MiB memory cap, no network, no published ports, no persistent storage and only synthetic data. Redis <code class="inline">maxmemory</code> is an eviction threshold, not the container's memory cap. The script removes its own uniquely labeled container. This is a single-reader correctness check, not a latency, failover, production driver, or stampede test.</div>
+      <p>Production follow-through: set a short cache operation deadline, monitor unavailable separately from ordinary misses, and protect the origin with bounded concurrency or single-flight loading when a hot key disappears. Test both stale-value policy and origin failure before declaring the service resilient.</p>
+      <p>Sources: <a href="https://redis.io/docs/latest/develop/reference/eviction/">Redis key eviction</a>, <a href="https://redis.io/docs/latest/develop/use-cases/cache-aside/nodejs/">Redis cache-aside guide</a>, and <a href="https://docs.docker.com/engine/network/drivers/none/">Docker none networking</a>.</p>
+    </section>
+
     <section id="realtime">
       <h2><span class="num"></span> Real-Time Systems (chat, presence, feeds)</h2>
       <p class="lead">Redis is the state layer behind many real-time features: who's online, live chat fan-out, notification counts, and typing indicators.</p>
