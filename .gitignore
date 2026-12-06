@@ -1,3 +1,6 @@
+# Local JavaScript lab installs
+node_modules/
+
 # OS / editor
 .DS_Store
 Thumbs.db
