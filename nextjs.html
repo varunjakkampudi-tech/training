@@ -153,6 +153,7 @@
     <a href="#route-handlers">17 · Route Handlers (API)</a>
     <a href="#server-actions">18 · Server Actions &amp; Forms</a>
     <a href="#streaming">19 · Streaming &amp; Suspense</a>
+    <a href="#dispatch-streaming-lab">Streaming and recovery lab</a>
     <a class="section-title">Advanced Routing</a>
     <a href="#middleware">20 · Middleware</a>
     <a href="#advanced-routing">21 · Parallel &amp; Intercepting Routes</a>
@@ -765,6 +766,26 @@ npm run verify</code></pre>
         <li><b>Suspense coordination:</b> a boundary shows its fallback while its subtree's data is pending, then swaps in the resolved content — the server streams these swaps as chunks.</li>
       </ul>
       <div class="callout tip"><b>Mental model:</b> Suspense = “wait here, show a fallback”; the concurrent scheduler decides <em>what renders first</em>; streaming is how the server delivers those resolved boundaries over time.</div>
+      <h3 id="dispatch-streaming-lab">Workshop: prove a streamed shell and error recovery</h3>
+      <p>A dispatch dashboard must stay understandable while its status service is slow or unavailable. Keep the stable heading in <code>layout.jsx</code>, the async status GET in <code>page.jsx</code>, and the loading and error states at the route segment boundary. The learner goal is to distinguish <strong>shell delivered</strong> from <strong>data ready</strong> without relying on a fixed delay.</p>
+      <pre tabindex="0"><code>layout.jsx (stable heading)
+  → loading.jsx (status while the origin is held)
+  → page.jsx (render a successful result), OR
+  → error.jsx (only this segment fails)
+       → keyboard Retry → fresh GET → loading → result</code></pre>
+      <p><strong>Prerequisites:</strong> Node.js 22 or newer and Chromium installed by the locked Playwright version. From the repository root, prepare the existing pinned Next.js 16.4.5 exercise:</p>
+      <pre tabindex="0"><code>cd examples/next-tag-cache
+npm ci --ignore-scripts --no-audit --no-fund
+npx --no-install playwright install chromium
+node verify-streaming.mjs</code></pre>
+      <p>Dependency and browser downloads are setup only. The verifier starts a <code>next build</code> and <code>next start</code> against a synthetic loopback-only origin, disables Next.js telemetry, and closes its browser and servers. Read the <a href="./examples/next-tag-cache/verify-streaming.mjs">HTTP and Chromium verifier</a>, <a href="./examples/next-tag-cache/app/dispatch/%5Bticket%5D/loading.jsx">loading state</a>, <a href="./examples/next-tag-cache/app/dispatch/%5Bticket%5D/error.jsx">error boundary</a>, and <a href="./examples/next-tag-cache/app/dispatch/%5Bticket%5D/page.jsx">server-rendered page</a>.</p>
+      <ol>
+        <li><strong>Wire proof:</strong> the verifier holds the origin request until an actual HTTP response contains fallback markup. Status is already <code>200</code> and the body has not ended. Opening the gate yields the confirmed result and completes the response.</li>
+        <li><strong>Browser proof:</strong> Chromium sees the loading state before the held origin resolves, then sees the new result and hides the loader.</li>
+        <li><strong>Failure proof:</strong> the origin returns <code>503</code> after the page has sent its <code>200</code> headers. The shell remains, the boundary shows a safe message without the synthetic private diagnostic, and <kbd>Tab</kbd> then <kbd>Enter</kbd> activates a retry. The new request loads and renders a fresh result. An HTTP status alone did not tell us whether the whole UI succeeded.</li>
+      </ol>
+      <p><strong>Troubleshooting:</strong> If Chromium is missing, install the pinned browser as above. If the raw fallback check times out, inspect <code>next start</code> output and confirm the slow fetch sits inside <code>page.jsx</code>, not the parent layout. Run the cache and streaming verifiers separately because their production builds share the app's <code>.next</code> directory.</p>
+      <p><strong>Production boundary:</strong> retry reloads this read-only route; do not generalize it to repeating writes, and use an in-place recovery design if unsaved client state must survive. Proxies and clients can buffer streamed bytes, so verify the real ingress separately. Authentication and other decisions that must affect status should happen before streaming. This lab does not verify external deployment, production auth, mobile and assistive technology, or field performance. See Next.js documentation for <a href="https://nextjs.org/docs/app/api-reference/file-conventions/loading">loading and streamed status codes</a> and <a href="https://nextjs.org/docs/app/api-reference/file-conventions/error">segment error boundaries</a>.</p>
     </section>
 
     <!-- 20. MIDDLEWARE -->

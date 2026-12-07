@@ -19,7 +19,7 @@ Start with the [four-week full-stack path](./learning-path.html) for a guided re
 | Course ID | Foundation to explain | Representative practice | Evidence | Professional checkpoint still open |
 | --- | --- | --- | --- | --- |
 | dsa-testing | Arrays, maps, invariants, heaps and complexity | Binary search, dependency graph oracle, and a separate weighted route oracle | Local | Wider data structures, dynamic programming and larger graph costs |
-| nextjs | App Router and server-client boundaries | Local two tag production fixture | Hidden | Loading states, authorization and deployment remain unverified |
+| nextjs | App Router and server-client boundaries | Local two tag production fixture plus streamed fallback and segment recovery | Hidden | Authorization, client navigation coverage and real deployment remain unverified |
 | javascript | Values, closures, prototypes, promises | Cancelable typeahead, real loopback HTTP and keyboard combobox | Local | Manual assistive technology, mobile/IME, and hosted transport behavior |
 | typescript | Strict nulls, narrowing, unknown JSON | Strict lookup plus packed Node ESM package and separate consumer | Local | CommonJS/bundler compatibility and package API evolution |
 | react | State, effects, refs and component inputs | Independent optimistic changes, per-ticket drafts and real version-conflict review | Local | Ambiguous writes after lost replies, multi-tab local-draft policy and manual assistive technology |
@@ -70,7 +70,7 @@ Baseline: 19 original guides other than the revised DSA and TypeScript lessons. 
 
 | Guide | Current evidence or concrete correction | Next proof needed before marking the guide verified |
 | --- | --- | --- |
-| Next.js | App Router, project structure and interview examples exist; hidden. | Pinned Next.js 16.4.5 local production checks distinguish the tagged refresh from unrelated cache entries. Auth boundaries, loading/error states and deployment remain unverified. |
+| Next.js | App Router, project structure and interview examples exist; hidden. | Pinned Next.js 16.4.5 checks verify targeted cache refresh, a real streamed loading state and recovery from a late upstream failure. The guide stays hidden pending authorization, wider browser and deployment evidence and broader review. |
 | JavaScript | [Typeahead lab](./javascript.html#typeahead-lab) verifies a stale response cannot paint, plus debounce, current error and teardown. | [HTTP combobox](./javascript.html#typeahead-http-combobox) adds real loopback requests with Chromium cancellation, keyboard selection/dismissal and 320px checks. Manual assistive technology, mobile/IME, and hosted performance remain separate. |
 | React | [Optimistic board](./react.html#optimistic-recovery-lab) verifies independent row updates, rejection, retry and keyboard route/focus behavior on pinned React 19.3.1. | [Draft recovery](./react.html#draft-recovery-lab) verifies per-ticket reload, keyboard focus, revision review and denied storage in Chromium. Two browser editors in the [version-conflict exercise](./react.html#server-save-conflict-lab) verify real HTTP 412, correct review and explicit resubmission. Lost replies after server commit, cross-tab browser-draft policy and manual assistive technology remain open. |
 | Material UI | [Settings dialog](./materialui.html#settings-token-lab): pinned MUI 7.3.9, rendered theme tokens, 320px reflow, exact 720px breakpoint, validation and keyboard focus return in Chrome. | Audit contrast across states, manual screen-reader output and other target browsers/devices. |
