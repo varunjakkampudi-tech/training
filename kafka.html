@@ -151,6 +151,7 @@
     <a href="#consumers">16 · Consumers</a>
     <a href="#consumer-groups">17 · Consumer Groups &amp; Rebalancing</a>
     <a href="#offset-management">18 · Offset Management</a>
+    <a href="#local-replay-lab">Consumer restart and replay lab</a>
     <a href="#delivery-guarantees">19 · Delivery Guarantees</a>
     <a href="#ordering">20 · Message Ordering</a>
     <a class="section-title">Data &amp; Schema</a>
@@ -573,6 +574,22 @@ Different GROUPS each get the FULL stream independently (pub/sub fan-out).</div>
         <tr><td><b>Transactional</b> (offsets in the tx)</td><td>Exactly-once with the transactional producer</td></tr>
       </table>
       <div class="callout tip"><b>Default to at-least-once + idempotent processing:</b> commit <em>after</em> you've handled the records, and make your handler idempotent (dedupe by event ID / upsert) so reprocessing after a crash is harmless. This is simpler and more robust than chasing exactly-once everywhere.</div>
+      <h3 id="local-replay-lab">Workshop: resume a Kafka consumer after a crash</h3>
+      <p>A support dashboard projects case events into a read model. A worker can write an effect and then stop before Kafka records its checkpoint. This lab uses a real local broker to show why the next process receives the same event, and why the offset to commit is the <strong>next offset</strong>, not the one just processed.</p>
+      <p><strong>Prerequisites:</strong> a local Linux x86-64 Docker engine (Docker Desktop on Windows works), Python 3.10+ and JDK 21 on PATH. No cloud broker, account, published port or persistent Docker volume is needed. From the repo root, prefetch the official Apache Kafka 4.3.2 Linux AMD64 image once, then run the verifier:</p>
+      <pre tabindex="0"><code>docker pull apache/kafka@sha256:8f325fc00143fed78eabe00b033a86747078bb06edc21345d06651f77ae44f30
+python -B examples/kafka-replay/verify.py</code></pre>
+      <p>Inspect the <a href="./examples/kafka-replay/ReplayExercise.java">Java client</a> and the <a href="./examples/kafka-replay/verify.py">verifier</a>. The verifier refuses a remote Docker socket, uses <code>--pull never</code>, starts a single isolated KRaft container, and removes its labeled fixture on exit. The download step is separate; the exercise itself uses only the container's loopback listener.</p>
+      <pre tabindex="0"><code>Log:        [0 case-opened] [1 agent-assigned] [2 case-closed]
+projection: apply 0 → commit 1
+            apply 1 → process exits before commit (checkpoint still 1)
+            restart → read 1 again → skip existing effect → commit 2
+            read 2 → apply effect → commit 3
+audit:      read 0, 1, 2 separately without committing
+            projection checkpoint stays at 3</code></pre>
+      <p><strong>What to verify:</strong> the first process reads offset 0 and commits 1; the interrupted process records offset 1's effect but exits with code 23. The next process starts at 1 and reads the duplicate, reuses the existing synthetic effect and commits 2. A clean replay in a separate audit group reads all three entries without changing the projection checkpoint. Expect exactly three synthetic effect files, no audit commit, and zero labeled fixture containers remaining.</p>
+      <p><strong>Troubleshooting:</strong> If the image is absent, run the separate pinned pull command. If Docker cannot open its socket, start Docker Desktop or select an authorized local engine; do not switch to a remote daemon or publish broker ports. If compilation fails, confirm <code>javac -version</code> reports JDK 21. If the verifier reports an offset mismatch, compare each <code>LAB previous=…</code> line with the preceding successful commit.</p>
+      <p><strong>Boundary:</strong> this is one fixed, manually assigned partition and one broker. The synthetic effect is a local file keyed by offset in that one topic/partition and checked in sequential processes. A production projection should use a durable, unique event key or a topic/partition/offset key and a transaction that couples deduplication with the business write. This lab does not prove atomic external effects, database durability, dynamic group rebalancing, broker restart recovery, replication or schema evolution. Never reset a live production group's offsets to run an audit. See the <a href="https://kafka.apache.org/43/getting-started/quickstart/">Apache Kafka 4.3 quick start</a>, <a href="https://kafka.apache.org/43/configuration/consumer-configs/">consumer configuration</a> and <a href="https://kafka.apache.org/43/javadoc/org/apache/kafka/clients/consumer/KafkaConsumer.html">consumer API</a>.</p>
     </section>
 
     <!-- 19 -->
