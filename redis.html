@@ -854,6 +854,22 @@ python -B examples/redis-cache-fallback.py</pre></div>
       <div class="callout warn"><b>Boundaries:</b> this is deterministic Node concurrency with an in-memory fixture, not a Redis load benchmark or a cluster-wide lock. Give origin operations a real deadline, bound distinct keys and origin concurrency, and choose an explicit stale-data policy. Keep a per-tenant key and include the representation, not just a product ID. With multiple instances, each instance can still perform its own load.</div>
       <p><b>Debug it:</b> If origin calls stay at 16, first compare the exact keys and confirm the shared entry is registered before starting work. If waiting requests never finish, inspect the origin deadline and whether a failed load releases its entry. To operate it, chart requests, cache misses, refill starts and failures, coalesced waiters and the age of in-flight work. For real Redis eviction and outage, run the <a href="#cache-fallback-lab">separate Docker fixture</a>.</p>
       <p>Reference: <a href="https://redis.io/docs/latest/develop/use-cases/cache-aside/">Redis cache-aside and stampede patterns</a>.</p>
+      <h3 id="redis-lease-lab">Production exercise: coalesce across separate workers with a Redis lease</h3>
+      <p><strong>Scenario:</strong> Six inventory workers miss the same key at once. An in-process promise map protects only one worker. Use a real Redis lease to coordinate workers, measure the comparison, and make a failed owner safe to replace.</p>
+      <figure><pre tabindex="0"><code>6 workers see cache miss → one SET NX PX winner
+                         ├─ winner: perform synthetic origin work
+                         │          → publish only if token still matches
+                         └─ followers: poll for a result up to a deadline
+Owner stalls → follower times out → lease expires → new owner can fill</code></pre><figcaption>The lease winner publishes once in this bounded experiment. A late result from the old owner cannot overwrite the new owner's decision because the Redis script compares the token before writing and releasing.</figcaption></figure>
+      <p>Use Python and the same local Docker Linux engine and preinstalled Redis image as the eviction workshop. The <a href="./examples/verify-redis-lease.py">complete harness</a> uses only an isolated Unix socket, a network-disabled container, synthetic values and temporary storage. It never pulls an image or opens a port.</p>
+      <pre tabindex="0"><code>python -B examples/verify-redis-lease.py</code></pre>
+      <p><strong>Observed on Windows Docker Desktop:</strong> six separate worker processes start from a shared cold key. The baseline performs six synthetic origin reads. With the Redis lease, one worker fills and the other five receive the value from Redis. An intentionally failed owner proves the follower times out without increasing origin load, the lease expires, the obsolete token cannot publish over a replacement, and the replacement recovers. The harness verifies that its temporary container is removed.</p>
+      <ul>
+        <li><strong>Use token ownership:</strong> use a fresh random token for each real acquisition and compare it before publishing or releasing. Classroom worker IDs are unique within the isolated key namespace. A safe single-instance script only protects its Redis operations; it cannot fence an independent database write.</li>
+        <li><strong>Budget for failures:</strong> follower waits must be bounded. Offer a known-safe stale value or an explicit retryable response if a result is unavailable. A lease can expire while a worker is still doing origin work, so duplicate reads remain possible outside the test schedule.</li>
+        <li><strong>Evidence boundary:</strong> this runs separate clients against one pinned Redis process and counts synthetic origin calls, not actual database capacity, cross-host latency, replicas, partitions or failover. The test barrier arranges concurrent misses; it is deliberately not part of a production request path.</li>
+      </ul>
+      <p>See the official <a href="https://redis.io/docs/latest/reference/patterns/distributed-locks/">Redis lease and token guidance</a>. Start with this single-primary model only when occasional duplicate work is tolerable.</p>
     </section>
 
     <section id="realtime">
