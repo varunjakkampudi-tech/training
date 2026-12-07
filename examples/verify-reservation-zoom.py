@@ -119,9 +119,10 @@ def verify_workflow(page):
 
 def browser_check(origin):
     with TemporaryDirectory(prefix="training-reservation-zoom-") as profile, sync_playwright() as pw:
-        options = {}
+        # The separate headless shell has no chrome://settings WebUI.
+        options = {"channel": "chromium"}
         if binary := os.environ.get("TRAINING_CHROMIUM"):
-            options["executable_path"] = binary
+            options = {"executable_path": binary}
         context = pw.chromium.launch_persistent_context(
             profile, headless=True, no_viewport=True, chromium_sandbox=True,
             args=["--window-size=1280,900", "--force-device-scale-factor=1"], **options,
