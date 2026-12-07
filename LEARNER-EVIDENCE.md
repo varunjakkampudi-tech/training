@@ -1,6 +1,6 @@
 # Learner evidence checklist
 
-This is a checklist of **representative exercises**, not a completion certificate or a copy of the [curriculum depth audit](./CURRICULUM.md). Each row names the owner of the exercise and the boundary of its evidence. A linked exercise may support another guide, but should not be counted twice as an independent lab.
+This is a checklist of **representative exercises**, not a completion certificate or a copy of the [curriculum depth audit](./CURRICULUM.md). Each row names the owner of the exercise and the boundary of its evidence. Read the [practice index](./practice.html) for a browseable view of listed guides; regenerate it with `python -B examples/build_practice_index.py` after editing this checklist. A linked exercise may support another guide, but should not be counted twice as an independent lab.
 
 - **Local:** a bounded check has been run in a local fixture. Reproduce it for your own record.
 - **Shared:** reproduce the named owner’s exercise; it does not sign off the referring guide.
