@@ -16,7 +16,7 @@ pre { background:#142940; border:1px solid #527a9a; border-radius:.5rem; padding
 <body>
 <header><a href="./">← Learning Library</a><p>Foundations → interview practice · 50 minutes</p>
 <h1>DSA and testing: Find the first match</h1><p>Find an insertion point in a sorted list. Explain why the algorithm is correct, then try to break it with boundary tests.</p></header>
-<nav aria-label="On this page"><ul><li><a href="#model">Model the search</a></li><li><a href="#lab">Run the tests</a></li><li><a href="#production">Apply it to a real system</a></li><li><a href="#dependencies">Deployment dependency lab</a></li><li><a href="#least-cost-routing">Least-cost routing lab</a></li></ul></nav>
+<nav aria-label="On this page"><ul><li><a href="#model">Model the search</a></li><li><a href="#lab">Run the tests</a></li><li><a href="#production">Apply it to a real system</a></li><li><a href="#dependencies">Deployment dependency lab</a></li><li><a href="#least-cost-routing">Least-cost routing lab</a></li><li><a href="#weighted-interval-dp">Weighted interval DP</a></li></ul></nav>
 <main>
 <section id="model"><h2>1. Define the contract</h2><p>Given an ascending dense array of finite numbers and a finite target, return the first index whose value is greater than or equal to the target, or the array's length when none qualifies. Duplicates matter: for <code>[1, 3, 3, 7]</code> and target <code>3</code>, return <code>1</code>, not just any matching index.</p>
 <ul><li>A linear scan uses up to O(n) comparisons and does not need random access.</li><li>Binary search uses O(log n) comparisons with O(1) extra space when values are already sorted and array indexing is constant-time. Do not ignore the cost of sorting if you only need one query.</li></ul>
@@ -73,6 +73,25 @@ export function lowerBound(values, target) {
 <p>Five tests check stale heap entries, delayed termination, zero cycles, parallel edges, malformed inputs, and a simple-path oracle. The oracle tries every simple path in each of 729 directed graphs and verifies cost and reconstructed path across 6,561 endpoint pairs. The case space is deliberately tiny; it does not measure large-graph latency or prove all future changes.</p>
 <p><strong>Professional boundary:</strong> the function accepts a static weighted snapshot, distinct node IDs and safe integer weights bounded by <code>floor(MAX_SAFE_INTEGER / V)</code>. It returns one optimal vertex route, not every route or a tie-break promise. If production edges represent scheduled departures, change over time, or are capped by vehicle capacity, model those constraints separately. Never round decimal prices implicitly; agree on an exact unit or type first.</p>
 <p>See <a href="https://ocw.mit.edu/courses/6-006-introduction-to-algorithms-spring-2020/ec187276db0faaa047d655979a44de7f_MIT6_006S20_r13.pdf">MIT 6.006 on Dijkstra and priority queues</a>.</p>
+</section>
+<section id="weighted-interval-dp"><h2>6. Maximize value with weighted interval scheduling</h2>
+<p>You have one editing studio. A job reserves a half-open interval <code>[start, end)</code> and contributes a nonnegative value. A job ending at time 4 can be followed by one starting at 4. Reject zero-length or reversed intervals and duplicate IDs; an empty schedule is legal. Return the maximum value and one optimal sequence of IDs.</p>
+<figure><pre tabindex="0" aria-label="Studio schedule; two small adjacent jobs or one valuable long job, followed by the last job"><code>Time   0----2----4----5
+A(2)   [----)
+B(2)        [----)
+C(9)   [---------)
+D(3)             [----)</code></pre><figcaption>Earliest finish picks A, then B, then D, worth 7. C and D do not overlap and are worth 12.</figcaption></figure>
+<ol>
+<li>Sort by end time, then start time, then ID. For each zero-based job <code>i</code>, binary-search the earlier jobs for the first end time strictly greater than <code>start[i]</code>. The index <code>p</code> is the count of compatible earlier jobs. Search only <code>[0, i)</code>; earlier jobs finishing exactly at the start belong in that compatible prefix.</li>
+<li>Let <code>best[k]</code> be the maximum over the first <code>k</code> sorted jobs, with <code>best[0] = 0</code>. Every optimum either skips job <code>i</code> and scores at most <code>best[i]</code>, or takes it and can combine it with an optimal subset of the compatible prefix, scoring <code>weight[i] + best[p]</code>. Both choices are feasible, so use the greater of those values.</li>
+<li>Store the chosen branch and compatible prefix for each state. Starting at the full prefix, step back one on a skip or jump to <code>p</code> on a take. Reverse the reconstructed IDs. On equal values this implementation skips the later sorted job; it does not minimize job count or promise a lexicographically smallest schedule.</li>
+</ol>
+<p>Sorting and one binary search per job take <code>O(n log n)</code> time. Stored jobs, states and reconstruction metadata use <code>O(n)</code> extra space. The lab requires safe integer values and rejects an aggregate outside that range rather than silently rounding.</p>
+<p>Run with Node.js 22+ using the <a href="./examples/weighted-schedule.mjs" download>implementation</a> and <a href="./examples/weighted-schedule.test.mjs" download>tests</a>. Keep both files together.</p>
+<pre><code>node --test examples/weighted-schedule.test.mjs</code></pre>
+<p>The bounded oracle uses all six positive-length interval shapes formed by endpoints 0, 1, 2 and 3. Each shape is absent or has weight 0, 1 or 2: 4,096 datasets. It independently enumerates feasible subsets and compares the optimum, then checks the returned IDs, order, pairwise compatibility and sum. Separate cases cover identical intervals, an earliest-finish counterexample, malformed inputs, and numeric limits. This is not a large-input benchmark.</p>
+<p><strong>Interview exercise:</strong> Change the objective to require at least one job and permit negative values. Show why returning zero for an all-negative input is now wrong. Define an impossible state and trace both the selected IDs and value for two overlapping jobs of weights -4 and -2 before modifying the implementation.</p>
+<p>Background: <a href="https://www.cs.princeton.edu/~wayne/kleinberg-tardos/">Algorithm Design lecture slides (Chapter 6: dynamic programming)</a>.</p>
 </section>
 </main><footer><p>Continue with the <a href="./learning-path.html">four-week learning path</a> and the <a href="./typescript.html">TypeScript boundary lab</a>.</p></footer>
 </body>
