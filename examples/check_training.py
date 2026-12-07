@@ -15,7 +15,7 @@ REVISED = (
     "aws-devops-track", "git-team-workflows", "postgresql-booking",
     "python-backend-foundations", "web-platform-foundations",
     "cicd-infrastructure", "kubernetes-orchestration", "observability-sre",
-    "application-security-privacy", "dsa-testing", "typescript",
+    "application-security-privacy", "dsa-testing", "typescript", "kafka",
 )
 
 
