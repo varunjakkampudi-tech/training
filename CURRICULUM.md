@@ -21,7 +21,7 @@ Start with the [four-week full-stack path](./learning-path.html) for a guided re
 | dsa-testing | Arrays, maps, invariants, heaps and complexity | Binary search, dependency graph oracle, and a separate weighted route oracle | Local | Wider data structures, dynamic programming and larger graph costs |
 | nextjs | App Router and server-client boundaries | Local two tag production fixture | Hidden | Loading states, authorization and deployment remain unverified |
 | javascript | Values, closures, prototypes, promises | Cancelable typeahead, real loopback HTTP and keyboard combobox | Local | Manual assistive technology, mobile/IME, and hosted transport behavior |
-| typescript | Strict nulls, narrowing, unknown JSON | A typed lookup with runtime checks and negative compile cases | Local | Public declarations, module boundaries and package consumers |
+| typescript | Strict nulls, narrowing, unknown JSON | Strict lookup plus packed Node ESM package and separate consumer | Local | CommonJS/bundler compatibility and package API evolution |
 | react | State, effects, refs and component inputs | Independent optimistic changes, per-ticket drafts and real version-conflict review | Local | Ambiguous writes after lost replies, multi-tab local-draft policy and manual assistive technology |
 | materialui | Theme, slots, controls and breakpoints | Settings form, 320px layout and keyboard focus | Local | Contrast across states and manual assistive technology |
 | mongodb | Documents, indexes, aggregation, explain | Compound index and logical restore | Local | Point-in-time recovery and replication behavior |
