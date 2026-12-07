@@ -540,12 +540,25 @@ python -m http.server 8000 --bind 127.0.0.1</code></pre>
           <li>Slow deep in large tables; <b>items shift</b> if data changes (duplicates/skips)</li>
         </ul></div>
         <div class="vs-card a"><h4>Cursor / keyset</h4><ul>
-          <li><code>?cursor=&lt;lastId&gt;&amp;limit=20</code></li>
-          <li>Stable &amp; fast for large/real-time feeds</li>
+          <li><code>?cursor=&lt;opaque-token&gt;&amp;limit=20</code></li>
+          <li>Efficient with a matching index; a strict cursor is not a snapshot</li>
           <li>Opaque cursor; no random page jumps</li>
         </ul></div>
       </div>
-      <div class="callout tip"><b>Rule:</b> use <b>cursor pagination for feeds/infinite scroll</b> (data changes underneath you), <b>offset for admin tables</b> where users pick page numbers.</div>
+      <div class="callout tip"><b>Rule of thumb:</b> use cursor pagination for forward browsing, and offset when direct page jumps are required and the cost is acceptable.</div>
+      <h3 id="stable-activity-cursor-lab">Workshop: keep a changing activity feed stable</h3>
+      <p>A support dashboard shows open activity while other agents update tickets. If page one comes from Monday's list and page two comes from Tuesday's, a strict keyset alone does not preserve what the user was browsing. The goal is to explain both the <strong>sort boundary</strong> and the <strong>snapshot boundary</strong>, then prove them over HTTP.</p>
+      <ol>
+        <li>Start without a cursor to pick the newest snapshot for the requested filter.</li>
+        <li>Sort by <code>timestamp DESC, id DESC</code>. The unique ID breaks timestamp ties. Page two starts strictly after the last returned pair, not at the last row again.</li>
+        <li>Look one row ahead to decide whether to return a continuation. The cursor carries the snapshot, filter and pair, bound by a server-side signature. Treat the token as opaque; the signature detects changes but does not hide its contents or authorize a user.</li>
+        <li>Continue against the same snapshot or return <code>410 snapshot_expired</code>. Show a clear “Refresh activity” action that discards old pagination state; never silently concatenate a page from a newer snapshot. Abort or ignore earlier requests when the filter changes.</li>
+      </ol>
+      <p><strong>Request flow:</strong> first GET → choose latest snapshot → return rows and cursor → next GET → validate cursor/filter → seek within that snapshot → rows or an explicit restart response.</p>
+      <div class="callout tip"><strong>Run it locally:</strong> use Node.js 22 or newer from the repository root. No installation, database or account is needed. Read the <a href="./examples/stable-activity-cursor.mjs">loopback server</a> and <a href="./examples/stable-activity-cursor.test.mjs">HTTP tests</a>.</div>
+      <pre tabindex="0"><code>node --test examples/stable-activity-cursor.test.mjs</code></pre>
+      <p><strong>Expected:</strong> four passing HTTP tests. With changing page sizes, tied times still visit IDs <code>11, 10 | 5 | 2, 8</code> exactly once. The next generation inserts a row, moves another, and removes rows, but the active traversal does not change. A wrong filter or modified token gives <code>400</code>; a valid cursor for an evicted snapshot gives <code>410</code>. Empty and final pages have a null continuation. If the server cannot bind locally, check loopback permissions rather than changing the listener to a public address.</p>
+      <p><strong>Production tradeoff:</strong> this fixture copies and retains two generations in process memory and uses a per-process signing key. Process restart invalidates existing cursors. A production design needs authorized queries, a retention/expiry budget and durable or consistently shared versions/keys; a plain timestamp cutoff cannot freeze later updates or deletions. An append-only immutable feed might be able to use a high-water mark instead. For a SQL implementation with non-null keys and both sort directions descending, start with <code>(timestamp, id) &lt; ($time, $id)</code> in the chosen version, then validate a matching index with query plans. See PostgreSQL's <a href="https://www.postgresql.org/docs/current/functions-comparisons.html#ROW-WISE-COMPARISON">row comparison</a> and <a href="https://www.postgresql.org/docs/current/indexes-ordering.html">index ordering</a>. The lab does not run PostgreSQL, implement the frontend restart control, or benchmark hosted or database traffic.</p>
     </section>
 
     <!-- 15 -->
