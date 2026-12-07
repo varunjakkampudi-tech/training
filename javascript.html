@@ -1262,6 +1262,19 @@ onmessage = (e) =&gt; postMessage(<span class="tok-fn">fib</span>(e.data.n));</p
       <pre tabindex="0"><code>node --test examples/cancelled-typeahead.test.mjs
 python -m http.server 8000 --bind 127.0.0.1</code></pre>
       <p>With the local server running, open <code>http://127.0.0.1:8000/examples/cancelled-typeahead.html</code>. Type <code>a</code>, wait just long enough for the search to start (about a quarter second), then add <code>l</code>. <code>al</code> shows only Alpha. When the original <code>a</code> would have returned Alpha and Atlas, the screen must still show just Alpha. Try clearing the input or ending the exercise while a lookup is in flight. Stop the local server with <kbd>Ctrl+C</kbd> when done.</p>
+      <h3 id="typeahead-http-combobox">Production exercise: an HTTP combobox with keyboard selection</h3>
+      <p><strong>Scenario:</strong> A dispatcher searches for a warehouse. A broad request for <code>a</code> starts first and is slow. The dispatcher narrows it to <code>al</code>, then chooses Alpine using only the keyboard. The old request must not replace the newer matches.</p>
+      <figure><pre tabindex="0"><code>Type a → debounce → GET /api/search?q=a (slow)
+Type al → abort a → GET /api/search?q=al → open Alpha, Alpine
+Arrow keys → move the active option without moving DOM focus
+Enter → accept the option; Escape or Tab → dismiss without selecting</code></pre>
+      <figcaption>The existing controller protects request order; the new combobox owns keyboard and list focus. The focused input refers to the marked option with <code>aria-activedescendant</code>.</figcaption></figure>
+      <p>From a local clone with Node.js 22+, run <code>node examples/typeahead-http.mjs</code> and open the loopback URL it prints. Type <code>a</code>, then <code>al</code> as the broader search starts. Only Alpha and Alpine are correct for <code>al</code>. Use Down and Up to highlight a match and Enter to select it. Escape closes the popup without changing typed text; Tab still moves focus normally. Search for <code>offline</code> for a synthetic HTTP 503, then <code>zzz</code> for the distinct empty state. Stop the loopback server with <kbd>Ctrl+C</kbd>.</p>
+      <p>Inspect the <a href="./examples/typeahead-combobox.html">combobox markup</a>, <a href="./examples/typeahead-combobox.mjs">DOM and request adapter</a>, and <a href="./examples/typeahead-http.mjs">loopback service</a>. The <a href="./examples/verify-typeahead-http.py">browser harness</a> starts a separate fixture and checks real HTTP cancellation, the resulting list, keyboard and 320px layout:</p>
+      <pre tabindex="0"><code>python -m pip install playwright==1.62.0
+python -m playwright install --only-shell chromium
+python -B examples/verify-typeahead-http.py</code></pre>
+      <p><strong>Evidence and limits:</strong> the deterministic controller tests verify the revision guard even when an adapter ignores cancellation. The Chromium test sends real HTTP and verifies that the browser canceled the obsolete request, but this does not guarantee that a production service stopped its work. Screen-reader speech, mobile and composition behavior, other engines, and real network/server performance remain separate. See the <a href="https://www.w3.org/WAI/ARIA/apg/patterns/combobox/">WAI-ARIA combobox pattern</a>; this is a focused exercise, not a conformance claim.</p>
       <ol>
         <li><b>Debounce:</b> Cancel the old timer so rapid typing does not start a request for every keypress.</li>
         <li><b>Abort:</b> Ask the old request to stop. For <code>fetch</code>, pass the <code>signal</code> in the request options. The demo deliberately ignores the signal to model a dependency that does not support cancellation.</li>

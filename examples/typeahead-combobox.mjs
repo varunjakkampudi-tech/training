@@ -1,0 +1,114 @@
+import { bindTypeahead } from './cancelled-typeahead.mjs';
+
+const input = document.getElementById('warehouse');
+const list = document.getElementById('warehouses');
+const status = document.getElementById('search-status');
+let active = -1;
+let items = [];
+let dismissed = false;
+
+function highlight(index) {
+  active = index;
+  for (const [i, option] of Array.from(list.children).entries()) {
+    option.setAttribute('aria-selected', String(i === index));
+  }
+  if (index < 0) input.removeAttribute('aria-activedescendant');
+  else {
+    const option = list.children[index];
+    input.setAttribute('aria-activedescendant', option.id);
+    option.scrollIntoView({ block: 'nearest' });
+  }
+}
+
+function closeList() {
+  highlight(-1);
+  list.hidden = true;
+  list.replaceChildren();
+  input.setAttribute('aria-expanded', 'false');
+  items = [];
+}
+
+function choose(index) {
+  const selected = items[index];
+  if (selected === undefined) return;
+  dismissed = true;
+  input.value = selected;
+  closeList();
+  status.textContent = selected + ' selected.';
+}
+
+input.addEventListener('input', () => { dismissed = false; });
+input.addEventListener('blur', () => {
+  dismissed = true;
+  closeList();
+  status.textContent = '';
+});
+input.addEventListener('keydown', event => {
+  if (event.isComposing) return;
+  if (event.key === 'Escape' && (items.length || status.textContent === 'Searching…')) {
+    event.preventDefault();
+    dismissed = true;
+    closeList();
+    status.textContent = '';
+    return;
+  }
+  if (list.hidden) return;
+  if (event.key === 'ArrowDown' || event.key === 'ArrowUp') {
+    event.preventDefault();
+    const direction = event.key === 'ArrowDown' ? 1 : -1;
+    const next = active < 0 ? (direction > 0 ? 0 : items.length - 1)
+      : (active + direction + items.length) % items.length;
+    highlight(next);
+  } else if (event.key === 'Enter' && active >= 0) {
+    event.preventDefault();
+    choose(active);
+  }
+});
+list.addEventListener('pointerdown', event => {
+  if (event.target.closest('[role="option"]')) event.preventDefault();
+});
+list.addEventListener('click', event => {
+  const option = event.target.closest('[role="option"]');
+  if (option) choose(Number(option.dataset.index));
+});
+
+const dispose = bindTypeahead(input, {
+  delayMs: 150,
+  async search(query, { signal }) {
+    const response = await fetch('/api/search?' + new URLSearchParams({ q: query }), { signal });
+    if (!response.ok) throw new Error('Search failed.');
+    const result = await response.json();
+    if (!Array.isArray(result?.items) || result.items.some(item => typeof item !== 'string')) {
+      throw new Error('Unexpected search response.');
+    }
+    return result.items;
+  },
+  render(update) {
+    if (dismissed || document.activeElement !== input) return;
+    closeList();
+    if (update.state === 'idle') status.textContent = '';
+    else if (update.state === 'loading') status.textContent = 'Searching…';
+    else if (update.state === 'error') status.textContent = 'Search is unavailable. Try another search.';
+    else {
+      items = update.items;
+      status.textContent = items.length ? items.length + ' matches.' : 'No matches.';
+      if (!items.length) return;
+      for (const [index, name] of items.entries()) {
+        const option = document.createElement('li');
+        option.id = 'warehouse-option-' + index;
+        option.dataset.index = String(index);
+        option.setAttribute('role', 'option');
+        option.setAttribute('aria-selected', 'false');
+        option.textContent = name;
+        list.append(option);
+      }
+      list.hidden = false;
+      input.setAttribute('aria-expanded', 'true');
+    }
+  },
+});
+
+// Keep a bfcache-restored document usable; a true departure has no future consumer.
+window.addEventListener('pagehide', event => {
+  if (!event.persisted) dispose();
+});
