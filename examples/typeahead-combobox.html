@@ -1,0 +1,24 @@
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Warehouse search combobox</title>
+<style>
+body{font:1rem/1.5 system-ui;margin:1rem auto;max-width:36rem;padding:0 1rem;color:#15253a}
+input{box-sizing:border-box;width:100%;font:inherit;padding:.65rem}
+ul{padding:0;list-style:none;border:1px solid #536580;max-height:9rem;overflow:auto;margin:0}
+li{padding:.6rem;cursor:pointer}
+li[aria-selected=true]{background:#153b73;color:white}
+:focus-visible{outline:3px solid #153b73;outline-offset:3px}
+</style>
+<main>
+  <h1>Warehouse search</h1>
+  <label for="warehouse">Warehouse name</label>
+  <input id="warehouse" type="text" role="combobox" aria-controls="warehouses" aria-expanded="false"
+    aria-autocomplete="list" autocomplete="off" maxlength="40">
+  <ul id="warehouses" role="listbox" aria-label="Warehouse matches" hidden></ul>
+  <p id="search-status" role="status"></p>
+  <button type="button" id="next">Next step</button>
+</main>
+<script type="module" src="/typeahead-combobox.mjs"></script>
+</html>
