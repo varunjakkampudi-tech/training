@@ -4,7 +4,7 @@
   "private": true,
   "type": "module",
   "scripts": {
-    "test": "node --test model.test.mjs draft-store.test.mjs",
+    "test": "node --test model.test.mjs draft-store.test.mjs versioned-note.test.mjs",
     "start": "node serve.mjs"
   },
   "engines": { "node": ">=22" },

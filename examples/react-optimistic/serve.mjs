@@ -1,6 +1,7 @@
 import { build } from 'esbuild';
 import { createServer } from 'node:http';
 import { fileURLToPath } from 'node:url';
+import { createNoteEndpoint } from './versioned-note.mjs';
 
 async function bundle(name) {
   const entry = fileURLToPath(new URL(name, import.meta.url));
@@ -20,16 +21,22 @@ blockquote{overflow-wrap:anywhere;white-space:pre-wrap}</style>
 <div id="root"></div><script src="${entry}" defer></script></html>`;
 }
 
-const [board, drafts] = await Promise.all([bundle('./app.jsx'), bundle('./draft-app.jsx')]);
+const [board, drafts, conflict] = await Promise.all([
+  bundle('./app.jsx'), bundle('./draft-app.jsx'), bundle('./conflict-app.jsx'),
+]);
+const note = createNoteEndpoint();
 const routes = new Map([
   ['/', ['text/html; charset=utf-8', page('Optimistic support board', '/app.js')]],
   ['/app.js', ['text/javascript; charset=utf-8', board]],
   ['/drafts', ['text/html; charset=utf-8', page('Recovering per-ticket drafts', '/drafts.js')]],
   ['/drafts.js', ['text/javascript; charset=utf-8', drafts]],
+  ['/conflict', ['text/html; charset=utf-8', page('Saving a versioned note', '/conflict.js')]],
+  ['/conflict.js', ['text/javascript; charset=utf-8', conflict]],
 ]);
 
 const server = createServer((request, response) => {
   const path = request.url?.split('?')[0]; // Query selects the synthetic revision; it is never echoed.
+  if (path === '/api/versioned-note') return void note(request, response);
   const content = routes.get(path);
   if (request.method !== 'GET' || !content) return response.writeHead(404).end();
   response.writeHead(200, { 'Content-Type': content[0], 'Cache-Control': 'no-store' }).end(content[1]);

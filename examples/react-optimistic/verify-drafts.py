@@ -35,6 +35,42 @@ def stop(process):
         process.stdout.close()
 
 
+def verify_versioned_save(browser, origin):
+    first, second = browser.new_page(), browser.new_page()
+    endpoint = origin + "api/versioned-note"
+    for page in (first, second):
+        page.goto(origin + "conflict")
+        expect(page.get_by_text("Editing against revision 1.", exact=True)).to_be_visible()
+
+    first.get_by_role("textbox", name="Note text").fill("Receipt verified by first editor.")
+    second.get_by_role("textbox", name="Note text").fill("Keep second editor's words.")
+    first.get_by_role("button", name="Save note").press("Enter")
+    expect(first.get_by_role("status")).to_have_text("Saved revision 2.")
+    with second.expect_response(lambda response: response.url == endpoint and
+                                response.request.method == "PUT") as rejected:
+        second.get_by_role("button", name="Save note").press("Enter")
+    assert rejected.value.status == 412
+    expect(second.get_by_role("heading", name="Review server revision 2")).to_be_visible()
+    expect(second.locator("blockquote")).to_have_text("Receipt verified by first editor.")
+    expect(second.get_by_role("textbox", name="Note text")).to_have_value("Keep second editor's words.")
+    expect(second.get_by_role("button", name="Save note")).to_be_disabled()
+    second.get_by_role("button", name="Keep my edit for review").press("Enter")
+    expect(second.get_by_role("textbox", name="Note text")).to_be_focused()
+    assert second.request.get(endpoint).json() == {"text": "Receipt verified by first editor.", "revision": 2}
+    second.get_by_role("button", name="Save note").press("Enter")
+    expect(second.get_by_role("status")).to_have_text("Saved revision 3.")
+
+    first.get_by_role("textbox", name="Note text").fill("Discard this stale edit.")
+    first.get_by_role("button", name="Save note").press("Enter")
+    expect(first.get_by_role("heading", name="Review server revision 3")).to_be_visible()
+    first.get_by_role("button", name="Use the server copy").press("Enter")
+    expect(first.get_by_role("textbox", name="Note text")).to_have_value("Keep second editor's words.")
+    assert first.request.get(endpoint).json() == {"text": "Keep second editor's words.", "revision": 3}
+    first.close()
+    second.close()
+    print("Two independent browser editors: real 412, both texts retained for review, explicit save, and discard without writing.")
+
+
 def verify(origin):
     with sync_playwright() as playwright:
         options = {}
@@ -101,6 +137,7 @@ def verify(origin):
         page.goto(origin)
         expect(page.get_by_role("heading", name="Optimistic support board")).to_be_visible()
         print(f"Chromium {browser_version}: 320px, keyboard, record isolation, reload, explicit revision review and denied storage passed.")
+        verify_versioned_save(browser, origin)
         browser.close()
 
 
