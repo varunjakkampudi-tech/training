@@ -18,7 +18,7 @@ Start with the [four-week full-stack path](./learning-path.html) for a guided re
 
 | Course ID | Foundation to explain | Representative practice | Evidence | Professional checkpoint still open |
 | --- | --- | --- | --- | --- |
-| dsa-testing | Arrays, maps, invariants, heaps and complexity | Binary search, dependency graph oracle, and a separate weighted route oracle | Local | Wider data structures, dynamic programming and larger graph costs |
+| dsa-testing | Arrays, maps, invariants, heaps and complexity | Binary search, dependency and routing oracles, and [weighted interval DP](./dsa-testing.html#weighted-interval-dp) with a 4,096-dataset oracle | Local | Wider data structures and DP patterns; larger graph and scheduling performance |
 | nextjs | App Router and server-client boundaries | Local two tag production fixture plus streamed fallback and segment recovery | Hidden | Authorization, client navigation coverage and real deployment remain unverified |
 | javascript | Values, closures, prototypes, promises | Cancelable typeahead, real loopback HTTP and keyboard combobox | Local | Manual assistive technology, mobile/IME, and hosted transport behavior |
 | typescript | Strict nulls, narrowing, unknown JSON | Strict lookup plus packed Node ESM package and separate consumer | Local | CommonJS/bundler compatibility and package API evolution |
