@@ -8,6 +8,8 @@ from urllib.request import urlopen
 import re
 import sys
 
+from build_practice_index import document
+
 
 ROOT = Path(__file__).resolve().parents[1]
 REVISED = (
@@ -129,8 +131,8 @@ def main(base_url=None):
                 if response.status != 200:
                     problems.append(f"HTTP {response.status}: {row['href']}")
     checked = 0
-    for slug in REVISED:
-        path = ROOT / f"{slug}.html"
+    for filename in [*(f"{slug}.html" for slug in REVISED), "index.html", "learning-path.html", "practice.html"]:
+        path = ROOT / filename
         doc = Document(path)
         problems.extend(f"{path.name}: duplicate #{key}" for key, value in doc.ids.items() if value > 1)
         for href in doc.hrefs:
@@ -147,6 +149,12 @@ def main(base_url=None):
                 problems.append(f"{path.name}: missing fragment {href}")
     problems.extend(check_evidence(courses))
     problems.extend(check_curriculum(courses))
+    try:
+        expected_practice = document(catalog, (ROOT / "LEARNER-EVIDENCE.md").read_text(encoding="utf-8"))
+        if (ROOT / "practice.html").read_text(encoding="utf-8") != expected_practice:
+            problems.append("practice.html is stale; run python -B examples/build_practice_index.py")
+    except (ValueError, OSError) as error:
+        problems.append(f"practice index could not be checked: {error}")
     if problems:
         print("\n".join(problems), file=sys.stderr)
         return 1
