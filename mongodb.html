@@ -376,6 +376,7 @@
     <a class="section-title">Security &amp; Ops</a>
     <a href="#security">Security</a>
     <a href="#compound-index-restore-lab">Lab: Compound index and logical restore</a>
+    <a href="#replica-election-lab">Lab: Replica election</a>
     <a href="#backup">Backup &amp; Restore</a>
     <a href="#atlas">Atlas</a>
     <a href="#compass">Compass</a>
@@ -2059,6 +2060,15 @@ db.restaurants.<span class="tok-fn">find</span>({
     <p>📘 <b>MongoDB — The Complete Hands-On Guide</b> · Foundations, CRUD, querying, aggregation, indexing, modeling, transactions, scaling, real-world scenarios, problems &amp; solutions, and interview questions.</p>
     <p style="margin-top:6px;">Deploy target: <a href="https://github.com/varunjakkampudi-tech/training" target="_blank" rel="noopener">github.com/varunjakkampudi-tech/training</a></p>
   </footer>
+    <section id="replica-election-lab"><h2>Replica election lab: verify an acknowledged write across primary loss</h2>
+      <p><strong>Scenario:</strong> One replica set member stops for maintenance after a confirmed write. Verify a different member becomes primary and both the old marker and a new confirmed write are visible.</p>
+      <figure><pre tabindex="0"><code>Primary + two secondaries -&gt; confirmed majority write "before"
+Stop only the old primary -&gt; two surviving voters -&gt; elect a new primary
+New primary -&gt; majority read "before" -&gt; majority write and read "after"</code></pre><figcaption>Separate process readiness and election evidence from evidence that a particular write survived.</figcaption></figure>
+      <p>Use Python 3.10+ and local Docker in Linux-container mode. The <a href="./examples/mongodb-replica-election.py">isolated runner</a> and <a href="./examples/mongodb-replica-election.js">mongosh verifier</a> start three real MongoDB 8.2.4 processes on distinct loopback ports in one disposable container and run the exercise with no published ports. The runner pins operations to the verified local Docker transport; <a href="./examples/test_mongodb_replica_boundary.py">boundary tests</a> reject unsupported and remote endpoint forms before any container operation. Run the pinned image pull in the prior exercise if it is not already cached; the lab itself uses no external network.</p>
+      <pre tabindex="0"><code>python -B examples/mongodb-replica-election.py</code></pre>
+      <p>The verifier checks the majority acknowledgement rather than trusting an insert response with a write-concern error. It waits for a real election after the old member stops, then checks the markers with majority reads. <strong>Interview:</strong> Why do two voters matter in this three-member set, and why are a write's majority result, a later read's visibility, and driver discovery three different claims?</p>
+      <p><strong>Limits:</strong> This polls direct connections to three local processes after one deliberate shutdown. It is not proof of driver automatic rerouting, multi-host availability, partitions, hard crashes, rejoin or rollback, production recovery objectives, or restoration at a timestamp. See <a href="https://www.mongodb.com/docs/manual/core/replica-set-elections/">MongoDB replica-set elections</a>, <a href="https://www.mongodb.com/docs/manual/reference/write-concern/">write concern</a> and <a href="https://www.mongodb.com/docs/manual/reference/read-concern-majority/">majority read concern</a>.</p></section>
 </main>
 
 <script>
