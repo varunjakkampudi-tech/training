@@ -129,6 +129,7 @@
   ::-webkit-scrollbar-thumb { background: var(--sky); border-radius: 6px; }
   ::-webkit-scrollbar-thumb:hover { background: var(--blue-mid); }
 </style>
+<link rel="stylesheet" href="./lesson-reflow.css">
 </head>
 <body>
 
@@ -256,13 +257,13 @@ app = <span class="tok-fn">FastAPI</span>(title=<span class="tok-str">"Shop API"
 <span class="tok-op">@app.post</span>(<span class="tok-str">"/users"</span>, response_model=UserOut, status_code=<span class="tok-num">201</span>)
 <span class="tok-key">async def</span> <span class="tok-fn">create</span>(user: UserCreate):
     <span class="tok-key">return</span> <span class="tok-fn">save</span>(user)</pre></div>
-      <table>
+      <div class="lesson-table-scroll" tabindex="0" role="group" aria-label="Scrollable table 1"><table>
         <tr><th>Feature</th><th>Purpose</th></tr>
         <tr><td><code>BaseModel</code></td><td>Schema + validation + serialization</td></tr>
         <tr><td><code>Field</code></td><td>Constraints, defaults, metadata</td></tr>
         <tr><td><code>response_model</code></td><td>Shape &amp; filter the response (hide secrets)</td></tr>
         <tr><td><code>from_attributes</code></td><td>Build from ORM objects (v1: <code>orm_mode</code>)</td></tr>
-      </table>
+      </table></div>
       <div class="callout"><b>What is a Pydantic model?</b> It's a <b>blueprint for a piece of data</b>. You declare the fields and their types once as a class; FastAPI then uses it to (1) reject requests that don't match, (2) convert the incoming JSON into a real Python object with autocomplete, and (3) shape what you send back. Think of <code class="inline">UserCreate</code> as “the exact form a new user must fill in” and <code class="inline">UserOut</code> as “exactly which fields we're allowed to return” (so a password hash never leaks).</div>
     </section>
 
@@ -339,11 +340,11 @@ app = <span class="tok-fn">FastAPI</span>(title=<span class="tok-str">"Shop API"
 <span class="tok-key">def</span> <span class="tok-fn">b</span>():
     <span class="tok-key">return</span> blocking_lib.<span class="tok-fn">call</span>()  <span class="tok-com"># runs in a threadpool automatically</span></pre></div>
       <div class="callout warn"><b>Golden rule:</b> Never call a blocking function inside <code class="inline">async def</code> — it blocks the whole event loop. Use an async library, or a regular <code class="inline">def</code> (FastAPI runs sync routes in a thread pool), or <code class="inline">run_in_executor</code>.</div>
-      <table>
+      <div class="lesson-table-scroll" tabindex="0" role="group" aria-label="Scrollable table 2"><table>
         <tr><th>Handler</th><th>Runs</th></tr>
         <tr><td><code>async def</code></td><td>On the event loop — use only non-blocking awaits</td></tr>
         <tr><td><code>def</code></td><td>In an external threadpool — safe for blocking I/O</td></tr>
-      </table>
+      </table></div>
     </section>
 
     <!-- INTERNALS -->
@@ -369,13 +370,13 @@ app = <span class="tok-fn">FastAPI</span>(title=<span class="tok-str">"Shop API"
         </svg>
         <figcaption>Uvicorn speaks ASGI, Starlette routes, and FastAPI validates the request body/params (Pydantic) and resolves dependencies before calling your handler — so your function receives typed, validated inputs and returns objects that are auto-serialized.</figcaption>
       </figure>
-      <table>
+      <div class="lesson-table-scroll" tabindex="0" role="group" aria-label="Scrollable table 3"><table>
         <tr><th>Layer</th><th>Role</th></tr>
         <tr><td><b>Uvicorn/Hypercorn</b></td><td>ASGI server — runs the event loop, handles HTTP/WebSocket</td></tr>
         <tr><td><b>Starlette</b></td><td>ASGI toolkit — routing, middleware, requests/responses</td></tr>
         <tr><td><b>FastAPI</b></td><td>Adds validation, DI, OpenAPI on top of Starlette</td></tr>
         <tr><td><b>Pydantic</b></td><td>Data validation &amp; serialization</td></tr>
-      </table>
+      </table></div>
       <ul>
         <li><b>ASGI</b> (Async Server Gateway Interface) is the async successor to WSGI — supports async, WebSockets, and long-lived connections.</li>
         <li><b>Workers:</b> run multiple Uvicorn workers (<code class="inline">--workers</code>) or Gunicorn with the Uvicorn worker class to use all cores.</li>
@@ -637,7 +638,7 @@ CMD [<span class="tok-str">"gunicorn"</span>, <span class="tok-str">"main:app"</
     <!-- CHEAT SHEET -->
     <section id="cheatsheet">
       <h2><span class="num"></span> Quick Cheat Sheet</h2>
-      <table>
+      <div class="lesson-table-scroll" tabindex="0" role="group" aria-label="Scrollable table 4"><table>
         <tr><th>Need</th><th>Use</th></tr>
         <tr><td>Define app</td><td><code>FastAPI()</code></td></tr>
         <tr><td>Request body</td><td>Pydantic <code>BaseModel</code></td></tr>
@@ -649,7 +650,7 @@ CMD [<span class="tok-str">"gunicorn"</span>, <span class="tok-str">"main:app"</
         <tr><td>Async blocking work</td><td>plain <code>def</code> / executor</td></tr>
         <tr><td>Docs</td><td><code>/docs</code>, <code>/redoc</code></td></tr>
         <tr><td>Run</td><td>uvicorn / gunicorn+uvicorn workers</td></tr>
-      </table>
+      </table></div>
     </section>
 
   </div>

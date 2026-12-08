@@ -129,6 +129,7 @@
   ::-webkit-scrollbar-thumb { background: var(--sky); border-radius: 6px; }
   ::-webkit-scrollbar-thumb:hover { background: var(--blue-mid); }
 </style>
+<link rel="stylesheet" href="./lesson-reflow.css">
 </head>
 <body>
 
@@ -242,14 +243,14 @@
 console.<span class="tok-fn">log</span>(<span class="tok-fn">greet</span>(name)); <span class="tok-com">// prints "Hello, Aria!" to the console</span></pre></div>
       <p>Every example in this guide can be pasted into your browser's <b>DevTools Console</b> (press F12 → Console) or run with Node (<code class="inline">node file.js</code>) so you can see the output yourself.</p>
       <h3>Learning roadmap</h3>
-      <table>
+      <div class="lesson-table-scroll" tabindex="0" role="group" aria-label="Scrollable table 1"><table>
         <tr><th>Stage</th><th>Topics</th></tr>
         <tr><td>Basics</td><td>Types, operators, functions, control flow</td></tr>
         <tr><td>Core</td><td>Scope, closures, <code>this</code>, prototypes, classes</td></tr>
         <tr><td>Async</td><td>Callbacks, promises, async/await, event loop</td></tr>
         <tr><td>Advanced</td><td>Generators, modules, functional patterns, memory</td></tr>
         <tr><td>Browser</td><td>DOM, BOM, storage, workers, performance</td></tr>
-      </table>
+      </table></div>
       <div class="callout tip"><b>Interview importance:</b> JavaScript fundamentals (closures, <code class="inline">this</code>, event loop, promises, prototypes) are the single most-asked frontend topic across all companies.</div>
     </section>
 
@@ -257,13 +258,13 @@ console.<span class="tok-fn">log</span>(<span class="tok-fn">greet</span>(name))
     <section id="how-runs">
       <h2><span class="num"></span> How JavaScript Runs</h2>
       <p class="lead">JavaScript is interpreted <em>and</em> compiled. Modern engines (V8 in Chrome/Node, SpiderMonkey in Firefox) use JIT (Just-In-Time) compilation.</p>
-      <table>
+      <div class="lesson-table-scroll" tabindex="0" role="group" aria-label="Scrollable table 2"><table>
         <tr><th>Component</th><th>Role</th></tr>
         <tr><td><b>Engine</b> (V8)</td><td>Parses, compiles, and executes JS. Contains the call stack + heap.</td></tr>
         <tr><td><b>Call Stack</b></td><td>Tracks function execution (LIFO). Single-threaded.</td></tr>
         <tr><td><b>Heap</b></td><td>Unstructured memory where objects live.</td></tr>
         <tr><td><b>Runtime</b></td><td>Engine + Web APIs (browser) or libuv (Node) + callback queues + event loop.</td></tr>
-      </table>
+      </table></div>
       <h3>Parsing → Compilation → Execution</h3>
       <ol>
         <li><b>Parsing:</b> source → tokens → Abstract Syntax Tree (AST).</li>
@@ -290,11 +291,11 @@ console.<span class="tok-fn">log</span>(<span class="tok-fn">greet</span>(name))
     <section id="exec-context">
       <h2><span class="num"></span> Execution Context</h2>
       <p class="lead">Every time a function runs, JS creates an <b>execution context</b> — the environment holding its variables, scope chain, and <code class="inline">this</code>.</p>
-      <table>
+      <div class="lesson-table-scroll" tabindex="0" role="group" aria-label="Scrollable table 3"><table>
         <tr><th>Phase</th><th>What happens</th></tr>
         <tr><td><b>Creation</b></td><td>Sets up the Variable Environment: hoists declarations, creates scope chain, binds <code>this</code>.</td></tr>
         <tr><td><b>Execution</b></td><td>Runs code line by line, assigning values.</td></tr>
-      </table>
+      </table></div>
       <ul>
         <li><b>Global Execution Context</b> — created once when the script loads.</li>
         <li><b>Function Execution Context</b> — created on every function call.</li>
@@ -354,13 +355,13 @@ console.<span class="tok-fn">log</span>(b); <span class="tok-com">// ReferenceEr
 
 <span class="tok-fn">foo</span>();            <span class="tok-com">// "works" — function declarations are fully hoisted</span>
 <span class="tok-key">function</span> <span class="tok-fn">foo</span>() { console.<span class="tok-fn">log</span>(<span class="tok-str">"works"</span>); }</pre></div>
-      <table>
+      <div class="lesson-table-scroll" tabindex="0" role="group" aria-label="Scrollable table 4"><table>
         <tr><th></th><th>var</th><th>let</th><th>const</th></tr>
         <tr><td>Scope</td><td>Function</td><td>Block</td><td>Block</td></tr>
         <tr><td>Hoisted</td><td>Yes (=undefined)</td><td>Yes (TDZ)</td><td>Yes (TDZ)</td></tr>
         <tr><td>Reassignable</td><td>Yes</td><td>Yes</td><td>No</td></tr>
         <tr><td>Redeclarable</td><td>Yes</td><td>No</td><td>No</td></tr>
-      </table>
+      </table></div>
       <h3>Why hoisting exists (and how to picture it)</h3>
       <p>During the <b>creation phase</b>, before running a single line, the engine scans the scope and “registers” every declaration. It's as if all <code class="inline">var</code> and <code class="inline">function</code> declarations were moved to the top. <code class="inline">var</code> gets a placeholder value of <code class="inline">undefined</code>; full <code class="inline">function</code> declarations get their whole body — which is why you can call a function <em>above</em> where it's written.</p>
       <div class="code"><div class="code-head"><span>What the engine effectively sees</span><button class="copy">Copy</button></div><pre><span class="tok-com">// You write:</span>
@@ -491,13 +492,13 @@ NaN === NaN   <span class="tok-com">// false — use Number.isNaN()</span>
 <span class="tok-key">if</span> ({})  console.<span class="tok-fn">log</span>(<span class="tok-str">"empty object is TRUTHY"</span>);  <span class="tok-com">// runs</span>
 <span class="tok-key">if</span> (<span class="tok-str">"0"</span>) console.<span class="tok-fn">log</span>(<span class="tok-str">"string zero is TRUTHY"</span>);   <span class="tok-com">// runs</span></pre></div>
       <div class="callout warn"><b>Gotcha:</b> <code class="inline">||</code> treats <code class="inline">0</code> and <code class="inline">""</code> as “missing.” If <code class="inline">0</code> is a valid value, use <code class="inline">??</code> (nullish coalescing), which only falls back on <code class="inline">null</code>/<code class="inline">undefined</code>: <code class="inline">count ?? 10</code>.</div>
-      <table>
+      <div class="lesson-table-scroll" tabindex="0" role="group" aria-label="Scrollable table 5"><table>
         <tr><th>Check</th><th>Use</th></tr>
         <tr><td>Type of primitive</td><td><code>typeof x</code></td></tr>
         <tr><td>Array</td><td><code>Array.isArray(x)</code></td></tr>
         <tr><td>Exact object type</td><td><code>Object.prototype.toString.call(x)</code></td></tr>
         <tr><td>NaN</td><td><code>Number.isNaN(x)</code></td></tr>
-      </table>
+      </table></div>
     </section>
 
     <!-- OBJECTS -->
@@ -555,10 +556,10 @@ nums.<span class="tok-fn">find</span>(n =&gt; n &gt; <span class="tok-num">2</sp
 nums.<span class="tok-fn">some</span>(n =&gt; n &gt; <span class="tok-num">3</span>);         <span class="tok-com">// true</span>
 nums.<span class="tok-fn">every</span>(n =&gt; n &gt; <span class="tok-num">0</span>);        <span class="tok-com">// true</span>
 [<span class="tok-num">1</span>,[<span class="tok-num">2</span>,[<span class="tok-num">3</span>]]].<span class="tok-fn">flat</span>(Infinity); <span class="tok-com">// [1,2,3]</span></pre></div>
-      <table>
+      <div class="lesson-table-scroll" tabindex="0" role="group" aria-label="Scrollable table 6"><table>
         <tr><th>Mutating</th><th>Non-mutating</th></tr>
         <tr><td><code>push, pop, shift, unshift, splice, sort, reverse</code></td><td><code>map, filter, reduce, slice, concat, spread</code></td></tr>
-      </table>
+      </table></div>
       <div class="callout warn"><b>Gotcha:</b> <code class="inline">sort()</code> sorts as strings by default — <code class="inline">[10,2,1].sort()</code> → <code class="inline">[1,10,2]</code>. Pass a comparator: <code class="inline">sort((a,b)=&gt;a-b)</code>.</div>
       <h3>Understanding <code class="inline">reduce</code> (the one beginners fear)</h3>
       <p><code class="inline">reduce</code> boils an array down to a single value by carrying an <b>accumulator</b> from one item to the next. You give it (1) a reducer function <code class="inline">(acc, item) =&gt; newAcc</code> and (2) a starting value.</p>
@@ -689,7 +690,7 @@ arr.<span class="tok-fn">hasOwnProperty</span>(<span class="tok-str">"length"</s
   <span class="tok-key">static</span> <span class="tok-fn">create</span>(n) { <span class="tok-key">return</span> <span class="tok-key">new</span> <span class="tok-fn">Dog</span>(n); } <span class="tok-com">// static method</span>
 }
 <span class="tok-key">new</span> <span class="tok-fn">Dog</span>(<span class="tok-str">"Rex"</span>).<span class="tok-fn">speak</span>(); <span class="tok-com">// "Rex barks"</span></pre></div>
-      <table>
+      <div class="lesson-table-scroll" tabindex="0" role="group" aria-label="Scrollable table 7"><table>
         <tr><th>Keyword</th><th>What it does</th></tr>
         <tr><td><code>constructor</code></td><td>Runs once when you <code>new</code> the class; sets up instance fields</td></tr>
         <tr><td><code>extends</code></td><td>Inherit from a parent class (sets up the prototype chain)</td></tr>
@@ -697,7 +698,7 @@ arr.<span class="tok-fn">hasOwnProperty</span>(<span class="tok-str">"length"</s
         <tr><td><code>static</code></td><td>Method/field on the class itself, not on instances</td></tr>
         <tr><td><code>#field</code></td><td>Truly private — unreadable outside the class</td></tr>
         <tr><td><code>get</code>/<code>set</code></td><td>Computed properties that run a function on access/assignment</td></tr>
-      </table>
+      </table></div>
       <div class="callout tip"><b>Sugar, not magic:</b> a <code class="inline">class</code> still uses prototypes underneath — methods you define go on <code class="inline">ClassName.prototype</code>. Classes just give you cleaner syntax, private fields, and <code class="inline">super</code>.</div>
     </section>
 
@@ -734,13 +735,13 @@ p.<span class="tok-fn">then</span>(v =&gt; v.<span class="tok-fn">toUpperCase</s
  .<span class="tok-fn">then</span>(v =&gt; console.<span class="tok-fn">log</span>(v))
  .<span class="tok-fn">catch</span>(err =&gt; console.<span class="tok-fn">error</span>(err))
  .<span class="tok-fn">finally</span>(() =&gt; console.<span class="tok-fn">log</span>(<span class="tok-str">"cleanup"</span>));</pre></div>
-      <table>
+      <div class="lesson-table-scroll" tabindex="0" role="group" aria-label="Scrollable table 8"><table>
         <tr><th>Combinator</th><th>Behavior</th></tr>
         <tr><td><code>Promise.all</code></td><td>All succeed, or reject on first failure</td></tr>
         <tr><td><code>Promise.allSettled</code></td><td>Waits for all, returns status of each</td></tr>
         <tr><td><code>Promise.race</code></td><td>Settles with the first to settle</td></tr>
         <tr><td><code>Promise.any</code></td><td>First fulfilled, or AggregateError</td></tr>
-      </table>
+      </table></div>
     </section>
 
     <!-- ASYNC AWAIT -->
@@ -805,11 +806,11 @@ p.<span class="tok-fn">then</span>(v =&gt; v.<span class="tok-fn">toUpperCase</s
         </svg>
         <figcaption>Synchronous code runs on the call stack; async callbacks wait in queues. When the stack empties, the event loop drains <em>all</em> microtasks (Promises) before taking the next single macrotask (timers/I/O).</figcaption>
       </figure>
-      <table>
+      <div class="lesson-table-scroll" tabindex="0" role="group" aria-label="Scrollable table 9"><table>
         <tr><th>Queue</th><th>Examples</th><th>Priority</th></tr>
         <tr><td><b>Microtask</b></td><td>Promises, <code>queueMicrotask</code>, <code>MutationObserver</code></td><td>High — drained fully after each task</td></tr>
         <tr><td><b>Macrotask</b></td><td><code>setTimeout</code>, <code>setInterval</code>, I/O, UI events</td><td>Lower — one per loop tick</td></tr>
-      </table>
+      </table></div>
       <div class="code"><div class="code-head"><span>Classic ordering question</span><button class="copy">Copy</button></div><pre>console.<span class="tok-fn">log</span>(<span class="tok-str">"1"</span>);
 setTimeout(() =&gt; console.<span class="tok-fn">log</span>(<span class="tok-str">"2"</span>), <span class="tok-num">0</span>);      <span class="tok-com">// macrotask</span>
 Promise.<span class="tok-fn">resolve</span>().<span class="tok-fn">then</span>(() =&gt; console.<span class="tok-fn">log</span>(<span class="tok-str">"3"</span>)); <span class="tok-com">// microtask</span>
@@ -817,24 +818,24 @@ console.<span class="tok-fn">log</span>(<span class="tok-str">"4"</span>);
 <span class="tok-com">// Output: 1, 4, 3, 2  (sync -> microtasks -> macrotasks)</span></pre></div>
       <div class="callout tip"><b>Key rule:</b> After each macrotask, the event loop drains <em>all</em> microtasks before the next render/macrotask.</div>
       <h3>Browser vs Node.js event loop</h3>
-      <table>
+      <div class="lesson-table-scroll" tabindex="0" role="group" aria-label="Scrollable table 10"><table>
         <tr><th>Browser</th><th>Node.js</th></tr>
         <tr><td>Tasks + microtasks + render steps</td><td>libuv phases: timers → pending → poll → check → close</td></tr>
         <tr><td>Microtasks: Promises, MutationObserver</td><td>Microtasks: Promises + <code>process.nextTick</code> (highest)</td></tr>
         <tr><td><code>setTimeout</code></td><td><code>setImmediate</code> runs in the "check" phase</td></tr>
-      </table>
+      </table></div>
       <div class="code"><div class="code-head"><span>Node ordering: nextTick vs Promise vs setImmediate</span><button class="copy">Copy</button></div><pre>setImmediate(() =&gt; console.<span class="tok-fn">log</span>(<span class="tok-str">"immediate"</span>));      <span class="tok-com">// check phase (macrotask)</span>
 setTimeout(() =&gt; console.<span class="tok-fn">log</span>(<span class="tok-str">"timeout"</span>), <span class="tok-num">0</span>);      <span class="tok-com">// timers phase</span>
 Promise.<span class="tok-fn">resolve</span>().<span class="tok-fn">then</span>(() =&gt; console.<span class="tok-fn">log</span>(<span class="tok-str">"promise"</span>)); <span class="tok-com">// microtask</span>
 process.<span class="tok-fn">nextTick</span>(() =&gt; console.<span class="tok-fn">log</span>(<span class="tok-str">"nextTick"</span>));  <span class="tok-com">// runs before other microtasks</span>
 <span class="tok-com">// Order: nextTick -> promise -> (timeout|immediate depending on context)</span></pre></div>
-      <table>
+      <div class="lesson-table-scroll" tabindex="0" role="group" aria-label="Scrollable table 11"><table>
         <tr><th>API</th><th>When it runs</th></tr>
         <tr><td><code>process.nextTick</code></td><td>Before any other microtask (Node-only) — can starve I/O if abused</td></tr>
         <tr><td><code>queueMicrotask</code></td><td>Microtask queue (standard, browser + Node)</td></tr>
         <tr><td><code>setImmediate</code></td><td>libuv "check" phase, after poll (Node-only)</td></tr>
         <tr><td><code>requestAnimationFrame</code></td><td>Before the next paint (browser rendering pipeline)</td></tr>
-      </table>
+      </table></div>
     </section>
 
     <!-- FETCH -->
@@ -893,13 +894,13 @@ g.<span class="tok-fn">next</span>().value; <span class="tok-com">// 2</span>
 <span class="tok-key">const</span> merged = { ...a, ...b };            <span class="tok-com">// spread</span>
 <span class="tok-key">const</span> val = obj?.a?.b ?? <span class="tok-str">"default"</span>;      <span class="tok-com">// optional chaining + nullish</span>
 label: <span class="tok-key">for</span> (...) { <span class="tok-key">continue</span> label; }        <span class="tok-com">// labeled loops</span></pre></div>
-      <table>
+      <div class="lesson-table-scroll" tabindex="0" role="group" aria-label="Scrollable table 12"><table>
         <tr><th>Feature</th><th>Version</th></tr>
         <tr><td>let/const, arrow, classes, promises, modules</td><td>ES2015 (ES6)</td></tr>
         <tr><td>async/await</td><td>ES2017</td></tr>
         <tr><td>Optional chaining, nullish coalescing</td><td>ES2020</td></tr>
         <tr><td>Top-level await, <code>.at()</code></td><td>ES2022</td></tr>
-      </table>
+      </table></div>
     </section>
 
     <!-- MODULES -->
@@ -930,11 +931,11 @@ m.<span class="tok-fn">set</span>(<span class="tok-str">"a"</span>, <span class=
 [...<span class="tok-key">new</span> <span class="tok-fn">Set</span>(arr)];         <span class="tok-com">// dedupe an array</span>
 
 <span class="tok-key">const</span> wm = <span class="tok-key">new</span> <span class="tok-fn">WeakMap</span>();  <span class="tok-com">// object keys, GC-friendly, no leaks</span></pre></div>
-      <table>
+      <div class="lesson-table-scroll" tabindex="0" role="group" aria-label="Scrollable table 13"><table>
         <tr><th>Type</th><th>Keys</th><th>Iterable</th><th>GC</th></tr>
         <tr><td>Map</td><td>Any</td><td>Yes</td><td>Strong</td></tr>
         <tr><td>WeakMap</td><td>Objects only</td><td>No</td><td>Weak (auto-collected)</td></tr>
-      </table>
+      </table></div>
     </section>
 
     <!-- FUNCTIONAL -->
@@ -1022,7 +1023,7 @@ Function.prototype.<span class="tok-fn">myBind</span> = <span class="tok-key">fu
       <h2><span class="num"></span> Regular Expressions</h2>
       <p class="lead">A <b>regular expression</b> (regex) is a pattern for matching text — used for validation, search, and replace. In JS you write one between slashes <code class="inline">/pattern/flags</code> or with <code class="inline">new RegExp()</code>.</p>
       <h3>The pieces you actually use</h3>
-      <table>
+      <div class="lesson-table-scroll" tabindex="0" role="group" aria-label="Scrollable table 14"><table>
         <tr><th>Token</th><th>Matches</th></tr>
         <tr><td><code>\d \w \s</code></td><td>digit, word char, whitespace (uppercase = negation: <code>\D \W \S</code>)</td></tr>
         <tr><td><code>. ^ $</code></td><td>any char, start, end</td></tr>
@@ -1032,7 +1033,7 @@ Function.prototype.<span class="tok-fn">myBind</span> = <span class="tok-key">fu
         <tr><td><code>(...) (?:...)</code></td><td>capturing / non-capturing group</td></tr>
         <tr><td><code>a|b</code></td><td>alternation (a or b)</td></tr>
         <tr><td>flags <code>g i m s u y</code></td><td>global, ignore-case, multiline, dotAll, unicode, sticky</td></tr>
-      </table>
+      </table></div>
       <div class="code"><div class="code-head"><span>Test, match, replace</span><button class="copy">Copy</button></div><pre><span class="tok-key">const</span> email = <span class="tok-str">"aria@shop.com"</span>;
 /^[^@\s]+@[^@\s]+\.[^@\s]+$/.<span class="tok-fn">test</span>(email);   <span class="tok-com">// true — simple email check</span>
 
@@ -1069,13 +1070,13 @@ Function.prototype.<span class="tok-fn">myBind</span> = <span class="tok-key">fu
   }
 }
 <span class="tok-key">throw</span> <span class="tok-key">new</span> <span class="tok-fn">ApiError</span>(<span class="tok-str">"Not found"</span>, <span class="tok-num">404</span>);</pre></div>
-      <table>
+      <div class="lesson-table-scroll" tabindex="0" role="group" aria-label="Scrollable table 15"><table>
         <tr><th>Built-in error</th><th>Thrown when</th></tr>
         <tr><td><code>TypeError</code></td><td>Wrong type / calling a non-function / reading prop of undefined</td></tr>
         <tr><td><code>ReferenceError</code></td><td>Using a variable that doesn't exist (or TDZ)</td></tr>
         <tr><td><code>SyntaxError</code></td><td>Invalid code / bad JSON</td></tr>
         <tr><td><code>RangeError</code></td><td>Value out of range (stack overflow, bad array length)</td></tr>
-      </table>
+      </table></div>
       <div class="callout warn"><b>Async errors need <code class="inline">await</code> or <code class="inline">.catch</code>:</b> a plain <code class="inline">try/catch</code> will NOT catch a rejected promise unless you <code class="inline">await</code> it. For fire-and-forget promises, attach <code class="inline">.catch()</code>, and add a global <code class="inline">window.addEventListener("unhandledrejection", ...)</code> safety net.</div>
       <div class="callout tip"><b>Good practice:</b> throw <em>early</em> at boundaries (validate inputs), catch <em>where you can act</em> (retry, fallback, user message), never swallow errors silently (empty <code class="inline">catch {}</code>), and always preserve the original with <code class="inline">{ cause: err }</code>.</div>
     </section>
@@ -1105,14 +1106,14 @@ JSON.<span class="tok-fn">stringify</span>(user, [<span class="tok-str">"name"</
     <section id="gc">
       <h2><span class="num"></span> Garbage Collection &amp; Memory Leaks</h2>
       <p class="lead">JS uses automatic GC (mark-and-sweep): objects unreachable from roots are freed. Leaks happen when references are unintentionally kept.</p>
-      <table>
+      <div class="lesson-table-scroll" tabindex="0" role="group" aria-label="Scrollable table 16"><table>
         <tr><th>Leak source</th><th>Fix</th></tr>
         <tr><td>Forgotten timers/intervals</td><td><code>clearInterval</code> on cleanup</td></tr>
         <tr><td>Detached DOM nodes held in JS</td><td>Null out references</td></tr>
         <tr><td>Global variables</td><td>Use block scope; avoid accidental globals</td></tr>
         <tr><td>Unremoved event listeners</td><td><code>removeEventListener</code></td></tr>
         <tr><td>Closures holding large data</td><td>Release when done; use WeakMap</td></tr>
-      </table>
+      </table></div>
     </section>
 
     <!-- DOM -->
@@ -1131,13 +1132,13 @@ list.<span class="tok-fn">addEventListener</span>(<span class="tok-str">"click"<
     <!-- STORAGE -->
     <section id="storage">
       <h2><span class="num"></span> Storage &amp; Cookies</h2>
-      <table>
+      <div class="lesson-table-scroll" tabindex="0" role="group" aria-label="Scrollable table 17"><table>
         <tr><th>Mechanism</th><th>Size</th><th>Lifetime</th><th>Sent to server</th></tr>
         <tr><td>localStorage</td><td>~5–10MB</td><td>Persistent</td><td>No</td></tr>
         <tr><td>sessionStorage</td><td>~5MB</td><td>Per tab</td><td>No</td></tr>
         <tr><td>Cookies</td><td>~4KB</td><td>Configurable</td><td>Yes (every request)</td></tr>
         <tr><td>IndexedDB</td><td>Large</td><td>Persistent</td><td>No</td></tr>
-      </table>
+      </table></div>
       <div class="callout warn"><b>Security:</b> Never store tokens/secrets in <code class="inline">localStorage</code> (XSS-readable). Use <code class="inline">HttpOnly</code>, <code class="inline">Secure</code>, <code class="inline">SameSite</code> cookies for auth.</div>
     </section>
 
@@ -1158,7 +1159,7 @@ onmessage = (e) =&gt; postMessage(<span class="tok-fn">fib</span>(e.data.n));</p
     <!-- PERFORMANCE -->
     <section id="performance">
       <h2><span class="num"></span> Performance Optimization</h2>
-      <table>
+      <div class="lesson-table-scroll" tabindex="0" role="group" aria-label="Scrollable table 18"><table>
         <tr><th>Technique</th><th>Benefit</th></tr>
         <tr><td>Debounce/throttle events</td><td>Fewer expensive handler calls</td></tr>
         <tr><td>Event delegation</td><td>One listener instead of thousands</td></tr>
@@ -1168,27 +1169,27 @@ onmessage = (e) =&gt; postMessage(<span class="tok-fn">fib</span>(e.data.n));</p
         <tr><td>Web Workers</td><td>Offload CPU-heavy work</td></tr>
         <tr><td>Batch DOM updates / DocumentFragment</td><td>Fewer reflows/repaints</td></tr>
         <tr><td>requestAnimationFrame</td><td>Smooth 60fps animations</td></tr>
-      </table>
+      </table></div>
     </section>
 
     <!-- DEBUGGING -->
     <section id="debugging">
       <h2><span class="num"></span> Debugging</h2>
-      <table>
+      <div class="lesson-table-scroll" tabindex="0" role="group" aria-label="Scrollable table 19"><table>
         <tr><th>Bug</th><th>Cause</th><th>Fix</th></tr>
         <tr><td><code>undefined is not a function</code></td><td>Wrong method/typo/context</td><td>Check spelling &amp; <code>this</code></td></tr>
         <tr><td><code>Cannot read properties of undefined</code></td><td>Accessing nested prop on undefined</td><td>Optional chaining <code>?.</code></td></tr>
         <tr><td>Loop logs same value</td><td><code>var</code> closure capture</td><td>Use <code>let</code></td></tr>
         <tr><td>Lost <code>this</code></td><td>Method used as callback</td><td>Arrow / <code>bind</code></td></tr>
         <tr><td>Floating point <code>0.1+0.2!==0.3</code></td><td>IEEE-754</td><td>Round or use integer cents</td></tr>
-      </table>
+      </table></div>
       <div class="callout tip"><b>Tools:</b> <code class="inline">console.table</code>, <code class="inline">console.time</code>, breakpoints, <code class="inline">debugger</code>, Chrome DevTools Performance/Memory tabs.</div>
     </section>
 
     <!-- BEST PRACTICES -->
     <section id="bestpractices">
       <h2><span class="num"></span> Best Practices &amp; Anti-Patterns</h2>
-      <table>
+      <div class="lesson-table-scroll" tabindex="0" role="group" aria-label="Scrollable table 20"><table>
         <tr><th>Do</th><th>Don't</th></tr>
         <tr><td>Use <code>const</code>/<code>let</code>, <code>===</code></td><td>Use <code>var</code> or <code>==</code></td></tr>
         <tr><td>Pure functions, immutability</td><td>Mutate shared state</td></tr>
@@ -1196,7 +1197,7 @@ onmessage = (e) =&gt; postMessage(<span class="tok-fn">fib</span>(e.data.n));</p
         <tr><td>Small, single-purpose functions</td><td>God functions</td></tr>
         <tr><td>Guard clauses, early returns</td><td>Deep nesting</td></tr>
         <tr><td>Descriptive names</td><td>Magic numbers/strings</td></tr>
-      </table>
+      </table></div>
     </section>
 
     <!-- V8 INTERNALS -->
@@ -1204,11 +1205,11 @@ onmessage = (e) =&gt; postMessage(<span class="tok-fn">fib</span>(e.data.n));</p
       <h2><span class="num"></span> V8 Internals &amp; Memory Model</h2>
       <p class="lead">Senior interviews probe how the engine actually works. V8 (Chrome/Node) compiles, optimizes, and manages memory automatically.</p>
       <h3>Stack vs Heap</h3>
-      <table>
+      <div class="lesson-table-scroll" tabindex="0" role="group" aria-label="Scrollable table 21"><table>
         <tr><th>Stack</th><th>Heap</th></tr>
         <tr><td>Primitives &amp; references, function frames</td><td>Objects, arrays, closures, functions</td></tr>
         <tr><td>Fixed size, fast (LIFO)</td><td>Dynamic, larger, GC-managed</td></tr>
-      </table>
+      </table></div>
       <h3>Optimization: hidden classes &amp; inline caching</h3>
       <ul>
         <li><b>Hidden classes</b> — V8 creates an internal "shape" for objects with the same structure so property access is fast. Adding properties in a <em>different order</em> creates new shapes and de-optimizes.</li>
@@ -1250,14 +1251,14 @@ onmessage = (e) =&gt; postMessage(<span class="tok-fn">fib</span>(e.data.n));</p
   <span class="tok-key">await</span> Promise.<span class="tok-fn">all</span>(Array.<span class="tok-fn">from</span>({ length: limit }, run)); <span class="tok-com">// N runners</span>
   <span class="tok-key">return</span> results;
 }</pre></div>
-      <table>
+      <div class="lesson-table-scroll" tabindex="0" role="group" aria-label="Scrollable table 22"><table>
         <tr><th>Pattern</th><th>Use</th></tr>
         <tr><td>Parallel (<code>Promise.all</code>)</td><td>Independent requests — fastest</td></tr>
         <tr><td>Sequential (<code>for await</code>)</td><td>Order matters / dependent steps</td></tr>
         <tr><td>Concurrency limit</td><td>Avoid overwhelming an API/DB</td></tr>
         <tr><td>Cancellation (<code>AbortController</code>)</td><td>Stale search / route change</td></tr>
         <tr><td>Retry + backoff</td><td>Flaky networks / rate limits</td></tr>
-      </table>
+      </table></div>
       <div class="callout tip" id="typeahead-lab"><b>Runnable exercise: prevent a late search from replacing a newer result.</b> Try the <a href="./examples/cancelled-typeahead.html">synthetic browser demo</a>, inspect the <a href="./examples/cancelled-typeahead.mjs">request controller</a>, and run the <a href="./examples/cancelled-typeahead.test.mjs">deterministic tests</a> with Node.js 22+.</div>
       <pre tabindex="0"><code>node --test examples/cancelled-typeahead.test.mjs
 python -m http.server 8000 --bind 127.0.0.1</code></pre>
@@ -1294,12 +1295,12 @@ python -B examples/verify-typeahead-http.py</code></pre>
   configurable: <span class="tok-key">false</span>   <span class="tok-com">// can't delete or redefine</span>
 });
 Object.<span class="tok-fn">getOwnPropertyDescriptor</span>(obj, <span class="tok-str">"id"</span>);</pre></div>
-      <table>
+      <div class="lesson-table-scroll" tabindex="0" role="group" aria-label="Scrollable table 23"><table>
         <tr><th>Method</th><th>Effect</th></tr>
         <tr><td><code>Object.freeze</code></td><td>No add/delete/change (shallow)</td></tr>
         <tr><td><code>Object.seal</code></td><td>No add/delete, but existing values editable</td></tr>
         <tr><td><code>Object.preventExtensions</code></td><td>No new properties; existing stay editable/deletable</td></tr>
-      </table>
+      </table></div>
       <div class="code"><div class="code-head"><span>Getters &amp; setters</span><button class="copy">Copy</button></div><pre><span class="tok-key">const</span> temp = {
   _c: <span class="tok-num">0</span>,
   <span class="tok-key">get</span> <span class="tok-fn">f</span>() { <span class="tok-key">return</span> this._c * <span class="tok-num">9</span>/<span class="tok-num">5</span> + <span class="tok-num">32</span>; },
@@ -1342,13 +1343,13 @@ user.name;      <span class="tok-com">// "&lt;no name&gt;"</span></pre></div>
   }
 };
 [...range]; <span class="tok-com">// [1,2,3]</span></pre></div>
-      <table>
+      <div class="lesson-table-scroll" tabindex="0" role="group" aria-label="Scrollable table 24"><table>
         <tr><th>Well-known symbol</th><th>Customizes</th></tr>
         <tr><td><code>Symbol.iterator</code></td><td><code>for..of</code>, spread, destructuring</td></tr>
         <tr><td><code>Symbol.asyncIterator</code></td><td><code>for await..of</code></td></tr>
         <tr><td><code>Symbol.toPrimitive</code></td><td>Object → primitive coercion</td></tr>
         <tr><td><code>Symbol.hasInstance</code></td><td><code>instanceof</code> behavior</td></tr>
-      </table>
+      </table></div>
     </section>
 
     <!-- MACHINE CODING -->
@@ -1448,7 +1449,7 @@ user.name;      <span class="tok-com">// "&lt;no name&gt;"</span></pre></div>
     <!-- CHEAT SHEET -->
     <section id="cheatsheet">
       <h2><span class="num"></span> Quick Cheat Sheet</h2>
-      <table>
+      <div class="lesson-table-scroll" tabindex="0" role="group" aria-label="Scrollable table 25"><table>
         <tr><th>Concept</th><th>Snippet</th></tr>
         <tr><td>Dedupe array</td><td><code>[...new Set(arr)]</code></td></tr>
         <tr><td>Deep clone</td><td><code>structuredClone(obj)</code></td></tr>
@@ -1460,7 +1461,7 @@ user.name;      <span class="tok-com">// "&lt;no name&gt;"</span></pre></div>
         <tr><td>Merge objects</td><td><code>{...a, ...b}</code></td></tr>
         <tr><td>String repeat</td><td><code>"ab".repeat(3)</code></td></tr>
         <tr><td>Number check</td><td><code>Number.isNaN(x)</code></td></tr>
-      </table>
+      </table></div>
     </section>
 
   </div>

@@ -130,6 +130,7 @@
   ::-webkit-scrollbar-thumb { background: var(--sky); border-radius: 6px; }
   ::-webkit-scrollbar-thumb:hover { background: var(--blue-mid); }
 </style>
+<link rel="stylesheet" href="./lesson-reflow.css">
 </head>
 <body>
 
@@ -483,12 +484,12 @@ Confirmed historical result + latest state -&gt; explain and display newest vers
   <span class="tok-key">const</span> id = <span class="tok-fn">setInterval</span>(tick, <span class="tok-num">1000</span>);
   <span class="tok-key">return</span> () =&gt; <span class="tok-fn">clearInterval</span>(id); <span class="tok-com">// cleanup on unmount / before re-run</span>
 }, [dep]); <span class="tok-com">// [] = mount only; none = every render</span></pre></div>
-      <table>
+      <div class="lesson-table-scroll" tabindex="0" role="group" aria-label="Scrollable table 1"><table>
         <tr><th>Deps</th><th>Runs</th></tr>
         <tr><td>None</td><td>After every render</td></tr>
         <tr><td><code>[]</code></td><td>Once on mount</td></tr>
         <tr><td><code>[a, b]</code></td><td>When a or b changes</td></tr>
-      </table>
+      </table></div>
       <div class="callout warn"><b>Mistakes:</b> missing dependencies (stale closures), infinite loops (setting state without deps), not cleaning up subscriptions/timers.</div>
       <h3>Understanding the dependency array (the #1 useEffect confusion)</h3>
       <p>The array at the end tells React <b>when to re-run the effect</b>: after render, React compares each dependency to its previous value; if any changed, it runs cleanup (if any) then the effect again. Read it as “run this effect again whenever these values change.”</p>
@@ -538,7 +539,7 @@ Confirmed historical result + latest state -&gt; explain and display newest vers
     <!-- MORE HOOKS -->
     <section id="morehooks">
       <h2><span class="num"></span> Other Built-in Hooks</h2>
-      <table>
+      <div class="lesson-table-scroll" tabindex="0" role="group" aria-label="Scrollable table 2"><table>
         <tr><th>Hook</th><th>Purpose</th></tr>
         <tr><td><code>useContext</code></td><td>Read context value</td></tr>
         <tr><td><code>useLayoutEffect</code></td><td>Like useEffect but fires synchronously before paint (measure DOM)</td></tr>
@@ -547,7 +548,7 @@ Confirmed historical result + latest state -&gt; explain and display newest vers
         <tr><td><code>useTransition</code></td><td>Mark non-urgent updates to keep UI responsive</td></tr>
         <tr><td><code>useDeferredValue</code></td><td>Defer a value to avoid blocking urgent renders</td></tr>
         <tr><td><code>useSyncExternalStore</code></td><td>Subscribe to external stores safely (used by Redux/Zustand)</td></tr>
-      </table>
+      </table></div>
     </section>
 
     <!-- CUSTOM HOOKS -->
@@ -752,7 +753,7 @@ Confirmed historical result + latest state -&gt; explain and display newest vers
 <span class="tok-tag">&lt;/Suspense&gt;</span></pre></div>
 
       <h3>Navigation hooks</h3>
-      <table>
+      <div class="lesson-table-scroll" tabindex="0" role="group" aria-label="Scrollable table 3"><table>
         <tr><th>Hook / API</th><th>Purpose</th></tr>
         <tr><td><code>useParams()</code></td><td>Read dynamic segments (<code>:id</code>)</td></tr>
         <tr><td><code>useNavigate()</code></td><td>Programmatic navigation</td></tr>
@@ -764,7 +765,7 @@ Confirmed historical result + latest state -&gt; explain and display newest vers
         <tr><td><code>&lt;Outlet/&gt;</code></td><td>Where child routes render in a layout</td></tr>
         <tr><td><code>&lt;NavLink/&gt;</code></td><td>Link with active styling</td></tr>
         <tr><td><code>&lt;Form/&gt;</code> / <code>useFetcher()</code></td><td>Submit to actions (with/without navigation)</td></tr>
-      </table>
+      </table></div>
       <div class="realworld"><h4>🌍 Real-world</h4><p>A dashboard uses a <b>layout route</b> (nav + <code class="inline">Outlet</code>), each page has a <b>loader</b> for parallel data fetch, forms post to <b>actions</b> that validate + save + redirect, <code class="inline">useNavigation</code> shows a global progress bar, and <code class="inline">errorElement</code> renders friendly error pages — all without a single <code class="inline">useEffect</code> fetch.</p></div>
     </section>
 
@@ -872,7 +873,7 @@ axios.interceptors.request.<span class="tok-fn">use</span>(cfg =&gt; {
     <!-- PERFORMANCE -->
     <section id="performance">
       <h2><span class="num"></span> Performance Optimization</h2>
-      <table>
+      <div class="lesson-table-scroll" tabindex="0" role="group" aria-label="Scrollable table 4"><table>
         <tr><th>Technique</th><th>Fixes</th></tr>
         <tr><td><code>React.memo</code></td><td>Skip re-render if props unchanged</td></tr>
         <tr><td><code>useMemo</code> / <code>useCallback</code></td><td>Stable values/functions for memoized children</td></tr>
@@ -881,7 +882,7 @@ axios.interceptors.request.<span class="tok-fn">use</span>(cfg =&gt; {
         <tr><td>Stable keys</td><td>Correct list reconciliation</td></tr>
         <tr><td>Move state down / split context</td><td>Fewer re-renders</td></tr>
         <tr><td>useTransition / useDeferredValue</td><td>Keep UI responsive during heavy updates</td></tr>
-      </table>
+      </table></div>
       <div class="callout tip"><b>Measure first:</b> Use the React Profiler and "Highlight updates" to find what re-renders before optimizing.</div>
     </section>
 
@@ -903,13 +904,13 @@ axios.interceptors.request.<span class="tok-fn">use</span>(cfg =&gt; {
       </ul>
       <h3>Styling approaches</h3>
       <p>React is unopinionated about CSS — pick one approach and stay consistent.</p>
-      <table>
+      <div class="lesson-table-scroll" tabindex="0" role="group" aria-label="Scrollable table 5"><table>
         <tr><th>Approach</th><th>How</th><th>Good for</th></tr>
         <tr><td>CSS / CSS Modules</td><td><code>import s from "./x.module.css"</code> → scoped class names</td><td>Simple, zero-runtime, framework-agnostic</td></tr>
         <tr><td>Utility CSS (Tailwind)</td><td>Class names in JSX: <code>className="p-4 flex gap-2"</code></td><td>Fast iteration, consistent design tokens</td></tr>
         <tr><td>CSS-in-JS (styled-components, Emotion)</td><td>Styles as JS, props-driven</td><td>Dynamic theming, colocated styles (small runtime cost)</td></tr>
         <tr><td>Component libraries (MUI, Chakra)</td><td>Prebuilt themed components</td><td>Dashboards/admin, speed + accessibility</td></tr>
-      </table>
+      </table></div>
       <div class="callout tip"><b>Server Components (RSC):</b> in Next.js App Router, components render on the server by default (no JS shipped) and only interactive \"client components\" (marked <code class="inline">"use client"</code>) hydrate in the browser — smaller bundles and direct data access, but hooks/state only work in client components.</div>
     </section>
 
@@ -1011,7 +1012,7 @@ axios.interceptors.request.<span class="tok-fn">use</span>(cfg =&gt; {
     <!-- CHEAT SHEET -->
     <section id="cheatsheet">
       <h2><span class="num"></span> Quick Cheat Sheet</h2>
-      <table>
+      <div class="lesson-table-scroll" tabindex="0" role="group" aria-label="Scrollable table 6"><table>
         <tr><th>Need</th><th>Use</th></tr>
         <tr><td>Local state</td><td><code>useState</code></td></tr>
         <tr><td>Complex state</td><td><code>useReducer</code></td></tr>
@@ -1025,7 +1026,7 @@ axios.interceptors.request.<span class="tok-fn">use</span>(cfg =&gt; {
         <tr><td>Server data</td><td>React Query / RTK Query</td></tr>
         <tr><td>Routing</td><td>React Router</td></tr>
         <tr><td>Code split</td><td><code>lazy</code> + <code>Suspense</code></td></tr>
-      </table>
+      </table></div>
     </section>
 
   </div>

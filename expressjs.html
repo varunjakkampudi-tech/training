@@ -129,6 +129,7 @@
   ::-webkit-scrollbar-thumb { background: var(--sky); border-radius: 6px; }
   ::-webkit-scrollbar-thumb:hover { background: var(--blue-mid); }
 </style>
+<link rel="stylesheet" href="./lesson-reflow.css">
 </head>
 <body>
 
@@ -236,13 +237,13 @@ app.<span class="tok-fn">listen</span>(<span class="tok-num">3000</span>, () =&g
 });
 app.<span class="tok-fn">post</span>(<span class="tok-str">"/users"</span>, handler);
 app.<span class="tok-fn">route</span>(<span class="tok-str">"/items"</span>).<span class="tok-fn">get</span>(list).<span class="tok-fn">post</span>(create); <span class="tok-com">// chained</span></pre></div>
-      <table>
+      <div class="lesson-table-scroll" tabindex="0" role="group" aria-label="Scrollable table 1"><table>
         <tr><th>Verb</th><th>Use</th></tr>
         <tr><td>GET</td><td>Read</td></tr>
         <tr><td>POST</td><td>Create</td></tr>
         <tr><td>PUT / PATCH</td><td>Replace / partial update</td></tr>
         <tr><td>DELETE</td><td>Remove</td></tr>
-      </table>
+      </table></div>
     </section>
 
     <!-- MIDDLEWARE -->
@@ -277,14 +278,14 @@ app.<span class="tok-fn">use</span>((req, res, next) =&gt; { req.time = Date.<sp
   <span class="tok-fn">next</span>();
 }
 app.<span class="tok-fn">get</span>(<span class="tok-str">"/secure"</span>, auth, handler);</pre></div>
-      <table>
+      <div class="lesson-table-scroll" tabindex="0" role="group" aria-label="Scrollable table 2"><table>
         <tr><th>Type</th><th>Example</th></tr>
         <tr><td>Application</td><td><code>app.use(fn)</code></td></tr>
         <tr><td>Router</td><td><code>router.use(fn)</code></td></tr>
         <tr><td>Route</td><td><code>app.get(path, mw, handler)</code></td></tr>
         <tr><td>Built-in</td><td><code>express.json()</code>, <code>express.static()</code></td></tr>
         <tr><td>Error</td><td><code>(err, req, res, next)</code> — 4 args</td></tr>
-      </table>
+      </table></div>
       <div class="callout warn"><b>Order is everything:</b> body parsers must come before routes; error handlers must be registered <em>last</em>; a middleware that forgets <code class="inline">next()</code> hangs the request.</div>
       <h3>The request's journey (airport security analogy)</h3>
       <p>Think of middleware as checkpoints at an airport. A passenger (the request) passes through each in order: check-in (parse body), ID check (authentication), boarding-pass scan (authorization), then the gate (your route handler). Any checkpoint can stop the passenger (send a response) or wave them through with <code class="inline">next()</code>. If something goes wrong, they're sent to a special desk (the error handler).</p>
@@ -420,14 +421,14 @@ app.<span class="tok-fn">delete</span>(<span class="tok-str">"/users/:id"</span>
 app.<span class="tok-fn">use</span>(<span class="tok-fn">cors</span>({ origin: [<span class="tok-str">"https://app.com"</span>] })); <span class="tok-com">// allow-list</span>
 app.<span class="tok-fn">use</span>(express.<span class="tok-fn">json</span>({ limit: <span class="tok-str">"10kb"</span> }));    <span class="tok-com">// body size limit</span>
 app.<span class="tok-fn">disable</span>(<span class="tok-str">"x-powered-by"</span>);                <span class="tok-com">// hide framework</span></pre></div>
-      <table>
+      <div class="lesson-table-scroll" tabindex="0" role="group" aria-label="Scrollable table 3"><table>
         <tr><th>Threat</th><th>Mitigation</th></tr>
         <tr><td>XSS</td><td>Escape output, CSP via helmet, sanitize input</td></tr>
         <tr><td>CSRF</td><td>SameSite cookies, CSRF tokens</td></tr>
         <tr><td>Injection</td><td>Parameterized queries, validation</td></tr>
         <tr><td>DoS</td><td>Rate limiting, body size limits</td></tr>
         <tr><td>Secrets</td><td>Env vars, never in code/git</td></tr>
-      </table>
+      </table></div>
     </section>
 
     <!-- RATE -->
@@ -495,7 +496,7 @@ node examples/express-middleware-proxy.mjs</pre></div>
     <!-- PERF -->
     <section id="perf">
       <h2><span class="num"></span> Performance &amp; Production</h2>
-      <table>
+      <div class="lesson-table-scroll" tabindex="0" role="group" aria-label="Scrollable table 4"><table>
         <tr><th>Technique</th><th>Benefit</th></tr>
         <tr><td>compression()</td><td>gzip responses</td></tr>
         <tr><td>Caching (Redis) + ETag</td><td>Fewer recomputes</td></tr>
@@ -503,7 +504,7 @@ node examples/express-middleware-proxy.mjs</pre></div>
         <tr><td>Async everywhere</td><td>Never block the loop</td></tr>
         <tr><td>Connection pooling</td><td>Reuse DB connections</td></tr>
         <tr><td>Reverse proxy (nginx)</td><td>TLS, static, load balancing</td></tr>
-      </table>
+      </table></div>
     </section>
 
     <!-- SCENARIO -->
@@ -570,13 +571,13 @@ process.<span class="tok-fn">on</span>(<span class="tok-str">"SIGTERM"</span>, (
   });
   <span class="tok-fn">setTimeout</span>(() =&gt; process.<span class="tok-fn">exit</span>(<span class="tok-num">1</span>), <span class="tok-num">10000</span>).<span class="tok-fn">unref</span>(); <span class="tok-com">// force after 10s</span>
 });</pre></div>
-      <table>
+      <div class="lesson-table-scroll" tabindex="0" role="group" aria-label="Scrollable table 5"><table>
         <tr><th>Concern</th><th>Practice</th></tr>
         <tr><td>Behind a proxy</td><td><code>app.set("trust proxy", 1)</code> for correct IP/HTTPS</td></tr>
         <tr><td>Sticky sessions</td><td>For stateful WS/SSE behind a load balancer</td></tr>
         <tr><td>Health / readiness</td><td><code>/healthz</code> &amp; <code>/readyz</code> for orchestrators</td></tr>
         <tr><td>Timeouts</td><td>Server + upstream request timeouts</td></tr>
-      </table>
+      </table></div>
     </section>
 
     <!-- SCENARIO -->
@@ -643,7 +644,7 @@ process.<span class="tok-fn">on</span>(<span class="tok-str">"SIGTERM"</span>, (
     <!-- CHEAT SHEET -->
     <section id="cheatsheet">
       <h2><span class="num"></span> Quick Cheat Sheet</h2>
-      <table>
+      <div class="lesson-table-scroll" tabindex="0" role="group" aria-label="Scrollable table 6"><table>
         <tr><th>Need</th><th>Use</th></tr>
         <tr><td>Parse JSON</td><td><code>express.json()</code></td></tr>
         <tr><td>Route param</td><td><code>req.params.id</code></td></tr>
@@ -655,7 +656,7 @@ process.<span class="tok-fn">on</span>(<span class="tok-str">"SIGTERM"</span>, (
         <tr><td>Validation</td><td>zod / joi middleware</td></tr>
         <tr><td>Upload</td><td>multer</td></tr>
         <tr><td>Static</td><td><code>express.static()</code></td></tr>
-      </table>
+      </table></div>
     </section>
 
   </div>

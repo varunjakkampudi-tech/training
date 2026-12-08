@@ -321,6 +321,7 @@
   ::-webkit-scrollbar-thumb { background: var(--sky); border-radius: 6px; }
   ::-webkit-scrollbar-thumb:hover { background: var(--blue-mid); }
 </style>
+<link rel="stylesheet" href="./lesson-reflow.css">
 </head>
 <body>
 
@@ -418,7 +419,7 @@
       <h2><span class="num">1</span> Introduction</h2>
       <p class="lead">MongoDB is an open-source, document-oriented <b>NoSQL</b> database that stores data as flexible, JSON-like documents.</p>
       <p>Instead of tables, rows, and columns, MongoDB organizes data into <b>collections</b> of <b>documents</b>. Each document is a set of key–value pairs stored physically as <b>BSON</b> (Binary JSON), which extends JSON with extra types like <code class="inline">Date</code>, <code class="inline">ObjectId</code>, and <code class="inline">Binary</code>.</p>
-      <table>
+      <div class="lesson-table-scroll" tabindex="0" role="group" aria-label="Scrollable table 1"><table>
         <tr><th>SQL Term</th><th>MongoDB Term</th></tr>
         <tr><td>Database</td><td>Database</td></tr>
         <tr><td>Table</td><td>Collection</td></tr>
@@ -426,7 +427,7 @@
         <tr><td>Column</td><td>Field</td></tr>
         <tr><td>JOIN</td><td><code>$lookup</code> / embedding</td></tr>
         <tr><td>Primary Key</td><td><code>_id</code> (ObjectId)</td></tr>
-      </table>
+      </table></div>
       <div class="callout tip"><b>Note:</b> BSON = <b>Binary JSON</b> — a binary-encoded serialization of JSON-like documents that enables fast traversal and rich data types not available in plain JSON.</div>
       <h3>In plain English (start here if you're new)</h3>
       <p>A traditional <b>SQL database</b> stores data in rigid tables — like a spreadsheet where every row must have the same columns. A <b>document database</b> like MongoDB instead stores each record as a flexible <b>document</b> that looks almost exactly like a JavaScript object. Related data (an order and its items, a user and their address) can live together inside one document, so you often don't need to stitch multiple tables together with JOINs.</p>
@@ -486,7 +487,7 @@
     <section id="datatypes">
       <h2><span class="num">3</span> BSON Data Types</h2>
       <p class="lead">MongoDB stores documents as BSON, which supports these common types.</p>
-      <table>
+      <div class="lesson-table-scroll" tabindex="0" role="group" aria-label="Scrollable table 2"><table>
         <tr><th>Type</th><th>Example</th><th>Use</th></tr>
         <tr><td>String</td><td><code>"Laptop"</code></td><td>Text</td></tr>
         <tr><td>Integer</td><td><code>NumberInt(25)</code></td><td>Whole numbers (32/64-bit)</td></tr>
@@ -500,7 +501,7 @@
         <tr><td>Timestamp</td><td><code>Timestamp()</code></td><td>Internal replication use</td></tr>
         <tr><td>Binary</td><td><code>BinData()</code></td><td>Raw bytes / files</td></tr>
         <tr><td>Decimal128</td><td><code>NumberDecimal("9.99")</code></td><td>High-precision money</td></tr>
-      </table>
+      </table></div>
       <div class="callout tip"><b>Tip:</b> Use <code class="inline">Decimal128</code> (not Double) for currency to avoid floating-point rounding errors.</div>
     </section>
 
@@ -600,7 +601,7 @@ db.products.<span class="tok-fn">updateMany</span>(
       <div class="callout tip"><b>Upsert:</b> Add <code class="inline">{ upsert: true }</code> as a third argument to <b>insert if no match exists</b>, otherwise update.</div>
 
       <h3>Field update operators</h3>
-      <table>
+      <div class="lesson-table-scroll" tabindex="0" role="group" aria-label="Scrollable table 3"><table>
         <tr><th>Operator</th><th>Purpose</th></tr>
         <tr><td><code>$set</code></td><td>Set a field's value</td></tr>
         <tr><td><code>$inc</code></td><td>Increment / decrement a number</td></tr>
@@ -609,21 +610,21 @@ db.products.<span class="tok-fn">updateMany</span>(
         <tr><td><code>$currentDate</code></td><td>Set field to current date</td></tr>
         <tr><td><code>$mul</code></td><td>Multiply a field's value</td></tr>
         <tr><td><code>$min</code> / <code>$max</code></td><td>Update only if smaller / larger</td></tr>
-      </table>
+      </table></div>
       <div class="code"><div class="code-head"><span>Field operators</span><button class="copy">Copy</button></div><pre>db.products.<span class="tok-fn">updateOne</span>({ _id: <span class="tok-num">1</span> }, { <span class="tok-op">$inc</span>: { stock: <span class="tok-op">-2</span> } })       <span class="tok-com">// sell 2 units</span>
 db.products.<span class="tok-fn">updateOne</span>({ _id: <span class="tok-num">1</span> }, { <span class="tok-op">$rename</span>: { since: <span class="tok-str">"liveSince"</span> } })
 db.products.<span class="tok-fn">updateOne</span>({ _id: <span class="tok-num">1</span> }, { <span class="tok-op">$unset</span>: { details: <span class="tok-str">""</span> } })  <span class="tok-com">// value ignored</span>
 db.products.<span class="tok-fn">updateOne</span>({ _id: <span class="tok-num">1</span> }, { <span class="tok-op">$currentDate</span>: { lastModified: <span class="tok-key">true</span> } })</pre></div>
 
       <h3>Array update operators</h3>
-      <table>
+      <div class="lesson-table-scroll" tabindex="0" role="group" aria-label="Scrollable table 4"><table>
         <tr><th>Operator</th><th>Purpose</th></tr>
         <tr><td><code>$push</code></td><td>Append an element</td></tr>
         <tr><td><code>$addToSet</code></td><td>Append only if not already present</td></tr>
         <tr><td><code>$pop</code></td><td>Remove first (<code>-1</code>) or last (<code>1</code>)</td></tr>
         <tr><td><code>$pull</code></td><td>Remove all elements matching a condition</td></tr>
         <tr><td><code>$each</code></td><td>Push / add multiple elements at once</td></tr>
-      </table>
+      </table></div>
       <div class="code"><div class="code-head"><span>Array operators</span><button class="copy">Copy</button></div><pre>db.products.<span class="tok-fn">updateOne</span>({ _id: <span class="tok-num">1</span> }, { <span class="tok-op">$push</span>: { ratings: <span class="tok-num">9</span> } })
 db.products.<span class="tok-fn">updateOne</span>({ _id: <span class="tok-num">1</span> }, { <span class="tok-op">$addToSet</span>: { tags: <span class="tok-str">"durable"</span> } })
 db.products.<span class="tok-fn">updateOne</span>({ _id: <span class="tok-num">1</span> }, { <span class="tok-op">$pop</span>: { ratings: <span class="tok-num">1</span> } })   <span class="tok-com">// remove last</span>
@@ -647,14 +648,14 @@ db.products.<span class="tok-fn">deleteMany</span>({})                     <span
     <section id="operators">
       <h2><span class="num">10</span> Query Operators</h2>
       <h3>Comparison</h3>
-      <table>
+      <div class="lesson-table-scroll" tabindex="0" role="group" aria-label="Scrollable table 5"><table>
         <tr><th>Operator</th><th>Meaning</th><th>Example</th></tr>
         <tr><td><code>$eq</code></td><td>equal</td><td><code>{ price: { $eq: 10 } }</code></td></tr>
         <tr><td><code>$ne</code></td><td>not equal</td><td><code>{ price: { $ne: 10 } }</code></td></tr>
         <tr><td><code>$gt</code> / <code>$gte</code></td><td>greater (or equal)</td><td><code>{ price: { $gt: 100 } }</code></td></tr>
         <tr><td><code>$lt</code> / <code>$lte</code></td><td>less (or equal)</td><td><code>{ price: { $lte: 50 } }</code></td></tr>
         <tr><td><code>$in</code> / <code>$nin</code></td><td>in / not in a list</td><td><code>{ rating: { $in: [3,4,5] } }</code></td></tr>
-      </table>
+      </table></div>
       <h3>Logical</h3>
       <div class="code"><div class="code-head"><span>Logical operators</span><button class="copy">Copy</button></div><pre><span class="tok-op">$and</span>, <span class="tok-op">$or</span>, <span class="tok-op">$not</span>, <span class="tok-op">$nor</span>
 
@@ -663,7 +664,7 @@ db.products.<span class="tok-fn">find</span>({ <span class="tok-op">$or</span>: 
   { price: { <span class="tok-op">$gt</span>: <span class="tok-num">10</span> } }
 ]})</pre></div>
       <h3>Element & Evaluation</h3>
-      <table>
+      <div class="lesson-table-scroll" tabindex="0" role="group" aria-label="Scrollable table 6"><table>
         <tr><th>Operator</th><th>Purpose</th></tr>
         <tr><td><code>$exists</code></td><td>Field is present</td></tr>
         <tr><td><code>$type</code></td><td>Field is of a BSON type</td></tr>
@@ -671,7 +672,7 @@ db.products.<span class="tok-fn">find</span>({ <span class="tok-op">$or</span>: 
         <tr><td><code>$mod</code></td><td>Modulo match</td></tr>
         <tr><td><code>$text</code></td><td>Full-text search (needs text index)</td></tr>
         <tr><td><code>$expr</code></td><td>Use aggregation expressions in queries</td></tr>
-      </table>
+      </table></div>
       <div class="code"><div class="code-head"><span>Evaluation examples</span><button class="copy">Copy</button></div><pre>db.products.<span class="tok-fn">find</span>({ name: { <span class="tok-op">$regex</span>: <span class="tok-str">/laptop/i</span> } })   <span class="tok-com">// case-insensitive</span>
 db.products.<span class="tok-fn">find</span>({ discount: { <span class="tok-op">$exists</span>: <span class="tok-key">true</span> } })
 db.products.<span class="tok-fn">find</span>({ price: { <span class="tok-op">$type</span>: <span class="tok-str">"double"</span> } })</pre></div>
@@ -726,7 +727,7 @@ db.orders.<span class="tok-fn">find</span>({ items: { <span class="tok-op">$elem
   { <span class="tok-op">$sort</span>: { totalLikes: <span class="tok-op">-1</span> } }
 ])</pre></div>
       <h3>Common stages</h3>
-      <table>
+      <div class="lesson-table-scroll" tabindex="0" role="group" aria-label="Scrollable table 7"><table>
         <tr><th>Stage</th><th>What it does</th></tr>
         <tr><td><code>$match</code></td><td>Filter documents (like <code>find</code>)</td></tr>
         <tr><td><code>$group</code></td><td>Group & aggregate (<code>$sum</code>, <code>$avg</code>, <code>$max</code>…)</td></tr>
@@ -738,7 +739,7 @@ db.orders.<span class="tok-fn">find</span>({ items: { <span class="tok-op">$elem
         <tr><td><code>$unwind</code></td><td>Flatten an array into multiple docs</td></tr>
         <tr><td><code>$lookup</code></td><td>Left outer join with another collection</td></tr>
         <tr><td><code>$out</code> / <code>$merge</code></td><td>Write results to a collection</td></tr>
-      </table>
+      </table></div>
       <div class="code"><div class="code-head"><span>$group + $sort</span><button class="copy">Copy</button></div><pre><span class="tok-com">// Average price per category, richest first</span>
 db.products.<span class="tok-fn">aggregate</span>([
   { <span class="tok-op">$group</span>: { _id: <span class="tok-str">"$category"</span>, avgPrice: { <span class="tok-op">$avg</span>: <span class="tok-str">"$price"</span> }, n: { <span class="tok-op">$sum</span>: <span class="tok-num">1</span> } } },
@@ -774,7 +775,7 @@ db.products.<span class="tok-fn">find</span>({ name: <span class="tok-str">"Lapt
       <div class="callout tip"><b>Basic text vs Atlas Search:</b> a <code class="inline">"text"</code> index gives simple keyword search. For real search — typo tolerance (fuzzy), autocomplete, relevance scoring, and faceting — use <b>Atlas Search</b> (Lucene-based) with the <code class="inline">$search</code> aggregation stage. For AI/semantic similarity (RAG apps), Atlas <b>Vector Search</b> uses <code class="inline">$vectorSearch</code> over embedding vectors.</div>
 
       <h3>Index types</h3>
-      <table>
+      <div class="lesson-table-scroll" tabindex="0" role="group" aria-label="Scrollable table 8"><table>
         <tr><th>Type</th><th>Definition</th><th>Best for</th></tr>
         <tr><td>Single field</td><td><code>{ name: 1 }</code></td><td>Equality / sort on one field</td></tr>
         <tr><td>Compound</td><td><code>{ category: 1, price: -1 }</code></td><td>Multi-field filters + sort</td></tr>
@@ -784,7 +785,7 @@ db.products.<span class="tok-fn">find</span>({ name: <span class="tok-str">"Lapt
         <tr><td>TTL</td><td><code>{ createdAt: 1 }, { expireAfterSeconds }</code></td><td>Auto-expiring data (sessions, logs)</td></tr>
         <tr><td>Partial</td><td><code>{ partialFilterExpression }</code></td><td>Index only a subset → smaller/cheaper</td></tr>
         <tr><td>Unique</td><td><code>{ email: 1 }, { unique: true }</code></td><td>Enforce no duplicates</td></tr>
-      </table>
+      </table></div>
 
       <h3>Covered queries (fastest possible)</h3>
       <div class="code"><div class="code-head"><span>Covered query</span><button class="copy">Copy</button></div><pre><span class="tok-com">// Index includes every field the query needs (filter + projection)</span>
@@ -810,7 +811,7 @@ db.users.<span class="tok-fn">find</span>({ email: <span class="tok-str">"a@x.co
 <span class="tok-com">//   totalDocsExamined vs nReturned -> want these close</span></pre></div>
 
       <h3>Common bottlenecks &amp; fixes</h3>
-      <table>
+      <div class="lesson-table-scroll" tabindex="0" role="group" aria-label="Scrollable table 9"><table>
         <tr><th>Bottleneck</th><th>Symptom</th><th>Fix</th></tr>
         <tr><td>Missing index</td><td><code>COLLSCAN</code>, high CPU</td><td>Add a matching index (ESR order)</td></tr>
         <tr><td>Unbounded array growth</td><td>Docs approach 16&nbsp;MB, slow reads</td><td>Bucket data or reference instead of embed</td></tr>
@@ -820,7 +821,7 @@ db.users.<span class="tok-fn">find</span>({ email: <span class="tok-str">"a@x.co
         <tr><td>Working set &gt; RAM</td><td>Constant disk reads, page faults</td><td>Add RAM, index smarter, or shard</td></tr>
         <tr><td>Poor shard key</td><td>One "hot" shard, uneven load</td><td>High-cardinality / hashed shard key</td></tr>
         <tr><td>Over-indexing</td><td>Slow writes, high storage cost</td><td>Drop unused indexes (<code>$indexStats</code>)</td></tr>
-      </table>
+      </table></div>
       <div class="code"><div class="code-head"><span>Find unused indexes to drop</span><button class="copy">Copy</button></div><pre>db.orders.<span class="tok-fn">aggregate</span>([{ <span class="tok-op">$indexStats</span>: {} }])
 <span class="tok-com">// accesses.ops === 0  -> index is unused -> drop it to save writes & storage</span>
 db.orders.<span class="tok-fn">dropIndex</span>(<span class="tok-str">"staleIndex_1"</span>)</pre></div>
@@ -837,7 +838,7 @@ db.orders.<span class="tok-fn">dropIndex</span>(<span class="tok-str">"staleInde
 
       <h3>Cutting cost (budget)</h3>
       <p class="lead">Database spend is driven by <b>storage</b>, <b>RAM/compute (tier)</b>, and <b>data transfer</b>. Reduce all three:</p>
-      <table>
+      <div class="lesson-table-scroll" tabindex="0" role="group" aria-label="Scrollable table 10"><table>
         <tr><th>Lever</th><th>How</th><th>Saves</th></tr>
         <tr><td>TTL indexes</td><td>Auto-delete logs/sessions/OTPs after N seconds</td><td>Storage (no manual cleanup jobs)</td></tr>
         <tr><td>Archive cold data</td><td>Atlas Online Archive / move to cheap tier</td><td>Storage + RAM on hot cluster</td></tr>
@@ -847,7 +848,7 @@ db.orders.<span class="tok-fn">dropIndex</span>(<span class="tok-str">"staleInde
         <tr><td>Compression</td><td>WiredTiger (snappy/zstd) on by default</td><td>Storage</td></tr>
         <tr><td>Smaller field names</td><td>Field names are stored per document</td><td>Storage at huge scale</td></tr>
         <tr><td>Read from secondaries</td><td>Offload analytics reads</td><td>Avoids upsizing the primary</td></tr>
-      </table>
+      </table></div>
       <div class="code"><div class="code-head"><span>TTL index — auto-expire &amp; save storage</span><button class="copy">Copy</button></div><pre><span class="tok-com">// Delete session docs 1 hour after createdAt — no cron job needed</span>
 db.sessions.<span class="tok-fn">createIndex</span>(
   { createdAt: <span class="tok-num">1</span> },
@@ -924,7 +925,7 @@ db.sessions.<span class="tok-fn">createIndex</span>(
 { _id: ObjectId, name: <span class="tok-str">"Sam"</span>, courseIds: [ ObjectId, ObjectId ] }</pre></div>
 
       <h3>Schema design patterns (senior interview favorites)</h3>
-      <table>
+      <div class="lesson-table-scroll" tabindex="0" role="group" aria-label="Scrollable table 11"><table>
         <tr><th>Pattern</th><th>Problem it solves</th><th>How</th></tr>
         <tr><td><b>Bucket</b></td><td>Unbounded time-series/IoT arrays</td><td>Group many readings into one doc per hour/day</td></tr>
         <tr><td><b>Attribute</b></td><td>Many rare/variable fields to index</td><td>Store as array of <code>{ k, v }</code> pairs, index <code>k</code>&amp;<code>v</code></td></tr>
@@ -933,7 +934,7 @@ db.sessions.<span class="tok-fn">createIndex</span>(
         <tr><td><b>Extended Reference</b></td><td>Repeated <code>$lookup</code> for a few fields</td><td>Copy the few needed fields into the parent</td></tr>
         <tr><td><b>Computed</b></td><td>Expensive repeated calculations</td><td>Pre-compute &amp; store (e.g. <code>likeCount</code>)</td></tr>
         <tr><td><b>Tree</b></td><td>Hierarchies (categories, org charts)</td><td>Parent refs, child refs, or materialized paths</td></tr>
-      </table>
+      </table></div>
       <div class="code"><div class="code-head"><span>Bucket pattern — sensor data</span><button class="copy">Copy</button></div><pre>{
   sensorId: <span class="tok-str">"s-1"</span>,
   hour: ISODate(<span class="tok-str">"2026-07-21T10:00:00Z"</span>),
@@ -960,13 +961,13 @@ db.categories.<span class="tok-fn">find</span>({ path: { <span class="tok-op">$r
       <h2><span class="num">18</span> Transactions</h2>
       <p class="lead">Multi-document ACID transactions (v4.0+, sharded in v4.2+) let several operations across documents/collections succeed or fail together. Require a replica set.</p>
       <h3>The four building blocks</h3>
-      <table>
+      <div class="lesson-table-scroll" tabindex="0" role="group" aria-label="Scrollable table 12"><table>
         <tr><th>Step</th><th>Purpose</th></tr>
         <tr><td><code>startSession()</code></td><td>Create a session that groups the operations</td></tr>
         <tr><td><code>startTransaction()</code></td><td>Begin the transaction on that session</td></tr>
         <tr><td><code>commitTransaction()</code></td><td>Persist all changes atomically</td></tr>
         <tr><td><code>abortTransaction()</code></td><td>Roll everything back on any error</td></tr>
-      </table>
+      </table></div>
       <h3>Real banking example — transfer money</h3>
       <div class="code"><div class="code-head"><span>Atomic transfer with rollback</span><button class="copy">Copy</button></div><pre><span class="tok-key">const</span> session = client.<span class="tok-fn">startSession</span>();
 <span class="tok-key">try</span> {
@@ -1015,12 +1016,12 @@ db.categories.<span class="tok-fn">find</span>({ path: { <span class="tok-op">$r
         </svg>
         <figcaption>All writes go to the single primary, which streams its oplog to secondaries. If the primary fails, the members elect a new one within seconds and drivers transparently reconnect — the app keeps running.</figcaption>
       </figure>
-      <table>
+      <div class="lesson-table-scroll" tabindex="0" role="group" aria-label="Scrollable table 13"><table>
         <tr><th>Role</th><th>Responsibility</th></tr>
         <tr><td><b>Primary</b></td><td>Receives all writes; the single source of truth</td></tr>
         <tr><td><b>Secondary</b></td><td>Replicates the primary's oplog; can serve reads</td></tr>
         <tr><td><b>Arbiter</b></td><td>Votes in elections but holds no data (tie-breaker)</td></tr>
-      </table>
+      </table></div>
       <h3>Election</h3>
       <p>If the primary becomes unreachable, the remaining members hold an <b>election</b> and promote a secondary to primary — usually within a few seconds. Drivers detect the new primary and reconnect automatically, so the app keeps running.</p>
       <div class="code"><div class="code-head"><span>Read preference &amp; write concern</span><button class="copy">Copy</button></div><pre><span class="tok-com">// Read from secondaries to offload analytics</span>
@@ -1028,11 +1029,11 @@ db.orders.<span class="tok-fn">find</span>().<span class="tok-fn">readPref</span
 
 <span class="tok-com">// Wait until a majority of nodes acknowledge the write (durable)</span>
 db.orders.<span class="tok-fn">insertOne</span>(doc, { writeConcern: { w: <span class="tok-str">"majority"</span>, j: <span class="tok-key">true</span> } })</pre></div>
-      <table>
+      <div class="lesson-table-scroll" tabindex="0" role="group" aria-label="Scrollable table 14"><table>
         <tr><th>Setting</th><th>Options</th><th>Meaning</th></tr>
         <tr><td><b>Write concern</b></td><td><code>w:1</code>, <code>w:"majority"</code>, <code>j:true</code></td><td>How many nodes / journal must ack a write</td></tr>
         <tr><td><b>Read preference</b></td><td><code>primary</code>, <code>secondaryPreferred</code>, <code>nearest</code></td><td>Which node serves reads</td></tr>
-      </table>
+      </table></div>
       <div class="callout tip"><b>Interview point:</b> <code class="inline">w:"majority"</code> + read concern <code class="inline">"majority"</code> gives you strong consistency; reading from secondaries with <code class="inline">w:1</code> can return slightly stale data (eventual consistency).</div>
     </section>
 
@@ -1058,7 +1059,7 @@ db.orders.<span class="tok-fn">insertOne</span>(doc, { writeConcern: { w: <span 
         </svg>
         <figcaption><code>mongos</code> routes each query to the right shard using the chunk map in the config servers; each shard is itself a replica set. A good shard key spreads data &amp; load evenly — a poor one creates hotspots.</figcaption>
       </figure>
-      <table>
+      <div class="lesson-table-scroll" tabindex="0" role="group" aria-label="Scrollable table 15"><table>
         <tr><th>Component</th><th>Role</th></tr>
         <tr><td><b>Shard</b></td><td>A replica set holding a subset of the data</td></tr>
         <tr><td><b>Shard key</b></td><td>Field(s) that decide which shard a doc lives on</td></tr>
@@ -1066,7 +1067,7 @@ db.orders.<span class="tok-fn">insertOne</span>(doc, { writeConcern: { w: <span 
         <tr><td><b>Balancer</b></td><td>Moves chunks between shards to keep them even</td></tr>
         <tr><td><b>mongos</b></td><td>Query router the app connects to</td></tr>
         <tr><td><b>Config servers</b></td><td>Store cluster metadata (chunk → shard map)</td></tr>
-      </table>
+      </table></div>
       <div class="code"><div class="code-head"><span>Enable sharding</span><button class="copy">Copy</button></div><pre>sh.<span class="tok-fn">enableSharding</span>(<span class="tok-str">"shop"</span>)
 <span class="tok-com">// hashed key -> even write distribution</span>
 sh.<span class="tok-fn">shardCollection</span>(<span class="tok-str">"shop.orders"</span>, { customerId: <span class="tok-str">"hashed"</span> })</pre></div>
@@ -1083,12 +1084,12 @@ sh.<span class="tok-fn">shardCollection</span>(<span class="tok-str">"shop.order
     <section id="cap">
       <h2><span class="num">21</span> CAP Theorem</h2>
       <p class="lead">A distributed system can guarantee only <b>two of three</b>: Consistency, Availability, Partition tolerance. Since network partitions are unavoidable, real systems choose between C and A during a partition.</p>
-      <table>
+      <div class="lesson-table-scroll" tabindex="0" role="group" aria-label="Scrollable table 16"><table>
         <tr><th>Letter</th><th>Meaning</th></tr>
         <tr><td><b>C</b> — Consistency</td><td>Every read sees the most recent write</td></tr>
         <tr><td><b>A</b> — Availability</td><td>Every request gets a (non-error) response</td></tr>
         <tr><td><b>P</b> — Partition tolerance</td><td>The system keeps working despite network splits</td></tr>
-      </table>
+      </table></div>
       <div class="callout"><b>Where MongoDB sits:</b> MongoDB is <b>CP</b> by default — during a partition it favors consistency (only the primary accepts writes; a minority side steps down). You can tune toward availability with read preferences and write concerns, trading off freshness.</div>
     </section>
 
@@ -1103,12 +1104,12 @@ sh.<span class="tok-fn">shardCollection</span>(<span class="tok-str">"shop.order
         <li><b>Traversable</b> — designed for efficient indexing and partial reads.</li>
       </ul>
       <h3>ObjectId structure (12 bytes)</h3>
-      <table>
+      <div class="lesson-table-scroll" tabindex="0" role="group" aria-label="Scrollable table 17"><table>
         <tr><th>Bytes</th><th>Part</th><th>Purpose</th></tr>
         <tr><td>4</td><td>Timestamp</td><td>Creation time (seconds since epoch) — roughly sortable</td></tr>
         <tr><td>5</td><td>Random value</td><td>Unique per machine/process</td></tr>
         <tr><td>3</td><td>Counter</td><td>Incrementing, seeded randomly — avoids collisions</td></tr>
-      </table>
+      </table></div>
       <div class="code"><div class="code-head"><span>Use the embedded timestamp</span><button class="copy">Copy</button></div><pre><span class="tok-key">const</span> id = <span class="tok-key">new</span> ObjectId();
 id.<span class="tok-fn">getTimestamp</span>();   <span class="tok-com">// Date the document was created</span>
 <span class="tok-com">// Sorting by _id ≈ sorting by creation time</span>
@@ -1119,7 +1120,7 @@ db.events.<span class="tok-fn">find</span>().<span class="tok-fn">sort</span>({ 
     <section id="agg-advanced">
       <h2><span class="num">23</span> Advanced Aggregation</h2>
       <p class="lead">Beyond <code class="inline">$match</code>/<code class="inline">$group</code> — the power stages that show up in analytics and senior interviews.</p>
-      <table>
+      <div class="lesson-table-scroll" tabindex="0" role="group" aria-label="Scrollable table 18"><table>
         <tr><th>Stage</th><th>What it does</th></tr>
         <tr><td><code>$facet</code></td><td>Run several sub-pipelines in parallel (multi-metric dashboards)</td></tr>
         <tr><td><code>$bucket</code></td><td>Group docs into user-defined ranges (histograms)</td></tr>
@@ -1130,7 +1131,7 @@ db.events.<span class="tok-fn">find</span>().<span class="tok-fn">sort</span>({ 
         <tr><td><code>$unionWith</code></td><td>Combine results from another collection</td></tr>
         <tr><td><code>$densify</code></td><td>Fill gaps in a numeric/date sequence</td></tr>
         <tr><td><code>$fill</code></td><td>Fill missing field values (carry-forward/linear)</td></tr>
-      </table>
+      </table></div>
       <div class="code"><div class="code-head"><span>$facet — dashboard in one query</span><button class="copy">Copy</button></div><pre>db.orders.<span class="tok-fn">aggregate</span>([{
   <span class="tok-op">$facet</span>: {
     totalRevenue: [ { <span class="tok-op">$group</span>: { _id: <span class="tok-key">null</span>, v: { <span class="tok-op">$sum</span>: <span class="tok-str">"$amount"</span> } } } ],
@@ -1166,13 +1167,13 @@ db.events.<span class="tok-fn">find</span>().<span class="tok-fn">sort</span>({ 
 db.orders.<span class="tok-fn">find</span>({ status: <span class="tok-str">"paid"</span> }).<span class="tok-fn">explain</span>(<span class="tok-str">"executionStats"</span>)   <span class="tok-com">// + real timing</span>
 db.orders.<span class="tok-fn">find</span>({ status: <span class="tok-str">"paid"</span> }).<span class="tok-fn">explain</span>(<span class="tok-str">"allPlansExecution"</span>) <span class="tok-com">// all candidates</span></pre></div>
       <h3>Reading the plan — key stages</h3>
-      <table>
+      <div class="lesson-table-scroll" tabindex="0" role="group" aria-label="Scrollable table 19"><table>
         <tr><th>Stage</th><th>Meaning</th><th>Verdict</th></tr>
         <tr><td><code>COLLSCAN</code></td><td>Full collection scan</td><td>❌ Bad — add an index</td></tr>
         <tr><td><code>IXSCAN</code></td><td>Index scan</td><td>✅ Good</td></tr>
         <tr><td><code>FETCH</code></td><td>Reads full docs after an index match</td><td>OK; avoidable with covered queries</td></tr>
         <tr><td><code>SORT</code></td><td>In-memory sort (no index for it)</td><td>⚠️ Costly — add a sort index</td></tr>
-      </table>
+      </table></div>
       <ul>
         <li><b>winningPlan</b> — the plan MongoDB chose to run.</li>
         <li><b>totalDocsExamined</b> vs <b>nReturned</b> — want these close; a big gap means a bad/absent index.</li>
@@ -1191,14 +1192,14 @@ db.otps.<span class="tok-fn">createIndex</span>({ createdAt: <span class="tok-nu
 <span class="tok-com">// Or expire at an exact per-doc time: set expireAfterSeconds: 0</span>
 <span class="tok-com">// and store an explicit expiresAt Date on each document</span>
 db.sessions.<span class="tok-fn">createIndex</span>({ expiresAt: <span class="tok-num">1</span> }, { expireAfterSeconds: <span class="tok-num">0</span> })</pre></div>
-      <table>
+      <div class="lesson-table-scroll" tabindex="0" role="group" aria-label="Scrollable table 20"><table>
         <tr><th>Use case</th><th>Expire after</th></tr>
         <tr><td>OTP / 2FA codes</td><td>5 minutes</td></tr>
         <tr><td>User sessions</td><td>1–24 hours</td></tr>
         <tr><td>Password-reset tokens</td><td>15–60 minutes</td></tr>
         <tr><td>Application logs</td><td>7–30 days</td></tr>
         <tr><td>Cache entries</td><td>Seconds to minutes</td></tr>
-      </table>
+      </table></div>
       <div class="callout tip"><b>Note:</b> A background job runs about every 60&nbsp;seconds, so deletion isn't instant to the second — but it's automatic and reliable. TTL works only on a single Date field.</div>
     </section>
 
@@ -1214,13 +1215,13 @@ db.sessions.<span class="tok-fn">createIndex</span>({ expiresAt: <span class="to
   },
   expireAfterSeconds: <span class="tok-num">2592000</span>   <span class="tok-com">// auto-delete after 30 days</span>
 })</pre></div>
-      <table>
+      <div class="lesson-table-scroll" tabindex="0" role="group" aria-label="Scrollable table 21"><table>
         <tr><th>Use case</th><th>metaField</th><th>measurement</th></tr>
         <tr><td>IoT sensors</td><td>sensorId</td><td>temperature, humidity</td></tr>
         <tr><td>Stock prices</td><td>ticker</td><td>price, volume</td></tr>
         <tr><td>Weather</td><td>stationId</td><td>temp, wind</td></tr>
         <tr><td>App metrics</td><td>service</td><td>latency, errors</td></tr>
-      </table>
+      </table></div>
       <div class="callout tip"><b>Benefit:</b> MongoDB automatically buckets and compresses the data, so you get big storage savings and fast time-range queries without designing the bucket pattern yourself.</div>
     </section>
 
@@ -1253,13 +1254,13 @@ stream.<span class="tok-fn">on</span>(<span class="tok-str">"change"</span>, (ch
   <span class="tok-com">// push the new message to connected clients via WebSocket</span>
   io.<span class="tok-fn">emit</span>(<span class="tok-str">"newMessage"</span>, change.fullDocument);
 });</pre></div>
-      <table>
+      <div class="lesson-table-scroll" tabindex="0" role="group" aria-label="Scrollable table 22"><table>
         <tr><th>Use case</th><th>Watch for</th></tr>
         <tr><td>Chat app</td><td>New messages → push to room</td></tr>
         <tr><td>Stock ticker</td><td>Price updates → live chart</td></tr>
         <tr><td>Live dashboard</td><td>Order inserts → update KPIs</td></tr>
         <tr><td>Cache invalidation</td><td>Doc updates → evict cache key</td></tr>
-      </table>
+      </table></div>
       <div class="callout tip"><b>Resumable:</b> Change streams provide a <code class="inline">resumeToken</code> so you can restart exactly where you left off after a disconnect.</div>
     </section>
 
@@ -1267,7 +1268,7 @@ stream.<span class="tok-fn">on</span>(<span class="tok-str">"change"</span>, (ch
     <section id="security">
       <h2><span class="num">29</span> Security</h2>
       <p class="lead">Production databases must be locked down. The essentials:</p>
-      <table>
+      <div class="lesson-table-scroll" tabindex="0" role="group" aria-label="Scrollable table 23"><table>
         <tr><th>Control</th><th>What it does</th></tr>
         <tr><td><b>Authentication</b></td><td>Verify identity (SCRAM, x.509, LDAP, AWS IAM)</td></tr>
         <tr><td><b>Authorization (RBAC)</b></td><td>Role-based access — grant least privilege</td></tr>
@@ -1275,7 +1276,7 @@ stream.<span class="tok-fn">on</span>(<span class="tok-str">"change"</span>, (ch
         <tr><td><b>Encryption at rest</b></td><td>Encrypt stored files (+ client-side field encryption)</td></tr>
         <tr><td><b>Network</b></td><td>IP allow-lists, private VPC, no public bind</td></tr>
         <tr><td><b>Auditing</b></td><td>Log who did what, for compliance</td></tr>
-      </table>
+      </table></div>
       <div class="code"><div class="code-head"><span>Create a least-privilege user</span><button class="copy">Copy</button></div><pre>db.<span class="tok-fn">createUser</span>({
   user: <span class="tok-str">"appUser"</span>,
   pwd: <span class="tok-str">"&lt;from-secrets-manager&gt;"</span>,
@@ -1287,13 +1288,13 @@ stream.<span class="tok-fn">on</span>(<span class="tok-str">"change"</span>, (ch
     <!-- BACKUP -->
     <section id="backup">
       <h2><span class="num">30</span> Backup &amp; Restore</h2>
-      <table>
+      <div class="lesson-table-scroll" tabindex="0" role="group" aria-label="Scrollable table 24"><table>
         <tr><th>Tool</th><th>Use</th></tr>
         <tr><td><code>mongodump</code></td><td>Logical backup → BSON files</td></tr>
         <tr><td><code>mongorestore</code></td><td>Restore from a dump</td></tr>
         <tr><td>Volume snapshots</td><td>Fast backups for large clusters</td></tr>
         <tr><td>Atlas Backup</td><td>Continuous + point-in-time restore</td></tr>
-      </table>
+      </table></div>
       <div class="code"><div class="code-head"><span>Dump &amp; restore</span><button class="copy">Copy</button></div><pre><span class="tok-com"># Backup a database</span>
 mongodump --uri=<span class="tok-str">"$MONGODB_URI"</span> --db=shop --out=./backup
 
@@ -1320,7 +1321,7 @@ python -B examples/mongodb-index-restore.py</pre></div>
     <section id="atlas">
       <h2><span class="num">31</span> MongoDB Atlas</h2>
       <p class="lead">Atlas is MongoDB's fully-managed cloud service (AWS/GCP/Azure) — it runs, scales, secures, and backs up your clusters.</p>
-      <table>
+      <div class="lesson-table-scroll" tabindex="0" role="group" aria-label="Scrollable table 25"><table>
         <tr><th>Feature</th><th>What you get</th></tr>
         <tr><td><b>Clusters</b></td><td>Deploy replica sets/sharded clusters in minutes</td></tr>
         <tr><td><b>Monitoring</b></td><td>Metrics, alerts, Performance Advisor (index suggestions)</td></tr>
@@ -1330,7 +1331,7 @@ python -B examples/mongodb-index-restore.py</pre></div>
         <tr><td><b>Vector Search</b></td><td>Semantic / AI similarity search for embeddings (RAG)</td></tr>
         <tr><td><b>Charts</b></td><td>Build dashboards directly on your data</td></tr>
         <tr><td><b>Online Archive</b></td><td>Tier cold data to cheap storage to cut cost</td></tr>
-      </table>
+      </table></div>
       <div class="callout tip"><b>Performance Advisor</b> analyzes real slow queries and recommends indexes — one of the fastest ways to tune a production cluster.</div>
     </section>
 
@@ -1338,7 +1339,7 @@ python -B examples/mongodb-index-restore.py</pre></div>
     <section id="compass">
       <h2><span class="num">32</span> MongoDB Compass (GUI)</h2>
       <p class="lead">Compass is the official desktop GUI — explore data, build queries and pipelines visually, and inspect performance without the shell.</p>
-      <table>
+      <div class="lesson-table-scroll" tabindex="0" role="group" aria-label="Scrollable table 26"><table>
         <tr><th>Task</th><th>In Compass</th></tr>
         <tr><td>Create DB / Collection</td><td>"Create Database" button → name DB + first collection</td></tr>
         <tr><td>Run queries</td><td>Filter bar: <code>{ price: { $gt: 100 } }</code> → Find</td></tr>
@@ -1346,7 +1347,7 @@ python -B examples/mongodb-index-restore.py</pre></div>
         <tr><td>Build pipelines</td><td>Aggregation tab → add stages, live preview, export code</td></tr>
         <tr><td>Analyze schema</td><td>Schema tab → field types, value distributions</td></tr>
         <tr><td>Explain a query</td><td>Explain Plan tab → visualize COLLSCAN/IXSCAN</td></tr>
-      </table>
+      </table></div>
       <div class="callout tip"><b>Tip:</b> The Aggregation Builder previews each stage's output as you go and can export the finished pipeline to Node.js/Python code — great for learning and prototyping.</div>
     </section>
 
@@ -1437,7 +1438,7 @@ module.exports = router;</pre></div>
     <section id="production">
       <h2><span class="num">35</span> Production Checklist</h2>
       <p class="lead">Before you ship, verify each of these.</p>
-      <table>
+      <div class="lesson-table-scroll" tabindex="0" role="group" aria-label="Scrollable table 27"><table>
         <tr><th>Area</th><th>Do this</th></tr>
         <tr><td>Indexes</td><td>Index every filter/sort field; drop unused ones (<code>$indexStats</code>)</td></tr>
         <tr><td>Validation</td><td>Schema validation + app-level validation at boundaries</td></tr>
@@ -1450,13 +1451,13 @@ module.exports = router;</pre></div>
         <tr><td>Compression</td><td>WiredTiger (snappy/zstd) on; network compression enabled</td></tr>
         <tr><td>Security</td><td>Auth, TLS, least-privilege users, IP allow-list</td></tr>
         <tr><td>Backups</td><td>Automated + tested restores in another region</td></tr>
-      </table>
+      </table></div>
     </section>
 
     <!-- COMMON MISTAKES -->
     <section id="mistakes">
       <h2><span class="num">36</span> Common Mistakes &amp; Anti-Patterns</h2>
-      <table>
+      <div class="lesson-table-scroll" tabindex="0" role="group" aria-label="Scrollable table 28"><table>
         <tr><th>Mistake</th><th>Why it hurts</th><th>Do instead</th></tr>
         <tr><td>Large <code>skip()</code> paging</td><td>Scans skipped docs — slow deep pages</td><td>Keyset paging (<code>_id &gt; lastId</code>)</td></tr>
         <tr><td>Unbounded arrays</td><td>Hit 16&nbsp;MB, slow every read</td><td>Reference / bucket / subset pattern</td></tr>
@@ -1468,7 +1469,7 @@ module.exports = router;</pre></div>
         <tr><td>Connect per request</td><td>Exhausts the connection pool</td><td>One shared client at startup</td></tr>
         <tr><td>Monotonic shard key</td><td>Hot shard, uneven load</td><td>Hashed / compound shard key</td></tr>
         <tr><td>Read-modify-write</td><td>Race conditions</td><td>Atomic <code>$inc</code>/<code>findOneAndUpdate</code></td></tr>
-      </table>
+      </table></div>
     </section>
 
     <!-- CONNECT -->
@@ -1511,14 +1512,14 @@ module.exports = router;</pre></div>
 module.exports = mongoose.<span class="tok-fn">model</span>(<span class="tok-str">"Product"</span>, productSchema);</pre></div>
 
       <h3>Types of Mongoose middleware (hooks)</h3>
-      <table>
+      <div class="lesson-table-scroll" tabindex="0" role="group" aria-label="Scrollable table 29"><table>
         <tr><th>Type</th><th>When it runs</th><th>Example use</th></tr>
         <tr><td><code>pre('save')</code></td><td>Before a document saves</td><td>Hash password, build a slug</td></tr>
         <tr><td><code>post('save')</code></td><td>After a document saves</td><td>Send welcome email, log event</td></tr>
         <tr><td><code>pre('find')</code></td><td>Before any find query</td><td>Auto-filter soft-deleted docs</td></tr>
         <tr><td><code>pre('remove')</code> / <code>deleteOne</code></td><td>Before delete</td><td>Cascade delete related docs</td></tr>
         <tr><td><code>pre('aggregate')</code></td><td>Before a pipeline runs</td><td>Inject a default <code>$match</code></td></tr>
-      </table>
+      </table></div>
 
       <h3>Hands-on: <code class="inline">pre</code> and <code class="inline">post</code> hooks</h3>
       <div class="code"><div class="code-head"><span>Document middleware</span><button class="copy">Copy</button></div><pre><span class="tok-com">// Build a slug automatically before every save</span>
@@ -1606,7 +1607,7 @@ productSchema.<span class="tok-fn">virtual</span>(<span class="tok-str">"priceWi
 <span class="tok-key">const</span> Purchase = Event.<span class="tok-fn">discriminator</span>(<span class="tok-str">"Purchase"</span>,
   <span class="tok-key">new</span> mongoose.<span class="tok-fn">Schema</span>({ amount: Number }));</pre></div>
 
-      <table>
+      <div class="lesson-table-scroll" tabindex="0" role="group" aria-label="Scrollable table 30"><table>
         <tr><th>Feature</th><th>Runs on</th><th>Use for</th></tr>
         <tr><td><code>statics</code></td><td>Model</td><td>Custom collection queries</td></tr>
         <tr><td><code>methods</code></td><td>Document</td><td>Instance behavior</td></tr>
@@ -1615,7 +1616,7 @@ productSchema.<span class="tok-fn">virtual</span>(<span class="tok-str">"priceWi
         <tr><td><code>lean()</code></td><td>Query</td><td>Fast plain-object reads</td></tr>
         <tr><td><code>timestamps</code></td><td>Schema</td><td>Auto <code>createdAt</code>/<code>updatedAt</code></td></tr>
         <tr><td><code>discriminators</code></td><td>Model</td><td>Inheritance / polymorphism</td></tr>
-      </table>
+      </table></div>
 
       <div class="realworld">
         <h4>🌍 Real-world scenario</h4>
@@ -2037,7 +2038,7 @@ db.restaurants.<span class="tok-fn">find</span>({
     <!-- CHEAT SHEET -->
     <section id="cheatsheet">
       <h2><span class="num">25</span> Quick Cheat Sheet</h2>
-      <table>
+      <div class="lesson-table-scroll" tabindex="0" role="group" aria-label="Scrollable table 31"><table>
         <tr><th>Task</th><th>Command</th></tr>
         <tr><td>List DBs</td><td><code>show dbs</code></td></tr>
         <tr><td>Use / create DB</td><td><code>use shop</code></td></tr>
@@ -2051,7 +2052,7 @@ db.restaurants.<span class="tok-fn">find</span>({
         <tr><td>Aggregate</td><td><code>db.c.aggregate([ ... ])</code></td></tr>
         <tr><td>Create index</td><td><code>db.c.createIndex({ f: 1 })</code></td></tr>
         <tr><td>Explain plan</td><td><code>db.c.find(f).explain()</code></td></tr>
-      </table>
+      </table></div>
     </section>
 
   </div>

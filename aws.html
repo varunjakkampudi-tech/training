@@ -45,7 +45,6 @@
 
         html,
         body {
-            overflow-x: hidden;
         }
 
         body {
@@ -2118,6 +2117,7 @@
         main .content { padding: 20px 20px 70px; }
       }
     </style>
+<link rel="stylesheet" href="./lesson-reflow.css">
 </head>
 <body>
   <button class="menu-btn" id="menuBtn" aria-label="Toggle menu">☰</button>
@@ -2279,21 +2279,21 @@
                     <h3>The three cloud service models</h3>
                     <p>How much AWS manages vs. how much you manage. A pizza analogy: <em>IaaS</em> = buy ingredients and cook at home; <em>PaaS</em> = takeaway you plate yourself; <em>SaaS</em> = eat at the restaurant.</p>
                     <div class="table-wrap">
-                        <table>
+                        <div class="lesson-table-scroll" tabindex="0" role="group" aria-label="Scrollable table 1"><table>
                             <thead><tr><th>Model</th><th>You manage</th><th>AWS manages</th><th>Example</th></tr></thead>
                             <tbody>
                                 <tr><td><strong>IaaS</strong> (Infrastructure)</td><td>OS, runtime, app, data</td><td>Servers, storage, network, virtualization</td><td>EC2 (a virtual server)</td></tr>
                                 <tr><td><strong>PaaS</strong> (Platform)</td><td>App + data only</td><td>OS, runtime, scaling, servers</td><td>Elastic Beanstalk, Lambda</td></tr>
                                 <tr><td><strong>SaaS</strong> (Software)</td><td>Just use it</td><td>Everything</td><td>Gmail, Amazon WorkMail</td></tr>
                             </tbody>
-                        </table>
+                        </table></div>
                     </div>
                 </div>
 
                 <div class="card" data-searchable>
                     <h3>The words you'll see everywhere</h3>
                     <div class="table-wrap">
-                        <table>
+                        <div class="lesson-table-scroll" tabindex="0" role="group" aria-label="Scrollable table 2"><table>
                             <thead><tr><th>Term</th><th>Plain meaning</th></tr></thead>
                             <tbody>
                                 <tr><td><strong>Region</strong></td><td>A geographic area with AWS data centers (e.g. <code>us-east-1</code> in Virginia). You pick one close to your users.</td></tr>
@@ -2304,7 +2304,7 @@
                                 <tr><td><strong>VPC</strong></td><td>Your own private network inside AWS where your resources live.</td></tr>
                                 <tr><td><strong>Lambda</strong></td><td>Run code without managing any server ("serverless"); pay per execution.</td></tr>
                             </tbody>
-                        </table>
+                        </table></div>
                     </div>
                     <div class="callout">
                         <strong>How the pieces fit:</strong> you put your servers (EC2) and databases inside a private network (VPC), spread them across Availability Zones for reliability, store files in S3, control who can touch them with IAM, and pay only for what runs. Every module below is a deeper look at one of these building blocks.
@@ -2654,7 +2654,7 @@ Operations</p>
                 <div class="card" data-searchable style="margin-top:16px;">
                     <h3>Section 4 — The 7 Rs of Migration</h3>
                     <div class="table-wrap" style="margin-top:8px;">
-                        <table>
+                        <div class="lesson-table-scroll" tabindex="0" role="group" aria-label="Scrollable table 3"><table>
                             <thead><tr><th>Strategy</th><th>Definition</th><th>Example</th><th>Benefits</th></tr></thead>
                             <tbody>
                                 <tr><td>Relocate</td><td>Move VMs or containers to AWS without major changes.</td><td>Lift and shift VMs to EC2 or containers to EKS.</td><td>Fast migration, minimal code changes.</td></tr>
@@ -2665,7 +2665,7 @@ Operations</p>
                                 <tr><td>Retain</td><td>Keep certain systems on-premises.</td><td>Latency-sensitive or regulatory-bound systems remain on-prem.</td><td>Avoid unnecessary changes, meet compliance.</td></tr>
                                 <tr><td>Retire</td><td>Decommission unused or low-value applications.</td><td>Remove legacy test apps no longer needed.</td><td>Reduce cost and complexity.</td></tr>
                             </tbody>
-                        </table>
+                        </table></div>
                     </div>
                 </div>
 
@@ -2964,7 +2964,7 @@ AWS Cloud</p>
                 <div class="card" data-searchable style="margin-top:16px;">
                     <h3>Section 12 — Migration Service Comparison Table</h3>
                     <div class="table-wrap" style="margin-top:8px;">
-                        <table>
+                        <div class="lesson-table-scroll" tabindex="0" role="group" aria-label="Scrollable table 4"><table>
                             <thead><tr><th>Service</th><th>Purpose</th><th>Migration Type</th><th>Online/Offline</th><th>Best Use Case</th></tr></thead>
                             <tbody>
                                 <tr><td>Migration Evaluator</td><td>Cost & readiness analysis</td><td>Assessment</td><td>Online</td><td>Business case</td></tr>
@@ -2978,7 +2978,7 @@ AWS Cloud</p>
                                 <tr><td>Direct Connect</td><td>Private connectivity</td><td>Network</td><td>Online</td><td>High-throughput hybrid</td></tr>
                                 <tr><td>Snowball Edge</td><td>Offline transfer</td><td>Data</td><td>Offline</td><td>Large dataset import</td></tr>
                             </tbody>
-                        </table>
+                        </table></div>
                     </div>
                 </div>
 
@@ -3001,7 +3001,7 @@ AWS Cloud</p>
                 <div class="card" data-searchable style="margin-top:16px;">
                     <h3>Migration Services — Quick Comparison</h3>
                     <div class="table-wrap" style="margin-top:8px;">
-                        <table>
+                        <div class="lesson-table-scroll" tabindex="0" role="group" aria-label="Scrollable table 5"><table>
                             <thead><tr><th>Service</th><th>Purpose</th><th>Typical Use</th></tr></thead>
                             <tbody>
                                 <tr><td>MGN</td><td>Server Migration</td><td>Applications & Servers</td></tr>
@@ -3012,7 +3012,7 @@ AWS Cloud</p>
                                 <tr><td>Direct Connect</td><td>Dedicated Network</td><td>Hybrid Connectivity</td></tr>
                                 <tr><td>Snowball Edge</td><td>Offline Transfer</td><td>PB-scale Migration</td></tr>
                             </tbody>
-                        </table>
+                        </table></div>
                     </div>
                 </div>
 
@@ -3650,7 +3650,7 @@ Cloud Application</p>
                 <div class="card" data-searchable style="margin-top:16px;">
                     <h3>Well-Architected Pillars — Comparison</h3>
                     <div class="table-wrap" style="margin-top:8px;">
-                        <table>
+                        <div class="lesson-table-scroll" tabindex="0" role="group" aria-label="Scrollable table 6"><table>
                             <thead><tr><th>Pillar</th><th>Goal</th><th>Focus</th><th>Example</th></tr></thead>
                             <tbody>
                                 <tr><td>Operational Excellence</td><td>Deliver business value</td><td>Monitoring, automation</td><td>CI/CD & runbooks</td></tr>
@@ -3660,7 +3660,7 @@ Cloud Application</p>
                                 <tr><td>Cost Optimization</td><td>Minimize cost</td><td>Rightsizing, pricing</td><td>Savings Plans</td></tr>
                                 <tr><td>Sustainability</td><td>Reduce footprint</td><td>Energy efficiency</td><td>Serverless choices</td></tr>
                             </tbody>
-                        </table>
+                        </table></div>
                     </div>
                 </div>
 
@@ -3750,7 +3750,7 @@ Agent</p>
                 <div class="card" data-searchable style="margin-top:16px;">
                     <h3>Section 9 — Specialized Services Master Table</h3>
                     <div class="table-wrap" style="margin-top:8px;">
-                        <table>
+                        <div class="lesson-table-scroll" tabindex="0" role="group" aria-label="Scrollable table 7"><table>
                             <thead><tr><th>Service</th><th>Category</th><th>Purpose</th><th>Primary Use Case</th></tr></thead>
                             <tbody>
                                 <tr><td>CodeBuild</td><td>Development</td><td>Build automation</td><td>CI builds</td></tr>
@@ -3766,7 +3766,7 @@ Agent</p>
                                 <tr><td>AWS IoT Core</td><td>IoT</td><td>Device connectivity</td><td>Telemetry ingestion</td></tr>
                                 <tr><td>Well-Architected Tool</td><td>Governance</td><td>Architecture reviews</td><td>Workload assessments</td></tr>
                             </tbody>
-                        </table>
+                        </table></div>
                     </div>
                 </div>
 
@@ -3774,7 +3774,7 @@ Agent</p>
                 <div class="card" data-searchable style="margin-top:16px;">
                     <h3>Architecture Decision Matrix</h3>
                     <div class="table-wrap" style="margin-top:8px;">
-                        <table>
+                        <div class="lesson-table-scroll" tabindex="0" role="group" aria-label="Scrollable table 8"><table>
                             <thead><tr><th>Service</th><th>Primary Use</th><th>Best Fit</th><th>Notes</th></tr></thead>
                             <tbody>
                                 <tr><td>AppStream</td><td>Application streaming</td><td>High-performance apps, transient users</td><td>No persistent desktop; good for GPU workloads</td></tr>
@@ -3788,7 +3788,7 @@ Agent</p>
                                 <tr><td>X-Ray</td><td>Distributed tracing</td><td>Microservices & serverless observability</td><td>Service maps & trace insights</td></tr>
                                 <tr><td>AWS IoT Core</td><td>Device connectivity</td><td>Telemetry ingestion & device management</td><td>Supports MQTT, HTTP, and WebSockets</td></tr>
                             </tbody>
-                        </table>
+                        </table></div>
                     </div>
                 </div>
 
@@ -3798,38 +3798,38 @@ Agent</p>
 
                     <h4>CodeBuild vs CodePipeline</h4>
                     <div class="table-wrap" style="margin-top:8px;">
-                        <table>
+                        <div class="lesson-table-scroll" tabindex="0" role="group" aria-label="Scrollable table 9"><table>
                             <thead><tr><th>Feature</th><th>CodeBuild</th><th>CodePipeline</th></tr></thead>
                             <tbody>
                                 <tr><td>Primary Role</td><td>Build & test</td><td>Orchestrate CI/CD stages</td></tr>
                                 <tr><td>Manages</td><td>Build workers</td><td>Pipeline stages, approvals</td></tr>
                                 <tr><td>Use Case</td><td>Compile code, run tests, produce artifacts</td><td>Automate source→build→deploy workflows</td></tr>
                             </tbody>
-                        </table>
+                        </table></div>
                     </div>
 
                     <h4 style="margin-top:12px;">AppStream vs WorkSpaces</h4>
                     <div class="table-wrap" style="margin-top:8px;">
-                        <table>
+                        <div class="lesson-table-scroll" tabindex="0" role="group" aria-label="Scrollable table 10"><table>
                             <thead><tr><th>Feature</th><th>AppStream</th><th>WorkSpaces</th></tr></thead>
                             <tbody>
                                 <tr><td>Primary Role</td><td>Stream applications</td><td>Provide full desktop</td></tr>
                                 <tr><td>Best For</td><td>High-perf apps, transient users</td><td>Persistent users, full desktop apps</td></tr>
                                 <tr><td>Profile Persistence</td><td>Session-based</td><td>Persistent</td></tr>
                             </tbody>
-                        </table>
+                        </table></div>
                     </div>
 
                     <h4 style="margin-top:12px;">REST vs GraphQL</h4>
                     <div class="table-wrap" style="margin-top:8px;">
-                        <table>
+                        <div class="lesson-table-scroll" tabindex="0" role="group" aria-label="Scrollable table 11"><table>
                             <thead><tr><th>Feature</th><th>REST</th><th>GraphQL</th></tr></thead>
                             <tbody>
                                 <tr><td>Query Model</td><td>Multiple endpoints</td><td>Single endpoint, flexible queries</td></tr>
                                 <tr><td>Overfetch / Underfetch</td><td>Can over/underfetch</td><td>Client specifies fields (avoids overfetch)</td></tr>
                                 <tr><td>Best For</td><td>Simple CRUD, caching</td><td>Complex data aggregation, mobile apps</td></tr>
                             </tbody>
-                        </table>
+                        </table></div>
                     </div>
                 </div>
 
@@ -3874,7 +3874,7 @@ Agent</p>
                 <div class="card" data-searchable style="margin-top:16px;">
                     <h4>Quick Service Memory Table</h4>
                     <div class="table-wrap" style="margin-top:8px;">
-                        <table>
+                        <div class="lesson-table-scroll" tabindex="0" role="group" aria-label="Scrollable table 12"><table>
                             <thead><tr><th>Service</th><th>Memory</th></tr></thead>
                             <tbody>
                                 <tr><td>CodeBuild</td><td>Build Code</td></tr>
@@ -3889,7 +3889,7 @@ Agent</p>
                                 <tr><td>IoT Core</td><td>Device Hub</td></tr>
                                 <tr><td>WA Tool</td><td>Architecture Review</td></tr>
                             </tbody>
-                        </table>
+                        </table></div>
                     </div>
                 </div>
 
@@ -4119,14 +4119,14 @@ Access Resource</p>
                     <p>AuthN = Identity; AuthZ = Permissions</p>
                     <h4>Authentication vs Authorization</h4>
                     <div class="table-wrap" style="margin-top:8px;">
-                        <table>
+                        <div class="lesson-table-scroll" tabindex="0" role="group" aria-label="Scrollable table 13"><table>
                             <thead><tr><th>Aspect</th><th>Authentication</th><th>Authorization</th></tr></thead>
                             <tbody>
                                 <tr><td>Question</td><td>Who are you?</td><td>What can you do?</td></tr>
                                 <tr><td>Mechanism</td><td>MFA, SSO, passwords, tokens</td><td>Policies, roles, ACLs</td></tr>
                                 <tr><td>Example</td><td>User logs in with password + MFA</td><td>User allowed to read S3 bucket but not delete</td></tr>
                             </tbody>
-                        </table>
+                        </table></div>
                     </div>
                 </div>
 
@@ -4328,14 +4328,14 @@ Overload (DDoS)</p>
                     </ul>
                     <h4>Shield Comparison</h4>
                     <div class="table-wrap" style="margin-top:8px;">
-                        <table>
+                        <div class="lesson-table-scroll" tabindex="0" role="group" aria-label="Scrollable table 14"><table>
                             <thead><tr><th>Feature</th><th>Shield Standard</th><th>Shield Advanced</th></tr></thead>
                             <tbody>
                                 <tr><td>Cost</td><td>Free</td><td>Paid subscription with DDoS cost protection</td></tr>
                                 <tr><td>Support</td><td>Automatic</td><td>DRT + 24x7 support</td></tr>
                                 <tr><td>Use cases</td><td>Basic protection for all workloads</td><td>Enterprise-facing, high-risk web properties</td></tr>
                             </tbody>
-                        </table>
+                        </table></div>
                     </div>
                 </div>
 
@@ -4386,14 +4386,14 @@ Encrypted (KMS-backed keys)</p>
 Application</p>
                     <h4>Comparison: At Rest vs In Transit</h4>
                     <div class="table-wrap" style="margin-top:8px;">
-                        <table>
+                        <div class="lesson-table-scroll" tabindex="0" role="group" aria-label="Scrollable table 15"><table>
                             <thead><tr><th>Aspect</th><th>At Rest</th><th>In Transit</th></tr></thead>
                             <tbody>
                                 <tr><td>Goal</td><td>Protect stored data</td><td>Protect data during transfer</td></tr>
                                 <tr><td>Examples</td><td>S3, EBS, RDS</td><td>TLS, HTTPS</td></tr>
                                 <tr><td>Controls</td><td>KMS, encryption keys</td><td>TLS certificates, secure protocols</td></tr>
                             </tbody>
-                        </table>
+                        </table></div>
                     </div>
                 </div>
 
@@ -4605,7 +4605,7 @@ SSO Access</p>
                 <div class="card" data-searchable style="margin-top:16px;">
                     <h3>Section 18 — Comparison Tables</h3>
                     <div class="table-wrap" style="margin-top:8px;">
-                        <table>
+                        <div class="lesson-table-scroll" tabindex="0" role="group" aria-label="Scrollable table 16"><table>
                             <thead><tr><th>Comparison</th><th>A</th><th>B</th><th>Key Distinction</th></tr></thead>
                             <tbody>
                                 <tr><td>Authentication vs Authorization</td><td>AuthN</td><td>AuthZ</td><td>Who vs What</td></tr>
@@ -4617,7 +4617,7 @@ SSO Access</p>
                                 <tr><td>KMS vs ACM</td><td>Key management</td><td>Certificate management</td><td>KMS = keys for encryption; ACM = TLS certs for transport</td></tr>
                                 <tr><td>Macie vs Inspector</td><td>Macie (data discovery)</td><td>Inspector (vulnerability)</td><td>Data classification vs host vulnerabilities</td></tr>
                             </tbody>
-                        </table>
+                        </table></div>
                     </div>
                 </div>
 
@@ -4952,7 +4952,7 @@ AWS Accounts</p>
                 <div class="card" data-searchable style="margin-top:16px;">
                     <h3>Security Services — Master Comparison Table</h3>
                     <div class="table-wrap" style="margin-top:8px;">
-                        <table>
+                        <div class="lesson-table-scroll" tabindex="0" role="group" aria-label="Scrollable table 17"><table>
                             <thead><tr><th>Service</th><th>Purpose</th><th>Primary Use Case</th></tr></thead>
                             <tbody>
                                 <tr><td>IAM</td><td>Identity & Access</td><td>Access control for AWS APIs</td></tr>
@@ -4974,7 +4974,7 @@ AWS Accounts</p>
                                 <tr><td>Detective</td><td>Investigation</td><td>Root cause analysis & visualization</td></tr>
                                 <tr><td>Security Hub</td><td>Aggregation</td><td>Centralized security posture & compliance</td></tr>
                             </tbody>
-                        </table>
+                        </table></div>
                     </div>
                 </div>
 
@@ -5190,13 +5190,13 @@ Invoice</p>
                     <p><strong>Dedicated Host:</strong> Physical server dedicated to you for compliance and licensing.</p>
                     <p><strong>Dedicated Instance:</strong> EC2 instances on hardware dedicated to a single customer (no host-level control).</p>
                     <h4>Comparison Table</h4>
-                    <div class="table-wrap"><table><thead><tr><th>Model</th><th>Commit</th><th>Flexibility</th><th>Best Use</th></tr></thead><tbody>
+                    <div class="table-wrap"><div class="lesson-table-scroll" tabindex="0" role="group" aria-label="Scrollable table 18"><table><thead><tr><th>Model</th><th>Commit</th><th>Flexibility</th><th>Best Use</th></tr></thead><tbody>
                         <tr><td>On-Demand</td><td>No</td><td>High</td><td>Short-lived, test</td></tr>
                         <tr><td>Savings Plans</td><td>1/3 yr</td><td>Medium</td><td>Steady compute</td></tr>
                         <tr><td>Reserved Instances</td><td>1/3 yr</td><td>Low-Med</td><td>Predictable workloads</td></tr>
                         <tr><td>Spot</td><td>No</td><td>Low</td><td>Interruptible jobs</td></tr>
                         <tr><td>Dedicated Host</td><td>Depends</td><td>Low</td><td>Compliance/licensing</td></tr>
-                    </tbody></table></div>
+                    </tbody></table></div></div>
                     <h4>Cost Impact</h4>
                     <p>Choosing commitments yields substantial savings vs On-Demand; misuse can increase cost.</p>
                     <h4>Best Practices</h4>
@@ -5357,13 +5357,13 @@ Estimate</p>
                     <h3 id="support-plans">Section 10 — AWS Support Plans</h3>
                     <p>Explain Basic, Developer, Business, Enterprise On-Ramp, and Enterprise Support plans.</p>
                     <h4>Support Comparison</h4>
-                    <div class="table-wrap"><table><thead><tr><th>Plan</th><th>Target</th><th>Response Time</th><th>Trusted Advisor</th><th>TAM</th><th>Production Support</th></tr></thead><tbody>
+                    <div class="table-wrap"><div class="lesson-table-scroll" tabindex="0" role="group" aria-label="Scrollable table 19"><table><thead><tr><th>Plan</th><th>Target</th><th>Response Time</th><th>Trusted Advisor</th><th>TAM</th><th>Production Support</th></tr></thead><tbody>
                         <tr><td>Basic</td><td>All customers</td><td>N/A</td><td>Limited</td><td>No</td><td>No</td></tr>
                         <tr><td>Developer</td><td>Non-production</td><td>Business hrs</td><td>Best Practices</td><td>No</td><td>No</td></tr>
                         <tr><td>Business</td><td>Production</td><td>1 hour (prod)</td><td>Full</td><td>No</td><td>Yes</td></tr>
                         <tr><td>Enterprise On-Ramp</td><td>Growing prod</td><td>15 mins (critical)</td><td>Full</td><td>Optional</td><td>Yes</td></tr>
                         <tr><td>Enterprise</td><td>Enterprise</td><td>15 mins (critical)</td><td>Full</td><td>Yes</td><td>24/7</td></tr>
-                    </tbody></table></div>
+                    </tbody></table></div></div>
                     <h4 id="tam">TAM (Technical Account Manager)</h4>
                     <p><strong>Definition:</strong> Dedicated expert for Enterprise customers to provide guidance, architecture reviews, and cost optimization.</p>
                     <h4>Responsibilities</h4>
@@ -5524,7 +5524,7 @@ Alert</p>
                 <!-- SECTION 17: MASTER COMPARISON TABLE -->
                 <div class="card" data-searchable style="margin-top:16px;">
                     <h3>Section 17 — Master Comparison Table</h3>
-                    <div class="table-wrap"><table><thead><tr><th>Service</th><th>Purpose</th><th>Primary Use Case</th><th>Cost Optimization</th><th>Governance</th></tr></thead><tbody>
+                    <div class="table-wrap"><div class="lesson-table-scroll" tabindex="0" role="group" aria-label="Scrollable table 20"><table><thead><tr><th>Service</th><th>Purpose</th><th>Primary Use Case</th><th>Cost Optimization</th><th>Governance</th></tr></thead><tbody>
                         <tr><td>Organizations</td><td>Multi-Account</td><td>Governance</td><td>Consolidated Billing</td><td>Yes</td></tr>
                         <tr><td>Billing Dashboard</td><td>Visibility</td><td>Invoices/Forecasts</td><td>Cost Breakdown</td><td>No</td></tr>
                         <tr><td>Budgets</td><td>Alerts</td><td>Cost Thresholds</td><td>Alerting</td><td>No</td></tr>
@@ -5533,7 +5533,7 @@ Alert</p>
                         <tr><td>Trusted Advisor</td><td>Recommendations</td><td>Optimization</td><td>Yes</td><td>No</td></tr>
                         <tr><td>Marketplace</td><td>Software</td><td>Third-party tools</td><td>Potential Savings</td><td>No</td></tr>
                         <tr><td>APN</td><td>Partners</td><td>Consulting</td><td>Expertise</td><td>No</td></tr>
-                    </tbody></table></div>
+                    </tbody></table></div></div>
                 </div>
 
                 <!-- SECTION 18: INTERVIEW RAPID FIRE (60+ questions) -->
@@ -5759,7 +5759,7 @@ Alert</p>
                 <div class="card" data-searchable style="margin-top:16px;">
                     <h3>AWS Cloud Practitioner — Quick Reference</h3>
                     <div class="table-wrap">
-                        <table>
+                        <div class="lesson-table-scroll" tabindex="0" role="group" aria-label="Scrollable table 21"><table>
                             <thead>
                                 <tr><th>Service</th><th>Purpose</th><th>Exam Keyword</th><th>Common Interview Question</th></tr>
                             </thead>
@@ -5778,7 +5778,7 @@ Alert</p>
                                 <tr><td>GuardDuty</td><td>Threat detection</td><td>Threat intelligence</td><td>How does GuardDuty detect threats?</td></tr>
                                 <tr><td>Trusted Advisor</td><td>Recommendations</td><td>Best practices</td><td>What categories does Trusted Advisor cover?</td></tr>
                             </tbody>
-                        </table>
+                        </table></div>
                     </div>
                 </div>
 
@@ -5847,7 +5847,7 @@ Alert</p>
                 <div class="card" data-searchable style="margin-top:16px;">
                     <h3>Master AWS Service Revision Table</h3>
                     <div class="table-wrap">
-                        <table>
+                        <div class="lesson-table-scroll" tabindex="0" role="group" aria-label="Scrollable table 22"><table>
                             <thead><tr><th>Service</th><th>Purpose</th><th>Exam Keyword</th><th>Interview Question</th></tr></thead>
                             <tbody>
                                 <tr><td>EC2</td><td>Virtual servers</td><td>Compute</td><td>When to use EC2 vs Lambda?</td></tr>
@@ -5884,7 +5884,7 @@ Alert</p>
                                 <tr><td>Athena</td><td>Query S3 data</td><td>Serverless query</td><td>How does Athena charge queries?</td></tr>
                                 <tr><td>Route53</td><td>DNS</td><td>Domain routing</td><td>How to implement latency-based routing?</td></tr>
                             </tbody>
-                        </table>
+                        </table></div>
                     </div>
                 </div>
 
@@ -6041,13 +6041,13 @@ Alert</p>
                         <li>How do you reduce AWS costs?</li>
                     </ol>
                     <h4>Most Confused AWS Services Table</h4>
-                    <div class="table-wrap"><table><thead><tr><th>Service A</th><th>Service B</th><th>Distinction</th></tr></thead><tbody>
+                    <div class="table-wrap"><div class="lesson-table-scroll" tabindex="0" role="group" aria-label="Scrollable table 23"><table><thead><tr><th>Service A</th><th>Service B</th><th>Distinction</th></tr></thead><tbody>
                         <tr><td>ECS</td><td>EKS</td><td>Managed containers vs Kubernetes</td></tr>
                         <tr><td>RDS</td><td>DynamoDB</td><td>Relational vs NoSQL</td></tr>
                         <tr><td>S3</td><td>EBS</td><td>Object vs Block storage</td></tr>
                         <tr><td>CloudWatch</td><td>CloudTrail</td><td>Metrics/logs vs API audit</td></tr>
                         <tr><td>Lambda</td><td>EC2</td><td>Serverless vs servers</td></tr>
-                    </tbody></table></div>
+                    </tbody></table></div></div>
                     <h4>Common Exam Traps</h4>
                     <ul>
                         <li>Confusing high-level vs low-level services (managed vs infrastructure).</li>
@@ -6125,7 +6125,7 @@ Alert</p>
                 </div>
 
                 <div class="table-wrap" style="margin-top:16px;">
-                    <table>
+                    <div class="lesson-table-scroll" tabindex="0" role="group" aria-label="Scrollable table 24"><table>
                         <thead>
                             <tr>
                                 <th>Concept</th>
@@ -6184,7 +6184,7 @@ Alert</p>
                                 <td>AWS manages hardware/datacenters; customer manages IAM, encryption, OS patching, and data security.</td>
                             </tr>
                         </tbody>
-                    </table>
+                    </table></div>
                 </div>
                 <div class="card" data-searchable style="margin-top:16px;">
                     <h3>EC2 Security Basics</h3>
@@ -6200,7 +6200,7 @@ Alert</p>
                     <p><strong>High Availability (HA)</strong> — Minimize downtime; service remains accessible; recovery acceptable.</p>
                     <p><strong>Fault Tolerance</strong> — Continue operating during failures; no or near-zero interruption; requires higher redundancy.</p>
                     <div class="table-wrap" style="margin-top:12px;">
-                        <table>
+                        <div class="lesson-table-scroll" tabindex="0" role="group" aria-label="Scrollable table 25"><table>
                             <thead>
                                 <tr>
                                     <th>Aspect</th>
@@ -6230,7 +6230,7 @@ Alert</p>
                                     <td>Higher</td>
                                 </tr>
                             </tbody>
-                        </table>
+                        </table></div>
                     </div>
                 </div>
 
@@ -6251,7 +6251,7 @@ Edge Location → Delivers content closer to users</p>
                 <div class="card" data-searchable style="margin-top:16px;">
                     <h3>Deployment Models and Cloud Types</h3>
                     <div class="table-wrap" style="margin-top:12px;">
-                        <table>
+                        <div class="lesson-table-scroll" tabindex="0" role="group" aria-label="Scrollable table 26"><table>
                             <thead>
                                 <tr>
                                     <th>Model / Type</th>
@@ -6291,7 +6291,7 @@ Edge Location → Delivers content closer to users</p>
                                     <td>AWS plus internal datacenter connected together.</td>
                                 </tr>
                             </tbody>
-                        </table>
+                        </table></div>
                     </div>
                 </div>
 
@@ -6502,7 +6502,7 @@ Edge Location → Delivers content closer to users</p>
                 </div>
 
                 <div class="table-wrap" style="margin-top:16px;">
-                    <table>
+                    <div class="lesson-table-scroll" tabindex="0" role="group" aria-label="Scrollable table 27"><table>
                         <thead>
                             <tr>
                                 <th>Topic</th>
@@ -6561,7 +6561,7 @@ Edge Location → Delivers content closer to users</p>
                                 <td>Choose based on flexibility, commitment, and savings.</td>
                             </tr>
                         </tbody>
-                    </table>
+                    </table></div>
                 </div>
                 <div class="table-note">Price correction: Spot Instances can save up to 90% in ideal cases, and Reserved Instances are typically a 1 or 3 year commitment. Savings Plans are flexible commitment-based pricing.</div>
 
@@ -6583,7 +6583,7 @@ Edge Location → Delivers content closer to users</p>
                 </div>
 
                 <div class="table-wrap" style="margin-top:16px;">
-                    <table>
+                    <div class="lesson-table-scroll" tabindex="0" role="group" aria-label="Scrollable table 28"><table>
                         <thead>
                             <tr>
                                 <th>Service / Topic</th>
@@ -6636,7 +6636,7 @@ Edge Location → Delivers content closer to users</p>
                                 <td>Use console, CLI, SDK, or IaC to make API calls.</td>
                             </tr>
                         </tbody>
-                    </table>
+                    </table></div>
                 </div>
 
                 <div class="split-grid" style="margin-top:16px;">
@@ -6671,7 +6671,7 @@ Edge Location → Delivers content closer to users</p>
                             <li><strong>GWLB (Gateway Load Balancer):</strong> Sits in-line for security appliances, firewalls, and network inspection.</li>
                         </ul>
                         <div class="table-wrap" style="margin-top:12px;">
-                            <table>
+                            <div class="lesson-table-scroll" tabindex="0" role="group" aria-label="Scrollable table 29"><table>
                                 <thead>
                                     <tr>
                                         <th>Type</th>
@@ -6700,14 +6700,14 @@ Edge Location → Delivers content closer to users</p>
                                         <td>Security appliances, IDS/IPS, packet inspection</td>
                                     </tr>
                                 </tbody>
-                            </table>
+                            </table></div>
                         </div>
                     </div>
                     <div class="card" data-searchable>
                         <h3>Vertical vs Horizontal Scaling</h3>
                         <p class="subtle">Two approaches to increase capacity; pick based on architecture and scaling needs.</p>
                         <div class="table-wrap" style="margin-top:12px;">
-                            <table>
+                            <div class="lesson-table-scroll" tabindex="0" role="group" aria-label="Scrollable table 30"><table>
                                 <thead>
                                     <tr>
                                         <th>Approach</th>
@@ -6730,7 +6730,7 @@ Edge Location → Delivers content closer to users</p>
                                         <td>Auto Scaling across multiple EC2 instances</td>
                                     </tr>
                                 </tbody>
-                            </table>
+                            </table></div>
                         </div>
                     </div>
                 </div>
@@ -7008,7 +7008,7 @@ Developer Commit -> CodePipeline -> ECR -> ECS / EKS / Fargate</p>
                 </div>
 
                 <div class="table-wrap" style="margin-top:16px;">
-                    <table>
+                    <div class="lesson-table-scroll" tabindex="0" role="group" aria-label="Scrollable table 31"><table>
                         <thead>
                             <tr>
                                 <th>Service</th>
@@ -7073,7 +7073,7 @@ Developer Commit -> CodePipeline -> ECR -> ECS / EKS / Fargate</p>
                                 <td>AWS infrastructure running in your datacenter.</td>
                             </tr>
                         </tbody>
-                    </table>
+                    </table></div>
                 </div>
                 <div class="table-note">Important correction: Elastic Beanstalk is the simplified deployment platform, while ECS/EKS are orchestration services and Fargate is a serverless container compute option.</div>
 
@@ -7551,7 +7551,7 @@ sam build &amp;&amp; sam deploy --guided</div>
                 </div>
 
                 <div class="table-wrap" style="margin-top:16px;">
-                    <table>
+                    <div class="lesson-table-scroll" tabindex="0" role="group" aria-label="Scrollable table 32"><table>
                         <thead>
                             <tr><th>Event Source</th><th>Invoke Type</th><th>Real-World Pattern</th></tr>
                         </thead>
@@ -7564,7 +7564,7 @@ sam build &amp;&amp; sam deploy --guided</div>
                             <tr><td>DynamoDB Streams</td><td>Poll-based</td><td>Change data capture, audit, replication</td></tr>
                             <tr><td>Kinesis</td><td>Poll-based</td><td>Real-time streaming analytics</td></tr>
                         </tbody>
-                    </table>
+                    </table></div>
                 </div>
             </section>
 
@@ -7670,7 +7670,7 @@ sam build &amp;&amp; sam deploy --guided</div>
 
                 <!-- SQS vs SNS COMPARISON -->
                 <div class="table-wrap" style="margin-top:16px;">
-                    <table>
+                    <div class="lesson-table-scroll" tabindex="0" role="group" aria-label="Scrollable table 33"><table>
                         <thead>
                             <tr><th>Dimension</th><th>SQS</th><th>SNS</th><th>EventBridge</th><th>Kinesis</th></tr>
                         </thead>
@@ -7682,7 +7682,7 @@ sam build &amp;&amp; sam deploy --guided</div>
                             <tr><td>Retention</td><td>Up to 14 days</td><td>No storage (push)</td><td>Archive/replay</td><td>1–365 days</td></tr>
                             <tr><td>Best for</td><td>Decoupled work queues</td><td>Broadcast notifications</td><td>Routing SaaS/AWS events</td><td>High-volume analytics</td></tr>
                         </tbody>
-                    </table>
+                    </table></div>
                 </div>
                 <div class="table-note"><strong>One-liner:</strong> SQS = <em>store &amp; process once</em>; SNS = <em>broadcast to many</em>; EventBridge = <em>route by rules</em>; Kinesis = <em>ordered high-volume streams</em>.</div>
 
@@ -7921,7 +7921,7 @@ High-volume ordered stream, multiple readers, replay?
                 </div>
 
                 <div class="table-wrap" style="margin-top:16px;">
-                    <table>
+                    <div class="lesson-table-scroll" tabindex="0" role="group" aria-label="Scrollable table 34"><table>
                         <thead>
                             <tr>
                                 <th>Topic</th>
@@ -7992,7 +7992,7 @@ High-volume ordered stream, multiple readers, replay?
                                 <td>Cheapest Region is not always the best choice.</td>
                             </tr>
                         </tbody>
-                    </table>
+                    </table></div>
                 </div>
                 <div class="card" data-searchable style="margin-top:16px;">
                     <h3>AWS GovCloud (US) — Clarification</h3>
@@ -8189,7 +8189,7 @@ High-volume ordered stream, multiple readers, replay?
                     <h3>Storage Fundamentals</h3>
                     <p><strong>Storage is needed for:</strong> operating systems, applications, logs, databases, user data, and configuration files.</p>
                     <div class="table-wrap" style="margin-top:12px;">
-                        <table>
+                        <div class="lesson-table-scroll" tabindex="0" role="group" aria-label="Scrollable table 35"><table>
                             <thead>
                                 <tr><th>Category</th><th>Definition</th><th>AWS service</th><th>Example</th></tr>
                             </thead>
@@ -8198,7 +8198,7 @@ High-volume ordered stream, multiple readers, replay?
                                 <tr><td>File storage</td><td>Shared network file system.</td><td>EFS</td><td>Shared uploads</td></tr>
                                 <tr><td>Object storage</td><td>Objects stored in buckets.</td><td>S3</td><td>Images, PDFs, backups</td></tr>
                             </tbody>
-                        </table>
+                        </table></div>
                     </div>
                     <div class="callout" style="margin-top:12px;">Without storage, a server cannot boot and applications cannot run.</div>
                 </div>
@@ -8216,7 +8216,7 @@ High-volume ordered stream, multiple readers, replay?
                     <div class="card" data-searchable>
                         <h3>EBS Volume Types</h3>
                         <div class="table-wrap" style="margin-top:12px;">
-                            <table>
+                            <div class="lesson-table-scroll" tabindex="0" role="group" aria-label="Scrollable table 36"><table>
                                 <thead>
                                     <tr><th>Type</th><th>Category</th><th>Best for</th></tr>
                                 </thead>
@@ -8226,7 +8226,7 @@ High-volume ordered stream, multiple readers, replay?
                                     <tr><td>st1</td><td>Throughput optimized HDD</td><td>Large sequential workloads</td></tr>
                                     <tr><td>sc1</td><td>Cold HDD</td><td>Lowest-cost infrequent data</td></tr>
                                 </tbody>
-                            </table>
+                            </table></div>
                         </div>
                     </div>
                 </div>
@@ -8277,7 +8277,7 @@ sudo umount /mnt/ebs</code></pre>
                 <div class="card" data-searchable style="margin-top:16px;">
                     <h3>EBS Snapshot and AMI Summary</h3>
                     <div class="table-wrap" style="margin-top:12px;">
-                        <table>
+                        <div class="lesson-table-scroll" tabindex="0" role="group" aria-label="Scrollable table 37"><table>
                             <thead>
                                 <tr><th>Aspect</th><th>Snapshot</th><th>AMI</th></tr>
                             </thead>
@@ -8286,7 +8286,7 @@ sudo umount /mnt/ebs</code></pre>
                                 <tr><td>Content</td><td>Disk data only</td><td>OS + software + config</td></tr>
                                 <tr><td>Used to create</td><td>Volumes</td><td>EC2 instances</td></tr>
                             </tbody>
-                        </table>
+                        </table></div>
                     </div>
                 </div>
 
@@ -8333,14 +8333,14 @@ df -h</code></pre>
                     <div class="chart-card" data-searchable>
                         <h3>Storage Comparison</h3>
                         <div class="table-wrap" style="margin-top:12px;">
-                            <table>
+                            <div class="lesson-table-scroll" tabindex="0" role="group" aria-label="Scrollable table 38"><table>
                                 <thead><tr><th>Service</th><th>Type</th><th>Best for</th><th>Key limit</th></tr></thead>
                                 <tbody>
                                     <tr><td>EBS</td><td>Block</td><td>EC2 disks</td><td>One instance in one AZ</td></tr>
                                     <tr><td>EFS</td><td>File</td><td>Shared files</td><td>NFS mount required</td></tr>
                                     <tr><td>S3</td><td>Object</td><td>Files, backups, websites</td><td>Not a mounted disk</td></tr>
                                 </tbody>
-                            </table>
+                            </table></div>
                         </div>
                     </div>
                     <div class="chart-card" data-searchable>
@@ -8548,14 +8548,14 @@ python -B examples/aws-s3-pagination/verify.py</code></pre>
                     <p><strong>Definition:</strong> Classless Inter-Domain Routing (CIDR) defines an IP range using a prefix length (e.g., 10.0.0.0/16).</p>
                     <p><strong>How it works:</strong> The prefix (/N) indicates how many bits are fixed for the network portion; remaining bits are hosts.</p>
                     <div class="table-wrap" style="margin-top:12px;">
-                        <table>
+                        <div class="lesson-table-scroll" tabindex="0" role="group" aria-label="Scrollable table 39"><table>
                             <thead><tr><th>CIDR</th><th>Addresses</th><th>Use Case</th></tr></thead>
                             <tbody>
                                 <tr><td>10.0.0.0/16</td><td>65,536 addresses</td><td>Large VPC for many subnets</td></tr>
                                 <tr><td>10.0.1.0/24</td><td>256 addresses (254 usable)</td><td>Single subnet for a small AZ</td></tr>
                                 <tr><td>10.0.1.0/28</td><td>16 addresses (14 usable)</td><td>Very small subnet for management</td></tr>
                             </tbody>
-                        </table>
+                        </table></div>
                     </div>
                     <p><strong>Important rule:</strong> Subnet CIDRs must be entirely contained within the parent VPC CIDR and not overlap each other.</p>
                 </div>
@@ -8582,14 +8582,14 @@ python -B examples/aws-s3-pagination/verify.py</code></pre>
                 <div class="card" data-searchable style="margin-top:12px;">
                     <h3>Public vs Private Subnet</h3>
                     <div class="table-wrap" style="margin-top:8px;">
-                        <table>
+                        <div class="lesson-table-scroll" tabindex="0" role="group" aria-label="Scrollable table 40"><table>
                             <thead><tr><th>Aspect</th><th>Public Subnet</th><th>Private Subnet</th></tr></thead>
                             <tbody>
                                 <tr><td>Route to IGW</td><td>Yes</td><td>No</td></tr>
                                 <tr><td>Typical resources</td><td>Web servers, ALB</td><td>Databases, app servers</td></tr>
                                 <tr><td>Receives inbound internet</td><td>Possible</td><td>No</td></tr>
                             </tbody>
-                        </table>
+                        </table></div>
                     </div>
                 </div>
 
@@ -8600,13 +8600,13 @@ python -B examples/aws-s3-pagination/verify.py</code></pre>
                     <p><strong>Common targets:</strong> local (VPC internal), igw- (Internet Gateway), nat- (NAT Gateway), vgw- (Virtual Private Gateway), pcx- (VPC peering).</p>
                     <p><strong>Subnet association:</strong> A subnet is associated with one route table; the main route table is the default.</p>
                     <div class="table-wrap" style="margin-top:12px;">
-                        <table>
+                        <div class="lesson-table-scroll" tabindex="0" role="group" aria-label="Scrollable table 41"><table>
                             <thead><tr><th>Destination</th><th>Target</th></tr></thead>
                             <tbody>
                                 <tr><td>10.0.0.0/16</td><td>local</td></tr>
                                 <tr><td>0.0.0.0/0</td><td>Internet Gateway (igw-xxxx)</td></tr>
                             </tbody>
-                        </table>
+                        </table></div>
                     </div>
                     <p class="subtle" style="margin-top:10px;"><strong>Destination</strong> is the traffic destination network. <strong>Target</strong> is where traffic should be sent. <strong>local</strong> allows communication inside the VPC, and <strong>0.0.0.0/0 → IGW</strong> enables Internet access.</p>
                 </div>
@@ -8614,14 +8614,14 @@ python -B examples/aws-s3-pagination/verify.py</code></pre>
                 <div class="card" data-searchable style="margin-top:12px;">
                     <h3>Public vs Private Route Table</h3>
                     <div class="table-wrap" style="margin-top:8px;">
-                        <table>
+                        <div class="lesson-table-scroll" tabindex="0" role="group" aria-label="Scrollable table 42"><table>
                             <thead><tr><th>Aspect</th><th>Public Route Table</th><th>Private Route Table</th></tr></thead>
                             <tbody>
                                 <tr><td>Contains IGW route</td><td>Yes</td><td>No</td></tr>
                                 <tr><td>Used by</td><td>Public subnets</td><td>Private subnets</td></tr>
                                 <tr><td>Outbound internet</td><td>Direct</td><td>Via NAT</td></tr>
                             </tbody>
-                        </table>
+                        </table></div>
                     </div>
                 </div>
 
@@ -8645,14 +8645,14 @@ python -B examples/aws-s3-pagination/verify.py</code></pre>
                     <p><strong>Public IP:</strong> Publicly routable IP assigned to an instance or ENI; not persistent across stop/start unless using Elastic IP.</p>
                     <p><strong>Elastic IP:</strong> A static public IPv4 address allocated to your AWS account; can be remapped between instances.</p>
                     <div class="table-wrap" style="margin-top:8px;">
-                        <table>
+                        <div class="lesson-table-scroll" tabindex="0" role="group" aria-label="Scrollable table 43"><table>
                             <thead><tr><th>Type</th><th>Persistent</th><th>Assigned to</th></tr></thead>
                             <tbody>
                                 <tr><td>Private IP</td><td>No (within lifecycle)</td><td>ENI / Instance</td></tr>
                                 <tr><td>Public IP</td><td>No (reassigned on stop/start)</td><td>Instance/ENI</td></tr>
                                 <tr><td>Elastic IP</td><td>Yes (until released)</td><td>Account, remappable</td></tr>
                             </tbody>
-                        </table>
+                        </table></div>
                     </div>
                 </div>
 
@@ -8678,7 +8678,7 @@ Type: HTTPS, Protocol: TCP, Port: 443, Source: 0.0.0.0/0</code></pre>
                 <div class="card" data-searchable style="margin-top:12px;">
                     <h3>NACL vs Security Group</h3>
                     <div class="table-wrap" style="margin-top:8px;">
-                        <table>
+                        <div class="lesson-table-scroll" tabindex="0" role="group" aria-label="Scrollable table 44"><table>
                             <thead><tr><th>Aspect</th><th>NACL</th><th>Security Group</th></tr></thead>
                             <tbody>
                                 <tr><td>Level</td><td>Subnet</td><td>Instance/ENI</td></tr>
@@ -8686,7 +8686,7 @@ Type: HTTPS, Protocol: TCP, Port: 443, Source: 0.0.0.0/0</code></pre>
                                 <tr><td>Default behavior</td><td>Allow all inbound/outbound by default</td><td>Deny all inbound by default</td></tr>
                                 <tr><td>Rule types</td><td>Allow & Deny</td><td>Usually Allow only</td></tr>
                             </tbody>
-                        </table>
+                        </table></div>
                     </div>
                     <p><strong>Memory trick:</strong> NACL = subnet firewall. SG = server firewall.</p>
                 </div>
@@ -8739,7 +8739,7 @@ Type: HTTPS, Protocol: TCP, Port: 443, Source: 0.0.0.0/0</code></pre>
                 <div class="card" data-searchable style="margin-top:12px;">
                     <h3>VPN vs Direct Connect</h3>
                     <div class="table-wrap" style="margin-top:8px;">
-                        <table>
+                        <div class="lesson-table-scroll" tabindex="0" role="group" aria-label="Scrollable table 45"><table>
                             <thead><tr><th>Aspect</th><th>VPN</th><th>Direct Connect</th></tr></thead>
                             <tbody>
                                 <tr><td>Transport</td><td>Internet (encrypted)</td><td>Private physical</td></tr>
@@ -8747,7 +8747,7 @@ Type: HTTPS, Protocol: TCP, Port: 443, Source: 0.0.0.0/0</code></pre>
                                 <tr><td>Cost</td><td>Lower (suitable for smaller links)</td><td>Higher (setup & port)</td></tr>
                                 <tr><td>Use cases</td><td>Remote offices, quick hybrid</td><td>Enterprise, high-volume transfer</td></tr>
                             </tbody>
-                        </table>
+                        </table></div>
                     </div>
                     <p><strong>Memory trick:</strong> VPN = internet tunnel; Direct Connect = private dedicated pipe.</p>
                 </div>
@@ -8914,7 +8914,7 @@ aws ec2 authorize-security-group-ingress --group-id sg-xxxx --protocol tcp --por
                 <div class="card" data-searchable style="margin-top:12px;">
                     <h3>Routing Policies</h3>
                     <div class="table-wrap" style="margin-top:8px;">
-                        <table>
+                        <div class="lesson-table-scroll" tabindex="0" role="group" aria-label="Scrollable table 46"><table>
                             <thead><tr><th>Policy</th><th>How it routes</th><th>Typical use case</th></tr></thead>
                             <tbody>
                                 <tr><td>Weighted</td><td>Split traffic by percentage</td><td>Blue/green deployments, testing</td></tr>
@@ -8924,7 +8924,7 @@ aws ec2 authorize-security-group-ingress --group-id sg-xxxx --protocol tcp --por
                                 <tr><td>Failover</td><td>Primary / secondary based on health</td><td>High availability</td></tr>
                                 <tr><td>Multivalue</td><td>Return multiple healthy records</td><td>Basic load distribution</td></tr>
                             </tbody>
-                        </table>
+                        </table></div>
                     </div>
                 </div>
 
@@ -8949,7 +8949,7 @@ aws ec2 authorize-security-group-ingress --group-id sg-xxxx --protocol tcp --por
                 <div class="card" data-searchable style="margin-top:12px;">
                     <h3>Route 53 Routing Policy Comparison</h3>
                     <div class="table-wrap" style="margin-top:8px;">
-                        <table>
+                        <div class="lesson-table-scroll" tabindex="0" role="group" aria-label="Scrollable table 47"><table>
                             <thead><tr><th>Policy</th><th>Primary purpose</th><th>Best for</th></tr></thead>
                             <tbody>
                                 <tr><td>Weighted</td><td>Traffic splitting</td><td>Deployments and testing</td></tr>
@@ -8958,7 +8958,7 @@ aws ec2 authorize-security-group-ingress --group-id sg-xxxx --protocol tcp --por
                                 <tr><td>Simple</td><td>Basic DNS record</td><td>One target, one answer</td></tr>
                                 <tr><td>Failover</td><td>Health-aware standby</td><td>Availability and DR</td></tr>
                             </tbody>
-                        </table>
+                        </table></div>
                     </div>
                 </div>
 
@@ -9040,14 +9040,14 @@ aws ec2 authorize-security-group-ingress --group-id sg-xxxx --protocol tcp --por
                 <div class="card" data-searchable style="margin-top:12px;">
                     <h3>Route 53 vs CloudFront vs Global Accelerator</h3>
                     <div class="table-wrap" style="margin-top:8px;">
-                        <table>
+                        <div class="lesson-table-scroll" tabindex="0" role="group" aria-label="Scrollable table 48"><table>
                             <thead><tr><th>Service</th><th>Primary role</th><th>Layer</th><th>Typical use case</th></tr></thead>
                             <tbody>
                                 <tr><td>Route 53</td><td>DNS and routing</td><td>DNS</td><td>Domain resolution, routing policies</td></tr>
                                 <tr><td>CloudFront</td><td>CDN / edge caching</td><td>Content delivery</td><td>Static and dynamic content delivery</td></tr>
                                 <tr><td>Global Accelerator</td><td>Network acceleration</td><td>Network</td><td>Global apps, static entry point, health-aware routing</td></tr>
                             </tbody>
-                        </table>
+                        </table></div>
                     </div>
                 </div>
 
@@ -9300,7 +9300,7 @@ DB Subnet (10.0.3.0/24)
                 <div class="card" data-searchable style="margin-top:16px;">
                     <h3>📊 Public Subnet vs Private Subnet — Full Comparison</h3>
                     <div class="table-wrap" style="margin-top:8px;">
-                        <table>
+                        <div class="lesson-table-scroll" tabindex="0" role="group" aria-label="Scrollable table 49"><table>
                             <thead>
                                 <tr><th>Aspect</th><th>Public Subnet</th><th>Private Subnet</th></tr>
                             </thead>
@@ -9316,7 +9316,7 @@ DB Subnet (10.0.3.0/24)
                                 <tr><td><strong>Use for database</strong></td><td>Never</td><td>Always</td></tr>
                                 <tr><td><strong>Compliance role</strong></td><td>DMZ / perimeter layer</td><td>Secure data tier</td></tr>
                             </tbody>
-                        </table>
+                        </table></div>
                     </div>
                     <h4>Memory Trick</h4>
                     <p><strong>Public Subnet = "Front Door"</strong> (Internet can knock). <strong>Private Subnet = "Back Room"</strong> (no public access at all).</p>
@@ -9329,7 +9329,7 @@ DB Subnet (10.0.3.0/24)
                     <h3>🔀 Internet Gateway vs NAT Gateway — Full Comparison</h3>
                     <p><strong>Definition:</strong> Internet Gateway (IGW) and NAT Gateway are both used to connect VPC resources to the Internet, but they serve opposite directions and different subnet types. Understanding the difference is one of the most tested VPC concepts in AWS exams.</p>
                     <div class="table-wrap" style="margin-top:8px;">
-                        <table>
+                        <div class="lesson-table-scroll" tabindex="0" role="group" aria-label="Scrollable table 50"><table>
                             <thead>
                                 <tr><th>Aspect</th><th>Internet Gateway (IGW)</th><th>NAT Gateway</th></tr>
                             </thead>
@@ -9346,7 +9346,7 @@ DB Subnet (10.0.3.0/24)
                                 <tr><td><strong>Cost</strong></td><td>Free</td><td>Charged per hour + per GB processed</td></tr>
                                 <tr><td><strong>Use cases</strong></td><td>Web servers, ALBs, Bastion Hosts needing public Internet access</td><td>Private EC2 instances needing outbound access for patches, APIs, Docker pulls</td></tr>
                             </tbody>
-                        </table>
+                        </table></div>
                     </div>
                     <h4>Architecture Diagram</h4>
                     <pre class="text-diagram">INTERNET GATEWAY PATH (Public Subnet):
@@ -9383,7 +9383,7 @@ Private EC2 → NAT Gateway (Public Subnet) → Internet Gateway → Internet
                     <h3>🛡️ NACL vs Security Group — Enhanced Comparison</h3>
                     <p><strong>Why This Matters:</strong> NACL and Security Group are the two core network security controls in AWS. Every exam and interview tests whether candidates understand stateful vs stateless behavior, rule evaluation order, and where each applies.</p>
                     <div class="table-wrap" style="margin-top:8px;">
-                        <table>
+                        <div class="lesson-table-scroll" tabindex="0" role="group" aria-label="Scrollable table 51"><table>
                             <thead>
                                 <tr><th>Aspect</th><th>Network ACL (NACL)</th><th>Security Group</th></tr>
                             </thead>
@@ -9402,7 +9402,7 @@ Private EC2 → NAT Gateway (Public Subnet) → Internet Gateway → Internet
                                 <tr><td><strong>Use case</strong></td><td>Block entire IP ranges (e.g., known bad actors), subnet-level emergency blocks</td><td>Primary traffic control for each resource</td></tr>
                                 <tr><td><strong>When to use both</strong></td><td>Defense-in-depth: NACL as outer fence, SG as inner door lock</td><td>Always required for every instance</td></tr>
                             </tbody>
-                        </table>
+                        </table></div>
                     </div>
                     <h4>Practical Example — Stateless NACL Gotcha</h4>
                     <pre class="text-diagram">Scenario: Allow HTTP inbound to web server
@@ -9513,7 +9513,7 @@ AWS Systems Manager (SSM) Endpoint
 Private EC2 (Private Subnet — no public IP, no port 22 open)</pre>
                     <h4>Bastion Host vs Session Manager — Full Comparison</h4>
                     <div class="table-wrap" style="margin-top:8px;">
-                        <table>
+                        <div class="lesson-table-scroll" tabindex="0" role="group" aria-label="Scrollable table 52"><table>
                             <thead>
                                 <tr><th>Aspect</th><th>Bastion Host</th><th>AWS SSM Session Manager</th></tr>
                             </thead>
@@ -9530,7 +9530,7 @@ Private EC2 (Private Subnet — no public IP, no port 22 open)</pre>
                                 <tr><td><strong>Works without Internet</strong></td><td>No — Bastion needs public Internet access</td><td>Yes — works via VPC Interface Endpoint for SSM</td></tr>
                                 <tr><td><strong>Modern recommendation</strong></td><td>Legacy — still used in many environments</td><td>Preferred for new architectures</td></tr>
                             </tbody>
-                        </table>
+                        </table></div>
                     </div>
                     <h4>When to Use Bastion Host</h4>
                     <ul>
@@ -9604,14 +9604,14 @@ Without both routes, traffic is one-way or completely blocked.</pre>
                     <h4>Limitation 5: Scaling Complexity</h4>
                     <p>VPC Peering scales poorly as the number of VPCs grows. For N VPCs that all need to communicate with each other, you need N×(N-1)/2 peering connections. Example: 10 VPCs = 45 peering connections, 50 VPCs = 1,225 peering connections. This is why Transit Gateway exists.</p>
                     <div class="table-wrap" style="margin-top:8px;">
-                        <table>
+                        <div class="lesson-table-scroll" tabindex="0" role="group" aria-label="Scrollable table 53"><table>
                             <thead><tr><th>Number of VPCs</th><th>Peering connections needed (full mesh)</th><th>Recommendation</th></tr></thead>
                             <tbody>
                                 <tr><td>2–3 VPCs</td><td>1–3 connections</td><td>VPC Peering is fine</td></tr>
                                 <tr><td>4–10 VPCs</td><td>6–45 connections</td><td>VPC Peering gets complex — consider TGW</td></tr>
                                 <tr><td>10+ VPCs</td><td>45+ connections</td><td>Use Transit Gateway</td></tr>
                             </tbody>
-                        </table>
+                        </table></div>
                     </div>
                     <h4>Real-World Example</h4>
                     <p>A startup has 3 VPCs: Dev, Staging, and Production. They create 3 peering connections (Dev↔Staging, Staging↔Prod, Dev↔Prod). As they grow to 8 VPCs per team across 4 teams (32 VPCs total), they would need 496 peering connections with separate route table entries. They switch to Transit Gateway, reducing this to 32 attachments managed centrally.</p>
@@ -9659,7 +9659,7 @@ Private Subnet (Database Tier)
 Response returns via same path</pre>
                     <h4>Step-by-Step Explanation</h4>
                     <div class="table-wrap" style="margin-top:8px;">
-                        <table>
+                        <div class="lesson-table-scroll" tabindex="0" role="group" aria-label="Scrollable table 54"><table>
                             <thead>
                                 <tr><th>Step</th><th>Component</th><th>What Happens</th><th>Where It Can Fail</th></tr>
                             </thead>
@@ -9678,7 +9678,7 @@ Response returns via same path</pre>
                                 <tr><td>12</td><td><strong>EC2 Application</strong></td><td>Application processes the request; queries database or cache if needed</td><td>Application error (500); DB connection timeout; missing environment variables</td></tr>
                                 <tr><td>13</td><td><strong>Response travels back</strong></td><td>EC2 SG (stateful — return allowed automatically) → NACL outbound check → ALB → NACL outbound (public) → IGW → Internet → User</td><td>NACL outbound missing ephemeral port range; IGW routing reversed correctly</td></tr>
                             </tbody>
-                        </table>
+                        </table></div>
                     </div>
                     <h4>Key Insight: Where Most Connectivity Issues Occur</h4>
                     <ul>
@@ -9775,7 +9775,7 @@ EC2 Instance (private IP: 10.0.1.10)
 Application</pre>
                     <h4>Public IP vs Elastic IP</h4>
                     <div class="table-wrap" style="margin-top:8px;">
-                        <table>
+                        <div class="lesson-table-scroll" tabindex="0" role="group" aria-label="Scrollable table 55"><table>
                             <thead><tr><th>Aspect</th><th>Public IP</th><th>Elastic IP</th></tr></thead>
                             <tbody>
                                 <tr><td>Persistence</td><td>Released on stop/start</td><td>Permanent until released</td></tr>
@@ -9784,7 +9784,7 @@ Application</pre>
                                 <tr><td>Cost</td><td>Free while attached and running</td><td>Free when attached; charged when idle</td></tr>
                                 <tr><td>Failover use</td><td>Not suitable</td><td>Ideal (remap to standby)</td></tr>
                             </tbody>
-                        </table>
+                        </table></div>
                     </div>
                     <h4>Workflow</h4>
                     <ol>
@@ -9916,13 +9916,13 @@ Private EC2 (Private Subnet, no public IP)</pre>
                     <p>The Bastion Host must be in a public subnet so it has a public IP (or Elastic IP) reachable from the Internet. It is the only instance in your infrastructure that accepts inbound SSH from the Internet.</p>
                     <h4>Security Group Configuration</h4>
                     <div class="table-wrap" style="margin-top:8px;">
-                        <table>
+                        <div class="lesson-table-scroll" tabindex="0" role="group" aria-label="Scrollable table 56"><table>
                             <thead><tr><th>Instance</th><th>Inbound Rule</th><th>Source</th></tr></thead>
                             <tbody>
                                 <tr><td>Bastion Host SG</td><td>TCP 22 (SSH)</td><td>Your office IP or VPN CIDR only (never 0.0.0.0/0)</td></tr>
                                 <tr><td>Private EC2 SG</td><td>TCP 22 (SSH)</td><td>Bastion Host Security Group ID (not the Internet)</td></tr>
                             </tbody>
-                        </table>
+                        </table></div>
                     </div>
                     <h4>Workflow — Accessing Private EC2</h4>
                     <ol>
@@ -9937,7 +9937,7 @@ Private EC2 (Private Subnet, no public IP)</pre>
                     <p>A DevOps engineer needs to troubleshoot a database server in a private subnet. They SSH into the Bastion Host using their corporate IP (whitelisted in the Bastion's Security Group), then SSH from the Bastion into the database EC2. No direct Internet access to the DB server is ever opened.</p>
                     <h4>Bastion Host vs NAT Gateway</h4>
                     <div class="table-wrap" style="margin-top:8px;">
-                        <table>
+                        <div class="lesson-table-scroll" tabindex="0" role="group" aria-label="Scrollable table 57"><table>
                             <thead><tr><th>Aspect</th><th>Bastion Host</th><th>NAT Gateway</th></tr></thead>
                             <tbody>
                                 <tr><td>Purpose</td><td>Admin SSH/RDP access into private instances</td><td>Outbound Internet access for private instances</td></tr>
@@ -9947,7 +9947,7 @@ Private EC2 (Private Subnet, no public IP)</pre>
                                 <tr><td>Visibility</td><td>Has a public IP</td><td>Has an Elastic IP</td></tr>
                                 <tr><td>Cost</td><td>EC2 instance charges</td><td>Per-hour + per-GB charges</td></tr>
                             </tbody>
-                        </table>
+                        </table></div>
                     </div>
                     <h4>Benefits</h4>
                     <ul>
@@ -10076,7 +10076,7 @@ On-Premises (via VPN or Direct Connect)</pre>
                     <p>A financial services company has 50 VPCs across Dev, Staging, Production, and Shared Services environments. Instead of managing 1,225 VPC Peering connections, they attach all 50 VPCs to a Transit Gateway. Access between environments is controlled via TGW route tables — Production VPCs cannot reach Dev VPCs, but all VPCs can reach Shared Services.</p>
                     <h4>Transit Gateway vs VPC Peering</h4>
                     <div class="table-wrap" style="margin-top:8px;">
-                        <table>
+                        <div class="lesson-table-scroll" tabindex="0" role="group" aria-label="Scrollable table 58"><table>
                             <thead><tr><th>Aspect</th><th>VPC Peering</th><th>Transit Gateway</th></tr></thead>
                             <tbody>
                                 <tr><td>Scale</td><td>Best for few VPCs (≤10)</td><td>Designed for hundreds of VPCs</td></tr>
@@ -10087,7 +10087,7 @@ On-Premises (via VPN or Direct Connect)</pre>
                                 <tr><td>Cost</td><td>No charge for peering itself</td><td>Per-attachment + per-GB charges</td></tr>
                                 <tr><td>Cross-region</td><td>Supported</td><td>Supported via TGW peering</td></tr>
                             </tbody>
-                        </table>
+                        </table></div>
                     </div>
                     <h4>Benefits</h4>
                     <ul>
@@ -10157,7 +10157,7 @@ EC2 Instances / Databases</pre>
                     </ol>
                     <h4>Routing: Static vs Dynamic (BGP)</h4>
                     <div class="table-wrap" style="margin-top:8px;">
-                        <table>
+                        <div class="lesson-table-scroll" tabindex="0" role="group" aria-label="Scrollable table 59"><table>
                             <thead><tr><th>Aspect</th><th>Static Routing</th><th>Dynamic Routing (BGP)</th></tr></thead>
                             <tbody>
                                 <tr><td>Configuration</td><td>Manually enter on-prem CIDRs</td><td>BGP automatically exchanges routes</td></tr>
@@ -10165,7 +10165,7 @@ EC2 Instances / Databases</pre>
                                 <tr><td>Complexity</td><td>Simple</td><td>Requires BGP-capable device</td></tr>
                                 <tr><td>Best for</td><td>Simple setups, small networks</td><td>Enterprise, multi-path, failover</td></tr>
                             </tbody>
-                        </table>
+                        </table></div>
                     </div>
                     <h4>Real-World Example</h4>
                     <p>A retail company's head office in Mumbai needs to access its AWS RDS databases and EFS file shares hosted in a private VPC in ap-south-1. They set up a Site-to-Site VPN in under an hour using their Cisco ASA firewall as the Customer Gateway. All traffic between Mumbai and AWS is encrypted with AES-256.</p>
@@ -10218,14 +10218,14 @@ AWS Backbone Network
 AWS Services (VPC, S3, DynamoDB, etc.)</pre>
                     <h4>Types of Virtual Interfaces (VIFs)</h4>
                     <div class="table-wrap" style="margin-top:8px;">
-                        <table>
+                        <div class="lesson-table-scroll" tabindex="0" role="group" aria-label="Scrollable table 60"><table>
                             <thead><tr><th>VIF Type</th><th>Purpose</th><th>Connects To</th></tr></thead>
                             <tbody>
                                 <tr><td>Private VIF</td><td>Access private VPC resources</td><td>Virtual Private Gateway (VGW)</td></tr>
                                 <tr><td>Public VIF</td><td>Access AWS public services (S3, DynamoDB)</td><td>AWS public endpoints</td></tr>
                                 <tr><td>Transit VIF</td><td>Connect to multiple VPCs via Transit Gateway</td><td>Direct Connect Gateway → Transit Gateway</td></tr>
                             </tbody>
-                        </table>
+                        </table></div>
                     </div>
                     <h4>Workflow</h4>
                     <ol>
@@ -10239,7 +10239,7 @@ AWS Services (VPC, S3, DynamoDB, etc.)</pre>
                     <p>A banking institution processes nightly batch jobs that transfer 20 TB of transaction data from their data center to Amazon S3 for analytics in Amazon Redshift. Using Direct Connect at 10 Gbps, they complete the transfer in under 5 hours consistently. Using VPN over Internet, the same transfer takes 12+ hours with variable performance and cannot meet their compliance requirement of keeping data off the public Internet.</p>
                     <h4>Direct Connect vs VPN</h4>
                     <div class="table-wrap" style="margin-top:8px;">
-                        <table>
+                        <div class="lesson-table-scroll" tabindex="0" role="group" aria-label="Scrollable table 61"><table>
                             <thead><tr><th>Aspect</th><th>AWS Site-to-Site VPN</th><th>AWS Direct Connect</th></tr></thead>
                             <tbody>
                                 <tr><td>Connection type</td><td>Encrypted tunnel over Internet</td><td>Dedicated private fiber connection</td></tr>
@@ -10251,7 +10251,7 @@ AWS Services (VPC, S3, DynamoDB, etc.)</pre>
                                 <tr><td>Internet bypass</td><td>No (uses Internet)</td><td>Yes (bypasses Internet completely)</td></tr>
                                 <tr><td>Best for</td><td>Quick setup, low cost, small bandwidth</td><td>High throughput, compliance, low latency</td></tr>
                             </tbody>
-                        </table>
+                        </table></div>
                     </div>
                     <h4>Benefits</h4>
                     <ul>
@@ -10291,13 +10291,13 @@ AWS Services (VPC, S3, DynamoDB, etc.)</pre>
                     <p><strong>How It Works:</strong> A VPC Endpoint is a logical construct that appears in your VPC. When you create an endpoint, a route is added to your route table (for Gateway Endpoints) or an ENI appears in your subnet (for Interface Endpoints). Traffic to the AWS service is then routed internally through the AWS backbone — never leaving AWS.</p>
                     <h4>Types of VPC Endpoints</h4>
                     <div class="table-wrap" style="margin-top:8px;">
-                        <table>
+                        <div class="lesson-table-scroll" tabindex="0" role="group" aria-label="Scrollable table 62"><table>
                             <thead><tr><th>Type</th><th>How it Works</th><th>Supported Services</th><th>Cost</th></tr></thead>
                             <tbody>
                                 <tr><td><strong>Gateway Endpoint</strong></td><td>Adds a route to the VPC route table; no ENI created</td><td>Amazon S3, Amazon DynamoDB only</td><td>Free</td></tr>
                                 <tr><td><strong>Interface Endpoint</strong></td><td>Creates an ENI with a private IP in your subnet</td><td>Most AWS services (EC2 API, Secrets Manager, KMS, SNS, SQS, and 100+ more)</td><td>Per-hour + per-GB</td></tr>
                             </tbody>
-                        </table>
+                        </table></div>
                     </div>
                     <h4>Gateway Endpoint — S3 and DynamoDB</h4>
                     <p>Gateway Endpoints are the simplest and free. When you create a Gateway Endpoint for S3, AWS automatically adds a route to the selected route tables: Destination: pl-xxxxxxxx (S3 prefix list) → Target: vpce-xxxxxxxx. Private EC2 instances in those subnets now reach S3 privately through the gateway — no NAT Gateway needed for S3 access.</p>
@@ -10377,7 +10377,7 @@ Provider Service VPC (Account B)</pre>
                     <p>A SaaS company hosts an analytics API in their VPC. Instead of exposing the API over the Internet, they create a VPC Endpoint Service. Each enterprise customer creates an Interface VPC Endpoint in their VPC. Customers access the analytics API via a private DNS name that resolves to the ENI in their VPC — completely private, no Internet exposure, no VPC Peering needed.</p>
                     <h4>PrivateLink vs VPC Peering</h4>
                     <div class="table-wrap" style="margin-top:8px;">
-                        <table>
+                        <div class="lesson-table-scroll" tabindex="0" role="group" aria-label="Scrollable table 63"><table>
                             <thead><tr><th>Aspect</th><th>VPC Peering</th><th>PrivateLink</th></tr></thead>
                             <tbody>
                                 <tr><td>Direction</td><td>Bidirectional (full VPC access)</td><td>One-directional (service access only)</td></tr>
@@ -10387,7 +10387,7 @@ Provider Service VPC (Account B)</pre>
                                 <tr><td>Cross-account sharing</td><td>Possible but exposes whole VPC</td><td>Preferred — exposes only a service</td></tr>
                                 <tr><td>Internet exposure</td><td>Neither VPC on Internet</td><td>No Internet exposure</td></tr>
                             </tbody>
-                        </table>
+                        </table></div>
                     </div>
                     <h4>Benefits</h4>
                     <ul>
@@ -10438,7 +10438,7 @@ CloudWatch Insights     Athena queries
 (analyze patterns)      (ad-hoc analysis)</pre>
                     <h4>Flow Log Record Fields</h4>
                     <div class="table-wrap" style="margin-top:8px;">
-                        <table>
+                        <div class="lesson-table-scroll" tabindex="0" role="group" aria-label="Scrollable table 64"><table>
                             <thead><tr><th>Field</th><th>Description</th><th>Example</th></tr></thead>
                             <tbody>
                                 <tr><td>version</td><td>Flow log version</td><td>2</td></tr>
@@ -10451,7 +10451,7 @@ CloudWatch Insights     Athena queries
                                 <tr><td>protocol</td><td>IP protocol number</td><td>6 (TCP)</td></tr>
                                 <tr><td>action</td><td>ACCEPT or REJECT</td><td>ACCEPT / REJECT</td></tr>
                             </tbody>
-                        </table>
+                        </table></div>
                     </div>
                     <h4>Workflow — Enable and Analyze Flow Logs</h4>
                     <ol>
@@ -10587,14 +10587,14 @@ RDS Database (Private Subnet)</pre>
                     <p><strong>How It Works:</strong> The Load Balancer is deployed across multiple Availability Zones for high availability. For public (Internet-facing) Load Balancers, it is placed in public subnets. For internal Load Balancers, it is placed in private subnets. EC2 targets typically reside in private subnets behind the Load Balancer.</p>
                     <h4>Types of Load Balancers</h4>
                     <div class="table-wrap" style="margin-top:8px;">
-                        <table>
+                        <div class="lesson-table-scroll" tabindex="0" role="group" aria-label="Scrollable table 65"><table>
                             <thead><tr><th>Type</th><th>Layer</th><th>Protocol</th><th>Best For</th><th>Key Feature</th></tr></thead>
                             <tbody>
                                 <tr><td><strong>ALB (Application Load Balancer)</strong></td><td>Layer 7 (HTTP/HTTPS)</td><td>HTTP, HTTPS, WebSocket</td><td>Web apps, microservices, APIs</td><td>Path-based and host-based routing, WAF integration</td></tr>
                                 <tr><td><strong>NLB (Network Load Balancer)</strong></td><td>Layer 4 (TCP/UDP)</td><td>TCP, UDP, TLS</td><td>Ultra-high performance, gaming, real-time</td><td>Millions of req/sec, static IP, ultra-low latency</td></tr>
                                 <tr><td><strong>GWLB (Gateway Load Balancer)</strong></td><td>Layer 3 (IP)</td><td>IP traffic</td><td>Deploying inline security appliances</td><td>Transparent bump-in-the-wire for firewalls/IDS</td></tr>
                             </tbody>
-                        </table>
+                        </table></div>
                     </div>
                     <h4>Internet-Facing Load Balancer</h4>
                     <p>The Load Balancer has a public DNS name and public IP addresses. It is deployed in public subnets across multiple AZs. Internet users send requests to the Load Balancer's public DNS name. The Load Balancer forwards requests to backend targets in private subnets. Public subnets must have an Internet Gateway and appropriate route table entries.</p>
@@ -10658,7 +10658,7 @@ Backend API Servers (Private Subnet)</pre>
                     <p><strong>Why Multiple Layers Are Needed:</strong> No single security control is sufficient. A Security Group may be misconfigured. A NACL adds a second check. WAF protects at the application protocol level. Shield protects against volumetric DDoS attacks. Together, they form a comprehensive defense strategy.</p>
                     <h4>Complete Security Layer Comparison</h4>
                     <div class="table-wrap" style="margin-top:8px;">
-                        <table>
+                        <div class="lesson-table-scroll" tabindex="0" role="group" aria-label="Scrollable table 66"><table>
                             <thead>
                                 <tr><th>Aspect</th><th>Security Group</th><th>Network ACL (NACL)</th><th>AWS WAF</th><th>AWS Shield</th></tr>
                             </thead>
@@ -10673,7 +10673,7 @@ Backend API Servers (Private Subnet)</pre>
                                 <tr><td><strong>Use case</strong></td><td>Primary instance firewall</td><td>Additional subnet-level filter</td><td>Web application protection</td><td>DDoS protection for public endpoints</td></tr>
                                 <tr><td><strong>Cost</strong></td><td>Free</td><td>Free</td><td>Paid (per rule + per request)</td><td>Standard: Free. Advanced: Paid</td></tr>
                             </tbody>
-                        </table>
+                        </table></div>
                     </div>
                     <h4>How the Layers Work Together</h4>
                     <pre class="text-diagram">Internet Traffic
@@ -10786,7 +10786,7 @@ RDS DATABASE (10.0.5.5)
 USER receives response</pre>
                     <h4>Key Networking Controls at Each Step</h4>
                     <div class="table-wrap" style="margin-top:8px;">
-                        <table>
+                        <div class="lesson-table-scroll" tabindex="0" role="group" aria-label="Scrollable table 67"><table>
                             <thead><tr><th>Step</th><th>AWS Component</th><th>Function</th></tr></thead>
                             <tbody>
                                 <tr><td>1</td><td>Route 53</td><td>DNS resolution — maps domain to ALB DNS name</td></tr>
@@ -10802,7 +10802,7 @@ USER receives response</pre>
                                 <tr><td>11</td><td>DB Security Group</td><td>Allows DB port only from App Server Security Group</td></tr>
                                 <tr><td>12</td><td>RDS Database</td><td>Private subnet database — never Internet-accessible</td></tr>
                             </tbody>
-                        </table>
+                        </table></div>
                     </div>
                     <h4>One-Line Revision</h4>
                     <p>Full VPC flow = User → Route53 → Shield → WAF → IGW → Public Subnet (NACL) → ALB (SG) → Private Subnet (NACL) → EC2 (SG) → NAT Gateway (outbound) → DB Subnet (SG) → RDS.</p>
@@ -10961,7 +10961,7 @@ WHAT DO YOU NEED?
                     └──▶ Network Load Balancer (NLB) — Layer 4</pre>
                     <h4>Quick Summary Table</h4>
                     <div class="table-wrap" style="margin-top:8px;">
-                        <table>
+                        <div class="lesson-table-scroll" tabindex="0" role="group" aria-label="Scrollable table 68"><table>
                             <thead><tr><th>Requirement</th><th>Solution</th></tr></thead>
                             <tbody>
                                 <tr><td>Internet access (public subnet)</td><td>Internet Gateway</td></tr>
@@ -10983,7 +10983,7 @@ WHAT DO YOU NEED?
                                 <tr><td>HTTP/HTTPS load balancing</td><td>ALB (Layer 7)</td></tr>
                                 <tr><td>TCP/UDP load balancing</td><td>NLB (Layer 4)</td></tr>
                             </tbody>
-                        </table>
+                        </table></div>
                     </div>
                     <h4>One-Line Revision</h4>
                     <p>Always match the networking service to the specific requirement: IGW for inbound Internet, NAT for outbound, EIP for static IP, Bastion for admin, Peering for few VPCs, TGW for many, Endpoints for private AWS access, PrivateLink for service sharing, VPN for quick on-prem, Direct Connect for dedicated on-prem.</p>
@@ -11077,7 +11077,7 @@ WHAT DO YOU NEED?
                         <li><strong>Examples:</strong> DynamoDB, DocumentDB, Cassandra, MongoDB.</li>
                     </ul>
                     <div class="table-wrap" style="margin-top:12px;">
-                        <table>
+                        <div class="lesson-table-scroll" tabindex="0" role="group" aria-label="Scrollable table 69"><table>
                             <thead>
                                 <tr><th>Aspect</th><th>Relational (SQL)</th><th>NoSQL</th></tr>
                             </thead>
@@ -11089,7 +11089,7 @@ WHAT DO YOU NEED?
                                 <tr><td>Scale</td><td>Vertical then read replicas</td><td>Horizontal partitioning & auto-sharding</td></tr>
                                 <tr><td>Use cases</td><td>ERP, financial, OLTP</td><td>IoT, mobile, gaming, caching</td></tr>
                             </tbody>
-                        </table>
+                        </table></div>
                     </div>
                 </div>
 
@@ -11348,7 +11348,7 @@ Continuous backup -> S3</div>
                 <div class="card" data-searchable style="margin-top:16px;">
                     <h3>Section 5 — RDS vs Aurora</h3>
                     <div class="table-wrap" style="margin-top:12px;">
-                        <table>
+                        <div class="lesson-table-scroll" tabindex="0" role="group" aria-label="Scrollable table 70"><table>
                             <thead><tr><th>Aspect</th><th>RDS (MySQL/Postgres)</th><th>Aurora</th></tr></thead>
                             <tbody>
                                 <tr><td>Performance</td><td>Good</td><td>Optimized, higher throughput</td></tr>
@@ -11360,7 +11360,7 @@ Continuous backup -> S3</div>
                                 <tr><td>Backup</td><td>Automated backups, snapshots</td><td>Continuous backup to S3, PITR</td></tr>
                                 <tr><td>Use Cases</td><td>Traditional RDBMS workloads</td><td>High-performance cloud-native RDBMS</td></tr>
                             </tbody>
-                        </table>
+                        </table></div>
                     </div>
                 </div>
 
@@ -11401,7 +11401,7 @@ Global Tables -> Multi-region replication</div>
                 <div class="card" data-searchable style="margin-top:12px;">
                     <h4>DynamoDB — Core Components</h4>
                     <div class="table-wrap" style="margin-top:8px;">
-                        <table>
+                        <div class="lesson-table-scroll" tabindex="0" role="group" aria-label="Scrollable table 71"><table>
                             <thead><tr><th>Term</th><th>Meaning</th></tr></thead>
                             <tbody>
                                 <tr><td>Table</td><td>Container for items (similar to a collection)</td></tr>
@@ -11411,7 +11411,7 @@ Global Tables -> Multi-region replication</div>
                                 <tr><td>Sort Key</td><td>Optional; allows range queries within a partition</td></tr>
                                 <tr><td>Composite Primary Key</td><td>Partition Key + Sort Key</td></tr>
                             </tbody>
-                        </table>
+                        </table></div>
                     </div>
                     <h4>Partition Key Design — Deep Dive</h4>
                     <p>Good partition keys have high cardinality and distribute requests evenly. Bad keys (low cardinality) cause hot partitions and throttling.</p>
@@ -11428,13 +11428,13 @@ Global Tables -> Multi-region replication</div>
                     </ul>
                     <h4>Consistency Models</h4>
                     <div class="table-wrap" style="margin-top:8px;">
-                        <table>
+                        <div class="lesson-table-scroll" tabindex="0" role="group" aria-label="Scrollable table 72"><table>
                             <thead><tr><th>Model</th><th>Behavior</th><th>When to use</th></tr></thead>
                             <tbody>
                                 <tr><td>Eventually Consistent Reads</td><td>May return stale data for a short time; lower latency; cheaper</td><td>Most read-heavy use cases where slightly stale data is acceptable</td></tr>
                                 <tr><td>Strongly Consistent Reads</td><td>Always returns the latest committed write; higher latency; consumes more RU</td><td>When correctness requires the latest data (financial balances)</td></tr>
                             </tbody>
-                        </table>
+                        </table></div>
                     </div>
                     <h4>Global Tables — Deep Dive</h4>
                     <p>Global Tables provide multi-region, multi-master replication so each region can accept writes. They are eventual-consistency across regions and enable active-active global apps.</p>
@@ -11501,14 +11501,14 @@ Active-Active replication with conflict resolution (last writer wins or timestam
                 <div class="card" data-searchable style="margin-top:16px;">
                     <h3>Section 8 — RDS vs Aurora vs DynamoDB</h3>
                     <div class="table-wrap" style="margin-top:12px;">
-                        <table>
+                        <div class="lesson-table-scroll" tabindex="0" role="group" aria-label="Scrollable table 73"><table>
                             <thead><tr><th>Database</th><th>Type</th><th>Schema</th><th>Scaling</th><th>Performance</th><th>Availability</th><th>Latency</th><th>Replication</th><th>Use Cases</th></tr></thead>
                             <tbody>
                                 <tr><td>RDS</td><td>Relational</td><td>Fixed</td><td>Vertical + replicas</td><td>Good</td><td>Multi-AZ</td><td>ms</td><td>Read replicas</td><td>ERP, OLTP</td></tr>
                                 <tr><td>Aurora</td><td>Relational (cloud-native)</td><td>Fixed</td><td>Reader endpoints, decoupled storage</td><td>High</td><td>Built-in across AZs</td><td>Low ms</td><td>6-way storage replication</td><td>SaaS, gaming</td></tr>
                                 <tr><td>DynamoDB</td><td>NoSQL</td><td>Flexible</td><td>Horizontal auto-sharding</td><td>Very high</td><td>Multi-region (Global Tables)</td><td>Single-digit ms</td><td>Multi-region replication</td><td>Mobile, IoT, gaming</td></tr>
                             </tbody>
-                        </table>
+                        </table></div>
                     </div>
                 </div>
 
@@ -11576,7 +11576,7 @@ User -> EC2 -> ElastiCache -> return cached response</div>
                 <div class="card" data-searchable style="margin-top:12px;">
                     <h4>Redis vs Memcached</h4>
                     <div class="table-wrap" style="margin-top:8px;">
-                        <table>
+                        <div class="lesson-table-scroll" tabindex="0" role="group" aria-label="Scrollable table 74"><table>
                             <thead><tr><th>Aspect</th><th>Redis</th><th>Memcached</th></tr></thead>
                             <tbody>
                                 <tr><td>Data structures</td><td>Rich (lists, sets, hashes, sorted sets)</td><td>Simple key-value</td></tr>
@@ -11585,7 +11585,7 @@ User -> EC2 -> ElastiCache -> return cached response</div>
                                 <tr><td>Use cases</td><td>Sessions, leaderboards, pub/sub, streams</td><td>Simple caching</td></tr>
                                 <tr><td>Complexity</td><td>Higher</td><td>Lower</td></tr>
                             </tbody>
-                        </table>
+                        </table></div>
                     </div>
                 </div>
 
@@ -11665,7 +11665,7 @@ Immutable ledger entries track each handoff</div>
                     </ul>
                     <h4>Backup vs Snapshot</h4>
                     <div class="table-wrap" style="margin-top:8px;">
-                        <table>
+                        <div class="lesson-table-scroll" tabindex="0" role="group" aria-label="Scrollable table 75"><table>
                             <thead><tr><th>Aspect</th><th>Backup (AWS Backup)</th><th>Snapshot</th></tr></thead>
                             <tbody>
                                 <tr><td>Management</td><td>Centralized policy-driven lifecycle and cross-resource</td><td>Service-specific (RDS snapshot, EBS snapshot)</td></tr>
@@ -11673,7 +11673,7 @@ Immutable ledger entries track each handoff</div>
                                 <tr><td>Cross-Region</td><td>Supports automated cross-region copy</td><td>Can be copied, but manual unless automated</td></tr>
                                 <tr><td>Use case</td><td>Organization-wide backup governance</td><td>Quick point-in-time capture for a specific resource</td></tr>
                             </tbody>
-                        </table>
+                        </table></div>
                     </div>
                 </div>
 
@@ -11750,7 +11750,7 @@ Need Blockchain?
                 <div class="card" data-searchable style="margin-top:12px;">
                     <h4>Mega Comparison Table — Databases & Caching</h4>
                     <div class="table-wrap" style="margin-top:8px;">
-                        <table>
+                        <div class="lesson-table-scroll" tabindex="0" role="group" aria-label="Scrollable table 76"><table>
                             <thead><tr><th>Service</th><th>Type</th><th>Schema</th><th>SQL</th><th>Scaling</th><th>Replication</th><th>Durability</th><th>Use Cases</th></tr></thead>
                             <tbody>
                                 <tr><td>RDS</td><td>Relational</td><td>Fixed</td><td>Yes</td><td>Vertical + Read replicas</td><td>Read replicas, Multi-AZ</td><td>Snapshots + automated backups</td><td>ERP, OLTP</td></tr>
@@ -11762,7 +11762,7 @@ Need Blockchain?
                                 <tr><td>ElastiCache (Memcached)</td><td>Cache / in-memory</td><td>Key-value</td><td>No</td><td>Client-side sharding</td><td>None (stateless)</td><td>No persistence</td><td>Simple caching</td></tr>
                                 <tr><td>Managed Blockchain</td><td>Ledger</td><td>Ledger</td><td>No</td><td>Network scale</td><td>Ledger copies across nodes</td><td>Immutable ledger</td><td>Supply chain, provenance</td></tr>
                             </tbody>
-                        </table>
+                        </table></div>
                     </div>
                 </div>
 
@@ -12025,7 +12025,7 @@ Return  Query DB
                 </div>
 
                 <div class="table-wrap">
-                    <table>
+                    <div class="lesson-table-scroll" tabindex="0" role="group" aria-label="Scrollable table 77"><table>
                         <thead>
                             <tr>
                                 <th>Comparison</th>
@@ -12084,14 +12084,14 @@ Return  Query DB
                                 <td>Fault tolerance is the stronger resilience target.</td>
                             </tr>
                         </tbody>
-                    </table>
+                    </table></div>
                 </div>
 
                 <div class="comparison-grid" style="margin-top:16px;">
                     <div class="card" data-searchable>
                         <h3>Multi-AZ vs Multi-Region</h3>
                         <div class="table-wrap" style="margin-top:12px;">
-                            <table>
+                            <div class="lesson-table-scroll" tabindex="0" role="group" aria-label="Scrollable table 78"><table>
                                 <thead>
                                     <tr>
                                         <th>Aspect</th>
@@ -12121,14 +12121,14 @@ Return  Query DB
                                         <td>Lower latency for worldwide users when deployed across Regions</td>
                                     </tr>
                                 </tbody>
-                            </table>
+                            </table></div>
                         </div>
                     </div>
 
                     <div class="card" data-searchable>
                         <h3>SNS vs SQS vs EventBridge</h3>
                         <div class="table-wrap" style="margin-top:12px;">
-                            <table>
+                            <div class="lesson-table-scroll" tabindex="0" role="group" aria-label="Scrollable table 79"><table>
                                 <thead>
                                     <tr>
                                         <th>Service</th>
@@ -12157,7 +12157,7 @@ Return  Query DB
                                         <td>Example: S3 upload event routed to multiple targets with filtering and transformation</td>
                                     </tr>
                                 </tbody>
-                            </table>
+                            </table></div>
                         </div>
                     </div>
                 </div>

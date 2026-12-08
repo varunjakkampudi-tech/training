@@ -130,6 +130,7 @@
   ::-webkit-scrollbar-thumb { background: var(--sky); border-radius: 6px; }
   ::-webkit-scrollbar-thumb:hover { background: var(--blue-mid); }
 </style>
+<link rel="stylesheet" href="./lesson-reflow.css">
 </head>
 <body>
 
@@ -192,13 +193,13 @@
       <h3>In plain English (start here if you're new)</h3>
       <p>Software usually breaks when it moves between computers because each machine has different versions of languages, libraries, and settings. <b>Docker</b> fixes this by bundling your app <em>together with everything it needs to run</em> (the exact runtime, libraries, and config) into a single sealed package. That package runs the same on your laptop, a teammate's machine, and the production server.</p>
       <div class="callout"><b>Shipping-container analogy:</b> before shipping containers, cargo was loaded piece by piece and often didn't fit the next truck or ship. Standard steel containers changed that — any crane, ship, or truck can carry any container. Docker does the same for software: a standard “box” that any machine with Docker can run, no matter what's inside.</p></div>
-      <table>
+      <div class="lesson-table-scroll" tabindex="0" role="group" aria-label="Scrollable table 1"><table>
         <tr><th>Term</th><th>Plain meaning</th></tr>
         <tr><td><b>Image</b></td><td>The <em>recipe/blueprint</em> — a frozen snapshot of your app + its dependencies. Built once, never changes.</td></tr>
         <tr><td><b>Container</b></td><td>A <em>running copy</em> of an image. You can start many containers from one image, like many objects from one class.</td></tr>
         <tr><td><b>Dockerfile</b></td><td>The text file of steps that <em>builds</em> the image.</td></tr>
         <tr><td><b>Registry</b></td><td>An app store for images (Docker Hub) — you <code>push</code> and <code>pull</code> images from it.</td></tr>
-      </table>
+      </table></div>
       <div class="vs-grid">
         <div class="vs-card a"><h4>🐳 Containers</h4><ul><li>Share the host kernel (lightweight)</li><li>Start in milliseconds</li><li>MBs in size</li><li>Process-level isolation</li></ul></div>
         <div class="vs-card b"><h4>🖥️ Virtual Machines</h4><ul><li>Full guest OS (heavy)</li><li>Boot in seconds/minutes</li><li>GBs in size</li><li>Hardware-level isolation</li></ul></div>
@@ -209,14 +210,14 @@
     <!-- CONCEPTS -->
     <section id="concepts">
       <h2><span class="num"></span> Images &amp; Containers</h2>
-      <table>
+      <div class="lesson-table-scroll" tabindex="0" role="group" aria-label="Scrollable table 2"><table>
         <tr><th>Term</th><th>Meaning</th></tr>
         <tr><td><b>Image</b></td><td>Read-only template (layers) built from a Dockerfile</td></tr>
         <tr><td><b>Container</b></td><td>A running instance of an image (writable layer on top)</td></tr>
         <tr><td><b>Registry</b></td><td>Stores/distributes images (Docker Hub, ECR, GHCR)</td></tr>
         <tr><td><b>Layer</b></td><td>A filesystem diff cached &amp; shared between images</td></tr>
         <tr><td><b>Volume</b></td><td>Persistent data managed by Docker</td></tr>
-      </table>
+      </table></div>
       <div class="callout"><b>Flow:</b> <code class="inline">Dockerfile</code> → <code class="inline">docker build</code> → <b>image</b> → <code class="inline">docker run</code> → <b>container</b>. Push/pull images via a registry.</div>
     </section>
 
@@ -247,7 +248,7 @@
 <span class="tok-key">EXPOSE</span> 3000                 <span class="tok-com"># document port</span>
 <span class="tok-key">ENV</span> NODE_ENV=production
 <span class="tok-key">CMD</span> [<span class="tok-str">"node"</span>, <span class="tok-str">"server.js"</span>]     <span class="tok-com"># default process</span></pre></div>
-      <table>
+      <div class="lesson-table-scroll" tabindex="0" role="group" aria-label="Scrollable table 3"><table>
         <tr><th>Instruction</th><th>Purpose</th></tr>
         <tr><td><code>FROM</code></td><td>Base image</td></tr>
         <tr><td><code>WORKDIR</code></td><td>Set working directory</td></tr>
@@ -256,7 +257,7 @@
         <tr><td><code>CMD</code> vs <code>ENTRYPOINT</code></td><td>Default command vs fixed executable</td></tr>
         <tr><td><code>EXPOSE</code></td><td>Document a port (doesn't publish)</td></tr>
         <tr><td><code>ENV</code> / <code>ARG</code></td><td>Runtime env / build-time arg</td></tr>
-      </table>
+      </table></div>
       <div class="callout tip"><b>CMD vs ENTRYPOINT:</b> <code class="inline">ENTRYPOINT</code> sets the executable, <code class="inline">CMD</code> provides default args. Use both: <code class="inline">ENTRYPOINT ["node"]</code> + <code class="inline">CMD ["server.js"]</code>.</div>
     </section>
 
@@ -329,13 +330,13 @@
     <!-- NETWORK -->
     <section id="network">
       <h2><span class="num"></span> Networking</h2>
-      <table>
+      <div class="lesson-table-scroll" tabindex="0" role="group" aria-label="Scrollable table 4"><table>
         <tr><th>Driver</th><th>Use</th></tr>
         <tr><td><b>bridge</b></td><td>Default; containers on the same bridge talk by name</td></tr>
         <tr><td><b>host</b></td><td>Share the host network (no isolation)</td></tr>
         <tr><td><b>none</b></td><td>No networking</td></tr>
         <tr><td><b>overlay</b></td><td>Multi-host (Swarm/K8s)</td></tr>
-      </table>
+      </table></div>
       <div class="code"><div class="code-head"><span>Service discovery by name</span><button class="copy">Copy</button></div><pre><span class="tok-cmd">docker</span> network create app-net
 <span class="tok-cmd">docker</span> run --network app-net --name db postgres
 <span class="tok-cmd">docker</span> run --network app-net --name api myapi
@@ -359,14 +360,14 @@
 <span class="tok-com"># Runtime secrets in Compose (mounted at /run/secrets/db_password)</span>
 <span class="tok-com"># services: api: { secrets: [db_password] }</span>
 <span class="tok-com"># secrets: db_password: { file: ./db_password.txt }</span></pre></div>
-      <table>
+      <div class="lesson-table-scroll" tabindex="0" role="group" aria-label="Scrollable table 5"><table>
         <tr><th>Where</th><th>Use</th></tr>
         <tr><td><code>ARG</code></td><td>Build-time only, visible in image history — <b>not for secrets</b></td></tr>
         <tr><td><code>ENV</code></td><td>Runtime config, baked into the image — not for secrets</td></tr>
         <tr><td><code>--env-file</code> / <code>-e</code></td><td>Runtime config/secrets injected at <code>run</code> time</td></tr>
         <tr><td>BuildKit <code>--mount=type=secret</code></td><td>Build-time secrets that leave no layer</td></tr>
         <tr><td>Secrets manager (Vault, AWS SM)</td><td>Best for production runtime secrets</td></tr>
-      </table>
+      </table></div>
       <div class="callout warn"><b>Never bake secrets into images</b> (they persist in layers/history). Use runtime env vars, Docker/BuildKit secrets, or a secrets manager. Add <code class="inline">.env</code> to <code class="inline">.dockerignore</code>. To inspect a leaked layer: <code class="inline">docker history --no-trunc image</code>.</div>
     </section>
 
@@ -507,7 +508,7 @@ volumes:
     <!-- SECURITY -->
     <section id="security">
       <h2><span class="num"></span> Security &amp; Best Practices</h2>
-      <table>
+      <div class="lesson-table-scroll" tabindex="0" role="group" aria-label="Scrollable table 6"><table>
         <tr><th>Do</th><th>Why</th></tr>
         <tr><td>Small base (<code>alpine</code>/<code>slim</code>/<code>distroless</code>)</td><td>Smaller attack surface + faster</td></tr>
         <tr><td>Multi-stage builds</td><td>No build tools in production</td></tr>
@@ -517,7 +518,7 @@ volumes:
         <tr><td>No secrets in image</td><td>Layers are inspectable</td></tr>
         <tr><td>Scan images (Trivy/Scout)</td><td>Catch CVEs</td></tr>
         <tr><td>Healthchecks + resource limits</td><td>Reliability &amp; isolation</td></tr>
-      </table>
+      </table></div>
     </section>
 
     <!-- REGISTRY -->
@@ -534,14 +535,14 @@ volumes:
     <section id="orchestration">
       <h2><span class="num"></span> Orchestration (Kubernetes intro)</h2>
       <p class="lead">Compose is great for one host. For scaling across many nodes with self-healing, rolling updates, and service discovery, use an orchestrator.</p>
-      <table>
+      <div class="lesson-table-scroll" tabindex="0" role="group" aria-label="Scrollable table 7"><table>
         <tr><th>Concept</th><th>Meaning</th></tr>
         <tr><td>Pod</td><td>Smallest deployable unit (1+ containers)</td></tr>
         <tr><td>Deployment</td><td>Declarative replicas + rolling updates</td></tr>
         <tr><td>Service</td><td>Stable network endpoint / load balancing</td></tr>
         <tr><td>Ingress</td><td>HTTP routing into the cluster</td></tr>
         <tr><td>ConfigMap/Secret</td><td>Config &amp; secrets injection</td></tr>
-      </table>
+      </table></div>
       <div class="callout"><b>Docker Swarm</b> is the simpler built-in orchestrator; <b>Kubernetes</b> is the industry standard for large-scale, self-healing deployments.</div>
     </section>
 
@@ -589,7 +590,7 @@ volumes:
     <!-- CHEAT SHEET -->
     <section id="cheatsheet">
       <h2><span class="num"></span> Quick Cheat Sheet</h2>
-      <table>
+      <div class="lesson-table-scroll" tabindex="0" role="group" aria-label="Scrollable table 8"><table>
         <tr><th>Task</th><th>Command</th></tr>
         <tr><td>Build</td><td><code>docker build -t app .</code></td></tr>
         <tr><td>Run</td><td><code>docker run -p 80:80 app</code></td></tr>
@@ -601,7 +602,7 @@ volumes:
         <tr><td>Env file</td><td><code>--env-file .env</code></td></tr>
         <tr><td>Compose up</td><td><code>docker compose up -d --build</code></td></tr>
         <tr><td>Inspect disk usage</td><td><code>docker system df</code></td></tr>
-      </table>
+      </table></div>
     </section>
 
     <section id="volume-replacement-lab">

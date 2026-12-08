@@ -130,6 +130,7 @@
   ::-webkit-scrollbar-thumb { background: var(--sky); border-radius: 6px; }
   ::-webkit-scrollbar-thumb:hover { background: var(--blue-mid); }
 </style>
+<link rel="stylesheet" href="./lesson-reflow.css">
 </head>
 <body>
 
@@ -201,13 +202,13 @@
     <section id="wcag">
       <h2><span class="num"></span> WCAG &amp; POUR Principles</h2>
       <p class="lead">WCAG (Web Content Accessibility Guidelines) is organized around four principles — <b>POUR</b> — with conformance levels A, AA (the common legal target), and AAA.</p>
-      <table>
+      <div class="lesson-table-scroll" tabindex="0" role="group" aria-label="Scrollable table 1"><table>
         <tr><th>Principle</th><th>Means</th><th>Examples</th></tr>
         <tr><td><b>Perceivable</b></td><td>Content can be perceived</td><td>Alt text, captions, contrast</td></tr>
         <tr><td><b>Operable</b></td><td>UI can be operated</td><td>Keyboard access, no traps, enough time</td></tr>
         <tr><td><b>Understandable</b></td><td>Content &amp; UI are clear</td><td>Labels, consistent nav, error help</td></tr>
         <tr><td><b>Robust</b></td><td>Works with assistive tech</td><td>Valid HTML, correct ARIA</td></tr>
-      </table>
+      </table></div>
       <div class="callout"><b>Target AA:</b> Most laws/contracts require WCAG 2.1/2.2 Level AA — e.g. 4.5:1 text contrast, keyboard operability, visible focus, labels, and captions.</div>
     </section>
 
@@ -237,16 +238,16 @@
 <span class="tok-com">&lt;!-- relationships --&gt;</span>
 <span class="tok-tag">&lt;input</span> aria-describedby=<span class="tok-str">"hint"</span> aria-invalid=<span class="tok-str">"true"</span><span class="tok-tag">&gt;</span>
 <span class="tok-tag">&lt;p</span> id=<span class="tok-str">"hint"</span><span class="tok-tag">&gt;</span>Min 8 characters<span class="tok-tag">&lt;/p&gt;</span></pre></div>
-      <table>
+      <div class="lesson-table-scroll" tabindex="0" role="group" aria-label="Scrollable table 2"><table>
         <tr><th>Type</th><th>Examples</th></tr>
         <tr><td>Roles</td><td><code>dialog</code>, <code>tablist</code>, <code>alert</code>, <code>switch</code>, <code>navigation</code></td></tr>
         <tr><td>States</td><td><code>aria-expanded</code>, <code>aria-checked</code>, <code>aria-selected</code>, <code>aria-hidden</code>, <code>aria-disabled</code></td></tr>
         <tr><td>Properties</td><td><code>aria-label</code>, <code>aria-labelledby</code>, <code>aria-describedby</code>, <code>aria-controls</code></td></tr>
-      </table>
+      </table></div>
       <div class="callout warn"><b>First rule of ARIA:</b> Don't use ARIA if a native element works. Bad ARIA is worse than none. ARIA changes semantics only — it does <em>not</em> add behavior (you still wire keyboard handling yourself).</div>
       <h3>Common widget patterns (ARIA Authoring Practices)</h3>
       <p>The <b>ARIA APG</b> defines the exact roles, states, and keyboard behavior for interactive widgets. When you build a custom one, follow the recipe — don't invent your own.</p>
-      <table>
+      <div class="lesson-table-scroll" tabindex="0" role="group" aria-label="Scrollable table 3"><table>
         <tr><th>Widget</th><th>Key roles/states</th><th>Expected keys</th></tr>
         <tr><td>Tabs</td><td><code>tablist</code>, <code>tab</code>, <code>tabpanel</code>, <code>aria-selected</code></td><td>← → switch tabs, Tab moves to panel</td></tr>
         <tr><td>Accordion</td><td><code>button</code> + <code>aria-expanded</code> + <code>aria-controls</code></td><td>Enter/Space toggles</td></tr>
@@ -254,20 +255,20 @@
         <tr><td>Combobox / autocomplete</td><td><code>combobox</code>, <code>aria-expanded</code>, <code>aria-activedescendant</code></td><td>↑ ↓ options, Enter selects</td></tr>
         <tr><td>Dialog (modal)</td><td><code>dialog</code>, <code>aria-modal="true"</code>, <code>aria-labelledby</code></td><td>Focus trapped, Esc closes</td></tr>
         <tr><td>Disclosure</td><td><code>button</code> + <code>aria-expanded</code></td><td>Enter/Space toggles</td></tr>
-      </table>
+      </table></div>
       <div class="callout tip"><b>Prefer proven components:</b> building an accessible combobox or menu from scratch is genuinely hard (focus, <code class="inline">aria-activedescendant</code>, screen-reader announcements). Use a headless, accessibility-first library (Radix, React Aria, Headless UI) unless you have a strong reason not to.</div>
     </section>
 
     <!-- KEYBOARD -->
     <section id="keyboard">
       <h2><span class="num"></span> Keyboard Navigation</h2>
-      <table>
+      <div class="lesson-table-scroll" tabindex="0" role="group" aria-label="Scrollable table 4"><table>
         <tr><th>Key</th><th>Expected</th></tr>
         <tr><td>Tab / Shift+Tab</td><td>Move between focusable elements</td></tr>
         <tr><td>Enter / Space</td><td>Activate buttons/links</td></tr>
         <tr><td>Arrow keys</td><td>Move within a widget (menu, tabs, radio)</td></tr>
         <tr><td>Esc</td><td>Close dialog/menu</td></tr>
-      </table>
+      </table></div>
       <ul>
         <li>Every interactive element must be reachable &amp; operable by keyboard.</li>
         <li><code class="inline">tabindex="0"</code> makes a custom element focusable; <code class="inline">-1</code> makes it focusable only programmatically. Avoid positive tabindex.</li>
@@ -329,12 +330,12 @@ lastFocused.<span class="tok-fn">focus</span>();</pre></div>
         </svg>
         <figcaption>The browser turns your DOM + ARIA into an accessibility tree, exposed via the OS to assistive tech. Semantic HTML fills this tree for free — <code>&lt;div&gt;</code> soup with missing roles/labels produces an empty, useless one.</figcaption>
       </figure>
-      <table>
+      <div class="lesson-table-scroll" tabindex="0" role="group" aria-label="Scrollable table 5"><table>
         <tr><th>SR</th><th>Platform</th></tr>
         <tr><td>NVDA / JAWS</td><td>Windows</td></tr>
         <tr><td>VoiceOver</td><td>macOS / iOS</td></tr>
         <tr><td>TalkBack</td><td>Android</td></tr>
-      </table>
+      </table></div>
       <ul>
         <li>They build an <b>accessibility tree</b> from the DOM + ARIA and announce roles/names/states.</li>
         <li><b>Accessible name</b> comes from: <code class="inline">aria-labelledby</code> → <code class="inline">aria-label</code> → associated <code class="inline">&lt;label&gt;</code> → text content → <code class="inline">title</code>.</li>
@@ -402,12 +403,12 @@ python -B examples/verify-reservation-zoom.py</pre></div>
     <!-- CONTRAST -->
     <section id="contrast">
       <h2><span class="num"></span> Color &amp; Contrast</h2>
-      <table>
+      <div class="lesson-table-scroll" tabindex="0" role="group" aria-label="Scrollable table 6"><table>
         <tr><th>Content</th><th>Min ratio (AA)</th></tr>
         <tr><td>Normal text</td><td>4.5 : 1</td></tr>
         <tr><td>Large text (≥18.66px bold / 24px)</td><td>3 : 1</td></tr>
         <tr><td>UI components &amp; graphics</td><td>3 : 1</td></tr>
-      </table>
+      </table></div>
       <div class="callout warn"><b>Don't rely on color alone</b> for state (e.g. error = red). Add an icon, text, or pattern so color-blind users get the message.</div>
     </section>
 
@@ -446,7 +447,7 @@ python -B examples/verify-reservation-zoom.py</pre></div>
     <!-- TESTING -->
     <section id="testing">
       <h2><span class="num"></span> Testing Accessibility</h2>
-      <table>
+      <div class="lesson-table-scroll" tabindex="0" role="group" aria-label="Scrollable table 7"><table>
         <tr><th>Method</th><th>Tool</th></tr>
         <tr><td>Automated scan</td><td>axe DevTools, Lighthouse, Pa11y</td></tr>
         <tr><td>Linting</td><td>eslint-plugin-jsx-a11y</td></tr>
@@ -454,7 +455,7 @@ python -B examples/verify-reservation-zoom.py</pre></div>
         <tr><td>Manual keyboard</td><td>Tab through everything</td></tr>
         <tr><td>Manual SR</td><td>NVDA / VoiceOver</td></tr>
         <tr><td>Zoom / contrast</td><td>200% zoom, contrast checkers</td></tr>
-      </table>
+      </table></div>
       <div class="callout warn"><b>Reality:</b> Automated tools catch only ~30–40% of issues. Manual keyboard + screen-reader testing is essential.</div>
     </section>
 
@@ -512,7 +513,7 @@ python -B examples/verify-reservation-zoom.py</pre></div>
     <!-- CHEAT SHEET -->
     <section id="cheatsheet">
       <h2><span class="num"></span> Quick Cheat Sheet</h2>
-      <table>
+      <div class="lesson-table-scroll" tabindex="0" role="group" aria-label="Scrollable table 8"><table>
         <tr><th>Need</th><th>Do</th></tr>
         <tr><td>Clickable</td><td>Real <code>&lt;button&gt;</code>/<code>&lt;a&gt;</code></td></tr>
         <tr><td>Label a control</td><td><code>&lt;label for&gt;</code> / <code>aria-label</code></td></tr>
@@ -524,7 +525,7 @@ python -B examples/verify-reservation-zoom.py</pre></div>
         <tr><td>Focus visible</td><td><code>:focus-visible</code></td></tr>
         <tr><td>Reduced motion</td><td><code>prefers-reduced-motion</code></td></tr>
         <tr><td>Lint</td><td>eslint-plugin-jsx-a11y</td></tr>
-      </table>
+      </table></div>
     </section>
 
   </div>

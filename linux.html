@@ -130,6 +130,7 @@
   ::-webkit-scrollbar-thumb { background: var(--sky); border-radius: 6px; }
   ::-webkit-scrollbar-thumb:hover { background: var(--blue-mid); }
 </style>
+<link rel="stylesheet" href="./lesson-reflow.css">
 </head>
 <body>
 
@@ -195,20 +196,20 @@
 <span class="tok-com"># │   └ options/flags: HOW to do it (-l long, -a all, -h human sizes)</span>
 <span class="tok-com"># └ the command: WHAT to run (list directory contents)</span></pre></div>
       <div class="callout tip"><b>Your survival kit:</b> <code class="inline">pwd</code> (where am I?), <code class="inline">ls</code> (what's here?), <code class="inline">cd</code> (go somewhere), <code class="inline">cat</code>/<code class="inline">less</code> (read a file), <code class="inline">man command</code> (built-in manual), and <code class="inline">--help</code> after any command. When stuck, <code class="inline">man ls</code> or <code class="inline">ls --help</code> explains every option.</div>
-      <table>
+      <div class="lesson-table-scroll" tabindex="0" role="group" aria-label="Scrollable table 1"><table>
         <tr><th>Concept</th><th>Meaning</th></tr>
         <tr><td>Kernel</td><td>Core that manages hardware, processes, memory</td></tr>
         <tr><td>Shell</td><td>Command interpreter (bash, zsh)</td></tr>
         <tr><td>Distro</td><td>Kernel + tools (Ubuntu/Debian, RHEL/CentOS, Alpine)</td></tr>
         <tr><td>Everything is a file</td><td>Devices, sockets, processes exposed as files</td></tr>
-      </table>
+      </table></div>
       <div class="callout tip"><b>Interview importance:</b> permissions, processes/systemd, networking, log/troubleshooting, and shell scripting are the most-asked Linux admin topics.</div>
     </section>
 
     <!-- FHS -->
     <section id="fhs">
       <h2><span class="num"></span> Filesystem Hierarchy (FHS)</h2>
-      <table>
+      <div class="lesson-table-scroll" tabindex="0" role="group" aria-label="Scrollable table 2"><table>
         <tr><th>Path</th><th>Contains</th></tr>
         <tr><td><code>/</code></td><td>Root of everything</td></tr>
         <tr><td><code>/etc</code></td><td>System config files</td></tr>
@@ -220,7 +221,7 @@
         <tr><td><code>/proc</code>, <code>/sys</code></td><td>Kernel/process virtual filesystems</td></tr>
         <tr><td><code>/dev</code></td><td>Device files</td></tr>
         <tr><td><code>/opt</code>, <code>/srv</code></td><td>Optional/third-party &amp; served data</td></tr>
-      </table>
+      </table></div>
     </section>
 
     <!-- FILES -->
@@ -283,13 +284,13 @@
 <span class="tok-cmd">chmod</span> u+x,g-w file    <span class="tok-com"># symbolic</span>
 <span class="tok-cmd">chown</span> alice:devs file <span class="tok-com"># owner:group</span>
 <span class="tok-cmd">umask</span> 022            <span class="tok-com"># default: new files 644, dirs 755</span></pre></div>
-      <table>
+      <div class="lesson-table-scroll" tabindex="0" role="group" aria-label="Scrollable table 3"><table>
         <tr><th>Octal</th><th>Perm</th></tr>
         <tr><td>7</td><td>rwx</td></tr>
         <tr><td>6</td><td>rw-</td></tr>
         <tr><td>5</td><td>r-x</td></tr>
         <tr><td>4</td><td>r--</td></tr>
-      </table>
+      </table></div>
       <div class="callout tip"><b>Special bits:</b> <code class="inline">setuid</code> (4xxx) runs as owner, <code class="inline">setgid</code> (2xxx) inherits group, <code class="inline">sticky</code> (1xxx, on <code class="inline">/tmp</code>) only owner can delete their files.</div>
     </section>
 
@@ -301,13 +302,13 @@
 <span class="tok-cmd">sudo</span> usermod -aG sudo alice        <span class="tok-com"># add to sudo group</span>
 <span class="tok-cmd">sudo</span> userdel -r alice             <span class="tok-com"># delete + home</span>
 <span class="tok-cmd">id</span> alice;  <span class="tok-cmd">groups</span> alice;  <span class="tok-cmd">whoami</span></pre></div>
-      <table>
+      <div class="lesson-table-scroll" tabindex="0" role="group" aria-label="Scrollable table 4"><table>
         <tr><th>File</th><th>Holds</th></tr>
         <tr><td><code>/etc/passwd</code></td><td>User accounts</td></tr>
         <tr><td><code>/etc/shadow</code></td><td>Password hashes</td></tr>
         <tr><td><code>/etc/group</code></td><td>Groups</td></tr>
         <tr><td><code>/etc/sudoers</code></td><td>sudo rules (edit with <code>visudo</code>)</td></tr>
-      </table>
+      </table></div>
     </section>
 
     <!-- PROCESSES -->
@@ -321,13 +322,13 @@
 <span class="tok-cmd">nice</span> -n 10 cmd;  <span class="tok-cmd">renice</span> -n 5 -p &lt;pid&gt; <span class="tok-com"># priority</span>
 <span class="tok-cmd">jobs</span>;  <span class="tok-cmd">bg</span>;  <span class="tok-cmd">fg</span>;  cmd &amp;   <span class="tok-com"># job control</span>
 <span class="tok-cmd">nohup</span> cmd &amp;         <span class="tok-com"># survive logout</span></pre></div>
-      <table>
+      <div class="lesson-table-scroll" tabindex="0" role="group" aria-label="Scrollable table 5"><table>
         <tr><th>Signal</th><th>Meaning</th></tr>
         <tr><td>SIGTERM (15)</td><td>Ask to stop gracefully</td></tr>
         <tr><td>SIGKILL (9)</td><td>Force kill (can't be caught)</td></tr>
         <tr><td>SIGHUP (1)</td><td>Reload config</td></tr>
         <tr><td>SIGINT (2)</td><td>Ctrl+C interrupt</td></tr>
-      </table>
+      </table></div>
     </section>
 
     <!-- SYSTEMD -->
@@ -383,13 +384,13 @@ WantedBy=multi-user.target</pre></div>
 <span class="tok-cmd">curl</span> -I https://site.com   <span class="tok-com"># headers only</span>
 <span class="tok-cmd">dig</span> site.com;  <span class="tok-cmd">nslookup</span> site.com  <span class="tok-com"># DNS</span>
 <span class="tok-cmd">nc</span> -zv host 443    <span class="tok-com"># port connectivity check</span></pre></div>
-      <table>
+      <div class="lesson-table-scroll" tabindex="0" role="group" aria-label="Scrollable table 6"><table>
         <tr><th>Task</th><th>Command</th></tr>
         <tr><td>Who's on a port</td><td><code>ss -tulpn | grep :80</code></td></tr>
         <tr><td>Test HTTP</td><td><code>curl -v host</code></td></tr>
         <tr><td>DNS lookup</td><td><code>dig +short host</code></td></tr>
         <tr><td>Download</td><td><code>wget</code> / <code>curl -O</code></td></tr>
-      </table>
+      </table></div>
     </section>
 
     <!-- STORAGE -->
@@ -544,7 +545,7 @@ echo <span class="tok-str">"Done ✓"</span></pre></div>
     <!-- CHEAT SHEET -->
     <section id="cheatsheet">
       <h2><span class="num"></span> Quick Cheat Sheet</h2>
-      <table>
+      <div class="lesson-table-scroll" tabindex="0" role="group" aria-label="Scrollable table 7"><table>
         <tr><th>Task</th><th>Command</th></tr>
         <tr><td>Permissions</td><td><code>chmod 755 f</code></td></tr>
         <tr><td>Ownership</td><td><code>chown u:g f</code></td></tr>
@@ -556,7 +557,7 @@ echo <span class="tok-str">"Done ✓"</span></pre></div>
         <tr><td>Ports</td><td><code>ss -tulpn</code></td></tr>
         <tr><td>Disk</td><td><code>df -h</code> / <code>du -sh</code></td></tr>
         <tr><td>Logs</td><td><code>journalctl -u x -f</code></td></tr>
-      </table>
+      </table></div>
     </section>
 
     <section id="process-socket-lab">

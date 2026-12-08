@@ -1,0 +1,29 @@
+# Course delivery audit
+
+This is a cross-catalog delivery check, not a mastery or accessibility certification. For what each course teaches and what still needs evidence, use the [curriculum matrix](./CURRICULUM.md), [practice index](./practice.html), and [interview practice](./interview-practice.html).
+
+## What the browser found
+
+At the baseline immediately before this change, real Windows Chrome 158 reported page-wide overflow on 21 of 29 listed lessons at 320 CSS pixels and on six at 1,280 CSS pixels. One other guide hid horizontal overflow at the page root. Examples, tables, and minimum grid sizes were pushing beyond the reading column. The separate runnable app fixtures are not covered by this result.
+
+The shared stylesheet now keeps code, diagrams, and wide tables within their own containers. It does not clip the page root, change lesson text, turn tables into generic blocks, or require JavaScript. Table wrappers can receive keyboard focus and scroll sideways while the surrounding lesson stays still.
+
+## Repeat the check
+
+Node 22+, the pinned `examples/mui-settings` dependency, and a Chromium-based browser are required. No external site request is needed during the measured run. From the repository root:
+
+```sh
+npm ci --prefix examples/mui-settings
+npm --prefix examples/mui-settings exec -- playwright-core install chromium
+node --test examples/verify-course-reflow.test.mjs
+```
+
+Alternatively, set `TRAINING_CHROMIUM` to a preinstalled Chrome executable before the final command. The test opens each listed route at 320 and 1,280 CSS pixels with JavaScript disabled, asserts its reading area is not clipped, repeats the narrow viewport with JavaScript enabled, then uses a real arrow key to scroll one wide semantic table and verifies a named, visibly focused scroll region and a long code block that remains locally scrollable. Removing the stylesheet in a disposable browser must reintroduce page overflow. The two unlisted courses are not changed or counted.
+
+## Evidence still needed
+
+- Native Safari/mobile and manual assistive-technology behavior need their own device and screen-reader checks.
+- Clipboard and visual inspection of every individual example remain separate; this test does not reproduce every guide's technical lab.
+- Keep course-specific production, hosted, and specialist gaps in the existing matrix. A passing layout check does not change those evidence states.
+
+[W3C guidance on reflow and content that requires two-dimensional layout](https://www.w3.org/WAI/WCAG22/Understanding/reflow.html)
