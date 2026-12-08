@@ -1,9 +1,12 @@
 """FastAPI OpenAPI contract and real PostgreSQL rollback, on synthetic data only."""
 import asyncio
 from contextlib import closing
+from functools import partial
 from importlib.metadata import version
 import json
 import os
+from pathlib import Path
+import re
 import secrets
 import subprocess
 import time
@@ -42,7 +45,9 @@ class ConflictResponse(BaseModel):
     detail: ConflictDetail
 
 
-def build_app(connect):
+def build_app(connect, borrow=None):
+    if borrow is None:
+        borrow = lambda: closing(connect())
     app = FastAPI(title="Synthetic packing-slot reservations")
 
     @app.post("/reservations", status_code=201, response_model=BookingResponse,
@@ -50,7 +55,7 @@ def build_app(connect):
     def book(item: BookingRequest) -> BookingResponse:
         try:
             # The connection context commits only after both inserts; any exception rolls back.
-            with closing(connect()) as conn, conn, conn.cursor() as cur:
+            with borrow() as conn, conn, conn.cursor() as cur:
                 cur.execute("INSERT INTO booking(reference) VALUES (%s)", (item.reference,))
                 cur.execute("INSERT INTO audit(receipt, booking_ref) VALUES (%s, %s)",
                             (item.receipt, item.reference))
@@ -65,15 +70,16 @@ def build_app(connect):
     return app
 
 
-def docker(*args, env=None):
-    run = subprocess.run(["docker", *args], capture_output=True, text=True, encoding="utf-8",
+def docker(*args, env=None, endpoint=None):
+    host = ("--host", endpoint) if endpoint is not None else ()
+    run = subprocess.run(["docker", *host, *args], capture_output=True, text=True, encoding="utf-8",
                          errors="replace", timeout=30, env=env)
     if run.returncode:
         raise RuntimeError(f"Docker {args[0]} failed: {run.stderr.strip()}")
     return run.stdout.strip()
 
 
-async def exercise(connect):
+async def exercise(connect, _parameters):
     with closing(connect()) as conn, conn, conn.cursor() as cur:
         cur.execute("""CREATE TABLE booking(reference text PRIMARY KEY);
           CREATE TABLE audit(receipt text PRIMARY KEY, booking_ref text NOT NULL REFERENCES booking);""")
@@ -121,20 +127,23 @@ async def exercise(connect):
     print("PASS: OpenAPI 3.1 schemas, 201/409/422, second-write rollback, and successful retry on PostgreSQL 17.6")
 
 
-def main():
+def main(exercise_fn=exercise):
     verify({name:version(name) for name in PINNED} == PINNED, "Use the pinned lab dependencies")
     verify(not any(os.environ.get(key) for key in ("DOCKER_HOST","DOCKER_CONTEXT")),
            "Unset remote Docker endpoint selection")
-    context = docker("context","show")
-    endpoint = json.loads(docker("context","inspect",context))[0]["Endpoints"]["docker"]["Host"]
-    verify(endpoint.startswith(("unix:///","npipe:////./pipe/")), "Local Docker socket required")
-    verify(docker("info","--format","{{.OSType}}") == "linux", "Linux Docker engine required")
+    endpoint = docker("context", "inspect", "--format", "{{.Endpoints.docker.Host}}")
+    user_socket = "unix://" + str(Path.home() / ".docker" / "run" / "docker.sock")
+    local_pipe = re.fullmatch(r"npipe:////\./pipe/[A-Za-z0-9_-]{1,128}", endpoint)
+    verify(endpoint in {"unix:///var/run/docker.sock", user_socket} or local_pipe,
+           "Supported local Docker socket required")
+    owned_docker = partial(docker, endpoint=endpoint)
+    verify(owned_docker("info","--format","{{.OSType}}") == "linux", "Linux Docker engine required")
     token = secrets.token_hex(16)
     name = "training-fastapi-postgres-" + token
     label = "training.fastapi.exercise=" + token
     password = secrets.token_urlsafe(24)
     try:
-        docker("run","-d","--name",name,"--label",label,"--pull","never","--read-only",
+        owned_docker("run","-d","--name",name,"--label",label,"--pull","never","--read-only",
                "--publish","127.0.0.1::5432",
                "--tmpfs","/var/lib/postgresql/data:rw,size=96m,uid=70,gid=70",
                "--tmpfs","/var/run/postgresql:rw,size=4m,uid=70,gid=70",
@@ -144,7 +153,7 @@ def main():
                "-e","POSTGRES_PASSWORD", "-e","POSTGRES_USER=booking_lab",
                IMAGE,"-c","listen_addresses=*","-c","shared_buffers=24MB","-c","max_connections=12",
                env={**os.environ,"POSTGRES_PASSWORD":password})
-        state = json.loads(docker("inspect",name))[0]
+        state = json.loads(owned_docker("inspect",name))[0]
         ports = state["NetworkSettings"]["Ports"]
         verify(set(ports) == {"5432/tcp"} and len(ports["5432/tcp"]) == 1
                and ports["5432/tcp"][0]["HostIp"] == "127.0.0.1"
@@ -152,10 +161,12 @@ def main():
                "Unexpected host binding or persistent mount")
         port = int(ports["5432/tcp"][0]["HostPort"])
 
+        parameters = dict(host="127.0.0.1", port=port, user="booking_lab", dbname="postgres",
+                          password=password, connect_timeout=2, sslmode="disable",
+                          options="-c statement_timeout=3000")
+
         def connect():
-            return psycopg2.connect(host="127.0.0.1", port=port, user="booking_lab",
-                                    dbname="postgres", password=password, connect_timeout=2,
-                                    sslmode="disable", options="-c statement_timeout=3000")
+            return psycopg2.connect(**parameters)
 
         for _ in range(22):
             try:
@@ -165,13 +176,13 @@ def main():
                 time.sleep(0.4)
         else:
             raise RuntimeError("Disposable PostgreSQL did not accept loopback connections")
-        asyncio.run(exercise(connect))
+        asyncio.run(exercise_fn(connect, parameters))
     finally:
-        owned = docker("ps","-aq","--filter",f"label={label}").splitlines()
+        owned = owned_docker("ps","-aq","--filter",f"label={label}").splitlines()
         if owned:
             verify(len(owned) == 1, "Refusing to remove ambiguous fixture resources")
-            docker("rm","-f","-v",owned[0])
-        verify(not docker("ps","-aq","--filter",f"label={label}"), "Lab container still exists")
+            owned_docker("rm","-f","-v",owned[0])
+        verify(not owned_docker("ps","-aq","--filter",f"label={label}"), "Lab container still exists")
         print("Cleanup verified: fixture container and its loopback port mapping removed; no persistent mounts")
 
 
