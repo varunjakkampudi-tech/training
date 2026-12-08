@@ -205,8 +205,8 @@
         <h3>Multi-tenant SaaS Design</h3>
         <p class="scope">Local evidence</p>
         <p><strong>Run:</strong> <a href="./multitenant-saas.html#lab">Tenant data policy</a>: <code>python examples/verify_tenant_policy.py</code> with PostgreSQL binaries</p>
-        <p><strong>Check:</strong> Tenant context and isolation in a real temporary database</p>
-        <p class="limit"><strong>Still to prove:</strong> Cross-layer API, cache, exports and worker boundaries</p>
+        <p><strong>Check:</strong> PostgreSQL transaction scope; <a href="./multitenant-saas.html#tenant-export-lifecycle">queued exports</a> verify revoked permission, tenant-scoped delivery and idempotent reprocessing in SQLite</p>
+        <p class="limit"><strong>Still to prove:</strong> API/cache, distributed workers and object storage</p>
       </article>
     </section>
     <section id="workshops" aria-labelledby="workshops-title">

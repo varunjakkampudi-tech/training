@@ -39,7 +39,7 @@ Start with the [four-week full-stack path](./learning-path.html) for a guided re
 | backend-system-design | Consistency, queues, transactions and recovery | Outbox replay and simultaneous claims, lease takeover and fenced acknowledgements | Local | Broker failures, cross-host time and deduplication retention |
 | redis | Cache-aside, eviction, expiry and fallback | Real eviction/outage, process-local coalescing and six Redis lease clients | Local | Cross-host transport, real origin load and replicated failover |
 | kafka | Topics, partitions, groups and offsets | Pinned local consumer crash and replay across separate clients | Hidden | Broker restart, dynamic rebalancing, schema evolution and full guide review |
-| multitenant-saas | Identity, tenant keys and data boundaries | Real PostgreSQL tenant-policy fixture | Local | End-to-end cache, worker, export and tenant API boundaries |
+| multitenant-saas | Identity, tenant keys and data boundaries | PostgreSQL transaction scope and authorization lifecycle for queued SQLite exports | Local | Tenant API, cache and distributed worker/storage boundaries |
 | web-platform-foundations | Semantic HTML, CSS layout, forms and HTTP | Native POST, 422 and 303; SQLite replay through lost reply, restart, conflict and concurrent duplicates | Local | Distributed/hosted replay and a manual browser and accessibility matrix |
 | cicd-infrastructure | Immutable builds, deployment identity and drift | Digest-qualified release, readiness failure and schema check | Local | Registry provenance and authenticated deployment |
 | kubernetes-orchestration | Pods, Deployments, Services and probes | Readiness failure, Service HTTP and rollback on local kind | Local | Managed networking and real capacity or autoscaling |
