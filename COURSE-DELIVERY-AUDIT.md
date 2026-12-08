@@ -10,7 +10,7 @@ The shared stylesheet now keeps code, diagrams, and wide tables within their own
 
 ## Repeat the check
 
-Node 22+, the pinned `examples/mui-settings` dependency, and a Chromium-based browser are required. No external site request is needed during the measured run. From the repository root:
+Node 22+, the pinned `examples/mui-settings` dependency, and an installed supported browser engine are required. Chromium is the default. No external site request is needed during the measured run. From the repository root:
 
 ```sh
 npm ci --prefix examples/mui-settings
