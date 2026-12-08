@@ -45,7 +45,7 @@ Start with the [four-week full-stack path](./learning-path.html) for a guided re
 | kubernetes-orchestration | Pods, Deployments, Services and probes | Readiness failure, Service HTTP and rollback on local kind | Local | Managed networking and real capacity or autoscaling |
 | observability-sre | Signals, SLIs, error budgets and runbooks | Pinned Prometheus to Alertmanager to local webhook | Local | Failed scrapes, delivery retries, secret handling and HA |
 | application-security-privacy | Trust boundaries and data minimization | Field projection and SQLite telemetry retention | Local | Production logging, backup retention and physical erasure |
-| git-team-workflows | History, branching, review and conflict resolution | Conflict and recovery in a temporary repository | Local | Organization protection and reviewer policy |
+| git-team-workflows | History, branching, review and conflict resolution | Temporary repo conflict/recovery and deterministic bisect (exact vs skipped verdict) | Local | Organization policy, merge topology and flaky historical builds |
 | postgresql-booking | Relational constraints, queries and transactions | Conflict, schema expansion/contraction and named WAL recovery | Local | Managed backups, production lock behavior and recovery goals |
 | python-backend-foundations | Types, iterators, packaging and errors | Deterministic incident-event CLI and malformed inputs | Local | Long-running hosted collection and telemetry |
 | aws-devops-track | Linux, delivery, infrastructure and incident response | Rollout incident with exact artifact and rollback or schema block | Local | Authorized hosted recovery and real user-impact evidence |
