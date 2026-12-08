@@ -21,7 +21,7 @@ Start with the [four-week full-stack path](./learning-path.html) for a guided re
 | dsa-testing | Arrays, maps, invariants, heaps and complexity | Binary search, dependency and routing oracles, and [weighted interval DP](./dsa-testing.html#weighted-interval-dp) with a 4,096-dataset oracle | Local | Wider data structures and DP patterns; larger graph and scheduling performance |
 | nextjs | App Router and server-client boundaries | Local two tag production fixture plus streamed fallback and segment recovery | Hidden | Authorization, client navigation coverage and real deployment remain unverified |
 | javascript | Values, closures, prototypes, promises | Cancelable typeahead, real loopback HTTP and keyboard combobox | Local | Manual assistive technology, mobile/IME, and hosted transport behavior |
-| typescript | Strict nulls, narrowing, unknown JSON | Strict lookup plus packed Node ESM package and separate consumer | Local | CommonJS/bundler compatibility and package API evolution |
+| typescript | Strict nulls, narrowing, unknown JSON | Strict lookup plus packed Node ESM and dual-format compatibility labs | Local | Bundler and older Node compatibility; package API evolution |
 | react | State, effects, refs and component inputs | Independent optimistic changes, per-ticket drafts and real version-conflict review | Local | Ambiguous writes after lost replies, multi-tab local-draft policy and manual assistive technology |
 | materialui | Theme, slots, controls and breakpoints | Settings form, 320px layout and keyboard focus | Local | Contrast across states and manual assistive technology |
 | mongodb | Documents, indexes, aggregation, explain | Compound index and logical restore | Local | Point-in-time recovery and replication behavior |
