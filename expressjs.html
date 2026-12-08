@@ -664,6 +664,16 @@ process.<span class="tok-fn">on</span>(<span class="tok-str">"SIGTERM"</span>, (
     <p>🚂 <b>Express.js — The Complete Hands-On Guide</b> · Part of the Tech Learning Library. Routing, middleware, MVC, auth, security, and interview questions.</p>
     <p style="margin-top:6px;"><a href="./index.html">← Back to Library</a></p>
   </footer>
+    <section id="readiness-drain-lab"><h2>Withdrawal lab: stop admitting work before closing the listener</h2>
+      <p><strong>Scenario:</strong> A proxy still forwards work for a moment after an instance withdraws readiness. Accepted work should finish, but a newly forwarded request must not start another write during the drain.</p>
+      <figure><pre tabindex="0"><code>Ready + live -&gt; proxy sends work -&gt; application accepts it
+Withdraw readiness -&gt; /ready returns 503, /live remains 200
+Proxy still forwards -&gt; Express rejects late work with 503
+Close listener -&gt; accepted response completes -&gt; close dependency</code></pre><figcaption>Readiness, liveness, admission and transport shutdown answer different questions. Closing dependencies belongs after accepted work has finished.</figcaption></figure>
+      <p>Use the pinned Express 5.2.1 setup above. Run the <a href="./examples/express-ready-drain.test.mjs">actual loopback test</a> against the <a href="./examples/express-ready-drain.mjs">Express fixture</a> and <a href="./examples/http-drain.mjs">underlying Node drain</a>:</p>
+      <pre tabindex="0"><code>node --test examples/express-ready-drain.test.mjs examples/http-drain.test.mjs</code></pre>
+      <p>The synthetic proxy intentionally keeps forwarding; it is not a load balancer simulation that honors readiness. The test uses an explicit gate rather than timed sleeps: the first request holds its dependency while the second receives 503, then the first returns 201 before resources close. The stopped listener subsequently yields a proxy 502.</p>
+      <p><strong>Interview:</strong> Why is merely returning 503 from the readiness endpoint insufficient? Explain propagation delay, explicit admission, finishing accepted work, resource ordering and the difference between a socket deadline and a hard process deadline. This local HTTP/1.1 test does not establish real ingress propagation, SIGTERM timing, probes in a scheduler, long-lived upgrades, or safe forced cancellation of arbitrary work. See <a href="https://expressjs.com/en/advanced/healthcheck-graceful-shutdown.html">Express health checks and graceful shutdown</a> and <a href="https://nodejs.org/api/http.html#serverclosecallback">Node server.close</a>.</p></section>
 </main>
 
 <script>
