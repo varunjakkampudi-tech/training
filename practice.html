@@ -236,8 +236,8 @@
         <h3>Observability and Site Reliability Engineering</h3>
         <p class="scope">Local evidence</p>
         <p><strong>Run:</strong> <a href="./observability-sre.html#prometheus-alert-lab">Real Prometheus drill</a> and <a href="./observability-sre.html#alertmanager-delivery">Alertmanager delivery</a>, with pinned setup</p>
-        <p><strong>Check:</strong> Pending, firing and recovery from scraped HTTP counters; grouped, deduplicated and resolved local webhooks; <a href="./observability-sre.html#end-to-end-alerting">end-to-end alerting</a> verifies healthy, pending, firing and resolved through both stages</p>
-        <p class="limit"><strong>Still to prove:</strong> Hosted routing, failed scrapes, delivery retries, secret/TLS handling and HA</p>
+        <p><strong>Check:</strong> Pending, firing and recovery from scraped HTTP counters; grouped, deduplicated and resolved local webhooks; <a href="./observability-sre.html#end-to-end-alerting">end-to-end alerting</a> verifies healthy, pending, firing and resolved through both stages; <a href="./observability-sre.html#alerting-fault-isolation">fault isolation</a> verifies scrape loss with healthy checkout and one same-group 503 retry</p>
+        <p class="limit"><strong>Still to prove:</strong> Real paging, repeated failures, secret/TLS handling and HA</p>
       </article>
       <article id="practice-application-security-privacy" data-course="application-security-privacy">
         <h3>Application Security and Privacy</h3>
