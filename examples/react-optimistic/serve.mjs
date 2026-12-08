@@ -2,6 +2,7 @@ import { build } from 'esbuild';
 import { createServer } from 'node:http';
 import { fileURLToPath } from 'node:url';
 import { createNoteEndpoint } from './versioned-note.mjs';
+import { createReceiptEndpoint } from './receipt-note.mjs';
 
 async function bundle(name) {
   const entry = fileURLToPath(new URL(name, import.meta.url));
@@ -21,10 +22,11 @@ blockquote{overflow-wrap:anywhere;white-space:pre-wrap}</style>
 <div id="root"></div><script src="${entry}" defer></script></html>`;
 }
 
-const [board, drafts, conflict, crossTab] = await Promise.all([
-  bundle('./app.jsx'), bundle('./draft-app.jsx'), bundle('./conflict-app.jsx'), bundle('./cross-tab-app.jsx'),
+const [board, drafts, conflict, crossTab, receipts] = await Promise.all([
+  bundle('./app.jsx'), bundle('./draft-app.jsx'), bundle('./conflict-app.jsx'), bundle('./cross-tab-app.jsx'), bundle('./receipt-app.jsx'),
 ]);
 const note = createNoteEndpoint();
+const receipt = createReceiptEndpoint();
 const routes = new Map([
   ['/', ['text/html; charset=utf-8', page('Optimistic support board', '/app.js')]],
   ['/app.js', ['text/javascript; charset=utf-8', board]],
@@ -34,11 +36,17 @@ const routes = new Map([
   ['/conflict.js', ['text/javascript; charset=utf-8', conflict]],
   ['/cross-tab', ['text/html; charset=utf-8', page('Keep cross-tab drafts separate', '/cross-tab.js')]],
   ['/cross-tab.js', ['text/javascript; charset=utf-8', crossTab]],
+  ['/receipt', ['text/html; charset=utf-8', page('Recover a save after a lost reply', '/receipt.js')]],
+  ['/receipt.js', ['text/javascript; charset=utf-8', receipts]],
 ]);
 
 const server = createServer((request, response) => {
   const path = request.url?.split('?')[0]; // Query selects the synthetic revision; it is never echoed.
   if (path === '/api/versioned-note') return void note(request, response);
+  if (path === '/api/receipted-note' || path === '/api/receipted-note/receipt') {
+    void receipt(request, response).catch(() => response.destroy());
+    return;
+  }
   const content = routes.get(path);
   if (request.method !== 'GET' || !content) return response.writeHead(404).end();
   response.writeHead(200, { 'Content-Type': content[0], 'Cache-Control': 'no-store' }).end(content[1]);
