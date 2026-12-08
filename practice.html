@@ -191,8 +191,8 @@
         <h3>Backend System Design</h3>
         <p class="scope">Local evidence</p>
         <p><strong>Run:</strong> <a href="./backend-system-design.html#outbox-replay-lab">Outbox replay</a>: <code>python -B examples/outbox_replay_lab.py</code></p>
-        <p><strong>Check:</strong> Crash points, restart and resulting projection</p>
-        <p class="limit"><strong>Still to prove:</strong> Durable broker and relay concurrency</p>
+        <p><strong>Check:</strong> Crash points, restart and resulting projection; <a href="./backend-system-design.html#outbox-lease-lab">relay leases</a> verify concurrent claims, fencing and one downstream effect</p>
+        <p class="limit"><strong>Still to prove:</strong> Broker, replay-window retention and cross-host timing</p>
       </article>
       <article id="practice-redis" data-course="redis">
         <h3>Redis</h3>
