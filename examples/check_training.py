@@ -9,6 +9,7 @@ import re
 import sys
 
 from build_practice_index import document
+from build_interview_index import document as interview_document
 
 
 ROOT = Path(__file__).resolve().parents[1]
@@ -131,7 +132,7 @@ def main(base_url=None):
                 if response.status != 200:
                     problems.append(f"HTTP {response.status}: {row['href']}")
     checked = 0
-    for filename in [*(f"{slug}.html" for slug in REVISED), "index.html", "learning-path.html", "practice.html"]:
+    for filename in [*(f"{slug}.html" for slug in REVISED), "index.html", "learning-path.html", "practice.html", "interview-practice.html"]:
         path = ROOT / filename
         doc = Document(path)
         problems.extend(f"{path.name}: duplicate #{key}" for key, value in doc.ids.items() if value > 1)
@@ -155,6 +156,12 @@ def main(base_url=None):
             problems.append("practice.html is stale; run python -B examples/build_practice_index.py")
     except (ValueError, OSError) as error:
         problems.append(f"practice index could not be checked: {error}")
+    try:
+        prompts = json.loads((ROOT / "interview-prompts.json").read_text(encoding="utf-8"))
+        if (ROOT / "interview-practice.html").read_text(encoding="utf-8") != interview_document(catalog, prompts):
+            problems.append("interview-practice.html is stale; run python -B examples/build_interview_index.py")
+    except (ValueError, OSError) as error:
+        problems.append(f"interview index could not be checked: {error}")
     if problems:
         print("\n".join(problems), file=sys.stderr)
         return 1

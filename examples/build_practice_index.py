@@ -126,7 +126,7 @@ HEADER = """<!doctype html>
 </head>
 <body>
   <header>
-    <a href="./index.html">All guides</a> · <a href="./learning-path.html">Full-stack study plan</a>
+    <a href="./index.html">All guides</a> · <a href="./learning-path.html">Full-stack study plan</a> · <a href="./interview-practice.html">Interview practice</a>
     <h1>Practice index</h1>
     <p class="lede">Find an exercise for each of the {listed} listed guides. See what to run, what to keep as evidence, and what the result does not prove.</p>
     <p>Local evidence covers the named exercise only. It does not certify the whole course, a production system, or interview readiness.</p>
