@@ -10,15 +10,19 @@ The shared stylesheet now keeps code, diagrams, and wide tables within their own
 
 ## Repeat the check
 
-Node 22+, the pinned `examples/mui-settings` dependency, and a Chromium-based browser are required. No external site request is needed during the measured run. From the repository root:
+Node 22+, the pinned `examples/mui-settings` dependency, and an installed supported browser engine are required. Chromium is the default. No external site request is needed during the measured run. From the repository root:
 
 ```sh
 npm ci --prefix examples/mui-settings
-npm --prefix examples/mui-settings exec -- playwright-core install chromium
+npm --prefix examples/mui-settings exec -- playwright-core install chromium firefox webkit
 node --test examples/verify-course-reflow.test.mjs
 ```
 
-Alternatively, set `TRAINING_CHROMIUM` to a preinstalled Chrome executable before the final command. The test opens each listed route at 320 and 1,280 CSS pixels with JavaScript disabled, asserts its reading area is not clipped, repeats the narrow viewport with JavaScript enabled, then uses a real arrow key to scroll one wide semantic table and verifies a named, visibly focused scroll region and a long code block that remains locally scrollable. Removing the stylesheet in a disposable browser must reintroduce page overflow. The two unlisted courses are not changed or counted.
+The default run selects Chromium. Set `TRAINING_ENGINE` to `firefox` or `webkit` and rerun the final command for each; a missing engine fails instead of skipping. To use a preinstalled Chrome for the Chromium check, set `TRAINING_CHROMIUM` only for that run. The test opens each listed route at 320 and 1,280 CSS pixels with JavaScript disabled, asserts its reading area is not clipped, repeats the narrow viewport with JavaScript enabled, then uses a real arrow key to scroll one wide semantic table and verifies a named, visibly focused scroll region and a long code block that remains locally scrollable. Removing the stylesheet in a disposable browser must reintroduce page overflow. The two unlisted courses are not changed or counted.
+
+## Windows cross-engine result
+
+The same 29 public source guides passed at 320 and 1,280 CSS pixels with JavaScript disabled and at 320 pixels with JavaScript enabled in three installed desktop engines (87 route-engine pairs). Each run also passed the focused sample table, long-code scroll, and stylesheet-removal control. This is evidence for those combinations, not all responsive states, all tables by keyboard, native Safari, or installed consumer Firefox. [Playwright documents its patched browser builds and operating-system differences](https://playwright.dev/docs/browsers).
 
 ## Evidence still needed
 
