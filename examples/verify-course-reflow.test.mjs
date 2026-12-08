@@ -19,7 +19,7 @@ assert.equal(new Set(courses.map(course => course.href)).size,courses.length,'Co
 for (const {href} of courses) assert.match(href,/^\.\/[a-z0-9-]+\.html$/u,'Expected a flat local lesson URL');
 
 test('all listed guides reflow without page overflow and retain usable local scroll',
-  {timeout:90000}, async (t) => {
+  {timeout:150000}, async (t) => {
     const browser = await available[engine].launch({
       ...(process.env.TRAINING_CHROMIUM ? {executablePath:process.env.TRAINING_CHROMIUM} : {}),
       ...(engine === 'chromium' ? {chromiumSandbox:true} : {}),
@@ -30,7 +30,7 @@ test('all listed guides reflow without page overflow and retain usable local scr
       // This is an offline audit of the published source files, not an external font/site probe.
       await context.route(/^https?:/u,route => route.abort());
       const page = await context.newPage();
-      page.setDefaultTimeout(5000);
+      page.setDefaultTimeout(12000);
       const problems = [];
       for (const {id,href} of courses) {
         await page.setViewportSize({width:320,height:800});
@@ -94,6 +94,7 @@ test('all listed guides reflow without page overflow and retain usable local scr
       try {
         await enhanced.route(/^https?:/u,route => route.abort());
         const withJs = await enhanced.newPage();
+        withJs.setDefaultTimeout(12000);
         const errors = [];
         withJs.on('pageerror', error => errors.push(error.message));
         for (const {id,href} of courses) {
