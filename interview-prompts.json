@@ -1,0 +1,205 @@
+{
+  "dsa-testing": {
+    "scenario": "One studio can take jobs of different values and times.",
+    "foundation": "Treat an interval as including its start and excluding its end; choose an unambiguous tie rule.",
+    "practice": "Trace [0,2):2, [2,4):2, [0,4):9, [4,5):3 and compare earliest-finish against the maximum-value schedule.",
+    "question": "How can the same solution return the chosen IDs without recursively enumerating all schedules?",
+    "answer": "Sort by finish, find each compatible prefix by binary search, compare take versus skip, and record predecessor and decision. Earliest finish earns 7; the optimal pair earns 12. Test against a small exhaustive oracle."
+  },
+  "javascript": {
+    "scenario": "A slow search request finishes after a more recent request for a different term.",
+    "foundation": "Aborting transport and deciding whether to commit a result solve different problems.",
+    "practice": "Hold the first promise, resolve the second, and release the first; run the existing typeahead exercise to check the displayed term.",
+    "question": "Why keep a monotonically increasing request ID if the browser already supports AbortController?",
+    "answer": "A transport or continuation can ignore or outlive cancellation. Commit only the current sequence and handle genuine errors separately from aborts. Reconcile client states without resetting a newer result."
+  },
+  "typescript": {
+    "scenario": "An external API response satisfies a TypeScript type assertion but omits a required field.",
+    "foundation": "Runtime boundaries receive unknown; static types do not validate JSON.",
+    "practice": "Put a missing ID, unexpected enum and valid record through a runtime parser; then compile a separate consumer of the packed package.",
+    "question": "What would break if a public package silently narrowed an exported discriminated union?",
+    "answer": "Exhaustive consumers and valid callers may break. Keep shape validation explicit, update declarations with implementation, and test packed files as a clean consumer before choosing a versioning strategy."
+  },
+  "react": {
+    "scenario": "A ticket editor receives a successful response for ticket A after the user opened ticket B.",
+    "foundation": "Drafts and versions belong to ticket identity, not the current component position.",
+    "practice": "Delay A, switch to B, edit B, then resolve A. Confirm B retains its draft and that A updates only its state.",
+    "question": "Why does optimistic UI not imply automatic conflict resolution after a write response is lost?",
+    "answer": "The server may already have committed. Reconcile by operation ID or readback/version, retain drafts per identity, and avoid replaying an unsafe write blindly. Mark ambiguous writes as unconfirmed."
+  },
+  "materialui": {
+    "scenario": "A dialog is usable at desktop width but a text field and actions crowd a narrow viewport.",
+    "foundation": "Theme slots and semantic props are different from container spacing.",
+    "practice": "Open the dialog by keyboard at 320 CSS pixels; intentionally fail validation and check focus, label, helper text and closing behavior.",
+    "question": "When is a theme override preferable to repeated local sx rules, and what does the test still miss?",
+    "answer": "Use a theme override for a shared semantic rule and local styles for one layout. Test both breakpoint sides, keyboard focus, contrast states and manual assistive technology separately."
+  },
+  "mongodb": {
+    "scenario": "A list by tenant and status gets slow even though a single-field index exists.",
+    "foundation": "A compound index's key order should support actual filters and sorting.",
+    "practice": "Compare explain output on the same deterministic dataset before and after one index; retain examined and returned counts.",
+    "question": "Why not keep both every candidate index and the new compound index?",
+    "answer": "Indexes consume storage and update work; compare representative selectivity and sort plans before pruning. Preserve a rollback path and separately prove recovery and replication behavior."
+  },
+  "nodejs": {
+    "scenario": "A worker reads parts faster than a slow destination can store them.",
+    "foundation": "Backpressure is a cooperative signal; queueing everything moves the problem into memory.",
+    "practice": "Compare accepted objects before a held writable drains, then abort a run and check both endpoints close.",
+    "question": "What does highWaterMark guarantee about total process memory or a remote cursor?",
+    "answer": "It is a buffering threshold, not a heap cap or remote cancellation contract. Bound object size, queue depth, producer behavior and downstream resources, and test slow or failing peers."
+  },
+  "expressjs": {
+    "scenario": "Two requests interleave while one returns a validation error behind a proxy.",
+    "foundation": "Middleware order, request-scoped identifiers and proxy trust are different concerns.",
+    "practice": "Send overlapping synthetic requests to the local app; confirm the invalid request never reaches the handler and each response has its own ID.",
+    "question": "Why not trust arbitrary forwarding headers from every source?",
+    "answer": "Only derive trusted metadata across the known ingress. Validate and normalize early, propagate a scoped ID through the error handler, and test both direct and proxy paths as deployed."
+  },
+  "fastapi": {
+    "scenario": "Creating a registration and its receipt should be one operation.",
+    "foundation": "Typed input checks do not make multiple database writes atomic.",
+    "practice": "Cause a controlled failure on the second write; inspect both tables, then rerun without the failure and check the documented HTTP responses.",
+    "question": "Where should the transaction boundary sit if the request also sends a receipt externally?",
+    "answer": "Keep the database invariant in one transaction and publish external work from a separately processed outbox. Explicitly distinguish rollback, HTTP validation and delivery retries."
+  },
+  "restapi": {
+    "scenario": "A settings client reads a record, but another client edits it before the save.",
+    "foundation": "A precondition prevents overwriting a different representation; a retry policy addresses separate failures.",
+    "practice": "Fetch the current ETag and perform two writes using it; confirm only the first succeeds and the stale one gets a precondition failure.",
+    "question": "Are ETags, idempotency keys and Retry-After interchangeable?",
+    "answer": "No. A strong ETag can guard a version check, an idempotency key identifies one logical request, and Retry-After controls when to try again. All require server-specific contracts and tests."
+  },
+  "seo": {
+    "scenario": "A page's initial HTML and its rendered metadata advertise different canonical URLs.",
+    "foundation": "Discovery, crawl, indexing and ranking are not the same event.",
+    "practice": "Save the raw response then inspect the hydrated document. Compare a real route and a missing route without using any live SEO promises.",
+    "question": "Why is a locally correct canonical URL not proof that a crawler indexed the page?",
+    "answer": "It is a signal, not proof of crawl, rendering, duplicate selection or index inclusion. Verify production robots, status, redirects, sitemap consistency and actual search tooling independently."
+  },
+  "accessibility": {
+    "scenario": "After dismissing a dialog a keyboard user no longer knows where focus went.",
+    "foundation": "Accessible name, focus management and reading order are separate checks.",
+    "practice": "Open and close by keyboard, cause a validation error, inspect its association, and reflow the page at narrow and zoomed widths.",
+    "question": "What does a browser accessibility tree or automated checker fail to prove?",
+    "answer": "Neither proves what a user hears, touch behavior, every focus order or usability. Verify landmarks and names automatically, then test keyboard and manual assistive technology separately."
+  },
+  "crossbrowser": {
+    "scenario": "A dialog works in three automation engines but a production Safari phone reports a keyboard issue.",
+    "foundation": "Engine coverage, browser brand and device behavior are distinct scopes.",
+    "practice": "Exercise dialog fallbacks and keyboard order on each available local engine and record their versions.",
+    "question": "Can Playwright WebKit coverage substitute for an iPhone and real Safari?",
+    "answer": "No. It detects engine differences, not native Safari release packaging, mobile viewport, virtual keyboard or OS assistive technology behavior. Keep the supported device matrix explicit."
+  },
+  "aws": {
+    "scenario": "An inventory reader lists S3 objects in multiple pages and stops after the first response.",
+    "foundation": "A service continuation token is opaque and distinct from a CLI resume token.",
+    "practice": "Replay the loopback pagination sample and record each token source; confirm exhausting response pages changes the result.",
+    "question": "What would be needed to claim this works safely against a real bucket?",
+    "answer": "Validate least-privilege identity in an approved account, pagination and throttling on real data, auth and cost boundaries, and rollback. A loopback response proves only the local client contract."
+  },
+  "linux": {
+    "scenario": "A checker reports a process exists but clients still receive 503.",
+    "foundation": "A process, listening socket and application readiness are three independently observable states.",
+    "practice": "Run the local lab and distinguish no process, no listener and a live endpoint returning not ready.",
+    "question": "When should an on-call engineer restart the process rather than adjust a readiness signal?",
+    "answer": "Investigate the failing dependency or startup invariant first. A restart is appropriate only with evidence and a bounded rollback plan; a readiness failure need not imply a crashed process."
+  },
+  "docker": {
+    "scenario": "Replacing a container restores the process but the exported state does not match expectations.",
+    "foundation": "An image, writable container layer and named volume have different lifetimes.",
+    "practice": "Use a synthetic named volume, replace a non-root container, then verify exported bytes before a separate restore.",
+    "question": "Does archiving a live volume guarantee a transactional database backup?",
+    "answer": "No. Generic file copying does not prove a database-consistent snapshot. Use engine-native consistent backup or quiescence, validate restore and track retention and off-site policies."
+  },
+  "frontend-system-design": {
+    "scenario": "New events arrive while a user scrolls through a large activity feed.",
+    "foundation": "Stable ordering and cursors prevent some paging defects; they do not automatically freeze a dataset.",
+    "practice": "Run the bounded feed and retained-snapshot fixtures; record the DOM row bound and what a cursor guarantees.",
+    "question": "What tradeoff does a retained snapshot introduce when a user leaves a feed open for hours?",
+    "answer": "It stabilizes ordering and membership but needs an expiry, bounded storage and a usable restart path. Validate scale and keyboard/focus behavior independently of in-memory evidence."
+  },
+  "backend-system-design": {
+    "scenario": "An order commits and the publisher crashes before emitting an event.",
+    "foundation": "A database and broker do not share an automatic atomic commit.",
+    "practice": "Run the local crash/replay exercise and count durable outbox rows and resulting projection updates.",
+    "question": "Why is at-least-once delivery compatible with exactly-once effects for a chosen consumer operation?",
+    "answer": "A stable message ID plus a deduplication check and effect in the same consumer transaction can prevent repeat effects within the retained scope. Test crashes and retention separately."
+  },
+  "redis": {
+    "scenario": "A popular cache key expires while the origin is already close to capacity.",
+    "foundation": "A hit, local coalescing and a cross-process lease protect different paths.",
+    "practice": "Expire one key under concurrent clients; compare origin work, lease expiry and errors with the pinned local lab.",
+    "question": "When is it safe to serve stale data rather than retry immediately?",
+    "answer": "Only for data whose declared freshness budget permits it; make age visible, cap retries and reason about lease expiry. Origin load, network partitions and replicated failover need separate checks."
+  },
+  "multitenant-saas": {
+    "scenario": "Two tenants both have a record named monthly-report.",
+    "foundation": "Tenant identity must scope storage keys and authorization decisions.",
+    "practice": "Run the PostgreSQL tenant-policy fixture with two synthetic tenants and record which reads and writes succeed.",
+    "question": "Could a correct row-security policy still leak data through another part of the system?",
+    "answer": "Yes. Cache, export, background jobs and privileged bypass roles need independently scoped identities and tests. Never equate a correct DB fixture to full request isolation."
+  },
+  "web-platform-foundations": {
+    "scenario": "A native form submits on a slow device with JavaScript disabled, then the final response is lost.",
+    "foundation": "Native form UX, server validation and durable idempotency are distinct.",
+    "practice": "Run script on/off and then replay one logical submission with the same key after a lost response.",
+    "question": "Does a POST-redirect-GET confirmation prevent duplicates when the client did not receive the redirect?",
+    "answer": "No. It avoids repeating the POST on normal confirmation refresh, not on ambiguous resubmission. Use an explicit replay contract and test comparable payload, conflict and concurrency."
+  },
+  "cicd-infrastructure": {
+    "scenario": "An immutable candidate artifact starts but fails application readiness after it receives traffic.",
+    "foundation": "Artifact identity, health evidence and rollback eligibility are separate gates.",
+    "practice": "Promote in the local lab, force a known unsafe state, and record the candidate and restored artifact digests.",
+    "question": "When must a rollback be blocked even with a known-good older binary?",
+    "answer": "When the new data schema or a one-way migration makes the former binary unsafe. Require verified compatibility, immutable artifacts and an explicit forward-repair path. Hosted identity remains unproven locally."
+  },
+  "kubernetes-orchestration": {
+    "scenario": "A new Pod stays alive but its readiness probe fails throughout a rollout.",
+    "foundation": "Liveness restarts, readiness controls routing candidates, and startup probes can give slow startup time.",
+    "practice": "Use the local kind exercise and record service responses during a failing candidate and after recovery.",
+    "question": "Why does a successful rollout in kind not establish managed capacity or safe production rollback?",
+    "answer": "Managed load balancers, traffic mix and autoscaling differ. Record readiness and observed Service HTTP separately, verify host constraints, and check data compatibility before production rollback."
+  },
+  "observability-sre": {
+    "scenario": "An alert starts firing on checkout errors but no engineer sees a notification.",
+    "foundation": "Observation, alert rule evaluation and notification delivery are separate steps.",
+    "practice": "Compare metrics, alert state and the local webhook receipt; record evaluation and notification times independently.",
+    "question": "How would you catch a routing failure without confusing it with an application recovery?",
+    "answer": "Use a separately routed heartbeat or synthetic notification and verify delivery independently of the app alert. Preserve correlation and document maintenance suppression, retries and duplicate handling."
+  },
+  "application-security-privacy": {
+    "scenario": "A support dashboard needs latency and outcome trends, not ticket or identity contents.",
+    "foundation": "Purpose, field allowlist and retention should be explicit before collecting data.",
+    "practice": "Feed a synthetic observation with extra fields, reopen the SQLite record, and test the time boundary before and after pruning.",
+    "question": "Why is deleting a SQL row not a physical-erasure claim?",
+    "answer": "Journals, free pages, backups and exports have separate lifecycles. Limit access, measure purge backlogs, and verify each retention and recovery path against policy."
+  },
+  "git-team-workflows": {
+    "scenario": "A shared branch contains a mistaken change, and several teammates have built on top of it.",
+    "foundation": "The working tree, index and commits are separate; a revert adds new history.",
+    "practice": "Reproduce a conflict in a temporary repo and inspect the index before resolving; then recover without changing published history.",
+    "question": "Why choose revert over reset for a public branch?",
+    "answer": "Revert preserves other contributors' public ancestry and records the reversal. Reset changes local history and may require a destructive force-push. A revert can still conflict and must be reviewed."
+  },
+  "postgresql-booking": {
+    "scenario": "A service renames a column while old and new writers still run.",
+    "foundation": "Backward-compatible schema expansion and destructive contraction have very different rollback boundaries.",
+    "practice": "Run mixed-version writes through the local PostgreSQL workshop, resume a batch, validate, and confirm legacy writes stop after contraction.",
+    "question": "Why isn't adding a NOT VALID constraint the same as ignoring all violations?",
+    "answer": "It defers the historical scan while enforcing on subsequent writes. Backfill in bounded batches then validate and verify old consumers are gone before contraction. Measure production lock behavior separately."
+  },
+  "python-backend-foundations": {
+    "scenario": "A processing CLI receives one malformed event among otherwise valid observations.",
+    "foundation": "Define input validation, error exit codes and resource closure before adding retries.",
+    "practice": "Run the incident event parser with a known valid fixture and one malformed record; verify deterministic output and exit status.",
+    "question": "Should a batch tool keep processing on one bad row or fail the entire job?",
+    "answer": "It depends on atomicity and the caller's contract. Define an explicit policy for skipped rows versus all-or-nothing and use diagnostic counts without exposing private payloads; test the exit code."
+  },
+  "aws-devops-track": {
+    "scenario": "A rollout failed at the same time as a schema change and the on-call engineer must decide whether to undo it.",
+    "foundation": "A binary rollback is only safe when the currently stored data remains compatible.",
+    "practice": "Run both capstone modes and collect artifact identity, client retry decision and readiness evidence.",
+    "question": "What distinguishes a locally verified runbook from an operationally approved cloud procedure?",
+    "answer": "Cloud role trust, deployment permissions, actual traffic and user recovery are separate gates. Log concrete evidence and validate in authorized staging before claiming production response or MTTR."
+  }
+}
