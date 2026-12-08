@@ -9,3 +9,19 @@ groups:
           severity: training
         annotations:
           summary: Synthetic checkout fixture is unhealthy
+      - alert: TrainingCheckoutScrapeFailed
+        expr: up{job="training-pipeline"} == 0
+        for: 4s
+        labels:
+          service: checkout
+          severity: training
+        annotations:
+          summary: Prometheus cannot scrape the checkout fixture
+      - alert: TrainingNotificationCanary
+        expr: training_notification_canary == 1
+        for: 4s
+        labels:
+          service: checkout
+          severity: training
+        annotations:
+          summary: Synthetic alert delivery test while checkout is healthy
