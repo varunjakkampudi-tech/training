@@ -21,8 +21,8 @@ blockquote{overflow-wrap:anywhere;white-space:pre-wrap}</style>
 <div id="root"></div><script src="${entry}" defer></script></html>`;
 }
 
-const [board, drafts, conflict] = await Promise.all([
-  bundle('./app.jsx'), bundle('./draft-app.jsx'), bundle('./conflict-app.jsx'),
+const [board, drafts, conflict, crossTab] = await Promise.all([
+  bundle('./app.jsx'), bundle('./draft-app.jsx'), bundle('./conflict-app.jsx'), bundle('./cross-tab-app.jsx'),
 ]);
 const note = createNoteEndpoint();
 const routes = new Map([
@@ -32,6 +32,8 @@ const routes = new Map([
   ['/drafts.js', ['text/javascript; charset=utf-8', drafts]],
   ['/conflict', ['text/html; charset=utf-8', page('Saving a versioned note', '/conflict.js')]],
   ['/conflict.js', ['text/javascript; charset=utf-8', conflict]],
+  ['/cross-tab', ['text/html; charset=utf-8', page('Keep cross-tab drafts separate', '/cross-tab.js')]],
+  ['/cross-tab.js', ['text/javascript; charset=utf-8', crossTab]],
 ]);
 
 const server = createServer((request, response) => {
