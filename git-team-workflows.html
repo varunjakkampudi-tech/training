@@ -74,6 +74,18 @@ Base -----------                       /
 <li><a href="https://git-scm.com/docs/git-revert">git revert</a> and <a href="https://git-scm.com/docs/git-bisect">git bisect</a></li>
 <li><a href="https://docs.github.com/en/repositories/configuring-branches-and-merges-in-your-repository/managing-protected-branches/about-protected-branches">GitHub protected branches</a></li>
 </ul></section>
+<section id="bisect-incident"><h2>6. Triage a release regression with Git bisect</h2>
+<p>A two-unit order used to pass routing, but the last release rejects it. First reproduce the same request at a known-good and known-bad revision. Then let Git narrow the history using that one stable test.</p>
+<figure><pre tabindex="0"><code>Known good -- good -- probe cannot read policy -- bad -- deployed (bad)
+                             |                     |
+                      candidate A            candidate B
+
+If the probe can test that revision and passes, only B is the first bad commit.</code></pre><figcaption>A skipped revision is not evidence of a failure. When the first bad commit might be the skipped revision or its immediate successor, report both candidates.</figcaption></figure>
+<p>With Git 2.28+ and Python 3.10+, run the <a download href="./examples/git-bisect-incident.py">complete incident verifier</a>. It uses temporary local repositories without remotes or changes to your checkout:</p>
+<pre tabindex="0"><code>python -B examples/git-bisect-incident.py</code></pre>
+<p>Inspect the verifier's <code>git bisect start --no-checkout</code>, <code>git bisect run</code>, <code>git bisect log</code>, and <code>git bisect reset</code> calls. A stable probe outside the fixture history reads the candidate's data from <code>BISECT_HEAD</code>. It returns 0 for a pass, 1 for the reproduced failure, 125 for the one unsupported schema, or 128 to abort on an unexpected error. Run both paths and compare the result with the actual commit history.</p>
+<p><strong>Practice:</strong> In a disposable copy, teach the probe to interpret <code>legacy_limit</code> as a maximum. Predict why the skipped case no longer meets the verifier's inconclusive assertion. Do not report an exact change from the original run: first rerun against the repaired probe and reproduce the request on each suspect revision.</p>
+<p><strong>Interview:</strong> A candidate fails to build. Why not call it bad? Explain how it differs from reproducing the incident, when to abort instead of skip, and how testing the candidate with its historical toolchain could resolve uncertainty. This exercise verifies a synthetic, linear history; merge topology and flaky builds require separate evidence. See the <a href="https://git-scm.com/docs/git-bisect">official Git bisect reference</a>.</p></section>
 </main>
 </body>
 </html>
