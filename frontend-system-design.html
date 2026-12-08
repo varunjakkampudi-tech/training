@@ -119,6 +119,7 @@
   ::-webkit-scrollbar-thumb { background: var(--sky); border-radius: 6px; }
   ::-webkit-scrollbar-thumb:hover { background: var(--blue-mid); }
 </style>
+<link rel="stylesheet" href="./lesson-reflow.css">
 </head>
 <body>
 
@@ -214,14 +215,14 @@
         <li><b>Problem it solves:</b> turns vague requirements ("build a news feed") into concrete, defensible technical decisions with known trade-offs.</li>
       </ul>
       <h3>Backend vs Frontend system design</h3>
-      <table>
+      <div class="lesson-table-scroll" tabindex="0" role="group" aria-label="Scrollable table 1"><table>
         <tr><th>Backend SD asks</th><th>Frontend SD asks</th></tr>
         <tr><td>How to scale to N requests/sec?</td><td>How to render N items at 60fps without jank?</td></tr>
         <tr><td>Sharding, replication, queues</td><td>Rendering strategy, bundling, caching, virtualization</td></tr>
         <tr><td>Data consistency &amp; durability</td><td>UI consistency, optimistic updates, offline</td></tr>
         <tr><td>Latency &amp; throughput</td><td>Core Web Vitals (LCP, INP, CLS), TTI, bundle size</td></tr>
         <tr><td>Server observability</td><td>Real-user monitoring (RUM), error tracking</td></tr>
-      </table>
+      </table></div>
       <div class="callout tip"><b>Interview reality:</b> a frontend system design round gives you a broad prompt ("design Twitter's feed", "design a photo gallery", "design Google Docs") and grades your <em>process</em>: clarify requirements → propose an architecture → justify trade-offs → go deep where asked.</div>
       <div class="keytk"><h4>✅ Key takeaways</h4><ul>
         <li>Frontend SD = architecture-level decisions for a UI, judged on trade-offs, not syntax.</li>
@@ -233,14 +234,14 @@
     <section id="requirements">
       <h2><span class="num"></span> The RADIO Framework (how to drive the interview)</h2>
       <p class="lead">A repeatable structure so you never freeze on an open-ended prompt. <b>RADIO</b> = Requirements → Architecture → Data model → Interface (API) → Optimizations.</p>
-      <table>
+      <div class="lesson-table-scroll" tabindex="0" role="group" aria-label="Scrollable table 2"><table>
         <tr><th>Step</th><th>What you do</th></tr>
         <tr><td><b>R — Requirements</b></td><td>Clarify functional (what it does) &amp; non-functional (perf, a11y, devices, offline, scale). Ask questions; state assumptions.</td></tr>
         <tr><td><b>A — Architecture</b></td><td>Break UI into components; define boundaries, data ownership, and rendering strategy. Draw a diagram.</td></tr>
         <tr><td><b>D — Data model</b></td><td>Client-side entities/stores; normalized vs nested; what's server state vs UI state.</td></tr>
         <tr><td><b>I — Interface / API</b></td><td>The contract with the backend: endpoints, pagination shape, real-time channel, error format.</td></tr>
         <tr><td><b>O — Optimizations</b></td><td>Perf (virtualization, code-split, caching), a11y, security, i18n, error handling — go deep where asked.</td></tr>
-      </table>
+      </table></div>
       <div class="diagram">Prompt: "Design a news feed"
    ↓ Requirements   (infinite scroll? real-time? images? offline? #users?)
    ↓ Architecture   (Feed → FeedList → FeedItem; virtualized; data layer)
@@ -254,14 +255,14 @@
     <section id="scalability">
       <h2><span class="num"></span> Scalability (frontend edition)</h2>
       <p class="lead">A frontend "scales" along axes the backend doesn't: more <b>DOM nodes</b>, more <b>state</b>, more <b>code</b>, more <b>engineers</b>. Each needs a strategy.</p>
-      <table>
+      <div class="lesson-table-scroll" tabindex="0" role="group" aria-label="Scrollable table 3"><table>
         <tr><th>Axis</th><th>Symptom at scale</th><th>Technique</th></tr>
         <tr><td>Data volume (rows)</td><td>Slow render, memory bloat</td><td>Virtualization, pagination, windowing</td></tr>
         <tr><td>Code size</td><td>Large bundle, slow TTI</td><td>Code splitting, tree shaking, lazy load</td></tr>
         <tr><td>State complexity</td><td>Re-render storms, bugs</td><td>State colocation, normalization, selectors</td></tr>
         <tr><td>Team size</td><td>Merge conflicts, coupling</td><td>Feature modules, design system, micro-frontends</td></tr>
         <tr><td>Traffic</td><td>Origin load, latency</td><td>CDN, caching, SSR/SSG, edge</td></tr>
-      </table>
+      </table></div>
       <div class="callout"><b>Mental model:</b> frontend scalability is about keeping three budgets under control as the app grows — the <b>render budget</b> (stay at 60fps), the <b>network budget</b> (bytes over the wire), and the <b>cognitive budget</b> (can a new engineer understand a feature in isolation?).</div>
     </section>
 
@@ -269,13 +270,13 @@
     <section id="performance">
       <h2><span class="num"></span> Performance &amp; Core Web Vitals</h2>
       <p class="lead">Performance is measurable. Google's <b>Core Web Vitals</b> are the shared language; optimize to them.</p>
-      <table>
+      <div class="lesson-table-scroll" tabindex="0" role="group" aria-label="Scrollable table 4"><table>
         <tr><th>Metric</th><th>Measures</th><th>Good</th><th>Levers</th></tr>
         <tr><td><b>LCP</b> (Largest Contentful Paint)</td><td>Loading — biggest element painted</td><td>&lt; 2.5s</td><td>Fast server/CDN, optimize hero image/font, preload, SSR</td></tr>
         <tr><td><b>INP</b> (Interaction to Next Paint)</td><td>Responsiveness</td><td>&lt; 200ms</td><td>Less JS, break up long tasks, web workers, debounce</td></tr>
         <tr><td><b>CLS</b> (Cumulative Layout Shift)</td><td>Visual stability</td><td>&lt; 0.1</td><td>Set image/embed dimensions, reserve space, font-display</td></tr>
         <tr><td>TTFB / FCP / TTI</td><td>Server, first paint, interactivity</td><td>—</td><td>Caching, streaming, hydration strategy</td></tr>
-      </table>
+      </table></div>
       <h3>The RAIL model</h3>
       <div class="diagram">Response  — react to input in  &lt; 100ms
 Animation — produce a frame in  &lt; 16ms  (60fps)
@@ -292,7 +293,7 @@ Load      — deliver interactive content fast (&lt; 5s on mid-tier mobile)</div
     <section id="browser">
       <h2><span class="num"></span> Browser Internals</h2>
       <p class="lead">You can't design a fast frontend without knowing what the browser actually does. A browser is several coordinated engines.</p>
-      <table>
+      <div class="lesson-table-scroll" tabindex="0" role="group" aria-label="Scrollable table 5"><table>
         <tr><th>Component</th><th>Job</th></tr>
         <tr><td>Networking</td><td>DNS, TCP/TLS, HTTP/2-3; fetch resources</td></tr>
         <tr><td>HTML parser</td><td>Tokens → DOM tree</td></tr>
@@ -300,7 +301,7 @@ Load      — deliver interactive content fast (&lt; 5s on mid-tier mobile)</div
         <tr><td>JS engine (V8, etc.)</td><td>Parse/compile/run JS (the main thread)</td></tr>
         <tr><td>Rendering / compositor</td><td>Layout, paint, composite layers onto the GPU</td></tr>
         <tr><td>Event loop</td><td>Coordinates tasks, microtasks, rendering, and input</td></tr>
-      </table>
+      </table></div>
       <h3>The single main thread</h3>
       <div class="diagram">Main thread (one!) does:  JS  +  style/layout/paint  +  event handling
    ↓
@@ -350,12 +351,12 @@ Fix: split work (yield), Web Workers (off-thread), rAF for visual updates</div>
       <div class="diagram">DOM + CSSOM  →  Render Tree  →  Layout (reflow)  →  Paint  →  Composite
    │              │               │                  │           │
  structure      styles       geometry (x/y/w/h)   fill pixels   GPU layers</div>
-      <table>
+      <div class="lesson-table-scroll" tabindex="0" role="group" aria-label="Scrollable table 6"><table>
         <tr><th>Stage</th><th>What a change costs</th></tr>
         <tr><td><b>Layout / reflow</b></td><td>Most expensive — recompute geometry (changing <code>width</code>, <code>top</code>, reading <code>offsetHeight</code>)</td></tr>
         <tr><td><b>Paint</b></td><td>Fill pixels (changing <code>color</code>, <code>background</code>, <code>box-shadow</code>)</td></tr>
         <tr><td><b>Composite</b></td><td>Cheapest — GPU moves layers (<code>transform</code>, <code>opacity</code>)</td></tr>
-      </table>
+      </table></div>
       <div class="callout tip"><b>Golden perf rule:</b> animate with <code class="inline">transform</code> and <code class="inline">opacity</code> only — they skip layout and paint (composite-only). Animating <code class="inline">width</code>/<code class="inline">top</code>/<code class="inline">left</code> triggers layout every frame and drops frames.</div>
       <div class="callout warn"><b>Layout thrashing:</b> interleaving DOM reads (<code class="inline">offsetHeight</code>) and writes (<code class="inline">style.height</code>) in a loop forces synchronous reflows repeatedly. <b>Batch reads, then writes</b> (or use <code class="inline">requestAnimationFrame</code>).</div>
     </section>
@@ -368,13 +369,13 @@ Fix: split work (yield), Web Workers (off-thread), rAF for visual updates</div>
 CSS   →  parse  →  CSSOM   (render-blocking!)
 JS    →  parse/run        (parser-blocking unless async/defer)
 DOM + CSSOM  →  Render Tree  →  Layout  →  Paint  →  first pixels</div>
-      <table>
+      <div class="lesson-table-scroll" tabindex="0" role="group" aria-label="Scrollable table 7"><table>
         <tr><th>Blocker</th><th>Fix</th></tr>
         <tr><td>CSS is render-blocking</td><td>Inline critical CSS; load the rest async; minimize/split CSS</td></tr>
         <tr><td>Synchronous JS blocks the parser</td><td><code>&lt;script defer&gt;</code> (run after parse) or <code>async</code> (run when ready); avoid render-blocking JS</td></tr>
         <tr><td>Fonts cause FOIT/CLS</td><td><code>font-display: swap</code>, preload, self-host</td></tr>
         <tr><td>Big JS delays TTI</td><td>Code split, defer non-critical, SSR the shell</td></tr>
-      </table>
+      </table></div>
       <div class="callout tip"><b>Interview one-liner:</b> "To optimize the CRP I minimize and inline critical CSS, defer non-critical JS, preload the LCP image/font, and server-render the initial HTML so the browser paints before JS arrives."</div>
     </section>
 
@@ -382,13 +383,13 @@ DOM + CSSOM  →  Render Tree  →  Layout  →  Paint  →  first pixels</div>
     <section id="components">
       <h2><span class="num"></span> Component Architecture</h2>
       <p class="lead">How you split the UI into components determines reusability, testability, and re-render cost. Two complementary models: <b>presentational vs container</b>, and <b>atomic design</b>.</p>
-      <table>
+      <div class="lesson-table-scroll" tabindex="0" role="group" aria-label="Scrollable table 8"><table>
         <tr><th>Pattern</th><th>Idea</th></tr>
         <tr><td>Presentational vs Container</td><td>Dumb UI (props in, events out) vs smart (data/logic). Keeps UI reusable &amp; testable.</td></tr>
         <tr><td>Atomic design</td><td>atoms → molecules → organisms → templates → pages. Scales a component library.</td></tr>
         <tr><td>Compound components</td><td><code>&lt;Tabs&gt;&lt;Tab/&gt;&lt;/Tabs&gt;</code> share state via context — flexible APIs.</td></tr>
         <tr><td>Headless components</td><td>Logic + a11y with no styles (Radix, React Aria) — you own the look.</td></tr>
-      </table>
+      </table></div>
       <div class="diagram">FeedPage (container: fetches data)
  └─ FeedList (organism, virtualized)
      └─ FeedItem (molecule)
@@ -427,14 +428,14 @@ DOM + CSSOM  →  Render Tree  →  Layout  →  Paint  →  first pixels</div>
     <section id="state">
       <h2><span class="num"></span> State Architecture</h2>
       <p class="lead">The most important frontend design decision. First, <b>classify</b> your state — different kinds need different tools.</p>
-      <table>
+      <div class="lesson-table-scroll" tabindex="0" role="group" aria-label="Scrollable table 9"><table>
         <tr><th>State kind</th><th>Example</th><th>Where it lives</th></tr>
         <tr><td><b>Server state</b></td><td>Users, posts (from an API)</td><td>React Query / SWR / RTK Query (cache + sync)</td></tr>
         <tr><td><b>Global UI state</b></td><td>Theme, auth, cart</td><td>Context / Redux / Zustand</td></tr>
         <tr><td><b>Local UI state</b></td><td>Input value, modal open</td><td><code>useState</code> in the component</td></tr>
         <tr><td><b>URL state</b></td><td>Filters, tab, page</td><td>The URL (searchParams) — shareable, back-button friendly</td></tr>
         <tr><td><b>Form state</b></td><td>Fields, validation</td><td>React Hook Form / Formik</td></tr>
-      </table>
+      </table></div>
       <div class="callout warn"><b>#1 anti-pattern:</b> putting <em>server</em> state in Redux and hand-writing loading/error/refetch. Use a server-cache library (React Query) — it handles caching, dedupe, background refetch, and stale-while-revalidate for you.</div>
       <h3>Normalization &amp; selectors</h3>
       <p>For relational data, <b>normalize</b> (store entities by id, reference by id) to avoid duplication and keep updates O(1). Use <b>memoized selectors</b> (reselect) so components only re-render when their slice changes.</p>
@@ -491,13 +492,13 @@ HTTP cache (Cache-Control, ETag, 304 Not Modified)
 CDN edge cache
    ↓ miss
 Origin server → Database</div>
-      <table>
+      <div class="lesson-table-scroll" tabindex="0" role="group" aria-label="Scrollable table 10"><table>
         <tr><th>Layer</th><th>Controlled by</th><th>Use</th></tr>
         <tr><td>App/data cache</td><td>React Query/SWR (staleTime, cacheTime)</td><td>Dedupe, background refetch, SWR</td></tr>
         <tr><td>Service Worker</td><td>Cache API + strategies</td><td>Offline, instant repeat visits</td></tr>
         <tr><td>HTTP cache</td><td><code>Cache-Control</code>, <code>ETag</code></td><td>Static assets, API GETs</td></tr>
         <tr><td>CDN</td><td>Cache headers + purge</td><td>Global, near-user delivery</td></tr>
-      </table>
+      </table></div>
       <h3>Cache invalidation strategies</h3>
       <ul>
         <li><b>Stale-While-Revalidate:</b> serve cached instantly, refetch in the background, swap in fresh — the default UX win.</li>
@@ -511,14 +512,14 @@ Origin server → Database</div>
     <section id="api">
       <h2><span class="num"></span> API &amp; Data Fetching Design</h2>
       <p class="lead">The client–server contract shapes your whole frontend. Design it deliberately.</p>
-      <table>
+      <div class="lesson-table-scroll" tabindex="0" role="group" aria-label="Scrollable table 11"><table>
         <tr><th>Concern</th><th>Options / guidance</th></tr>
         <tr><td>Style</td><td>REST (simple, cacheable), GraphQL (flexible, avoids over/under-fetch), gRPC-web (perf)</td></tr>
         <tr><td>Over-fetching</td><td>Ask for only needed fields (GraphQL) or design task-specific REST endpoints (BFF)</td></tr>
         <tr><td>Waterfalls</td><td>Parallelize independent requests; prefetch on hover/route</td></tr>
         <tr><td>Errors</td><td>Consistent shape (code + message); handle loading/empty/error states in the UI</td></tr>
         <tr><td>Real-time</td><td>WebSocket (bi-directional), SSE (server→client), polling (simple)</td></tr>
-      </table>
+      </table></div>
       <div class="callout tip"><b>BFF pattern (Backend-for-Frontend):</b> a thin API tailored to the UI that aggregates/reshapes microservice data — kills client-side waterfalls and over-fetching. Common in large frontends.</div>
       <details class="qa"><summary>WebSocket vs SSE vs polling — how do you choose?</summary><div class="ans"><p>Polling: simplest, fine for low-frequency updates; wastes requests. SSE: one-way server→client stream over HTTP, auto-reconnect — great for feeds/notifications. WebSocket: full-duplex, low latency — needed for chat, collaboration, live cursors. Choose the least powerful option that meets the latency/direction needs.</p></div></details>
     </section>
@@ -653,13 +654,13 @@ recycle: unmount rows that leave, mount rows that enter
     <section id="lazy">
       <h2><span class="num"></span> Lazy Loading</h2>
       <p class="lead">Load resources only when needed — components, images, routes, data.</p>
-      <table>
+      <div class="lesson-table-scroll" tabindex="0" role="group" aria-label="Scrollable table 12"><table>
         <tr><th>What</th><th>How</th></tr>
         <tr><td>Components</td><td><code>React.lazy(() =&gt; import("./X"))</code> + <code>&lt;Suspense&gt;</code></td></tr>
         <tr><td>Routes</td><td>Per-route dynamic import (route-based code splitting)</td></tr>
         <tr><td>Images / iframes</td><td><code>loading="lazy"</code>, IntersectionObserver</td></tr>
         <tr><td>Data</td><td>Fetch on demand / on interaction / on visibility</td></tr>
-      </table>
+      </table></div>
       <div class="callout tip"><b>Prefetch on intent:</b> lazy-load by default, but <b>prefetch</b> the likely-next chunk on hover/focus/idle so the click still feels instant. Lazy ≠ slow if you prefetch smartly.</div>
     </section>
 
@@ -686,13 +687,13 @@ initial load ships only the current route's JS; rest loads on navigation</div>
     <section id="assets">
       <h2><span class="num"></span> Asset Optimization</h2>
       <p class="lead">JS, CSS, fonts, and images are bytes over the network. Shrink and sequence them well.</p>
-      <table>
+      <div class="lesson-table-scroll" tabindex="0" role="group" aria-label="Scrollable table 13"><table>
         <tr><th>Asset</th><th>Technique</th></tr>
         <tr><td>JS/CSS</td><td>Minify, compress (Brotli/gzip), code-split, remove dead CSS (PurgeCSS)</td></tr>
         <tr><td>Fonts</td><td>Self-host, subset, <code>font-display: swap</code>, preload, WOFF2, variable fonts</td></tr>
         <tr><td>Loading order</td><td><code>preload</code> critical, <code>prefetch</code> next, <code>preconnect</code> to origins, <code>defer</code> JS</td></tr>
         <tr><td>Transfer</td><td>HTTP/2-3 multiplexing; long cache + content hashing for immutables</td></tr>
-      </table>
+      </table></div>
       <div class="callout tip"><b>Resource hints cheat sheet:</b> <code class="inline">preconnect</code> (warm a connection to an origin), <code class="inline">preload</code> (fetch a critical resource now), <code class="inline">prefetch</code> (fetch a likely-next resource at low priority), <code class="inline">dns-prefetch</code> (resolve DNS early).</div>
     </section>
 
@@ -770,7 +771,7 @@ initial load ships only the current route's JS; rest loads on navigation</div>
     <section id="security">
       <h2><span class="num"></span> Frontend Security</h2>
       <p class="lead">The browser is a hostile environment. Design against the OWASP-relevant frontend threats.</p>
-      <table>
+      <div class="lesson-table-scroll" tabindex="0" role="group" aria-label="Scrollable table 14"><table>
         <tr><th>Threat</th><th>Defense</th></tr>
         <tr><td><b>XSS</b> (script injection)</td><td>Framework auto-escaping; never <code>dangerouslySetInnerHTML</code> with untrusted input (sanitize w/ DOMPurify); a strict <b>CSP</b></td></tr>
         <tr><td><b>CSRF</b></td><td><code>SameSite</code> cookies + CSRF tokens for cookie-based auth</td></tr>
@@ -778,7 +779,7 @@ initial load ships only the current route's JS; rest loads on navigation</div>
         <tr><td><b>Clickjacking</b></td><td><code>X-Frame-Options</code> / CSP <code>frame-ancestors</code></td></tr>
         <tr><td><b>Supply chain</b></td><td>Lockfiles, SRI on external scripts, audit deps, pin versions</td></tr>
         <tr><td><b>Sensitive data</b></td><td>Never trust the client; enforce authZ on the server; don't ship secrets to the bundle</td></tr>
-      </table>
+      </table></div>
       <div class="callout warn"><b>Golden rule:</b> the frontend can improve UX security but <b>can never be the security boundary</b> — any client check is bypassable. Validate and authorize on the server.</div>
     </section>
 
@@ -817,14 +818,14 @@ initial load ships only the current route's JS; rest loads on navigation</div>
     <section id="monitoring">
       <h2><span class="num"></span> Monitoring &amp; Error Tracking</h2>
       <p class="lead">You can't fix what you can't see. Production frontends need real-user monitoring and error tracking.</p>
-      <table>
+      <div class="lesson-table-scroll" tabindex="0" role="group" aria-label="Scrollable table 15"><table>
         <tr><th>Signal</th><th>Tooling</th></tr>
         <tr><td><b>Real-User Monitoring (RUM)</b></td><td><code>web-vitals</code> lib → analytics; field LCP/INP/CLS by device/route</td></tr>
         <tr><td><b>Errors</b></td><td>Sentry: JS exceptions + source maps + user/session context, error boundaries</td></tr>
         <tr><td><b>Logging/tracing</b></td><td>Breadcrumbs, distributed tracing (frontend → API), correlation IDs</td></tr>
         <tr><td><b>Analytics/product</b></td><td>Funnels, session replay, custom events</td></tr>
         <tr><td><b>Alerts/SLOs</b></td><td>Alert on error-rate/latency regressions; track budgets</td></tr>
-      </table>
+      </table></div>
       <div class="callout tip"><b>Error boundaries</b> catch render errors in a subtree and show a fallback (React <code class="inline">componentDidCatch</code> / <code class="inline">error.tsx</code>) — pair with Sentry so users see a graceful UI while you get the stack trace.</div>
     </section>
 
@@ -847,15 +848,15 @@ initial load ships only the current route's JS; rest loads on navigation</div>
     <section id="micro-frontends">
       <h2><span class="num"></span> Micro-Frontends</h2>
       <p class="lead">Split a large app into independently-built, independently-deployed pieces owned by different teams — the frontend analog of microservices.</p>
-      <table>
+      <div class="lesson-table-scroll" tabindex="0" role="group" aria-label="Scrollable table 16"><table>
         <tr><th>Approach</th><th>How</th></tr>
         <tr><td>Build-time</td><td>Packages composed at build (simple, but coupled deploys)</td></tr>
         <tr><td>Run-time (Module Federation)</td><td>Webpack MF loads remote bundles at runtime — independent deploys</td></tr>
         <tr><td>Iframe / Web Components</td><td>Strong isolation; integration/UX cost</td></tr>
         <tr><td>Route-based (shell)</td><td>A shell app routes to team-owned sub-apps</td></tr>
-      </table>
+      </table></div>
       <div class="callout warn"><b>Trade-off:</b> micro-frontends solve an <em>organizational</em> scaling problem (many teams), at the cost of duplicated dependencies, version skew, and integration complexity. Don't adopt them for a single small team — the overhead outweighs the benefit.</div>
-      <table>
+      <div class="lesson-table-scroll" tabindex="0" role="group" aria-label="Scrollable table 17"><table>
         <tr><th>Hard problem</th><th>Approach</th></tr>
         <tr><td>Shared dependency versioning</td><td>Module Federation <code>shared</code> singletons (React once); watch for version skew</td></tr>
         <tr><td>Runtime communication</td><td>Custom events / a shared event bus / URL; avoid tight coupling</td></tr>
@@ -863,7 +864,7 @@ initial load ships only the current route's JS; rest loads on navigation</div>
         <tr><td>Routing ownership</td><td>Shell owns top-level routes; each remote owns its sub-routes</td></tr>
         <tr><td>Deployment</td><td>Independent deploys; version the remote entry; canary per remote</td></tr>
         <tr><td>MF pitfalls</td><td>Duplicated bundles, CSS collisions, version drift, debugging across remotes</td></tr>
-      </table>
+      </table></div>
       <div class="keytk"><h4>✅ Key takeaways</h4><ul>
         <li>Micro-frontends = independent deploys per team; use Module Federation for runtime composition.</li>
         <li>They're an org-scaling tool, not a default — they add real integration cost.</li>
@@ -901,21 +902,21 @@ Use cases:  notifications (SSE)  ·  chat/collab (WS)  ·  presence/cursors (WS)
 Concerns:   reconnection/backoff, ordering, dedupe, optimistic + reconcile,
             conflict resolution (CRDT/OT for collaborative editing)</div>
       <div class="callout tip"><b>Collaboration (Google-Docs-style):</b> concurrent edits need conflict resolution — <b>OT</b> (Operational Transform) or <b>CRDTs</b> — plus presence, cursors, and offline reconciliation. A staff-level topic worth naming in interviews.</div>
-      <table>
+      <div class="lesson-table-scroll" tabindex="0" role="group" aria-label="Scrollable table 18"><table>
         <tr><th>Concern</th><th>Detail</th></tr>
         <tr><td>Presence protocol</td><td>Who's online + their cursor/selection, broadcast over the socket</td></tr>
         <tr><td>Operational ordering</td><td>Consistent op order across clients (server sequence / vector clocks)</td></tr>
         <tr><td>Offline merge</td><td>Queue local ops offline; CRDT merge (or OT transform) on reconnect</td></tr>
         <tr><td>Conflict visualization</td><td>Show concurrent changes / who edited what</td></tr>
         <tr><td>Awareness state</td><td>Ephemeral, non-persisted state (cursors, typing) separate from the doc</td></tr>
-      </table>
+      </table></div>
     </section>
 
     <!-- 32 RENDERING MATRIX -->
     <section id="rendering-matrix">
       <h2><span class="num"></span> Rendering Strategies Matrix</h2>
       <p class="lead">The go-to interview reference: where each rendering strategy paints HTML, and its trade-offs across latency, SEO, interactivity, cacheability, and server cost.</p>
-      <table>
+      <div class="lesson-table-scroll" tabindex="0" role="group" aria-label="Scrollable table 19"><table>
         <tr><th>Strategy</th><th>HTML built</th><th>SEO</th><th>Interactivity</th><th>Cacheable</th><th>Server cost</th><th>Best for</th></tr>
         <tr><td><b>CSR</b></td><td>In browser after JS</td><td>Weak</td><td>Full (after hydrate)</td><td>Static shell only</td><td>Low</td><td>Dashboards behind auth</td></tr>
         <tr><td><b>SSR</b></td><td>Per request (server)</td><td>Strong</td><td>After hydration</td><td>Hard (per-user)</td><td>High</td><td>Personalized, SEO pages</td></tr>
@@ -924,7 +925,7 @@ Concerns:   reconnection/backoff, ordering, dedupe, optimistic + reconcile,
         <tr><td><b>Streaming SSR</b></td><td>Per request, chunked</td><td>Strong</td><td>Progressive</td><td>Partial</td><td>High</td><td>Slow-data pages (fast TTFB)</td></tr>
         <tr><td><b>Islands</b></td><td>Static + interactive islands</td><td>Strong</td><td>Only islands hydrate</td><td>Mostly</td><td>Low</td><td>Content sites w/ few widgets</td></tr>
         <tr><td><b>Partial/Progressive hydration</b></td><td>SSR + selective hydrate</td><td>Strong</td><td>Prioritized/lazy</td><td>Partial</td><td>Medium</td><td>Big pages, limit JS cost</td></tr>
-      </table>
+      </table></div>
       <div class="callout tip"><b>Hydration is the hidden cost:</b> SSR/SSG paint fast but the page isn't interactive until JS hydrates. Islands / partial / progressive hydration reduce that cost by hydrating only what's interactive, when it matters.</div>
     </section>
 
@@ -950,14 +951,14 @@ Concerns:   reconnection/backoff, ordering, dedupe, optimistic + reconcile,
     <section id="memory">
       <h2><span class="num"></span> Memory Optimization</h2>
       <p class="lead">CPU and network get all the attention, but memory leaks kill long-lived SPAs (dashboards, editors) — a senior interview favorite.</p>
-      <table>
+      <div class="lesson-table-scroll" tabindex="0" role="group" aria-label="Scrollable table 20"><table>
         <tr><th>Leak source</th><th>Fix</th></tr>
         <tr><td>Detached DOM held by JS</td><td>Null references; remove nodes and their handlers together</td></tr>
         <tr><td>Uncleared timers/intervals/observers</td><td>Clean up in effect teardown</td></tr>
         <tr><td>Un-removed event listeners</td><td><code>removeEventListener</code>; use <code>AbortController</code> signals</td></tr>
         <tr><td>Retained closures / large caches</td><td>Bound cache size (LRU); release when done; <code>WeakMap</code></td></tr>
         <tr><td>Image memory (huge decoded bitmaps)</td><td>Right-size images; virtualization unmounts off-screen ones</td></tr>
-      </table>
+      </table></div>
       <div class="callout tip"><b>Diagnose:</b> Chrome DevTools <b>Memory panel</b> — take heap snapshots before/after an action; a growing heap or rising detached-node count across repeated navigations reveals a leak. Virtualization's biggest hidden win is memory: off-screen rows are unmounted.</div>
     </section>
 
@@ -965,7 +966,7 @@ Concerns:   reconnection/backoff, ordering, dedupe, optimistic + reconcile,
     <section id="budgets">
       <h2><span class="num"></span> Performance Budgets</h2>
       <p class="lead">Turn "make it fast" into enforceable numbers so performance can't silently regress.</p>
-      <table>
+      <div class="lesson-table-scroll" tabindex="0" role="group" aria-label="Scrollable table 21"><table>
         <tr><th>Budget</th><th>Example limit</th></tr>
         <tr><td>JS (initial route)</td><td>&lt; 170KB gzipped</td></tr>
         <tr><td>CSS</td><td>&lt; 60KB</td></tr>
@@ -973,7 +974,7 @@ Concerns:   reconnection/backoff, ordering, dedupe, optimistic + reconcile,
         <tr><td>Fonts</td><td>&lt; 100KB, ≤ 2 families</td></tr>
         <tr><td>Total bundle / route</td><td>Threshold that fails CI</td></tr>
         <tr><td>Lighthouse perf score</td><td>≥ 90 in CI</td></tr>
-      </table>
+      </table></div>
       <div class="callout tip"><b>Enforce in CI:</b> bundlesize / size-limit fail the build if a chunk grows; Lighthouse-CI gates PRs on Core Web Vitals + a performance budget. Budgets make perf a team habit, not a heroic cleanup.</div>
     </section>
 
@@ -981,7 +982,7 @@ Concerns:   reconnection/backoff, ordering, dedupe, optimistic + reconcile,
     <section id="css-arch">
       <h2><span class="num"></span> CSS Architecture</h2>
       <p class="lead">How you organize styles is a scaling decision — pick one approach and apply it consistently.</p>
-      <table>
+      <div class="lesson-table-scroll" tabindex="0" role="group" aria-label="Scrollable table 22"><table>
         <tr><th>Approach</th><th>Idea</th><th>Best for</th></tr>
         <tr><td>CSS Modules</td><td>Scoped class names per file</td><td>Zero-runtime, component-scoped</td></tr>
         <tr><td>Utility-first (Tailwind)</td><td>Compose utilities in markup</td><td>Fast iteration, consistent tokens</td></tr>
@@ -989,7 +990,7 @@ Concerns:   reconnection/backoff, ordering, dedupe, optimistic + reconcile,
         <tr><td>BEM / conventions</td><td>Naming discipline on plain CSS</td><td>No build magic, legacy</td></tr>
         <tr><td>Atomic CSS</td><td>One-property classes, deduped</td><td>Tiny CSS at huge scale</td></tr>
         <tr><td>Design tokens</td><td>Named design values</td><td>Theming + cross-platform consistency</td></tr>
-      </table>
+      </table></div>
       <div class="callout tip"><b>At scale:</b> tokens + a component library (any styling engine) beat ad-hoc CSS. Prefer zero/low-runtime approaches (CSS Modules, compiled Tailwind) for performance-sensitive apps.</div>
     </section>
 
@@ -997,13 +998,13 @@ Concerns:   reconnection/backoff, ordering, dedupe, optimistic + reconcile,
     <section id="animation">
       <h2><span class="num"></span> Animation Architecture</h2>
       <p class="lead">Smooth animation = staying on the compositor and off the layout/paint path (ties back to the rendering pipeline).</p>
-      <table>
+      <div class="lesson-table-scroll" tabindex="0" role="group" aria-label="Scrollable table 23"><table>
         <tr><th>Tool</th><th>Use</th></tr>
         <tr><td>CSS transitions/animations</td><td>Declarative, GPU-friendly (transform/opacity)</td></tr>
         <tr><td><code>requestAnimationFrame</code></td><td>JS-driven, frame-synced visual updates</td></tr>
         <tr><td>Web Animations API</td><td>Imperative control (play/pause/reverse) with compositor perf</td></tr>
         <tr><td>Libraries (Framer Motion)</td><td>Spring physics, gestures, orchestration</td></tr>
-      </table>
+      </table></div>
       <div class="callout warn"><b>Rule:</b> animate <code class="inline">transform</code> and <code class="inline">opacity</code> only (compositor-only). Animating <code class="inline">width/height/top/left</code> triggers layout every frame → jank. Use <code class="inline">will-change</code> sparingly to promote a layer; respect <code class="inline">prefers-reduced-motion</code>.</div>
     </section>
 
@@ -1011,7 +1012,7 @@ Concerns:   reconnection/backoff, ordering, dedupe, optimistic + reconcile,
     <section id="storage">
       <h2><span class="num"></span> Browser Storage</h2>
       <p class="lead">Pick the right client storage for the job — capacity, sync/async, and security differ sharply.</p>
-      <table>
+      <div class="lesson-table-scroll" tabindex="0" role="group" aria-label="Scrollable table 24"><table>
         <tr><th>Storage</th><th>Capacity</th><th>API</th><th>Sent to server</th><th>Use</th></tr>
         <tr><td>Memory (JS)</td><td>RAM</td><td>Sync</td><td>No</td><td>Ephemeral app/cache state</td></tr>
         <tr><td>localStorage</td><td>~5–10MB</td><td>Sync (blocks!)</td><td>No</td><td>Small persistent prefs</td></tr>
@@ -1019,7 +1020,7 @@ Concerns:   reconnection/backoff, ordering, dedupe, optimistic + reconcile,
         <tr><td>IndexedDB</td><td>Large (100s MB+)</td><td>Async</td><td>No</td><td>Offline data, big datasets</td></tr>
         <tr><td>Cache API</td><td>Large</td><td>Async</td><td>No</td><td>Service Worker responses</td></tr>
         <tr><td>Cookies</td><td>~4KB</td><td>Sync</td><td><b>Yes</b> (every request)</td><td>Auth session (httpOnly)</td></tr>
-      </table>
+      </table></div>
       <div class="callout warn"><b>Security &amp; perf:</b> never store tokens in <code class="inline">localStorage</code> (XSS-readable) — use <code class="inline">httpOnly</code> cookies. Avoid large synchronous <code class="inline">localStorage</code> reads/writes on the main thread; use async IndexedDB for anything big.</div>
     </section>
 
@@ -1042,7 +1043,7 @@ Concerns:   reconnection/backoff, ordering, dedupe, optimistic + reconcile,
     <section id="resilience">
       <h2><span class="num"></span> Resilience Patterns</h2>
       <p class="lead">Networks fail. A senior frontend degrades gracefully instead of showing a blank screen.</p>
-      <table>
+      <div class="lesson-table-scroll" tabindex="0" role="group" aria-label="Scrollable table 25"><table>
         <tr><th>Pattern</th><th>What it does</th></tr>
         <tr><td>Retry + exponential backoff</td><td>Retry transient failures with increasing delay (+ jitter)</td></tr>
         <tr><td>Circuit breaker</td><td>Stop hammering a failing endpoint; fail fast, recover later</td></tr>
@@ -1051,7 +1052,7 @@ Concerns:   reconnection/backoff, ordering, dedupe, optimistic + reconcile,
         <tr><td>Stale-if-error</td><td>Serve stale cache when the network fails</td></tr>
         <tr><td>Fallback UI + error boundaries</td><td>Contain failures to a subtree; offer retry</td></tr>
         <tr><td>Skeleton vs spinner</td><td>Skeletons for known layouts (less CLS/anxiety); spinners for unknown waits</td></tr>
-      </table>
+      </table></div>
       <div class="callout tip"><b>UX rule:</b> every async surface needs four states — loading, empty, error (with retry), and success. Designing all four is what separates senior work from happy-path demos.</div>
     </section>
 
@@ -1059,14 +1060,14 @@ Concerns:   reconnection/backoff, ordering, dedupe, optimistic + reconcile,
     <section id="observability-deep">
       <h2><span class="num"></span> Observability Deep-Dive</h2>
       <p class="lead">The browser exposes precise performance APIs — use them for real-user telemetry, not just Lighthouse.</p>
-      <table>
+      <div class="lesson-table-scroll" tabindex="0" role="group" aria-label="Scrollable table 26"><table>
         <tr><th>API</th><th>Measures</th></tr>
         <tr><td><code>PerformanceObserver</code></td><td>Subscribe to perf entries as they happen</td></tr>
         <tr><td>Long Tasks API</td><td>Main-thread tasks &gt; 50ms (the cause of poor INP)</td></tr>
         <tr><td>Event Timing API</td><td>Real interaction latency (powers INP)</td></tr>
         <tr><td>User Timing API (<code>performance.mark/measure</code>)</td><td>Custom timings around your own code paths</td></tr>
         <tr><td>Navigation/Resource Timing</td><td>Page &amp; asset load breakdowns</td></tr>
-      </table>
+      </table></div>
       <ul>
         <li><b>Correlation IDs</b> tie a frontend action to backend traces (distributed tracing).</li>
         <li><b>Release health</b> — crash-free sessions/users per release (Sentry).</li>
@@ -1117,7 +1118,7 @@ Video:       Browser → CDN(HLS/DASH segments) → adaptive bitrate
     <section id="decision-matrix">
       <h2><span class="num"></span> Decision Matrix</h2>
       <p class="lead">Given a problem, reach for the right technique.</p>
-      <table>
+      <div class="lesson-table-scroll" tabindex="0" role="group" aria-label="Scrollable table 27"><table>
         <tr><th>Problem</th><th>Use</th></tr>
         <tr><td>Render 100k rows</td><td>Virtualization (+ cursor pagination)</td></tr>
         <tr><td>Load more on scroll</td><td>IntersectionObserver + cursor pagination + virtualization</td></tr>
@@ -1134,13 +1135,13 @@ Video:       Browser → CDN(HLS/DASH segments) → adaptive bitrate
         <tr><td>Many teams, one app</td><td>Micro-frontends (Module Federation)</td></tr>
         <tr><td>Consistent UI at scale</td><td>Design system + tokens</td></tr>
         <tr><td>Live updates</td><td>SSE (one-way) / WebSocket (two-way)</td></tr>
-      </table>
+      </table></div>
     </section>
 
     <!-- 34 -->
     <section id="mistakes">
       <h2><span class="num"></span> Common Mistakes &amp; Anti-Patterns</h2>
-      <table>
+      <div class="lesson-table-scroll" tabindex="0" role="group" aria-label="Scrollable table 28"><table>
         <tr><th>Mistake</th><th>Fix</th></tr>
         <tr><td>Server state in Redux with manual fetching</td><td>React Query / SWR</td></tr>
         <tr><td>Rendering huge lists without virtualization</td><td>Windowing (react-window)</td></tr>
@@ -1154,7 +1155,7 @@ Video:       Browser → CDN(HLS/DASH segments) → adaptive bitrate
         <tr><td>Prop drilling everything</td><td>Colocate state; context/store for global only</td></tr>
         <tr><td>No error boundaries / monitoring</td><td>Boundaries + Sentry + RUM</td></tr>
         <tr><td>Accessibility as an afterthought</td><td>Semantic HTML + accessible design system</td></tr>
-      </table>
+      </table></div>
     </section>
 
     <!-- 35 -->
@@ -1183,7 +1184,7 @@ Video:       Browser → CDN(HLS/DASH segments) → adaptive bitrate
     <!-- 36 -->
     <section id="checklist">
       <h2><span class="num"></span> Mastery Checklist</h2>
-      <table>
+      <div class="lesson-table-scroll" tabindex="0" role="group" aria-label="Scrollable table 29"><table>
         <tr><th>Area</th><th>Covered</th></tr>
         <tr><td>Framework (RADIO) &amp; requirements</td><td>✅ §2</td></tr>
         <tr><td>Scalability &amp; performance (CWV, RAIL)</td><td>✅ §3, §4</td></tr>
@@ -1195,7 +1196,7 @@ Video:       Browser → CDN(HLS/DASH segments) → adaptive bitrate
         <tr><td>Security, accessibility, offline/PWA, monitoring, feature flags</td><td>✅ §24–§28</td></tr>
         <tr><td>Micro-frontends, design systems, i18n/real-time</td><td>✅ §29–§31</td></tr>
         <tr><td>Case studies, decision matrix, mistakes, interview</td><td>✅ §32–§35</td></tr>
-      </table>
+      </table></div>
       <div class="callout tip"><b>Next in this series:</b> Backend System Design → Redis → Apache Kafka.</div>
     </section>
 

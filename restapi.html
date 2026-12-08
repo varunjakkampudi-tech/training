@@ -129,6 +129,7 @@
   ::-webkit-scrollbar-thumb { background: var(--sky); border-radius: 6px; }
   ::-webkit-scrollbar-thumb:hover { background: var(--blue-mid); }
 </style>
+<link rel="stylesheet" href="./lesson-reflow.css">
 </head>
 <body>
 
@@ -231,7 +232,7 @@ Content-Type: application/json
     <!-- PRINCIPLES -->
     <section id="principles">
       <h2><span class="num"></span> REST Principles (Constraints)</h2>
-      <table>
+      <div class="lesson-table-scroll" tabindex="0" role="group" aria-label="Scrollable table 1"><table>
         <tr><th>Constraint</th><th>Meaning</th></tr>
         <tr><td><b>Client–Server</b></td><td>Separation of UI and data storage</td></tr>
         <tr><td><b>Stateless</b></td><td>No client session on the server; each request is self-contained</td></tr>
@@ -239,19 +240,19 @@ Content-Type: application/json
         <tr><td><b>Uniform Interface</b></td><td>Consistent resource URLs + standard methods</td></tr>
         <tr><td><b>Layered System</b></td><td>Proxies/gateways/LBs can sit between client and server</td></tr>
         <tr><td><b>Code on Demand</b> (optional)</td><td>Server can send executable code</td></tr>
-      </table>
+      </table></div>
       <div class="callout"><b>Richardson Maturity Model:</b> L0 (single endpoint) → L1 (resources) → L2 (HTTP verbs + status) → L3 (HATEOAS/hypermedia). Most "REST" APIs are Level 2.</div>
     </section>
 
     <!-- RESOURCES -->
     <section id="resources">
       <h2><span class="num"></span> Resources &amp; URI Design</h2>
-      <table>
+      <div class="lesson-table-scroll" tabindex="0" role="group" aria-label="Scrollable table 2"><table>
         <tr><th>Good</th><th>Avoid</th></tr>
         <tr><td><code>GET /users</code></td><td><code>GET /getUsers</code></td></tr>
         <tr><td><code>GET /users/42/orders</code></td><td><code>GET /users?getOrders=42</code></td></tr>
         <tr><td><code>POST /users</code></td><td><code>POST /createUser</code></td></tr>
-      </table>
+      </table></div>
       <ul>
         <li><b>Nouns, not verbs</b> — the method is the verb.</li>
         <li><b>Plural collections</b> — <code class="inline">/users</code>, <code class="inline">/users/{id}</code>.</li>
@@ -263,7 +264,7 @@ Content-Type: application/json
     <!-- METHODS -->
     <section id="methods">
       <h2><span class="num"></span> HTTP Methods</h2>
-      <table>
+      <div class="lesson-table-scroll" tabindex="0" role="group" aria-label="Scrollable table 3"><table>
         <tr><th>Method</th><th>Use</th><th>Safe</th><th>Idempotent</th></tr>
         <tr><td>GET</td><td>Read</td><td>✅</td><td>✅</td></tr>
         <tr><td>POST</td><td>Create / actions</td><td>❌</td><td>❌</td></tr>
@@ -271,27 +272,27 @@ Content-Type: application/json
         <tr><td>PATCH</td><td>Partial update</td><td>❌</td><td>❌* </td></tr>
         <tr><td>DELETE</td><td>Remove</td><td>❌</td><td>✅</td></tr>
         <tr><td>HEAD / OPTIONS</td><td>Metadata / preflight</td><td>✅</td><td>✅</td></tr>
-      </table>
+      </table></div>
       <div class="callout"><b>PUT vs PATCH vs POST:</b> PUT replaces the whole resource (idempotent); PATCH applies a partial change; POST creates or triggers non-idempotent actions.</div>
     </section>
 
     <!-- STATUS -->
     <section id="status">
       <h2><span class="num"></span> Status Codes</h2>
-      <table>
+      <div class="lesson-table-scroll" tabindex="0" role="group" aria-label="Scrollable table 4"><table>
         <tr><th>Class</th><th>Common codes</th></tr>
         <tr><td><b>2xx Success</b></td><td>200 OK, 201 Created, 202 Accepted, 204 No Content</td></tr>
         <tr><td><b>3xx Redirect</b></td><td>301 Moved, 304 Not Modified</td></tr>
         <tr><td><b>4xx Client</b></td><td>400 Bad Request, 401 Unauthorized, 403 Forbidden, 404 Not Found, 409 Conflict, 422 Unprocessable, 429 Too Many Requests</td></tr>
         <tr><td><b>5xx Server</b></td><td>500 Internal, 502 Bad Gateway, 503 Unavailable, 504 Timeout</td></tr>
-      </table>
+      </table></div>
       <div class="callout warn"><b>Use the right code:</b> 201 + <code class="inline">Location</code> header on create; 204 for deletes with no body; 401 (who are you?) vs 403 (not allowed); 409 for conflicts; 422 for validation.</div>
     </section>
 
     <!-- HEADERS -->
     <section id="headers">
       <h2><span class="num"></span> Headers</h2>
-      <table>
+      <div class="lesson-table-scroll" tabindex="0" role="group" aria-label="Scrollable table 5"><table>
         <tr><th>Header</th><th>Purpose</th></tr>
         <tr><td><code>Content-Type</code></td><td>Body format (application/json)</td></tr>
         <tr><td><code>Accept</code></td><td>Desired response format (content negotiation)</td></tr>
@@ -300,7 +301,7 @@ Content-Type: application/json
         <tr><td><code>Location</code></td><td>URL of a created resource</td></tr>
         <tr><td><code>Idempotency-Key</code></td><td>Safe retries of POST</td></tr>
         <tr><td><code>X-RateLimit-*</code></td><td>Rate-limit status</td></tr>
-      </table>
+      </table></div>
     </section>
 
     <!-- IDEMPOTENCY -->
@@ -318,12 +319,12 @@ Idempotency-Key: 4f8c-...-a1
     <!-- VERSIONING -->
     <section id="versioning">
       <h2><span class="num"></span> Versioning</h2>
-      <table>
+      <div class="lesson-table-scroll" tabindex="0" role="group" aria-label="Scrollable table 6"><table>
         <tr><th>Strategy</th><th>Example</th></tr>
         <tr><td>URI path</td><td><code>/api/v1/users</code> (most common)</td></tr>
         <tr><td>Header</td><td><code>Accept: application/vnd.api.v2+json</code></td></tr>
         <tr><td>Query param</td><td><code>/users?version=2</code></td></tr>
-      </table>
+      </table></div>
       <div class="callout"><b>Rule:</b> Never break existing clients. Add fields (non-breaking) freely; version only for breaking changes, and deprecate old versions with a timeline + <code class="inline">Deprecation</code>/<code class="inline">Sunset</code> headers.</div>
     </section>
 
@@ -371,14 +372,14 @@ Content-Type: application/problem+json
     <!-- AUTH -->
     <section id="auth">
       <h2><span class="num"></span> Authentication &amp; Authorization</h2>
-      <table>
+      <div class="lesson-table-scroll" tabindex="0" role="group" aria-label="Scrollable table 7"><table>
         <tr><th>Scheme</th><th>Use</th></tr>
         <tr><td><b>API keys</b></td><td>Simple server-to-server identification</td></tr>
         <tr><td><b>JWT (Bearer)</b></td><td>Stateless auth; signed claims</td></tr>
         <tr><td><b>OAuth 2.0</b></td><td>Delegated access, third-party (authorization code, client credentials)</td></tr>
         <tr><td><b>OIDC</b></td><td>Authentication layer on OAuth2 (login)</td></tr>
         <tr><td><b>mTLS</b></td><td>Mutual certs for high-security service-to-service</td></tr>
-      </table>
+      </table></div>
       <div class="callout warn"><b>Best practice:</b> Short-lived access tokens + refresh tokens, HTTPS only, scopes/roles for authorization, and rotate secrets. Never put tokens in URLs (logged).</div>
     </section>
 
@@ -391,13 +392,13 @@ Content-Type: application/problem+json
 GET /products/42
    If-None-Match: "v3"
 &lt;- 304 Not Modified  <span class="tok-com"># unchanged, no body -> bandwidth saved</span></pre></div>
-      <table>
+      <div class="lesson-table-scroll" tabindex="0" role="group" aria-label="Scrollable table 8"><table>
         <tr><th>Directive</th><th>Effect</th></tr>
         <tr><td><code>Cache-Control: max-age=60</code></td><td>Fresh for 60s</td></tr>
         <tr><td><code>no-store</code></td><td>Never cache (sensitive)</td></tr>
         <tr><td><code>private</code> / <code>public</code></td><td>Per-user vs shared caches (CDN)</td></tr>
         <tr><td><code>ETag</code> + <code>If-None-Match</code></td><td>Conditional revalidation</td></tr>
-      </table>
+      </table></div>
     </section>
 
     <!-- RATE -->
@@ -414,7 +415,7 @@ GET /products/42
     <!-- SECURITY -->
     <section id="security">
       <h2><span class="num"></span> Security (OWASP API Top 10)</h2>
-      <table>
+      <div class="lesson-table-scroll" tabindex="0" role="group" aria-label="Scrollable table 9"><table>
         <tr><th>Risk</th><th>Mitigation</th></tr>
         <tr><td>Broken Object-Level Auth (BOLA)</td><td>Check the user owns the resource on every request</td></tr>
         <tr><td>Broken Authentication</td><td>Strong tokens, rotation, MFA</td></tr>
@@ -423,7 +424,7 @@ GET /products/42
         <tr><td>Injection</td><td>Validation + parameterized queries</td></tr>
         <tr><td>Lack of Rate Limiting</td><td>Throttle + quotas</td></tr>
         <tr><td>Security Misconfig</td><td>HTTPS, CORS allow-list, no verbose errors</td></tr>
-      </table>
+      </table></div>
     </section>
 
     <!-- DOCS -->
@@ -447,14 +448,14 @@ GET /products/42
     <!-- COMPARE -->
     <section id="compare">
       <h2><span class="num"></span> REST vs GraphQL vs gRPC</h2>
-      <table>
+      <div class="lesson-table-scroll" tabindex="0" role="group" aria-label="Scrollable table 10"><table>
         <tr><th></th><th>REST</th><th>GraphQL</th><th>gRPC</th></tr>
         <tr><td>Transport</td><td>HTTP/JSON</td><td>HTTP/JSON</td><td>HTTP/2 + Protobuf</td></tr>
         <tr><td>Shape</td><td>Fixed per endpoint</td><td>Client-specified</td><td>Contract (proto)</td></tr>
         <tr><td>Over/under-fetch</td><td>Possible</td><td>Solved</td><td>Efficient binary</td></tr>
         <tr><td>Caching</td><td>Native (HTTP)</td><td>Harder</td><td>Custom</td></tr>
         <tr><td>Best for</td><td>Public/CRUD APIs</td><td>Flexible clients</td><td>Internal microservices</td></tr>
-      </table>
+      </table></div>
     </section>
 
     <!-- BEST PRACTICES -->
@@ -477,13 +478,13 @@ GET /products/42
       <h2><span class="num"></span> HTTP Internals</h2>
       <h3>Request lifecycle</h3>
       <p>DNS resolve → TCP handshake → (TLS handshake) → send request → server processes → response → connection reused or closed.</p>
-      <table>
+      <div class="lesson-table-scroll" tabindex="0" role="group" aria-label="Scrollable table 11"><table>
         <tr><th>Feature</th><th>What it does</th></tr>
         <tr><td><b>Keep-Alive</b></td><td>Reuse one TCP connection for many requests (HTTP/1.1 default) — avoids handshake cost</td></tr>
         <tr><td><b>HTTP/2 multiplexing</b></td><td>Many concurrent streams over one connection; header compression (HPACK); fixes head-of-line blocking at the app layer</td></tr>
         <tr><td><b>HTTP/3 (QUIC)</b></td><td>Runs over UDP; removes TCP head-of-line blocking; faster connection setup (0-RTT)</td></tr>
         <tr><td><b>Chunked transfer</b></td><td><code>Transfer-Encoding: chunked</code> streams a response without knowing its length up front</td></tr>
-      </table>
+      </table></div>
       <div class="callout tip"><b>Interview point:</b> HTTP/2 multiplexing means you no longer need domain sharding/sprite hacks; one connection carries many parallel requests efficiently.</div>
     </section>
 
@@ -496,12 +497,12 @@ PUT /docs/9
 If-Match: "v3"       <span class="tok-com"># only update if still version 3</span>
 &lt;- 200 OK            <span class="tok-com"># success, new ETag "v4"</span>
 &lt;- 412 Precondition Failed  <span class="tok-com"># someone else changed it first</span></pre></div>
-      <table>
+      <div class="lesson-table-scroll" tabindex="0" role="group" aria-label="Scrollable table 12"><table>
         <tr><th>Header</th><th>Use</th></tr>
         <tr><td><code>If-None-Match</code></td><td>GET returns 304 if unchanged (caching)</td></tr>
         <tr><td><code>If-Match</code></td><td>Write only if ETag matches (concurrency)</td></tr>
         <tr><td><code>If-Unmodified-Since</code></td><td>Write only if not changed since a date</td></tr>
-      </table>
+      </table></div>
       <div class="callout warn"><b>Lost update problem:</b> Two clients read v3, both write — the second silently overwrites the first. <code class="inline">If-Match</code> makes the stale write fail with 412 instead.</div>
       <div class="callout tip" id="conditional-document-lab"><b>Runnable lab: protect a concurrent edit with a strong ETag.</b>
       <p>Run <code class="inline">node --test examples/http-conditional-document.test.mjs</code> on Node.js 22+. Read the <a href="./examples/http-conditional-document.mjs" download>loopback server</a> and <a href="./examples/http-conditional-document.test.mjs" download>client tests</a>. No packages are needed.</p>
@@ -513,7 +514,7 @@ If-Match: "v3"       <span class="tok-com"># only update if still version 3</spa
 
     <section id="resilience">
       <h2><span class="num"></span> API Resilience</h2>
-      <table>
+      <div class="lesson-table-scroll" tabindex="0" role="group" aria-label="Scrollable table 13"><table>
         <tr><th>Pattern</th><th>Purpose</th></tr>
         <tr><td>Timeouts</td><td>Fail fast instead of hanging on a slow dependency</td></tr>
         <tr><td>Retries + exponential backoff + jitter</td><td>Recover from transient failures without thundering herd</td></tr>
@@ -521,7 +522,7 @@ If-Match: "v3"       <span class="tok-com"># only update if still version 3</spa
         <tr><td>Idempotent retries</td><td>Safe to retry writes (idempotency keys)</td></tr>
         <tr><td>Request deduplication</td><td>Drop duplicate in-flight/replayed requests</td></tr>
         <tr><td>Bulkhead</td><td>Isolate resource pools so one dependency can't sink all</td></tr>
-      </table>
+      </table></div>
       <div class="code"><div class="code-head"><span>Retry decision (pseudocode)</span><button class="copy">Copy</button></div><pre>Start one overall deadline and a bounded attempt count.
 Send using a per-attempt timeout within the remaining deadline.
 If the operation is not known to be safe to replay, stop after failure.
@@ -620,7 +621,7 @@ GET  /reports/7/status   -&gt; 303 See Other  Location: /reports/7</pre></div>
     <!-- CHEAT SHEET -->
     <section id="cheatsheet">
       <h2><span class="num"></span> Quick Cheat Sheet</h2>
-      <table>
+      <div class="lesson-table-scroll" tabindex="0" role="group" aria-label="Scrollable table 14"><table>
         <tr><th>Action</th><th>Method + Path</th><th>Success</th></tr>
         <tr><td>List</td><td><code>GET /users</code></td><td>200</td></tr>
         <tr><td>Get one</td><td><code>GET /users/42</code></td><td>200 / 404</td></tr>
@@ -630,7 +631,7 @@ GET  /reports/7/status   -&gt; 303 See Other  Location: /reports/7</pre></div>
         <tr><td>Delete</td><td><code>DELETE /users/42</code></td><td>204</td></tr>
         <tr><td>Validation error</td><td>—</td><td>422</td></tr>
         <tr><td>Rate limited</td><td>—</td><td>429 + Retry-After</td></tr>
-      </table>
+      </table></div>
     </section>
 
   </div>

@@ -129,6 +129,7 @@
   ::-webkit-scrollbar-thumb { background: var(--sky); border-radius: 6px; }
   ::-webkit-scrollbar-thumb:hover { background: var(--blue-mid); }
 </style>
+<link rel="stylesheet" href="./lesson-reflow.css">
 </head>
 <body>
 
@@ -214,13 +215,13 @@ console.<span class="tok-fn">log</span>(<span class="tok-str">`Hello from Node o
     <!-- ARCHITECTURE -->
     <section id="architecture">
       <h2><span class="num"></span> Architecture</h2>
-      <table>
+      <div class="lesson-table-scroll" tabindex="0" role="group" aria-label="Scrollable table 1"><table>
         <tr><th>Layer</th><th>Role</th></tr>
         <tr><td><b>V8</b></td><td>Compiles &amp; runs JavaScript</td></tr>
         <tr><td><b>libuv</b></td><td>Event loop + thread pool for async I/O</td></tr>
         <tr><td><b>Node bindings / C++</b></td><td>Bridge JS ↔ system APIs</td></tr>
         <tr><td><b>Thread pool</b></td><td>4 threads (default) for fs, crypto, DNS, compression</td></tr>
-      </table>
+      </table></div>
       <div class="callout"><b>Key insight:</b> Your JS runs single-threaded, but libuv uses a background thread pool for certain blocking operations (file I/O, crypto), giving async behavior.</div>
     </section>
 
@@ -245,14 +246,14 @@ console.<span class="tok-fn">log</span>(<span class="tok-str">`Hello from Node o
         </svg>
         <figcaption>libuv cycles the loop through fixed phases; your JS callbacks run in the matching phase. Crucially, <code>process.nextTick</code> and Promise microtasks are flushed between every phase — that's why they “jump the queue.”</figcaption>
       </figure>
-      <table>
+      <div class="lesson-table-scroll" tabindex="0" role="group" aria-label="Scrollable table 2"><table>
         <tr><th>Phase</th><th>Handles</th></tr>
         <tr><td><b>timers</b></td><td><code>setTimeout</code>, <code>setInterval</code></td></tr>
         <tr><td><b>pending callbacks</b></td><td>deferred I/O callbacks</td></tr>
         <tr><td><b>poll</b></td><td>retrieve new I/O events; execute I/O callbacks</td></tr>
         <tr><td><b>check</b></td><td><code>setImmediate</code></td></tr>
         <tr><td><b>close</b></td><td>close callbacks (sockets)</td></tr>
-      </table>
+      </table></div>
       <div class="code"><div class="code-head"><span>nextTick &amp; microtasks run between phases</span><button class="copy">Copy</button></div><pre>process.<span class="tok-fn">nextTick</span>(() =&gt; console.<span class="tok-fn">log</span>(<span class="tok-str">"nextTick"</span>)); <span class="tok-com">// highest priority</span>
 Promise.<span class="tok-fn">resolve</span>().<span class="tok-fn">then</span>(() =&gt; console.<span class="tok-fn">log</span>(<span class="tok-str">"promise"</span>));
 setTimeout(() =&gt; console.<span class="tok-fn">log</span>(<span class="tok-str">"timeout"</span>), <span class="tok-num">0</span>);
@@ -285,12 +286,12 @@ app.<span class="tok-fn">get</span>(<span class="tok-str">"/report"</span>, (req
 <span class="tok-key">import</span> { add } <span class="tok-key">from</span> <span class="tok-str">"./math.js"</span>;</pre></div>
         </div>
       </div>
-      <table>
+      <div class="lesson-table-scroll" tabindex="0" role="group" aria-label="Scrollable table 3"><table>
         <tr><th>File</th><th>Purpose</th></tr>
         <tr><td><code>package.json</code></td><td>Metadata, scripts, deps, <code>"type":"module"</code></td></tr>
         <tr><td><code>package-lock.json</code></td><td>Exact dependency tree for reproducible installs</td></tr>
         <tr><td><code>node_modules</code></td><td>Installed packages</td></tr>
-      </table>
+      </table></div>
       <div class="callout tip"><b>SemVer:</b> <code class="inline">^1.2.3</code> allows minor+patch, <code class="inline">~1.2.3</code> allows patch only. Commit the lockfile; use <code class="inline">npm ci</code> in CI.</div>
     </section>
 
@@ -324,13 +325,13 @@ bus.<span class="tok-fn">emit</span>(<span class="tok-str">"order"</span>, <span
     <section id="streams">
       <h2><span class="num"></span> Streams &amp; Buffers</h2>
       <p class="lead">Streams process data in chunks instead of loading it all in memory — essential for large files and network data.</p>
-      <table>
+      <div class="lesson-table-scroll" tabindex="0" role="group" aria-label="Scrollable table 4"><table>
         <tr><th>Type</th><th>Example</th></tr>
         <tr><td>Readable</td><td><code>fs.createReadStream</code>, HTTP request</td></tr>
         <tr><td>Writable</td><td><code>fs.createWriteStream</code>, HTTP response</td></tr>
         <tr><td>Duplex</td><td>TCP socket</td></tr>
         <tr><td>Transform</td><td>zlib gzip, crypto</td></tr>
-      </table>
+      </table></div>
       <div class="code"><div class="code-head"><span>Pipe with backpressure</span><button class="copy">Copy</button></div><pre>const fs = require("node:fs");
 const zlib = require("node:zlib");
 const { pipeline } = require("node:stream");
@@ -453,10 +454,10 @@ app.<span class="tok-fn">listen</span>(<span class="tok-num">3000</span>);</pre>
       <div class="code"><div class="code-head"><span>Offload heavy compute</span><button class="copy">Copy</button></div><pre><span class="tok-key">const</span> { Worker } = <span class="tok-fn">require</span>(<span class="tok-str">"worker_threads"</span>);
 <span class="tok-key">const</span> w = <span class="tok-key">new</span> <span class="tok-fn">Worker</span>(<span class="tok-str">"./heavy.js"</span>, { workerData: { n: <span class="tok-num">40</span> } });
 w.<span class="tok-fn">on</span>(<span class="tok-str">"message"</span>, (r) =&gt; console.<span class="tok-fn">log</span>(r));</pre></div>
-      <table>
+      <div class="lesson-table-scroll" tabindex="0" role="group" aria-label="Scrollable table 5"><table>
         <tr><th>Cluster</th><th>Worker Threads</th></tr>
         <tr><td>Separate processes, scale I/O across cores</td><td>Threads sharing memory, for CPU-bound tasks</td></tr>
-      </table>
+      </table></div>
     </section>
 
     <!-- CACHING -->
@@ -475,7 +476,7 @@ w.<span class="tok-fn">on</span>(<span class="tok-str">"message"</span>, (r) =&g
     <!-- SECURITY -->
     <section id="security">
       <h2><span class="num"></span> Security</h2>
-      <table>
+      <div class="lesson-table-scroll" tabindex="0" role="group" aria-label="Scrollable table 6"><table>
         <tr><th>Threat</th><th>Mitigation</th></tr>
         <tr><td>Auth</td><td>JWT / sessions, bcrypt password hashing</td></tr>
         <tr><td>Headers</td><td><code>helmet</code></td></tr>
@@ -484,7 +485,7 @@ w.<span class="tok-fn">on</span>(<span class="tok-str">"message"</span>, (r) =&g
         <tr><td>Brute force</td><td>Rate limiting</td></tr>
         <tr><td>Secrets</td><td>Env vars / secrets manager, never in git</td></tr>
         <tr><td>Deps</td><td><code>npm audit</code>, keep updated</td></tr>
-      </table>
+      </table></div>
       <div class="code"><div class="code-head"><span>JWT + refresh</span><button class="copy">Copy</button></div><pre><span class="tok-key">const</span> token = jwt.<span class="tok-fn">sign</span>({ id }, process.env.SECRET, { expiresIn: <span class="tok-str">"15m"</span> });
 <span class="tok-key">const</span> payload = jwt.<span class="tok-fn">verify</span>(token, process.env.SECRET);
 <span class="tok-com">// Store refresh token in HttpOnly, Secure, SameSite cookie</span></pre></div>
@@ -524,13 +525,13 @@ app.<span class="tok-fn">use</span>((req, res, next) =&gt; {
 });
 
 <span class="tok-com">// { "level":30, "time":..., "reqId":"...", "method":"GET", "url":"/x", "msg":"request" }</span></pre></div>
-      <table>
+      <div class="lesson-table-scroll" tabindex="0" role="group" aria-label="Scrollable table 7"><table>
         <tr><th>Level</th><th>Use for</th></tr>
         <tr><td><code>error</code></td><td>Something failed and needs attention (exceptions, 5xx)</td></tr>
         <tr><td><code>warn</code></td><td>Recoverable oddities (retries, deprecations, 4xx spikes)</td></tr>
         <tr><td><code>info</code></td><td>Business events (request served, user signed up)</td></tr>
         <tr><td><code>debug</code></td><td>Verbose detail, off in production</td></tr>
-      </table>
+      </table></div>
       <div class="callout warn"><b>Don't <code class="inline">console.log</code> in hot paths:</b> it's synchronous and can block the event loop under load. Pino writes asynchronously and is ~5× faster. Redact secrets with pino's <code class="inline">redact</code> option.</div>
     </section>
 
@@ -557,7 +558,7 @@ app.<span class="tok-fn">post</span>(<span class="tok-str">"/upload"</span>, upl
     <!-- PERF -->
     <section id="perf">
       <h2><span class="num"></span> Performance &amp; Scaling</h2>
-      <table>
+      <div class="lesson-table-scroll" tabindex="0" role="group" aria-label="Scrollable table 8"><table>
         <tr><th>Technique</th><th>Benefit</th></tr>
         <tr><td>Cluster / PM2 / load balancer</td><td>Use all cores; horizontal scale</td></tr>
         <tr><td>Caching (Redis) + CDN</td><td>Fewer DB hits, faster responses</td></tr>
@@ -566,7 +567,7 @@ app.<span class="tok-fn">post</span>(<span class="tok-str">"/upload"</span>, upl
         <tr><td>Connection pooling</td><td>Reuse DB connections</td></tr>
         <tr><td>Compression (gzip/brotli)</td><td>Smaller responses</td></tr>
         <tr><td>Avoid sync APIs in requests</td><td>Never block the event loop</td></tr>
-      </table>
+      </table></div>
     </section>
 
     <!-- DEPLOY -->
@@ -608,13 +609,13 @@ UV_THREADPOOL_SIZE=<span class="tok-num">16</span> node server.js</pre></div>
 
     <section id="childproc">
       <h2><span class="num"></span> Child Processes</h2>
-      <table>
+      <div class="lesson-table-scroll" tabindex="0" role="group" aria-label="Scrollable table 9"><table>
         <tr><th>API</th><th>Use</th></tr>
         <tr><td><code>spawn</code></td><td>Stream large output; long-running processes</td></tr>
         <tr><td><code>exec</code></td><td>Buffered output for short commands (shell)</td></tr>
         <tr><td><code>execFile</code></td><td>Run a binary without a shell (safer)</td></tr>
         <tr><td><code>fork</code></td><td>Spawn a Node child with an IPC channel</td></tr>
-      </table>
+      </table></div>
       <div class="code"><div class="code-head"><span>spawn vs fork</span><button class="copy">Copy</button></div><pre><span class="tok-key">const</span> { spawn, fork } = <span class="tok-fn">require</span>(<span class="tok-str">"child_process"</span>);
 <span class="tok-key">const</span> ls = <span class="tok-fn">spawn</span>(<span class="tok-str">"ls"</span>, [<span class="tok-str">"-la"</span>]);
 ls.stdout.<span class="tok-fn">on</span>(<span class="tok-str">"data"</span>, d =&gt; process.stdout.<span class="tok-fn">write</span>(d));
@@ -641,7 +642,7 @@ app.<span class="tok-fn">get</span>(<span class="tok-str">"/readyz"</span>, <spa
 
     <section id="prodarch">
       <h2><span class="num"></span> Production Architecture</h2>
-      <table>
+      <div class="lesson-table-scroll" tabindex="0" role="group" aria-label="Scrollable table 10"><table>
         <tr><th>Concern</th><th>Practice</th></tr>
         <tr><td>API versioning</td><td><code>/api/v1</code>, avoid breaking changes</td></tr>
         <tr><td>Idempotency</td><td>Idempotency-Key header for safe retries on POST</td></tr>
@@ -649,7 +650,7 @@ app.<span class="tok-fn">get</span>(<span class="tok-str">"/readyz"</span>, <spa
         <tr><td>Resilience</td><td>Retry with backoff + circuit breaker (opossum)</td></tr>
         <tr><td>Rate limiting</td><td>Per-user/IP, distributed via Redis</td></tr>
         <tr><td>Queues</td><td>BullMQ for background jobs / decoupling</td></tr>
-      </table>
+      </table></div>
       <h3 id="http-drain-lab">Production exercise: drain HTTP before closing the database</h3>
       <p><strong>Failure mode:</strong> <code class="inline">server.close()</code> starts shutdown but does not by itself await existing HTTP traffic. Closing the database immediately, then calling <code class="inline">process.exit(0)</code>, can cut off the accepted requests you meant to finish.</p>
       <figure><pre tabindex="0"><code>SIGTERM → mark draining → stop listening
@@ -739,7 +740,7 @@ process.on('SIGTERM', () =&gt; {
     <!-- CHEAT SHEET -->
     <section id="cheatsheet">
       <h2><span class="num"></span> Quick Cheat Sheet</h2>
-      <table>
+      <div class="lesson-table-scroll" tabindex="0" role="group" aria-label="Scrollable table 11"><table>
         <tr><th>Need</th><th>Use</th></tr>
         <tr><td>Async file read</td><td><code>fs/promises.readFile</code></td></tr>
         <tr><td>Big file processing</td><td>Streams + <code>pipeline</code></td></tr>
@@ -751,7 +752,7 @@ process.on('SIGTERM', () =&gt; {
         <tr><td>Env config</td><td>dotenv + process.env</td></tr>
         <tr><td>Reproducible install</td><td>npm ci + lockfile</td></tr>
         <tr><td>Prod run</td><td>PM2 / Docker + SIGTERM</td></tr>
-      </table>
+      </table></div>
     </section>
 
   </div>

@@ -130,6 +130,7 @@
   ::-webkit-scrollbar-thumb { background: var(--sky); border-radius: 6px; }
   ::-webkit-scrollbar-thumb:hover { background: var(--blue-mid); }
 </style>
+<link rel="stylesheet" href="./lesson-reflow.css">
 </head>
 <body>
 
@@ -202,12 +203,12 @@
     <!-- ENGINES -->
     <section id="engines">
       <h2><span class="num"></span> Rendering Engines</h2>
-      <table>
+      <div class="lesson-table-scroll" tabindex="0" role="group" aria-label="Scrollable table 1"><table>
         <tr><th>Browser</th><th>Engine</th><th>JS Engine</th></tr>
         <tr><td>Chrome, Edge, Opera, Brave</td><td>Blink</td><td>V8</td></tr>
         <tr><td>Safari (+ all iOS browsers)</td><td>WebKit</td><td>JavaScriptCore</td></tr>
         <tr><td>Firefox</td><td>Gecko</td><td>SpiderMonkey</td></tr>
-      </table>
+      </table></div>
       <div class="callout warn"><b>iOS reality:</b> Every browser on iOS (Chrome, Firefox included) is required to use <b>WebKit</b> under the hood. "Works in Chrome desktop" ≠ "works in Chrome iOS" — always test Safari/WebKit.</div>
     </section>
 
@@ -266,13 +267,13 @@
       <div class="code"><div class="code-head"><span>Conditional (only load if needed)</span><button class="copy">Copy</button></div><pre><span class="tok-key">if</span> (!(<span class="tok-str">"fetch"</span> <span class="tok-key">in</span> window)) {
   <span class="tok-key">await</span> <span class="tok-fn">import</span>(<span class="tok-str">"whatwg-fetch"</span>); <span class="tok-com">// polyfill on demand</span>
 }</pre></div>
-      <table>
+      <div class="lesson-table-scroll" tabindex="0" role="group" aria-label="Scrollable table 2"><table>
         <tr><th>Tool</th><th>Role</th></tr>
         <tr><td>Babel</td><td>Transpile syntax; <code>@babel/preset-env</code> by target</td></tr>
         <tr><td>core-js</td><td>Polyfill built-ins (Promise, Array methods)</td></tr>
         <tr><td>Browserslist</td><td>Declare supported browsers → drives Babel/Autoprefixer</td></tr>
         <tr><td>polyfill.io</td><td>Serve only the polyfills a browser needs</td></tr>
-      </table>
+      </table></div>
       <div class="code"><div class="code-head"><span>.browserslistrc</span><button class="copy">Copy</button></div><pre>&gt; 0.5%
 last 2 versions
 not dead
@@ -316,7 +317,7 @@ not IE 11</pre></div>
     <!-- CSS -->
     <section id="css">
       <h2><span class="num"></span> CSS Compatibility</h2>
-      <table>
+      <div class="lesson-table-scroll" tabindex="0" role="group" aria-label="Scrollable table 3"><table>
         <tr><th>Area</th><th>Watch out</th></tr>
         <tr><td>Flexbox</td><td>Old gaps, <code>min-width</code> overflow, Safari quirks</td></tr>
         <tr><td>Grid</td><td>Provide fallbacks for very old browsers</td></tr>
@@ -324,7 +325,7 @@ not IE 11</pre></div>
         <tr><td>Custom props</td><td>Widely supported; provide fallbacks for ancient browsers</td></tr>
         <tr><td>New selectors</td><td><code>:has()</code>, <code>:is()</code> — check support</td></tr>
         <tr><td>Fonts</td><td><code>font-display: swap</code>; provide formats (woff2 + woff)</td></tr>
-      </table>
+      </table></div>
       <div class="code"><div class="code-head"><span>Fallback then override</span><button class="copy">Copy</button></div><pre>.el { height: <span class="tok-num">100</span>vh; }   <span class="tok-com">/* fallback */</span>
 .el { height: <span class="tok-num">100</span>dvh; }  <span class="tok-com">/* modern mobile-safe */</span></pre></div>
     </section>
@@ -374,7 +375,7 @@ input, button { font: inherit; }</pre></div>
     <!-- EVENTS -->
     <section id="events">
       <h2><span class="num"></span> Events &amp; Common Quirks</h2>
-      <table>
+      <div class="lesson-table-scroll" tabindex="0" role="group" aria-label="Scrollable table 4"><table>
         <tr><th>Quirk</th><th>Fix</th></tr>
         <tr><td>Touch vs mouse vs pointer</td><td>Use Pointer Events; <code>touch-action</code></td></tr>
         <tr><td>Passive scroll listeners</td><td><code>{ passive: true }</code> for perf</td></tr>
@@ -382,7 +383,7 @@ input, button { font: inherit; }</pre></div>
         <tr><td>100vh mobile jump</td><td><code>dvh</code>/<code>svh</code></td></tr>
         <tr><td>Smooth scroll support</td><td>Feature-detect; polyfill</td></tr>
         <tr><td>Autoplay policies</td><td>Muted + user gesture</td></tr>
-      </table>
+      </table></div>
     </section>
 
     <!-- TESTING -->
@@ -412,7 +413,7 @@ node examples/verify-reservation-dialog.mjs</pre></div>
     <!-- TOOLS -->
     <section id="tools">
       <h2><span class="num"></span> Tools &amp; References</h2>
-      <table>
+      <div class="lesson-table-scroll" tabindex="0" role="group" aria-label="Scrollable table 5"><table>
         <tr><th>Tool</th><th>Use</th></tr>
         <tr><td>caniuse.com</td><td>Feature support tables</td></tr>
         <tr><td>MDN compatibility data</td><td>Per-API support</td></tr>
@@ -420,7 +421,7 @@ node examples/verify-reservation-dialog.mjs</pre></div>
         <tr><td>Babel + Browserslist</td><td>Transpile by target</td></tr>
         <tr><td>Playwright</td><td>Multi-engine E2E</td></tr>
         <tr><td>BrowserStack</td><td>Real-device testing</td></tr>
-      </table>
+      </table></div>
     </section>
 
     <!-- BEST PRACTICES -->
@@ -477,7 +478,7 @@ node examples/verify-reservation-dialog.mjs</pre></div>
     <!-- CHEAT SHEET -->
     <section id="cheatsheet">
       <h2><span class="num"></span> Quick Cheat Sheet</h2>
-      <table>
+      <div class="lesson-table-scroll" tabindex="0" role="group" aria-label="Scrollable table 6"><table>
         <tr><th>Need</th><th>Do</th></tr>
         <tr><td>Detect JS feature</td><td><code>"x" in window</code></td></tr>
         <tr><td>Detect CSS feature</td><td><code>@supports</code> / <code>CSS.supports()</code></td></tr>
@@ -489,7 +490,7 @@ node examples/verify-reservation-dialog.mjs</pre></div>
         <tr><td>Mobile height</td><td><code>dvh</code></td></tr>
         <tr><td>Multi-engine tests</td><td>Playwright</td></tr>
         <tr><td>Support tables</td><td>caniuse.com</td></tr>
-      </table>
+      </table></div>
     </section>
 
   </div>

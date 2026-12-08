@@ -130,6 +130,7 @@
   ::-webkit-scrollbar-thumb { background: var(--sky); border-radius: 6px; }
   ::-webkit-scrollbar-thumb:hover { background: var(--blue-mid); }
 </style>
+<link rel="stylesheet" href="./lesson-reflow.css">
 </head>
 <body>
 
@@ -193,12 +194,12 @@
         <li><b>Paid (SEM/ads)</b> — you pay to appear at the top; stops when the budget stops.</li>
       </ul>
       <div class="callout"><b>The goal in one line:</b> make it effortless for a search engine to (1) <em>find</em> your pages, (2) <em>understand</em> what they're about, and (3) <em>trust</em> them enough to rank them for the right searches. The three pillars below map exactly to those steps.</div>
-      <table>
+      <div class="lesson-table-scroll" tabindex="0" role="group" aria-label="Scrollable table 1"><table>
         <tr><th>Pillar</th><th>Focus</th></tr>
         <tr><td><b>Technical</b></td><td>Crawlability, indexing, speed, rendering, mobile</td></tr>
         <tr><td><b>On-page</b></td><td>Content, keywords, meta tags, structure</td></tr>
         <tr><td><b>Off-page</b></td><td>Backlinks, authority, reputation</td></tr>
-      </table>
+      </table></div>
       <div class="callout tip"><b>Interview importance:</b> For frontend/full-stack roles, technical SEO, Core Web Vitals, and JS rendering strategies (CSR vs SSR vs SSG) are the most-asked.</div>
     </section>
 
@@ -238,12 +239,12 @@
 
 <span class="tok-com">// HTTP header alternative</span>
 X-Robots-Tag: noindex</pre></div>
-      <table>
+      <div class="lesson-table-scroll" tabindex="0" role="group" aria-label="Scrollable table 2"><table>
         <tr><th>Directive</th><th>Effect</th></tr>
         <tr><td><code>index/noindex</code></td><td>Allow/deny indexing</td></tr>
         <tr><td><code>follow/nofollow</code></td><td>Follow/ignore links</td></tr>
         <tr><td>Crawl budget</td><td>Limit for large sites — don't waste it on junk URLs</td></tr>
-      </table>
+      </table></div>
       <div class="callout warn"><b>Gotcha:</b> <code class="inline">robots.txt Disallow</code> blocks crawling but <em>not</em> indexing (a blocked URL can still appear). To remove from the index, use <code class="inline">noindex</code> and let it be crawled.</div>
     </section>
 
@@ -299,13 +300,13 @@ Sitemap: https://site.com/sitemap.xml
       </ul>
       <h3>Keyword research &amp; search intent</h3>
       <p>Before writing, find the words real users type and <em>why</em> they type them. Intent determines the page you should build.</p>
-      <table>
+      <div class="lesson-table-scroll" tabindex="0" role="group" aria-label="Scrollable table 3"><table>
         <tr><th>Intent</th><th>Example query</th><th>Right page</th></tr>
         <tr><td>Informational</td><td>"how to clean running shoes"</td><td>Blog / guide</td></tr>
         <tr><td>Navigational</td><td>"nike store login"</td><td>The specific page they want</td></tr>
         <tr><td>Commercial</td><td>"best running shoes 2026"</td><td>Comparison / review</td></tr>
         <tr><td>Transactional</td><td>"buy nike pegasus 41"</td><td>Product / checkout</td></tr>
-      </table>
+      </table></div>
       <ul>
         <li><b>Head vs long-tail:</b> "shoes" (huge, hard) vs "waterproof trail running shoes size 10" (specific, easier to rank, higher intent).</li>
         <li><b>Topic clusters:</b> a pillar page links to many focused sub-pages — builds topical authority.</li>
@@ -334,26 +335,26 @@ Sitemap: https://site.com/sitemap.xml
   <span class="tok-str">"offers"</span>: { <span class="tok-str">"@type"</span>: <span class="tok-str">"Offer"</span>, <span class="tok-str">"price"</span>: <span class="tok-str">"99.00"</span>, <span class="tok-str">"priceCurrency"</span>: <span class="tok-str">"USD"</span> }
 }
 <span class="tok-tag">&lt;/script&gt;</span></pre></div>
-      <table>
+      <div class="lesson-table-scroll" tabindex="0" role="group" aria-label="Scrollable table 4"><table>
         <tr><th>Type</th><th>Rich result</th></tr>
         <tr><td>Product</td><td>Price, rating stars</td></tr>
         <tr><td>Article/NewsArticle</td><td>Top stories, headline</td></tr>
         <tr><td>FAQPage</td><td>Expandable Q&amp;A</td></tr>
         <tr><td>BreadcrumbList</td><td>Breadcrumb trail</td></tr>
         <tr><td>Organization/LocalBusiness</td><td>Knowledge panel</td></tr>
-      </table>
+      </table></div>
       <div class="callout tip"><b>Validate</b> with Google's Rich Results Test &amp; Schema Markup Validator.</div>
     </section>
 
     <!-- CWV -->
     <section id="cwv">
       <h2><span class="num"></span> Core Web Vitals</h2>
-      <table>
+      <div class="lesson-table-scroll" tabindex="0" role="group" aria-label="Scrollable table 5"><table>
         <tr><th>Metric</th><th>Measures</th><th>Good</th></tr>
         <tr><td><b>LCP</b> (Largest Contentful Paint)</td><td>Loading</td><td>&lt; 2.5s</td></tr>
         <tr><td><b>INP</b> (Interaction to Next Paint)</td><td>Responsiveness</td><td>&lt; 200ms</td></tr>
         <tr><td><b>CLS</b> (Cumulative Layout Shift)</td><td>Visual stability</td><td>&lt; 0.1</td></tr>
-      </table>
+      </table></div>
       <h4>How to improve each</h4>
       <ul>
         <li><b>LCP:</b> optimize/preload the hero image, fast server/CDN, reduce render-blocking CSS/JS, <code class="inline">fetchpriority="high"</code>.</li>
@@ -377,13 +378,13 @@ Sitemap: https://site.com/sitemap.xml
     <section id="rendering">
       <h2><span class="num"></span> JavaScript SEO &amp; Rendering</h2>
       <p class="lead">Google renders JS, but it's slower and can miss content. Your rendering strategy directly affects indexing.</p>
-      <table>
+      <div class="lesson-table-scroll" tabindex="0" role="group" aria-label="Scrollable table 6"><table>
         <tr><th>Strategy</th><th>SEO</th><th>Use</th></tr>
         <tr><td><b>CSR</b> (client-side)</td><td>Weakest — content needs JS execution</td><td>Dashboards, logged-in apps</td></tr>
         <tr><td><b>SSR</b> (server-side)</td><td>Strong — HTML ready on request</td><td>Dynamic, personalized pages</td></tr>
         <tr><td><b>SSG</b> (static)</td><td>Strongest + fastest</td><td>Blogs, docs, marketing</td></tr>
         <tr><td><b>ISR</b> (incremental)</td><td>Strong — static + periodic revalidation</td><td>E-commerce catalogs</td></tr>
-      </table>
+      </table></div>
       <div class="callout warn"><b>CSR pitfalls:</b> content behind JS may be delayed/missed; use SSR/SSG (Next.js/Nuxt) or dynamic rendering/prerendering for bots. Ensure links are real <code class="inline">&lt;a href&gt;</code> (not JS-only onClick).</div>
       <div class="realworld"><h4>🌍 React/Next SEO</h4><p>Use Next.js with <code class="inline">generateMetadata</code>/<code class="inline">next/head</code> for per-page titles/canonicals, SSR/SSG for content pages, <code class="inline">next/image</code> for LCP/CLS, and route-level sitemaps.</p></div>
     </section>
@@ -420,7 +421,7 @@ Sitemap: https://site.com/sitemap.xml
     <!-- AUDIT -->
     <section id="audit">
       <h2><span class="num"></span> Technical SEO Audit</h2>
-      <table>
+      <div class="lesson-table-scroll" tabindex="0" role="group" aria-label="Scrollable table 7"><table>
         <tr><th>Check</th><th>Tool</th></tr>
         <tr><td>Indexing &amp; coverage</td><td>Google Search Console</td></tr>
         <tr><td>Crawl issues, redirects</td><td>Screaming Frog / Sitebulb</td></tr>
@@ -428,7 +429,7 @@ Sitemap: https://site.com/sitemap.xml
         <tr><td>Structured data</td><td>Rich Results Test</td></tr>
         <tr><td>Broken links / 4xx-5xx</td><td>Crawler + logs</td></tr>
         <tr><td>Duplicate content</td><td>Canonical audit</td></tr>
-      </table>
+      </table></div>
       <div class="callout warn"><b>Common issues:</b> noindex left on after launch, blocked JS/CSS in robots.txt, missing canonicals, redirect chains, slow LCP, orphan pages, thin content.</div>
     </section>
 
@@ -497,7 +498,7 @@ Sitemap: https://site.com/sitemap.xml
     <!-- CHEAT SHEET -->
     <section id="cheatsheet">
       <h2><span class="num"></span> Quick Cheat Sheet</h2>
-      <table>
+      <div class="lesson-table-scroll" tabindex="0" role="group" aria-label="Scrollable table 8"><table>
         <tr><th>Goal</th><th>Do</th></tr>
         <tr><td>Be indexable</td><td>No stray <code>noindex</code>; crawlable</td></tr>
         <tr><td>Avoid duplicates</td><td>Canonical + 301</td></tr>
@@ -508,7 +509,7 @@ Sitemap: https://site.com/sitemap.xml
         <tr><td>Multi-region</td><td>hreflang</td></tr>
         <tr><td>Discover URLs</td><td>Sitemap + internal links</td></tr>
         <tr><td>Monitor</td><td>Search Console + PageSpeed</td></tr>
-      </table>
+      </table></div>
     </section>
 
   </div>

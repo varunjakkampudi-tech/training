@@ -119,6 +119,7 @@
   ::-webkit-scrollbar-thumb { background: var(--sky); border-radius: 6px; }
   ::-webkit-scrollbar-thumb:hover { background: var(--blue-mid); }
 </style>
+<link rel="stylesheet" href="./lesson-reflow.css">
 </head>
 <body>
 
@@ -205,7 +206,7 @@
       <h2><span class="num"></span> What is Redis &amp; Why It Exists</h2>
       <p class="lead"><b>Redis</b> (REmote DIctionary Server) is an open-source, in-memory data structure store used as a database, cache, message broker, and streaming engine. It keeps data in RAM for microsecond access and offers rich data types far beyond a plain key-value store.</p>
       <p><b>The problem it solves:</b> traditional disk-based databases (Postgres, MySQL) are durable but slow for hot, high-frequency access — every read may hit disk, parse SQL, and lock rows. Many workloads need answers in <em>under a millisecond</em>: session lookups, feature flags, counters, rate limits, leaderboards, real-time feeds. Redis puts that hot data in memory with purpose-built structures so those operations are effectively free.</p>
-      <table>
+      <div class="lesson-table-scroll" tabindex="0" role="group" aria-label="Scrollable table 1"><table>
         <tr><th>Redis is great as…</th><th>Because…</th></tr>
         <tr><td>A cache in front of a database</td><td>Sub-millisecond reads offload the primary DB and cut latency 10–100×</td></tr>
         <tr><td>A session/token store</td><td>Fast shared state lets you run stateless, horizontally-scaled app servers</td></tr>
@@ -213,7 +214,7 @@
         <tr><td>A leaderboard / ranking</td><td>Sorted sets rank millions of scores in log time</td></tr>
         <tr><td>A queue / stream</td><td>Lists and Streams move jobs and events with consumer groups</td></tr>
         <tr><td>A pub/sub bus</td><td>Real-time fan-out for chat, notifications, live dashboards</td></tr>
-      </table>
+      </table></div>
       <div class="callout"><b>The one-line pitch:</b> Redis is a <em>data-structure server</em>. You don't just store bytes — you manipulate lists, sets, sorted sets, hashes, and counters directly on the server, atomically, at RAM speed.</div>
       <div class="realworld"><h4>🌍 Who uses it</h4><p>Twitter (timelines), GitHub (job queues), Stack Overflow (caching), Instagram, Uber, Pinterest, Snapchat — nearly every large-scale system uses Redis somewhere in the hot path. It is consistently one of the most-loved databases in developer surveys.</p></div>
     </section>
@@ -267,7 +268,7 @@
       <h2><span class="num"></span> Keys, Values &amp; Time-To-Live (TTL)</h2>
       <p class="lead">Everything in Redis is stored under a <b>key</b>. Keys are binary-safe strings; values are one of the data types. TTL (expiration) is a first-class feature that makes Redis a natural cache.</p>
       <h3>Essential key commands</h3>
-      <table>
+      <div class="lesson-table-scroll" tabindex="0" role="group" aria-label="Scrollable table 2"><table>
         <tr><th>Command</th><th>Purpose</th></tr>
         <tr><td><code>EXISTS key</code></td><td>Does the key exist? (1/0)</td></tr>
         <tr><td><code>DEL key [key…]</code></td><td>Delete one or more keys</td></tr>
@@ -277,7 +278,7 @@
         <tr><td><code>PERSIST key</code></td><td>Remove the TTL (make it permanent)</td></tr>
         <tr><td><code>RENAME key newkey</code></td><td>Rename a key</td></tr>
         <tr><td><code>SCAN cursor</code></td><td>Iterate incrementally with a cursor (not a snapshot)</td></tr>
-      </table>
+      </table></div>
       <div class="callout warn"><b>Never run <code class="inline">KEYS *</code> in production.</b> It scans the entire keyspace in one blocking pass, freezing the server. Use <code class="inline">SCAN 0 MATCH user:* COUNT 100</code> which returns a cursor after each incremental step. Continue until the cursor returns <code class="inline">0</code>, even on empty pages. <code class="inline">COUNT</code> is a work hint, not a result cap; results can repeat and keys changed mid-scan are not a snapshot. Make downstream processing duplicate-safe. See the <a href="https://redis.io/docs/latest/commands/scan/">Redis SCAN guarantees</a>.</div>
       <div class="code"><div class="code-head"><span>redis-cli — TTL &amp; SCAN</span><button class="copy">Copy</button></div><pre><span class="tok-cmd">SET</span> otp:alice 123456 <span class="tok-cmd">EX</span> 300   <span class="tok-com"># set + 5-min TTL in one atomic command</span>
 <span class="tok-cmd">TTL</span> otp:alice                    <span class="tok-com"># → 300, counting down</span>
@@ -291,7 +292,7 @@
     <section id="strings">
       <h2><span class="num"></span> Strings — the workhorse</h2>
       <p class="lead">The simplest type: a key maps to a single value (text, number, JSON, or binary up to 512 MB). Despite the name, strings back counters, bitmaps, and cached blobs.</p>
-      <table>
+      <div class="lesson-table-scroll" tabindex="0" role="group" aria-label="Scrollable table 3"><table>
         <tr><th>Command</th><th>Use</th></tr>
         <tr><td><code>SET / GET</code></td><td>Store / fetch a value</td></tr>
         <tr><td><code>SET k v EX 60 NX</code></td><td>Set with TTL, only if not exists (great for locks)</td></tr>
@@ -299,7 +300,7 @@
         <tr><td><code>INCR / DECR / INCRBY</code></td><td>Atomic counters (page views, IDs)</td></tr>
         <tr><td><code>APPEND / GETRANGE / SETRANGE</code></td><td>Manipulate substrings</td></tr>
         <tr><td><code>SETEX / GETDEL / GETEX</code></td><td>Set-with-expiry / get-and-delete / get-and-set-TTL</td></tr>
-      </table>
+      </table></div>
       <div class="code"><div class="code-head"><span>redis-cli — counters are atomic</span><button class="copy">Copy</button></div><pre><span class="tok-cmd">INCR</span> page:home:views      <span class="tok-com"># 1  (no read-modify-write race — atomic on the server)</span>
 <span class="tok-cmd">INCRBY</span> page:home:views 10  <span class="tok-com"># 11</span>
 <span class="tok-cmd">SET</span> next_id 0
@@ -327,7 +328,7 @@
     <section id="lists">
       <h2><span class="num"></span> Lists — queues &amp; stacks</h2>
       <p class="lead">A list is an ordered sequence of strings, implemented as a linked list. Push/pop at either end is O(1) — ideal for queues, stacks, and recent-activity feeds.</p>
-      <table>
+      <div class="lesson-table-scroll" tabindex="0" role="group" aria-label="Scrollable table 4"><table>
         <tr><th>Command</th><th>Use</th></tr>
         <tr><td><code>LPUSH / RPUSH</code></td><td>Add to head / tail</td></tr>
         <tr><td><code>LPOP / RPOP</code></td><td>Remove from head / tail</td></tr>
@@ -335,7 +336,7 @@
         <tr><td><code>LLEN</code></td><td>Length</td></tr>
         <tr><td><code>BLPOP / BRPOP</code></td><td>Blocking pop — wait for an item (worker queues)</td></tr>
         <tr><td><code>LTRIM k 0 99</code></td><td>Keep only the newest 100 (capped feed)</td></tr>
-      </table>
+      </table></div>
       <div class="code"><div class="code-head"><span>redis-cli — a simple job queue</span><button class="copy">Copy</button></div><pre><span class="tok-com"># Producer pushes jobs</span>
 <span class="tok-cmd">LPUSH</span> jobs <span class="tok-str">"send-email:42"</span>
 <span class="tok-com"># Worker blocks until a job arrives, then processes it</span>
@@ -366,13 +367,13 @@
 <span class="tok-cmd">ZREVRANGE</span> game:leaderboard 0 2 <span class="tok-cmd">WITHSCORES</span>  <span class="tok-com"># top 3, high→low</span>
 <span class="tok-cmd">ZREVRANK</span> game:leaderboard bob            <span class="tok-com"># → 0 (bob is #1)</span>
 <span class="tok-cmd">ZRANGEBYSCORE</span> game:leaderboard 1400 1600 <span class="tok-com"># everyone in a score band</span></pre></div>
-      <table>
+      <div class="lesson-table-scroll" tabindex="0" role="group" aria-label="Scrollable table 5"><table>
         <tr><th>Pattern</th><th>How the ZSet is used</th></tr>
         <tr><td>Leaderboard</td><td>score = points; <code>ZREVRANGE</code> for top-N, <code>ZREVRANK</code> for a player's rank</td></tr>
         <tr><td>Priority queue</td><td>score = priority/time; pop the lowest with <code>ZPOPMIN</code></td></tr>
         <tr><td>Sliding-window rate limit</td><td>score = timestamp; trim old, count remaining (§27)</td></tr>
         <tr><td>Time series / recent items</td><td>score = epoch ms; <code>ZRANGEBYSCORE</code> for a time window</td></tr>
-      </table>
+      </table></div>
       <div class="callout tip"><b>Why interviewers love ZSets:</b> "design a leaderboard" is answered in one line — a sorted set gives ranking, top-N, and a player's rank all in log time, across millions of users.</div>
     </section>
 
@@ -416,13 +417,13 @@
 <span class="tok-cmd">XREADGROUP</span> GROUP billing worker1 COUNT 10 STREAMS orders >
 <span class="tok-com"># Acknowledge once processed (removes from pending)</span>
 <span class="tok-cmd">XACK</span> orders billing 1718000000000-0</pre></div>
-      <table>
+      <div class="lesson-table-scroll" tabindex="0" role="group" aria-label="Scrollable table 6"><table>
         <tr><th>Concept</th><th>Meaning</th></tr>
         <tr><td>Entry ID</td><td><code>&lt;ms&gt;-&lt;seq&gt;</code>, monotonically increasing, sortable</td></tr>
         <tr><td>Consumer group</td><td>A set of workers that split the stream; each entry goes to one member</td></tr>
         <tr><td>PEL (pending list)</td><td>Delivered-but-not-acked entries — enables retries after a crash</td></tr>
         <tr><td><code>XCLAIM</code> / <code>XAUTOCLAIM</code></td><td>Reassign stuck entries from a dead worker to a live one</td></tr>
-      </table>
+      </table></div>
       <div class="vs-grid">
         <div class="vs-card a"><b>Streams ✅</b><ul><li>At-least-once delivery with acks &amp; retries.</li><li>Multiple independent consumer groups replay history.</li><li>Persisted, ordered, bounded via <code>MAXLEN</code>.</li></ul></div>
         <div class="vs-card b"><b>Pub/Sub ⚠️</b><ul><li>Fire-and-forget — offline subscribers miss messages.</li><li>No history, no acks, no groups.</li><li>Fine for live-only fan-out (presence, live dashboards).</li></ul></div>
@@ -509,14 +510,14 @@ With pipeline:     cmd1,cmd2,cmd3 → ... ← reply1,reply2,reply3   (1 × RTT)<
         <li><b>Active expiry:</b> a background job samples random keys ~10×/sec and removes expired ones so memory is reclaimed even for untouched keys.</li>
       </ul>
       <h3>Eviction policies (when <code class="inline">maxmemory</code> is hit)</h3>
-      <table>
+      <div class="lesson-table-scroll" tabindex="0" role="group" aria-label="Scrollable table 7"><table>
         <tr><th>Policy</th><th>Behavior</th></tr>
         <tr><td><code>noeviction</code></td><td>Reject writes with an error (default) — safest for a datastore</td></tr>
         <tr><td><code>allkeys-lru</code></td><td>Evict least-recently-used key — classic cache choice</td></tr>
         <tr><td><code>allkeys-lfu</code></td><td>Evict least-<em>frequently</em>-used — better for skewed hot data</td></tr>
         <tr><td><code>volatile-lru / -ttl / -lfu</code></td><td>Evict only keys that have a TTL set</td></tr>
         <tr><td><code>allkeys-random</code></td><td>Evict a random key</td></tr>
-      </table>
+      </table></div>
       <div class="callout warn"><b>Cache vs database:</b> if you use Redis purely as a cache, set <code class="inline">maxmemory</code> + <code class="inline">allkeys-lru</code> (or lfu) so it evicts cold data gracefully. If you use it as a source of truth, use <code class="inline">noeviction</code> and monitor memory — otherwise eviction silently deletes your data.</div>
     </section>
 
@@ -540,13 +541,13 @@ With pipeline:     cmd1,cmd2,cmd3 → ... ← reply1,reply2,reply3   (1 × RTT)<
     <section id="memory">
       <h2><span class="num"></span> Memory Management &amp; Optimization</h2>
       <p class="lead">RAM is the constraint that defines Redis capacity and cost. Understanding encodings and overhead lets you store far more in the same footprint.</p>
-      <table>
+      <div class="lesson-table-scroll" tabindex="0" role="group" aria-label="Scrollable table 8"><table>
         <tr><th>Command</th><th>Insight</th></tr>
         <tr><td><code>INFO memory</code></td><td><code>used_memory</code>, <code>maxmemory</code>, fragmentation ratio</td></tr>
         <tr><td><code>MEMORY USAGE key</code></td><td>Bytes a specific key consumes</td></tr>
         <tr><td><code>OBJECT ENCODING key</code></td><td>Internal encoding (listpack, intset, skiplist, hashtable…)</td></tr>
         <tr><td><code>--bigkeys</code> / <code>MEMORY DOCTOR</code></td><td>Find large keys / get advice</td></tr>
-      </table>
+      </table></div>
       <h3>Encoding matters</h3>
       <p>Small collections use compact encodings (<b>listpack</b>, <b>intset</b>) that pack data tightly. Once they exceed a threshold (e.g. <code class="inline">hash-max-listpack-entries</code>), they convert to a full hashtable/skiplist that uses more memory per element. Keeping objects small keeps them in the efficient encoding.</p>
       <div class="callout warn"><b>Big keys are dangerous:</b> a single huge list/hash/set (millions of elements) causes slow O(N) commands, blocking, and uneven Cluster slots. Split large collections and monitor with <code class="inline">redis-cli --bigkeys</code>.</div>
@@ -716,13 +717,13 @@ Client is redirected (MOVED/ASK) to the owning node.</div>
         </svg>
         <figcaption>Cache-aside: the app asks Redis first (①). On a hit it returns instantly; on a miss (②) it reads the DB, writes the value back to Redis with a TTL (③), so the next read is a hit.</figcaption>
       </figure>
-      <table>
+      <div class="lesson-table-scroll" tabindex="0" role="group" aria-label="Scrollable table 9"><table>
         <tr><th>Pattern</th><th>How it works</th><th>Trade-off</th></tr>
         <tr><td><b>Cache-aside (lazy)</b></td><td>App checks cache; on miss, reads DB and populates cache</td><td>Most common; first request is slow; needs TTL/invalidation</td></tr>
         <tr><td><b>Read-through</b></td><td>Cache library loads from DB on miss transparently</td><td>Cleaner app code; needs cache that supports it</td></tr>
         <tr><td><b>Write-through</b></td><td>Write to cache and DB synchronously</td><td>Cache always fresh; slower writes</td></tr>
         <tr><td><b>Write-behind</b></td><td>Write to cache, flush to DB async</td><td>Fast writes; risk of loss before flush</td></tr>
-      </table>
+      </table></div>
       <div class="code"><div class="code-head"><span>node — cache-aside</span><button class="copy">Copy</button></div><pre><span class="tok-key">async function</span> <span class="tok-fn">getUser</span>(id) {
   <span class="tok-key">const</span> hit = <span class="tok-key">await</span> redis.<span class="tok-fn">get</span>(<span class="tok-str">`user:</span>${id}<span class="tok-str">`</span>);
   <span class="tok-key">if</span> (hit) <span class="tok-key">return</span> <span class="tok-fn">JSON</span>.<span class="tok-fn">parse</span>(hit);          <span class="tok-com">// cache hit</span>
@@ -737,13 +738,13 @@ Client is redirected (MOVED/ASK) to the owning node.</div>
     <section id="cache-problems">
       <h2><span class="num"></span> Cache Failure Modes (Stampede, Penetration, Avalanche)</h2>
       <p class="lead">At scale, caches fail in three classic ways. Interviewers ask about these by name — know the fix for each.</p>
-      <table>
+      <div class="lesson-table-scroll" tabindex="0" role="group" aria-label="Scrollable table 10"><table>
         <tr><th>Problem</th><th>What happens</th><th>Fix</th></tr>
         <tr><td><b>Stampede / thundering herd</b></td><td>A hot key expires; thousands of requests miss at once and all hit the DB</td><td>Lock/singleflight so one request rebuilds; add jitter to TTLs; early recompute</td></tr>
         <tr><td><b>Penetration</b></td><td>Requests for keys that don't exist bypass the cache and hammer the DB</td><td>Cache the "not found" (short TTL); Bloom filter to reject unknown keys</td></tr>
         <tr><td><b>Avalanche</b></td><td>Many keys expire at the same instant → DB spike</td><td>Randomize/stagger TTLs; layered caches; keep DB circuit-breakered</td></tr>
         <tr><td><b>Hot key</b></td><td>One key gets so much traffic it overloads its node</td><td>Local (in-process) cache in front; replicate the key; shard it</td></tr>
-      </table>
+      </table></div>
       <div class="code"><div class="code-head"><span>pattern — anti-stampede lock</span><button class="copy">Copy</button></div><pre><span class="tok-com"># Only ONE request rebuilds the value; others wait or serve stale</span>
 <span class="tok-cmd">SET</span> lock:rebuild:home 1 NX EX 10   <span class="tok-com"># NX = only if absent → winner rebuilds</span>
 <span class="tok-com"># winner: recompute → SET cache → DEL lock; losers: brief wait/retry</span></pre></div>
@@ -875,14 +876,14 @@ Owner stalls → follower times out → lease expires → new owner can fill</co
     <section id="realtime">
       <h2><span class="num"></span> Real-Time Systems (chat, presence, feeds)</h2>
       <p class="lead">Redis is the state layer behind many real-time features: who's online, live chat fan-out, notification counts, and typing indicators.</p>
-      <table>
+      <div class="lesson-table-scroll" tabindex="0" role="group" aria-label="Scrollable table 11"><table>
         <tr><th>Feature</th><th>Redis structure</th></tr>
         <tr><td>Presence (who's online)</td><td>Key per user with a short TTL, refreshed by heartbeat; or a set of active IDs</td></tr>
         <tr><td>Live chat fan-out</td><td>Pub/Sub or sharded Pub/Sub per room; Streams for durable history</td></tr>
         <tr><td>Unread counts</td><td><code>INCR</code>/<code>HINCRBY</code> per user/conversation</td></tr>
         <tr><td>Typing indicator</td><td>Key with 3–5s TTL; presence of key = "typing"</td></tr>
         <tr><td>Recent activity feed</td><td>Capped list (<code>LPUSH</code> + <code>LTRIM 0 99</code>) or a sorted set by time</td></tr>
-      </table>
+      </table></div>
       <div class="callout tip"><b>Pattern:</b> WebSocket servers stay stateless by keeping shared real-time state in Redis and using Pub/Sub to broadcast between server instances — so a message from a user on server A reaches subscribers connected to server B.</div>
     </section>
 
@@ -890,7 +891,7 @@ Owner stalls → follower times out → lease expires → new owner can fill</co
     <section id="performance">
       <h2><span class="num"></span> Performance Tuning</h2>
       <p class="lead">Redis is fast by default; most performance problems come from how you use it. These are the levers that matter.</p>
-      <table>
+      <div class="lesson-table-scroll" tabindex="0" role="group" aria-label="Scrollable table 12"><table>
         <tr><th>Lever</th><th>Why it helps</th></tr>
         <tr><td>Pipeline / <code>MSET</code>/<code>MGET</code></td><td>Collapse many round-trips into one — the biggest real-world win</td></tr>
         <tr><td>Avoid O(N) commands</td><td><code>KEYS</code>, big <code>HGETALL</code>/<code>SMEMBERS</code>/<code>LRANGE 0 -1</code> block the single thread</td></tr>
@@ -899,7 +900,7 @@ Owner stalls → follower times out → lease expires → new owner can fill</co
         <tr><td>Connection pooling</td><td>Reuse connections; opening one per request kills throughput</td></tr>
         <tr><td>Client-side caching (RESP3)</td><td>Cache hot values in the app; Redis invalidates via tracking</td></tr>
         <tr><td>Watch <code>SLOWLOG</code></td><td>Find commands exceeding a latency threshold</td></tr>
-      </table>
+      </table></div>
       <div class="code"><div class="code-head"><span>redis-cli — measure &amp; find slow commands</span><button class="copy">Copy</button></div><pre><span class="tok-cmd">redis-cli</span> --latency               <span class="tok-com"># live latency to the server</span>
 <span class="tok-cmd">redis-cli</span> --intrinsic-latency 5    <span class="tok-com"># OS/hardware baseline</span>
 <span class="tok-cmd">SLOWLOG</span> GET 10                     <span class="tok-com"># 10 slowest recent commands</span></pre></div>
@@ -910,7 +911,7 @@ Owner stalls → follower times out → lease expires → new owner can fill</co
     <section id="monitoring">
       <h2><span class="num"></span> Monitoring &amp; Observability</h2>
       <p class="lead">Know these numbers before an incident forces you to. <code class="inline">INFO</code> exposes everything; a Prometheus exporter + Grafana turns it into dashboards and alerts.</p>
-      <table>
+      <div class="lesson-table-scroll" tabindex="0" role="group" aria-label="Scrollable table 13"><table>
         <tr><th>Metric</th><th>Watch for</th></tr>
         <tr><td><code>used_memory</code> vs <code>maxmemory</code></td><td>Approaching the limit → evictions or OOM</td></tr>
         <tr><td>Hit rate (<code>keyspace_hits/misses</code>)</td><td>Low hit rate → cache not helping; wrong TTLs/keys</td></tr>
@@ -919,7 +920,7 @@ Owner stalls → follower times out → lease expires → new owner can fill</co
         <tr><td><code>instantaneous_ops_per_sec</code></td><td>Throughput trend and spikes</td></tr>
         <tr><td>Replication lag</td><td>Stale replica reads; failover risk</td></tr>
         <tr><td><code>rejected_connections</code></td><td>maxclients reached</td></tr>
-      </table>
+      </table></div>
       <div class="code"><div class="code-head"><span>redis-cli — live view</span><button class="copy">Copy</button></div><pre><span class="tok-cmd">INFO</span> stats            <span class="tok-com"># hits/misses, ops/sec, evictions</span>
 <span class="tok-cmd">INFO</span> replication      <span class="tok-com"># role, connected replicas, lag</span>
 <span class="tok-cmd">redis-cli</span> --stat      <span class="tok-com"># rolling one-line stats</span>
@@ -931,14 +932,14 @@ Owner stalls → follower times out → lease expires → new owner can fill</co
     <section id="security">
       <h2><span class="num"></span> Security</h2>
       <p class="lead">Redis was designed for trusted networks, so security is opt-in. An exposed, unauthenticated Redis is one of the most-exploited misconfigurations on the internet.</p>
-      <table>
+      <div class="lesson-table-scroll" tabindex="0" role="group" aria-label="Scrollable table 14"><table>
         <tr><th>Control</th><th>Do this</th></tr>
         <tr><td>Network</td><td>Bind to private interfaces; firewall port 6379; never expose to the internet</td></tr>
         <tr><td>Auth</td><td>Use named <a href="https://redis.io/docs/latest/operate/oss_and_stack/management/security/acl/">ACL users</a> with distinct secrets. Inspect permissions for both the application and the default user; migrate clients before disabling an identity they still use.</td></tr>
         <tr><td>TLS</td><td>Enable TLS for client and replication traffic</td></tr>
         <tr><td>Dangerous commands</td><td>Grant exact application commands and key patterns. Do not give applications administrative commands; keep administration in a separate identity.</td></tr>
         <tr><td>Protected mode</td><td>Keep it on (blocks external access when no password/bind set)</td></tr>
-      </table>
+      </table></div>
       <div class="code"><div class="code-head"><span>redis-cli — ACL (least privilege)</span><button class="copy">Copy</button></div><pre><span class="tok-cmd">ACL SETUSER</span> app reset on &gt;replace-with-lab-secret ~app:* -@all +get +set +del
 <span class="tok-com"># run inside a disposable redis-cli session; reset replaces prior rules
 <span class="tok-com"># verify GET app:demo works, GET other:demo and CONFIG GET are denied</span></span></pre></div>
@@ -949,7 +950,7 @@ Owner stalls → follower times out → lease expires → new owner can fill</co
     <section id="deployment">
       <h2><span class="num"></span> Deployment &amp; Operations</h2>
       <p class="lead">How Redis is run in the real world — managed vs self-hosted, sizing, and safe config.</p>
-      <table>
+      <div class="lesson-table-scroll" tabindex="0" role="group" aria-label="Scrollable table 15"><table>
         <tr><th>Decision</th><th>Guidance</th></tr>
         <tr><td>Managed vs self-hosted</td><td>Managed (ElastiCache, MemoryStore, Redis Cloud) handles failover/patching/backup — default for most teams</td></tr>
         <tr><td>Sizing</td><td>Provision RAM for dataset + overhead + replication buffers + fork headroom (~2× peak for RDB)</td></tr>
@@ -957,7 +958,7 @@ Owner stalls → follower times out → lease expires → new owner can fill</co
         <tr><td>maxmemory</td><td>Always set it + an eviction policy so Redis never OOM-kills the host</td></tr>
         <tr><td>Persistence</td><td>RDB + AOF(everysec) for datastores; off for pure caches</td></tr>
         <tr><td>Backups</td><td>Snapshot RDB to object storage; test restores</td></tr>
-      </table>
+      </table></div>
       <div class="callout tip"><b>Linux settings that bite people:</b> set <code class="inline">vm.overcommit_memory=1</code> (so background saves don't fail), disable Transparent Huge Pages (latency spikes), and ensure enough RAM so Redis never swaps.</div>
     </section>
 
@@ -965,13 +966,13 @@ Owner stalls → follower times out → lease expires → new owner can fill</co
     <section id="clients">
       <h2><span class="num"></span> Client Libraries &amp; Connection Pooling</h2>
       <p class="lead">Your app talks to Redis through a client library. Configuring it well (pooling, timeouts, retries) is as important as the Redis config itself.</p>
-      <table>
+      <div class="lesson-table-scroll" tabindex="0" role="group" aria-label="Scrollable table 16"><table>
         <tr><th>Language</th><th>Popular clients</th></tr>
         <tr><td>Node.js</td><td>ioredis, node-redis</td></tr>
         <tr><td>Python</td><td>redis-py</td></tr>
         <tr><td>Java</td><td>Lettuce (async), Jedis</td></tr>
         <tr><td>Go</td><td>go-redis</td></tr>
-      </table>
+      </table></div>
       <ul>
         <li><b>Pool connections:</b> reuse a fixed set of connections; opening one per request destroys throughput and exhausts the server's <code class="inline">maxclients</code>.</li>
         <li><b>Set timeouts:</b> command + connect timeouts so a stalled Redis doesn't hang your app threads.</li>
@@ -1045,7 +1046,7 @@ Why: durable, at-least-once delivery with retries — via BullMQ/Sidekiq/Celery<
     <!-- 39 -->
     <section id="decision-matrix">
       <h2><span class="num"></span> Decision Matrix — which structure?</h2>
-      <table>
+      <div class="lesson-table-scroll" tabindex="0" role="group" aria-label="Scrollable table 17"><table>
         <tr><th>Need</th><th>Use</th></tr>
         <tr><td>Cache a value / counter / flag</td><td>String (<code>SET</code>/<code>INCR</code>)</td></tr>
         <tr><td>Represent an object with fields</td><td>Hash</td></tr>
@@ -1060,13 +1061,13 @@ Why: durable, at-least-once delivery with retries — via BullMQ/Sidekiq/Celery<
         <tr><td>Atomic multi-step logic</td><td>Lua script</td></tr>
         <tr><td>Just need HA (one dataset)</td><td>Sentinel</td></tr>
         <tr><td>Need HA + &gt; one machine's RAM</td><td>Cluster</td></tr>
-      </table>
+      </table></div>
     </section>
 
     <!-- 40 -->
     <section id="mistakes">
       <h2><span class="num"></span> Common Mistakes &amp; Anti-Patterns</h2>
-      <table>
+      <div class="lesson-table-scroll" tabindex="0" role="group" aria-label="Scrollable table 18"><table>
         <tr><th>Mistake</th><th>Fix</th></tr>
         <tr><td><code>KEYS *</code> in production</td><td>Use incremental <code>SCAN</code>; read through cursor 0 and tolerate duplicates</td></tr>
         <tr><td>No <code>maxmemory</code> / eviction policy</td><td>Set an appropriate policy and allow memory headroom for buffers, persistence and the operating system; maxmemory is not a process RSS cap</td></tr>
@@ -1078,7 +1079,7 @@ Why: durable, at-least-once delivery with retries — via BullMQ/Sidekiq/Celery<
         <tr><td>Exposed, passwordless Redis</td><td>Bind private + <code>requirepass</code>/ACL + firewall</td></tr>
         <tr><td>One connection per request</td><td>Use a connection pool</td></tr>
         <tr><td>Treating a cache as durable storage</td><td>Cache can evict/lose data — keep the source of truth in a DB</td></tr>
-      </table>
+      </table></div>
     </section>
 
     <!-- 41 -->
@@ -1103,7 +1104,7 @@ Why: durable, at-least-once delivery with retries — via BullMQ/Sidekiq/Celery<
     <!-- 42 -->
     <section id="checklist">
       <h2><span class="num"></span> Mastery Checklist</h2>
-      <table>
+      <div class="lesson-table-scroll" tabindex="0" role="group" aria-label="Scrollable table 19"><table>
         <tr><th>Area</th><th>Covered</th></tr>
         <tr><td>Foundations (what/why, model, CLI, keys/TTL)</td><td>✅ §1–§4</td></tr>
         <tr><td>Data types (strings→streams, geo, pub/sub)</td><td>✅ §5–§14</td></tr>
@@ -1113,7 +1114,7 @@ Why: durable, at-least-once delivery with retries — via BullMQ/Sidekiq/Celery<
         <tr><td>Patterns (caching, failure modes, sessions, rate limit, locks, leaderboards, queues, real-time)</td><td>✅ §24–§31</td></tr>
         <tr><td>Production (performance, monitoring, security, ops, clients)</td><td>✅ §32–§36</td></tr>
         <tr><td>Mastery (architecture, case studies, decision matrix, mistakes, interview)</td><td>✅ §37–§41</td></tr>
-      </table>
+      </table></div>
       <div class="callout tip"><b>Next in this series:</b> Apache Kafka — the distributed event-streaming platform that complements Redis for high-throughput, durable, replayable pipelines.</div>
     </section>
 

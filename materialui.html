@@ -130,6 +130,7 @@
   ::-webkit-scrollbar-thumb { background: var(--sky); border-radius: 6px; }
   ::-webkit-scrollbar-thumb:hover { background: var(--blue-mid); }
 </style>
+<link rel="stylesheet" href="./lesson-reflow.css">
 </head>
 <body>
 
@@ -228,14 +229,14 @@
 <span class="tok-tag">&lt;Card&gt;&lt;CardContent&gt;</span>...<span class="tok-tag">&lt;/CardContent&gt;&lt;/Card&gt;</span>
 <span class="tok-tag">&lt;Chip</span> label=<span class="tok-str">"New"</span> color=<span class="tok-str">"success"</span><span class="tok-tag">/&gt;</span>
 <span class="tok-tag">&lt;Autocomplete</span> options={opts} renderInput={p =&gt; <span class="tok-tag">&lt;TextField</span> {...p}<span class="tok-tag">/&gt;</span>}<span class="tok-tag">/&gt;</span></pre></div>
-      <table>
+      <div class="lesson-table-scroll" tabindex="0" role="group" aria-label="Scrollable table 1"><table>
         <tr><th>Category</th><th>Components</th></tr>
         <tr><td>Inputs</td><td>Button, TextField, Select, Checkbox, Switch, Slider, Autocomplete</td></tr>
         <tr><td>Data display</td><td>Table, List, Card, Chip, Avatar, Typography, Tooltip</td></tr>
         <tr><td>Feedback</td><td>Dialog, Snackbar, Alert, Backdrop, Progress</td></tr>
         <tr><td>Navigation</td><td>AppBar, Drawer, Tabs, Menu, Breadcrumbs, Pagination</td></tr>
         <tr><td>Layout</td><td>Box, Container, Grid, Stack, Paper, Divider</td></tr>
-      </table>
+      </table></div>
     </section>
 
     <!-- LAYOUT -->
@@ -335,14 +336,14 @@
     <!-- RESPONSIVE -->
     <section id="responsive">
       <h2><span class="num"></span> Responsive &amp; Breakpoints</h2>
-      <table>
+      <div class="lesson-table-scroll" tabindex="0" role="group" aria-label="Scrollable table 2"><table>
         <tr><th>Key</th><th>Min width</th></tr>
         <tr><td>xs</td><td>0</td></tr>
         <tr><td>sm</td><td>600px</td></tr>
         <tr><td>md</td><td>900px</td></tr>
         <tr><td>lg</td><td>1200px</td></tr>
         <tr><td>xl</td><td>1536px</td></tr>
-      </table>
+      </table></div>
       <div class="code"><div class="code-head"><span>Responsive values &amp; useMediaQuery</span><button class="copy">Copy</button></div><pre><span class="tok-tag">&lt;Box</span> sx={{ width: { xs: <span class="tok-str">"100%"</span>, md: <span class="tok-num">400</span> } }}<span class="tok-tag">/&gt;</span>
 
 <span class="tok-key">const</span> isMobile = <span class="tok-fn">useMediaQuery</span>(theme =&gt; theme.breakpoints.<span class="tok-fn">down</span>(<span class="tok-str">"md"</span>));</pre></div>
@@ -557,7 +558,7 @@ npm start</pre></div>
     <!-- CHEAT SHEET -->
     <section id="cheatsheet">
       <h2><span class="num"></span> Quick Cheat Sheet</h2>
-      <table>
+      <div class="lesson-table-scroll" tabindex="0" role="group" aria-label="Scrollable table 3"><table>
         <tr><th>Need</th><th>Use</th></tr>
         <tr><td>App setup</td><td>ThemeProvider + CssBaseline</td></tr>
         <tr><td>One-off styles</td><td><code>sx</code> prop</td></tr>
@@ -569,7 +570,7 @@ npm start</pre></div>
         <tr><td>Dark mode</td><td><code>palette.mode</code></td></tr>
         <tr><td>Big table</td><td>DataGrid</td></tr>
         <tr><td>Icons</td><td>@mui/icons-material/X</td></tr>
-      </table>
+      </table></div>
     </section>
 
   </div>
