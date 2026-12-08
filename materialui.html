@@ -509,6 +509,14 @@ npm start</pre></div>
       <a href="https://mui.com/material-ui/customization/breakpoints/">breakpoints</a>,
       <a href="https://mui.com/material-ui/api/dialog/">Dialog API</a>, and
       <a href="https://mui.com/material-ui/react-text-field/">TextField error and label semantics</a>.</p>
+          <h3 id="settings-contrast-lab">Verify rendered text contrast across component states</h3>
+      <p><strong>Scenario:</strong> Your theme tokens look acceptable on paper. The dialog still renders translucent helper text on top of its surface, and a button changes its fill on hover. Check the colors the browser actually computes in those states.</p>
+      <figure><pre tabindex="0"><code>Actual browser state -&gt; computed foreground + solid ancestor fills
+                 -&gt; composite alpha over the opaque surface
+                 -&gt; relative luminance -&gt; (lighter + 0.05) / (darker + 0.05)
+                 -&gt; require at least 4.5:1 for these text pairs</code></pre><figcaption>Accessibility depends on the resolved foreground/background pair, not one token in isolation.</figcaption></figure>
+      <p>Use the pinned settings fixture above and run its existing <code>npm test</code>. Read the <a href="./examples/mui-settings/contrast.mjs">solid-fill probe</a> and <a href="./examples/mui-settings/verify.mjs">browser verifier</a>. It checks the default, hovered and keyboard-focused edit button text, dialog description, regular and invalid help text, and saved status. A disposable in-browser style change deliberately paints nearly white text against its light background; the verifier must measure it below the threshold.</p>
+      <p><strong>Interview:</strong> Why is checking only the primary palette's contrast text insufficient? Explain alpha, hover and error states; name the separate requirements and evidence for focus indicators and non-text controls. This probe is scoped to simple solid colors. It rejects unsupported paint such as gradients and opacity, does not sample screenshots or every animation frame, and does not establish WCAG conformance, dark mode, or manual screen-reader behavior. See <a href="https://www.w3.org/WAI/WCAG22/Understanding/contrast-minimum.html">W3C understanding of text contrast</a>.</p>
     </section>
     <section id="scenario">
       <h2><span class="num"></span> Scenario-Based Questions</h2>
