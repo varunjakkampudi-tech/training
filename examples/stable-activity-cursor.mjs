@@ -36,20 +36,12 @@ function firstStrictlyAfter(rows, boundary) {
   return low;
 }
 
-// A fixture-side publisher, not an administrative HTTP endpoint.
-export function createFeedFixture({ retain = 2 } = {}) {
+function memoryStore(retain) {
   if (!Number.isSafeInteger(retain) || retain < 1) throw new RangeError('retain must be a positive integer');
   const secret = randomBytes(32);
   const snapshots = new Map();
   let latest = 0;
-  function publish(rows) {
-    const ids = new Set();
-    const ordered = rows.map(({ id, timestamp, status }) => {
-      if (!Number.isSafeInteger(id) || !Number.isSafeInteger(timestamp) || ids.has(id)
-          || (status !== 'open' && status !== 'closed')) throw new TypeError('Invalid activity row');
-      ids.add(id);
-      return { id, timestamp, status };
-    }).sort(compare);
+  function publish(ordered) {
     snapshots.set(++latest, new Map([
       ['all', ordered],
       ['open', ordered.filter(row => row.status === 'open')],
@@ -58,6 +50,29 @@ export function createFeedFixture({ retain = 2 } = {}) {
     if (snapshots.size > retain) snapshots.delete(snapshots.keys().next().value);
   }
   publish([]);
+  return { secret, publish, read(generation, filter, boundary, limit) {
+    generation ??= latest;
+    const snapshot = snapshots.get(generation);
+    if (!snapshot) return null;
+    const rows = snapshot.get(filter);
+    const start = boundary ? firstStrictlyAfter(rows, boundary) : 0;
+    return { generation, rows: rows.slice(start, start + limit) };
+  } };
+}
+
+// A fixture-side publisher, not an administrative HTTP endpoint.
+export function createFeedFixture({ retain = 2, store = memoryStore(retain) } = {}) {
+  const { secret } = store;
+  function publish(rows) {
+    const ids = new Set();
+    const ordered = rows.map(({ id, timestamp, status }) => {
+      if (!Number.isSafeInteger(id) || !Number.isSafeInteger(timestamp) || ids.has(id)
+          || (status !== 'open' && status !== 'closed')) throw new TypeError('Invalid activity row');
+      ids.add(id);
+      return { id, timestamp, status };
+    }).sort(compare);
+    return store.publish(ordered);
+  }
   const server = createServer((req, res) => {
     function reply(status, body) {
       res.writeHead(status, { 'Content-Type': 'application/json; charset=utf-8', 'Cache-Control': 'no-store' });
@@ -85,13 +100,14 @@ export function createFeedFixture({ retain = 2 } = {}) {
     const boundary = cursor === null ? null : decode(secret, cursor);
     if (cursor !== null && !boundary) return reply(400, { error: 'invalid_cursor' });
     if (boundary && boundary.filter !== filter) return reply(400, { error: 'cursor_filter_mismatch' });
-    const generation = boundary?.generation ?? latest;
-    const snapshot = snapshots.get(generation);
-    if (!snapshot) return reply(410, { error: 'snapshot_expired', restart: true });
-
-    const rows = snapshot.get(filter);
-    const start = boundary ? firstStrictlyAfter(rows, boundary) : 0;
-    const window = rows.slice(start, start + Number(rawLimit) + 1);
+    let page;
+    try {
+      page = store.read(boundary?.generation, filter, boundary, Number(rawLimit) + 1);
+    } catch {
+      return reply(503, { error: 'snapshot_unavailable' });
+    }
+    if (!page) return reply(410, { error: 'snapshot_expired', restart: true });
+    const { generation, rows: window } = page;
     const items = window.slice(0, Number(rawLimit));
     const last = items.at(-1);
     const nextCursor = window.length === items.length ? null
