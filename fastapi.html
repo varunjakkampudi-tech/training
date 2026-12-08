@@ -160,6 +160,7 @@
     <a href="#observability">Observability</a>
     <a href="#testing">Testing</a>
     <a href="#openapi-rollback-lab">Lab: OpenAPI and PostgreSQL rollback</a>
+    <a href="#bounded-db-pool-lab">Lab: Bounded database checkout</a>
     <a href="#deploy">Deployment</a>
     <a class="section-title">Interview</a>
     <a href="#scenario">Scenario Questions</a>
@@ -657,6 +658,18 @@ CMD [<span class="tok-str">"gunicorn"</span>, <span class="tok-str">"main:app"</
     <p>⚡ <b>FastAPI — The Complete Hands-On Guide</b> · Part of the Tech Learning Library. Pydantic, DI, async, SQLAlchemy, OAuth2, and interview questions.</p>
     <p style="margin-top:6px;"><a href="./index.html">← Back to Library</a></p>
   </footer>
+    <section id="bounded-db-pool-lab"><h2>FastAPI pool lab: bound checkout and return a clean connection</h2>
+      <p><strong>Scenario:</strong> A packing-slot reservation API has one preconnected PostgreSQL slot. A request should wait briefly when the slot is busy, then fail as unavailable instead of adding work to the database. A failed write must not leave the next request inside a broken transaction.</p>
+      <figure><pre tabindex="0"><code>Request -&gt; timed checkout -&gt; no slot -&gt; 503; no reservation
+                    |
+                    +-- slot -&gt; PostgreSQL transaction
+                                  commit or roll back -&gt; return idle connection
+Next request -&gt; borrow same backend -&gt; start a fresh transaction</code></pre><figcaption>Waiting for a pool slot, running a statement and closing the request are separate deadlines and failure boundaries.</figcaption></figure>
+      <p>After the pinned setup above, run the <a href="./examples/fastapi-pool-lab.py">pool verifier</a> in the same directory layout as the <a href="./examples/fastapi-openapi-rollback.py">PostgreSQL fixture</a>:</p>
+      <pre tabindex="0"><code>python -B examples/fastapi-pool-lab.py</code></pre>
+      <p>The test starts two overlapping ASGI requests. The first holds the sole slot; the second returns 503 while the first is still in flight. Releasing the first request then lets it commit. A duplicate receipt fails the second insert and rolls back the first. The same PostgreSQL backend returns transaction-idle, a clean retry commits, and only two audit rows exist. The app executes synchronous blocking database work in FastAPI's synchronous route, not an async event-loop callback.</p>
+      <p><strong>Interview:</strong> How would you set process worker count, total pool capacity and checkout timeout against database limits? Explain why a checkout timeout does not cancel an executing statement, why you should avoid holding a connection during unrelated I/O, and how to measure saturation separately from database query time.</p>
+      <p><strong>Limits:</strong> The synchronous one-slot teaching wrapper is not a production pool policy. This uses in-process ASGI requests against disposable real PostgreSQL. It does not verify ingress, async driver cancellation, connection invalidation, session-state reset beyond transaction-idle, multiple worker processes, or production pool sizing. See <a href="https://www.psycopg.org/docs/pool.html">Psycopg connection pooling</a> and <a href="https://fastapi.tiangolo.com/async/#path-operation-functions">FastAPI synchronous route execution</a>.</p></section>
 </main>
 
 <script>
