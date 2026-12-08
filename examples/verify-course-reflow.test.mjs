@@ -2,17 +2,27 @@ import assert from 'node:assert/strict';
 import {readFile} from 'node:fs/promises';
 import {test} from 'node:test';
 import {setTimeout as wait} from 'node:timers/promises';
-import {chromium} from './mui-settings/node_modules/playwright-core/index.mjs';
+import {chromium, firefox, webkit} from './mui-settings/node_modules/playwright-core/index.mjs';
+
+const available = {chromium, firefox, webkit};
+const engine = process.env.TRAINING_ENGINE ?? 'chromium';
+assert.ok(Object.hasOwn(available,engine), 'TRAINING_ENGINE must be chromium, firefox or webkit');
+assert.ok(!process.env.TRAINING_CHROMIUM || engine === 'chromium',
+  'TRAINING_CHROMIUM is only supported for the chromium engine');
 
 const root = new URL('../',import.meta.url);
 const catalog = JSON.parse(await readFile(new URL('courses.json',root),'utf8'));
 const courses = catalog.sections.flatMap(section => section.courses).filter(course => course.live);
+assert.equal(courses.length,29,'Reassess the measured cohort if the catalog changes');
+assert.equal(new Set(courses.map(course => course.id)).size,courses.length,'Course IDs must be unique');
+assert.equal(new Set(courses.map(course => course.href)).size,courses.length,'Course URLs must be unique');
+for (const {href} of courses) assert.match(href,/^\.\/[a-z0-9-]+\.html$/u,'Expected a flat local lesson URL');
 
 test('all listed guides reflow without page overflow and retain usable local scroll',
   {timeout:90000}, async (t) => {
-    const browser = await chromium.launch({
+    const browser = await available[engine].launch({
       ...(process.env.TRAINING_CHROMIUM ? {executablePath:process.env.TRAINING_CHROMIUM} : {}),
-      chromiumSandbox:true,
+      ...(engine === 'chromium' ? {chromiumSandbox:true} : {}),
     });
     try {
       const context = await browser.newContext({javaScriptEnabled:false, viewport:{width:320,height:800},
@@ -54,6 +64,7 @@ test('all listed guides reflow without page overflow and retain usable local scr
       assert.ok(index >= 0,'Expected a wide semantic table');
       const tableRegion = scrollable.nth(index);
       assert.equal(await tableRegion.getByRole('table').count(),1);
+      assert.equal(await tableRegion.getAttribute('tabindex'),'0');
       await tableRegion.scrollIntoViewIfNeeded();
       await tableRegion.focus();
       assert.ok(await tableRegion.evaluate(el => document.activeElement === el));
@@ -75,7 +86,7 @@ test('all listed guides reflow without page overflow and retain usable local scr
       const code = page.locator('pre').filter({hasText:'docker pull'}).first();
       assert.ok(await code.evaluate(el => el.scrollWidth > el.clientWidth + 2 &&
         ['auto','scroll'].includes(getComputedStyle(el).overflowX)));
-      // A real failure control in disposable Chrome; original course sources stay untouched.
+      // A real failure control in the disposable browser; original course sources stay untouched.
       await page.evaluate(() => document.querySelector('link[href="./lesson-reflow.css"]').remove());
       assert.ok(await page.evaluate(() => document.documentElement.scrollWidth >
         document.documentElement.clientWidth + 100),'Control must demonstrate true page overflow');
@@ -94,7 +105,7 @@ test('all listed guides reflow without page overflow and retain usable local scr
       } finally {
         await enhanced.close();
       }
-      t.diagnostic('Chrome ' + browser.version() + ': ' + courses.length +
+      t.diagnostic(engine + ' ' + browser.version() + ': ' + courses.length +
         ' listed lessons, 320/1280 CSS px JS disabled, 320px JS enabled, named/focused semantic table keyboard scroll, code overflow control.');
     } finally {
       await browser.close();
