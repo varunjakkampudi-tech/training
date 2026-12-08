@@ -16,7 +16,7 @@ pre { background:#142940; border:1px solid #527a9a; border-radius:.5rem; padding
 <body>
 <header><a href="./">← Learning Library</a><p>Foundations → interview practice · 50 minutes</p>
 <h1>DSA and testing: Find the first match</h1><p>Find an insertion point in a sorted list. Explain why the algorithm is correct, then try to break it with boundary tests.</p></header>
-<nav aria-label="On this page"><ul><li><a href="#model">Model the search</a></li><li><a href="#lab">Run the tests</a></li><li><a href="#production">Apply it to a real system</a></li><li><a href="#dependencies">Deployment dependency lab</a></li><li><a href="#least-cost-routing">Least-cost routing lab</a></li><li><a href="#weighted-interval-dp">Weighted interval DP</a></li></ul></nav>
+<nav aria-label="On this page"><ul><li><a href="#model">Model the search</a></li><li><a href="#lab">Run the tests</a></li><li><a href="#production">Apply it to a real system</a></li><li><a href="#dependencies">Deployment dependency lab</a></li><li><a href="#least-cost-routing">Least-cost routing lab</a></li><li><a href="#weighted-interval-dp">Weighted interval DP</a></li><li><a href="#offline-connectivity">Offline connectivity</a></li></ul></nav>
 <main>
 <section id="model"><h2>1. Define the contract</h2><p>Given an ascending dense array of finite numbers and a finite target, return the first index whose value is greater than or equal to the target, or the array's length when none qualifies. Duplicates matter: for <code>[1, 3, 3, 7]</code> and target <code>3</code>, return <code>1</code>, not just any matching index.</p>
 <ul><li>A linear scan uses up to O(n) comparisons and does not need random access.</li><li>Binary search uses O(log n) comparisons with O(1) extra space when values are already sorted and array indexing is constant-time. Do not ignore the cost of sorting if you only need one query.</li></ul>
@@ -93,6 +93,16 @@ D(3)             [----)</code></pre><figcaption>Earliest finish picks A, then B,
 <p><strong>Interview exercise:</strong> Change the objective to require at least one job and permit negative values. Show why returning zero for an all-negative input is now wrong. Define an impossible state and trace both the selected IDs and value for two overlapping jobs of weights -4 and -2 before modifying the implementation.</p>
 <p>Background: <a href="https://www.cs.princeton.edu/~wayne/kleinberg-tardos/">Algorithm Design lecture slides (Chapter 6: dynamic programming)</a>.</p>
 </section>
+<section id="offline-connectivity"><h2>7. Answer connectivity after scheduled link removals</h2>
+<p><strong>Scenario:</strong> A network team plans a series of maintenance removals. At each checkpoint, ask whether two sites can still reach each other. The complete timeline is known before the analysis; the graph is undirected and has no duplicate links.</p>
+<figure><pre tabindex="0"><code>Forward:   query A-D -&gt; delete A-C -&gt; query A-D -&gt; delete B-C -&gt; query A-D
+Answers:      yes                           yes                            no
+Backward:  start with the links that remain; undo each deletion with union()
+           record queries in reverse, then reverse the answer list</code></pre><figcaption>Start with links A-B, B-C, A-C and C-D. Removing the triangle edge A-C still leaves a path. Removing B-C later disconnects it. Reversing turns a split into a merge.</figcaption></figure>
+<p>Run the <a href="./examples/offline-connectivity.test.mjs">forward-oracle tests</a> against the <a href="./examples/offline-connectivity.mjs">reverse-scan implementation</a> on Node 22+:</p>
+<pre tabindex="0"><code>node --test examples/offline-connectivity.test.mjs</code></pre>
+<p><strong>Invariant:</strong> Just before reversing event <var>i</var>, the disjoint sets describe the graph immediately after forward event <var>i</var>. A query makes no change; reversing a deletion adds its edge back. Rank and path halving improve repeated root lookup. Under average constant-time map operations, <var>V</var> vertices, <var>E</var> initial links and <var>Q</var> events cost <code>O(V + (E+Q) α(V))</code> time and <code>O(V+E+Q)</code> auxiliary space in the worst allowed mix. The independent forward breadth-first oracle checks all 64 four-node graphs and 736 valid timelines, not just the example.</p>
+<p><strong>Practice:</strong> Add a fourth removal to a larger cycle-with-branch fixture and predict the forward answers by hand. <strong>Interview:</strong> Why does ordinary union-find not support online edge deletion? Separate this offline, deletion-only technique from a workload that interleaves insertion and deletion or answers requests before future events are known. This demonstration does not benchmark large workloads or handle directed reachability. See <a href="https://algs4.cs.princeton.edu/code/javadoc/edu/princeton/cs/algs4/UF.html">Princeton's union-find analysis</a>.</p></section>
 </main><footer><p>Continue with the <a href="./learning-path.html">four-week learning path</a> and the <a href="./typescript.html">TypeScript boundary lab</a>.</p></footer>
 </body>
 </html>
