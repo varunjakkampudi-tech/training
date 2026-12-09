@@ -33,5 +33,22 @@ python -B -m unittest discover -s examples -p test_privacy_telemetry.py -v</code
 </ol>
 <p><strong>Limits:</strong> one local SQLite file with synthetic data is used and closed before temporary-directory cleanup. Seven days is a lab policy, not a legal recommendation. Minute timestamps and event combinations can still identify activity when correlated with other data. SQL deletion is not a secure-erasure claim for SQLite pages, journals, WAL, snapshots, copies, or backups; this lab does not test access controls, restore workflows, threads, or retention scheduling.</p>
 </section>
+<section id="telemetry-restore-guard"><h2>Restore drill: do not reintroduce expired telemetry</h2>
+<p>An expired row can disappear from the primary and still exist in yesterday's backup. In this drill, create a real SQLite snapshot before pruning, then restore it into private staging. Treat the snapshot as synthetic, trusted fixture data. Do not run this code against an external or untrusted database.</p>
+<figure><pre tabindex="0" aria-label="Retention and restore flow"><code>Primary inserts three dated records
+  | snapshot before cleanup
+  v
+Backup holds past cutoff, exact cutoff, and retained row
+Primary deletes cutoff and older; backup is unchanged
+  |
+  v
+Private staging copied from backup
+  | verify bounded cleanup completed, no future samples
+  +-- fail: no rows returned; keep staging out of service
+  +-- pass: only the permitted retained record is queryable in the stage</code></pre><figcaption>Run current retention on data restored from older backups. A normal query already filters expired rows, so inspect staging itself instead of relying only on a filtered response.</figcaption></figure>
+<p>Run <code>python -B examples/privacy-restore-retention.py</code> from the repository root. The <a href="./examples/privacy-restore-retention.py">standalone verifier</a> uses the existing <a href="./examples/privacy_telemetry.py">bounded telemetry fixture</a> and SQLite’s backup API. It tests the exact cutoff, that a pre-prune backup still retains old rows, and that the restore gate fails with cleanup budget exhausted, when an input timestamp is future-dated, or when staging is not empty. In this fixture the source is trusted, not concurrently modified, and capped at 1,000 rows. In production use isolated staging credentials, explicit release controls, verified retention across replicas and snapshots, and a policy for clock errors.</p>
+<p><strong>Proof boundary:</strong> deletion from a table and passing a logical restore gate do not certify physical erasure. The older backup is deliberately unchanged here. Managed backup expiry, copied media, WAL/journal pages, access records, and deletion guarantees across other systems are separate operational work. Reference the <a href="https://docs.python.org/3/library/sqlite3.html#sqlite3.Connection.backup">Python SQLite backup API</a> and <a href="https://sqlite.org/pragma.html#pragma_secure_delete">SQLite secure-delete limitations</a> when defining your acceptance criteria.</p>
+<p><strong>Interview:</strong> How can a filtered query return no expired rows while the restored database still contains them? How do you keep a partial restore from serving requests, and what independent evidence would you require to claim erasure?</p>
+</section>
 <section id="sources"><h2>Primary references and related courses</h2><ul><li><a href="https://asvs.owasp.org/">OWASP ASVS</a></li><li><a href="https://cheatsheetseries.owasp.org/cheatsheets/Logging_Cheat_Sheet.html">OWASP Logging Cheat Sheet</a> and <a href="https://www.sqlite.org/pragma.html#pragma_secure_delete">SQLite storage and secure_delete</a></li><li><a href="./restapi.html">REST API guide</a></li><li><a href="./postgresql-booking.html">PostgreSQL lab</a></li></ul></section>
 </main><footer><a href="./">Back to Training</a></footer></body></html>
