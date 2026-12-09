@@ -1,0 +1,37 @@
+import assert from 'node:assert/strict';
+import {test} from 'node:test';
+import {chromium} from './mui-settings/node_modules/playwright-core/index.mjs';
+
+test('subtopic evidence is visible and keyboard-operable without JavaScript', async (t) => {
+  const browser = await chromium.launch({
+    ...(process.env.TRAINING_CHROMIUM ? {executablePath:process.env.TRAINING_CHROMIUM} : {}),
+    chromiumSandbox:true,
+  });
+  try {
+    const context = await browser.newContext({javaScriptEnabled:false,viewport:{width:320,height:720}});
+    await context.route(/^https?:/u, route => route.abort());
+    const page = await context.newPage();
+    await page.goto(new URL('../syllabus-audit.html',import.meta.url).href);
+    assert.equal(await page.locator('main > ol > li').count(),30);
+    assert.equal(await page.locator('details').count(),8);
+    assert.equal(await page.locator('[data-course="nextjs"]').count(),0);
+    const gcp = page.locator('[data-course="gcp-observability"]');
+    const details = gcp.locator('details');
+    const summary = details.locator('summary');
+    const local = details.getByRole('link',{name:'Local exercise'}).first();
+    assert.equal(await local.isVisible(),false);
+    await summary.focus();
+    await page.keyboard.press('Enter');
+    assert.equal(await details.evaluate(el => el.open),true);
+    assert.equal(await local.isVisible(),true);
+    assert.equal(await details.getByText('Needs a separate environment.',{exact:true}).count(),1);
+    assert.equal(await page.evaluate(() => document.documentElement.scrollWidth <=
+      document.documentElement.clientWidth + 1),true);
+    await local.click();
+    assert.match(page.url(), /gcp-observability\.html#gcp-incident-lab$/u);
+    assert.equal(await page.locator('#gcp-incident-lab').count(),1);
+    t.diagnostic('30 plans, 8 detailed audits, keyboard no-JS interaction and same-guide evidence at 320 CSS px.');
+  } finally {
+    await browser.close();
+  }
+});

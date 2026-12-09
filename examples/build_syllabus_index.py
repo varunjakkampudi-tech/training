@@ -19,7 +19,56 @@ def html_link(markdown):
     return f'<a href="{escape(address, quote=True)}">{escape(title)}</a>'
 
 
-def document(catalog, text):
+STAGES = {"foundation": "Foundation", "build": "Build", "professional": "Professional"}
+STATES = {"documented": "Documented; not separately verified",
+          "verified-local": "Verified locally", "open": "Open",
+          "environment-gated": "Needs a separate environment"}
+ANCHOR = re.compile(r"[a-z][a-z0-9-]*")
+
+
+def checkpoint_groups(catalog, checkpoints):
+    listed = {row["id"]: row["href"] for group in catalog["sections"]
+              for row in group["courses"] if row["live"]}
+    if not isinstance(checkpoints, dict) or not checkpoints or not checkpoints.keys() <= listed.keys():
+        raise ValueError("Checkpoint courses must be listed public courses")
+    result = {}
+    for slug, rows in checkpoints.items():
+        if not isinstance(rows, list) or not rows:
+            raise ValueError(f"{slug}: expected nonempty checkpoint list")
+        by_stage = {stage: [] for stage in STAGES}
+        names = set()
+        for row in rows:
+            if not isinstance(row, list) or len(row) != 5:
+                raise ValueError(f"{slug}: checkpoint must provide stage, subtopic, evidence status, anchor and scope")
+            stage, title, status, anchor, note = row
+            if not all(isinstance(value, str) and value.strip()
+                       for value in (stage, title, status, note)):
+                raise ValueError(f"{slug}: missing checkpoint detail")
+            if stage not in STAGES or status not in STATES or title.casefold() in names:
+                raise ValueError(f"{slug}: invalid stage/status or duplicate checkpoint")
+            names.add(title.casefold())
+            evidence = ""
+            if status == "verified-local":
+                if not isinstance(anchor, str) or not ANCHOR.fullmatch(anchor):
+                    raise ValueError(f"{slug}: local verification requires a same-guide anchor")
+                address = html_link(f"[Local exercise]({listed[slug]}#{anchor})")
+                evidence = " " + address
+            elif anchor is not None:
+                raise ValueError(f"{slug}: only local verification has an evidence anchor")
+            by_stage[stage].append(
+                f'<li data-state="{status}"><strong>{escape(title)}</strong> '
+                f'<span>{escape(STATES[status])}.</span> {escape(note)}{evidence}</li>'
+            )
+        if any(not records for records in by_stage.values()):
+            raise ValueError(f"{slug}: checkpoint audit must cover all three stages")
+        result[slug] = ("<details><summary>Subtopic evidence</summary>" +
+                        "".join(f"<h3>{label}</h3><ul>{''.join(by_stage[stage])}</ul>"
+                                for stage, label in STAGES.items()) + "</details>")
+    return result
+
+
+def document(catalog, text, checkpoints):
+    audits = checkpoint_groups(catalog, checkpoints)
     titles = {course["id"]: course["title"] for group in catalog["sections"]
               for course in group["courses"] if course["live"]}
     cards = []
@@ -46,7 +95,8 @@ def document(catalog, text):
         terms = "".join(f"<div><dt>{label}</dt><dd>{value}</dd></div>" for label, value in items)
         cards.append(
             '<li><article data-course="' + escape(slug, quote=True) + '"><h2>' + title_link + '</h2><dl>' + terms + '</dl><p>' +
-            html_link(practice) + ' · Primary reference: ' + html_link(source) + '</p></article></li>'
+            html_link(practice) + ' · Primary reference: ' + html_link(source) + '</p>' +
+            audits.get(slug, '<p>No subtopic audit recorded yet.</p>') + '</article></li>'
         )
     if not cards:
         raise ValueError("No public syllabus rows")
@@ -65,6 +115,8 @@ ol{{margin:0;padding:0;list-style:none;display:grid;gap:1rem}}
 article{{min-width:0;overflow-wrap:anywhere;background:white;border:1px solid #b6cad7;border-radius:.7rem;padding:1rem}}
 h2{{margin:0;font-size:1.25rem}}dl{{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,16rem),1fr));gap:1rem}}
 dt{{font-weight:700}}dd{{margin:0}} article p{{margin-bottom:0}}
+details{{margin-top:.75rem}}summary{{cursor:pointer;font-weight:700}}summary:focus-visible{{outline:3px solid #10749b;outline-offset:3px}}
+details h3{{margin:.6rem 0 .25rem;font-size:1rem}}details ul{{padding-inline-start:1.25rem}}
 </style>
 <nav aria-label="Study resources">
 <a href="./index.html">All courses</a>
@@ -74,7 +126,7 @@ dt{{font-weight:700}}dd{{margin:0}} article p{{margin-bottom:0}}
 </nav>
 <main>
 <h1>Scratch-to-professional course syllabi</h1>
-<p>{len(cards)} public courses. Each card shows planned outcomes, a current representative exercise, and one next closure. Target topics are not completion claims. Manual, real-device and hosted verification remain separate.</p>
+<p>{len(cards)} public courses. Each card shows planned outcomes, a current representative exercise, and one next closure. Target topics are not completion claims. {len(audits)} courses include a first subtopic evidence pass. A locally verified checkpoint covers only its stated exercise; documented, open and environment-gated checkpoints are not passes. No course is signed off.</p>
 <ol aria-label="Public course syllabi" role="list">
 {body}
 </ol>
@@ -86,4 +138,5 @@ dt{{font-weight:700}}dd{{margin:0}} article p{{margin-bottom:0}}
 if __name__ == "__main__":
     source = (ROOT / "SYLLABUS-DEPTH-AUDIT.md").read_text(encoding="utf-8")
     catalog = json.loads((ROOT / "courses.json").read_text(encoding="utf-8-sig"))
-    (ROOT / "syllabus-audit.html").write_text(document(catalog,source), encoding="utf-8", newline="\n")
+    checkpoints = json.loads((ROOT / "syllabus-checkpoints.json").read_text(encoding="utf-8"))
+    (ROOT / "syllabus-audit.html").write_text(document(catalog, source, checkpoints), encoding="utf-8", newline="\n")

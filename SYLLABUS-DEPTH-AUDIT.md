@@ -9,6 +9,10 @@ This is the scope and gap map for the **30 public courses**. The two unlisted gu
 - Close an individual outcome only when there is a clear explanation, one realistic example identifying failure modes, an appropriate exercise with expected results, and a review/interview prompt. Record whether the exercise actually ran. Mark hosted services, real devices, and manual assistive-technology work separately where local automation cannot verify them.
 - Baseline checked on 2026-12-09 against the public catalog at `67858f6`. Recount public rows, same-guide anchors and indexed practice with `python -B examples/check_training.py`. The baseline held 29 public guides; the GCP incident course raises the live target to **30/30** listed guides with staged targets, representative local practice and an explicit next closure. The reviewed catalog has **no full-course scratch-to-professional sign-off**. Count gaps and verified outcomes per course as the work advances, not release counts or assumed percentages.
 
+## Subtopic evidence rules
+
+The [learner syllabus](./syllabus-audit.html) exposes a first named subtopic evidence pass for eight resume-priority guides alongside the 30-course progression plan. [Checkpoint data](./syllabus-checkpoints.json) records stage, one concrete subtopic, status, scope and a same-guide exercise anchor for local verification. Add evidence only when the exercise actually ran and describe the observed boundary. Documented means the theory is available, not passed. Open means proof is still missing; environment-gated means a separate environment or access is needed. These rows are a sample of audited outcomes, not a denominator for mastery or course completion.
+
 ## Public course progression and next exits
 
 | Public guide | Foundation | Build and troubleshoot | Professional target | Current exercise | Next closure to verify | Primary reference |
