@@ -1,0 +1,106 @@
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Focus-safe virtual ticket list</title>
+<style>
+  body{font:1rem/1.5 system-ui,sans-serif;max-width:40rem;margin:auto;padding:1rem;color:#163044}
+  #box{height:180px;overflow:auto;border:1px solid #678;overflow-anchor:none}
+  #box:focus-visible{outline:3px solid #165b88;outline-offset:3px}
+  #track{position:relative}
+  [role=option]{position:absolute;left:0;right:0;height:36px;line-height:36px;padding-inline:8px}
+  [aria-selected=true]{background:#165b88;color:white}
+</style>
+<main>
+  <p><a href="../frontend-system-design.html#focus-window-lab">Back to the systems lesson</a></p>
+  <h1 id="heading">Virtual ticket list</h1>
+  <p id="help">25,003 synthetic tickets. Use arrows, Home, End, or type a ticket number. Tab leaves the list.</p>
+  <div id="box" role="listbox" tabindex="0" aria-labelledby="heading" aria-describedby="help">
+    <div id="track" role="presentation"></div>
+  </div>
+  <noscript>This runnable local example needs JavaScript.</noscript>
+  <button type="button">Next control</button>
+</main>
+<script>
+(() => {
+'use strict';
+const total = 25_003;
+const rowHeight = 36;
+const overscan = 2;
+const box = document.querySelector('#box');
+const track = document.querySelector('#track');
+const mounted = new Map();
+let active = 0;
+let typed = '';
+let lastTypedAt = 0;
+track.style.height = total * rowHeight + 'px';
+
+function render() {
+  const start = Math.max(0, Math.floor(box.scrollTop / rowHeight) - overscan);
+  const end = Math.min(total, Math.ceil((box.scrollTop + box.clientHeight) / rowHeight) + overscan);
+  const indices = new Set([active]); // Keep the ARIA target mounted outside the visual window.
+  for (let i = start; i < end; i++) indices.add(i);
+  let cursor = track.firstElementChild;
+  for (const i of [...indices].sort((a,b) => a-b)) {
+    let node = mounted.get(i);
+    if (!node) {
+      node = document.createElement('div');
+      node.id = 'ticket-' + (i + 1);
+      node.setAttribute('role','option');
+      node.setAttribute('aria-posinset',String(i + 1));
+      node.setAttribute('aria-setsize',String(total));
+      node.textContent = 'Ticket ' + (i + 1);
+      node.style.top = i * rowHeight + 'px';
+      mounted.set(i,node);
+    }
+    node.setAttribute('aria-selected',String(i === active));
+    if (node !== cursor) track.insertBefore(node,cursor);
+    cursor = node.nextElementSibling;
+  }
+  box.setAttribute('aria-activedescendant','ticket-' + (active + 1));
+  for (const [i,node] of mounted) {
+    if (!indices.has(i)) {
+      node.remove();
+      mounted.delete(i);
+    }
+  }
+}
+
+function move(next) {
+  active = Math.max(0,Math.min(total - 1,next));
+  const top = active * rowHeight;
+  if (top < box.scrollTop) box.scrollTop = top;
+  if (top + rowHeight > box.scrollTop + box.clientHeight) {
+    box.scrollTop = top + rowHeight - box.clientHeight;
+  }
+  render();
+}
+
+box.addEventListener('scroll',render);
+box.addEventListener('keydown',event => {
+  if (event.altKey || event.ctrlKey || event.metaKey || event.shiftKey) return;
+  const key = event.key;
+  if (['ArrowDown','ArrowUp','Home','End'].includes(key)) typed = '';
+  if (key === 'ArrowDown') move(active + 1);
+  else if (key === 'ArrowUp') move(active - 1);
+  else if (key === 'Home') move(0);
+  else if (key === 'End') move(total - 1);
+  else if (/^[0-9]$/.test(key)) {
+    const now = performance.now();
+    typed = now - lastTypedAt > 750 ? key : (typed + key).slice(-5);
+    lastTypedAt = now;
+    const match = Number(typed);
+    if (match > 0 && match <= total) move(match - 1);
+  } else return;
+  event.preventDefault();
+});
+box.addEventListener('click',event => {
+  const item = event.target.closest('[role=option]');
+  if (!item) return;
+  box.focus({preventScroll:true});
+  move(Number(item.getAttribute('aria-posinset')) - 1);
+});
+if ('ResizeObserver' in window) new ResizeObserver(render).observe(box);
+render();
+})();
+</script>
