@@ -129,8 +129,8 @@
         <h3>REST API</h3>
         <p class="scope">Local evidence</p>
         <p><strong>Run:</strong> <a href="./restapi.html#retry-lab">Retry decisions</a>: <code>node --test examples/http-retry-policy.test.mjs</code></p>
-        <p><strong>Check:</strong> Retry-After and deadlines; <a href="./restapi.html#conditional-document-lab">conditional writes</a> verify 304, 412, 428 and one winner across concurrent writes; <a href="./restapi.html#abortable-retry-lab">abortable transport</a> verifies caller and deadline cancellation</p>
-        <p class="limit"><strong>Still to prove:</strong> Distributed compare-and-swap, general ETag parsing and durable replay</p>
+        <p><strong>Check:</strong> Retry-After and deadlines; <a href="./restapi.html#conditional-document-lab">conditional writes</a> verify 304, 412, 428 and one winner across concurrent writes; <a href="./restapi.html#abortable-retry-lab">abortable transport</a> verifies caller and deadline cancellation; <a href="./restapi.html#durable-conditional-replay-lab">durable replay after restart</a> verifies conditional-write, historical receipt and rollback outcomes locally</p>
+        <p class="limit"><strong>Still to prove:</strong> Distributed compare-and-swap, general ETag parsing and real authentication</p>
       </article>
       <article id="practice-seo" data-course="seo">
         <h3>SEO</h3>

@@ -510,6 +510,41 @@ If-Match: "v3"       <span class="tok-com"># only update if still version 3</spa
       <li>Send two competing PUTs with the original strong tag. One succeeds; the other gets 412. Read the winner's document, reconcile intentionally, and only then choose whether to retry with the new tag.</li>
       <li>Compare missing, weak and invalid conditions. Missing gets 428; a weak tag cannot satisfy the write; invalid content leaves the revision unchanged.</li></ol>
       <p><strong>Boundary:</strong> this fixture accepts only a single version tag and rejects unsupported tag lists and wildcards by design. In production, use standards-compliant parsing, a durable compare-and-swap write across instances, and authorization. ETags do not replace an operation idempotency key.</p></div>
+      <div class="callout tip" id="durable-conditional-replay-lab">
+      <h3>Durable conditional writes and historical receipts across API processes</h3>
+      <p><strong>Scenario:</strong> A document update commits, but the API process exits before confirmation reaches the caller. The document may change again meanwhile. Replaying the first intent should return its stored receipt, not reapply the edit or give an obsolete resource validator.</p>
+      <ul>
+        <li><strong>Strong ETag:</strong> An opaque representation validator. This fixture's <code>GET</code> exposes the current version tag. A fresh <code>PUT</code> requires one strong <code>If-Match</code> and performs a <strong>compare-and-swap</strong> update only at that version.</li>
+        <li><strong>Operation key:</strong> A stable retry identifier scoped to the actor and this endpoint. Before replaying, compare a digest of the method, path, original precondition, and trimmed title. This is this endpoint's deliberately narrow canonical form.</li>
+        <li><strong>Receipt:</strong> Stored status and JSON bytes describing the accepted operation. The JSON <code>revision</code> is historical; <code>PUT</code> receipts deliberately omit the <code>ETag</code> header. <code>GET</code> returns the current validator.</li>
+      </ul>
+      <figure><pre tabindex="0"><code>Caller --&gt; API process A --+--&gt; Shared local SQLite file
+Retry  --&gt; API process B --+       document + operation receipts
+                                          |
+                                 one commit boundary</code></pre>
+      <figcaption>High-level design. The two loopback processes share a database, not a runtime object. Caller-supplied test identities demonstrate receipt scope, not authentication.</figcaption></figure>
+      <figure><pre tabindex="0"><code>Validate actor and request --&gt; BEGIN IMMEDIATE
+  same scoped key + same intent --&gt; stored operation result (200)
+  same scoped key + changed intent ---------------------&gt; 409
+  new key + stale strong If-Match ----------------------&gt; 412
+  new key + matching If-Match --&gt; version CAS + receipt insert
+                    |
+                    v
+Commit both --&gt; send receipt, or process exits before reply</code></pre>
+      <figcaption>Low-level flow. Match a receipt before checking the fresh-write precondition. Rejections do not consume a key. At 64 receipts the fixture refuses new writes, but stored receipts still replay.</figcaption></figure>
+      <p><strong>Run:</strong> Use Node 22.13+ with <code>node:sqlite</code> from the repository root. The <a href="./examples/http-durable-conditional-replay.mjs">API source</a> and <a href="./examples/http-durable-conditional-replay.test.mjs">tests</a> use ephemeral IPv4 loopback and temporary databases only, with no credentials or packages.</p>
+      <pre tabindex="0"><code>node --test examples/http-durable-conditional-replay.test.mjs</code></pre>
+      <ol>
+        <li>Read version 1. The first worker commits revision 2 plus its receipt and exits before replying. A different process can return that receipt even after another write advances the resource to revision 3.</li>
+        <li>Race two workers on version 1: different keys give one 200 and one 412; the same key and intent yield identical receipts but only one revision transition.</li>
+        <li>Change the title or precondition under a used key: the fixture returns 409. A fresh key with an obsolete tag returns 412. Extra outer spaces in a title normalize to the same intent.</li>
+        <li>Inject a receipt insert failure after the update, then read from another process. Neither the value nor the revision changed. Remove the fault and retry the same key successfully.</li>
+      </ol>
+      <p><strong>Debugging:</strong> Track replays, key conflicts, stale edits and storage failures separately. An increase in 412s can mean concurrent editors; lock waits or failed receipt writes point to storage. Keep raw keys and request bodies out of logs and use low-cardinality labels.</p>
+      <details class="solution"><summary>Interview: Why not save the receipt in a second transaction?</summary><p>A process exit between commits could leave one edit but no replay evidence. An atomic receipt avoids that gap for the local database effect, not external effects; an outbox or reconciliation may still be needed.</p></details>
+      <details class="solution"><summary>Interview: Why omit revision 2's ETag from a replay?</summary><p>The current resource may already be at revision 3. The receipt describes the earlier action and cannot authorize a fresh edit. Retrieve the current validator independently.</p></details>
+      <p><strong>Limits:</strong> This is a local SQLite exercise, not general conditional header parsing, real authorization, cross-host locking, replicated failover, automatic retention, or exactly-once external delivery. A production receipt store needs a declared retry window and retention policy. See <a href="https://www.rfc-editor.org/rfc/rfc9110.html#section-13.1.1">HTTP If-Match</a> and <a href="https://www.sqlite.org/lang_transaction.html">SQLite transactions</a>.</p>
+      </div>
     </section>
 
     <section id="resilience">
