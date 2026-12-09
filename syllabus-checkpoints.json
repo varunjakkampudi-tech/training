@@ -729,10 +729,10 @@
     [
       "professional",
       "Test overlapping tenant identities across API/cache/worker",
-      "open",
-      null,
-      "Needs defensive synthetic verification across multiple services; no external probing.",
-      null
+      "verified-local",
+      "tenant-overlap-boundaries",
+      "Actual local synthetic HTTP, tenant cache and separate worker with scoped data and fail-closed membership revision. Not a production authentication or distributed authorization test.",
+      "node --test examples/tenant-overlap-lab.test.mjs"
     ]
   ],
   "kubernetes-orchestration": [
