@@ -513,10 +513,10 @@
     [
       "professional",
       "Exercise persistent delivery failures and acknowledgement",
-      "open",
-      null,
-      "Needs a repeat-response scenario; external notification and high availability remain separate.",
-      null
+      "verified-local",
+      "alerting-fault-isolation",
+      "Pinned local pipeline retries two 5xx, observes a short post-ack window, and sends resolution. External paging and exhaustion are unverified.",
+      "python -B examples/alerting-pipeline/verify.py"
     ]
   ],
   "git-team-workflows": [
