@@ -13,14 +13,38 @@ import TextField from '@mui/material/TextField';
 import Typography from '@mui/material/Typography';
 import { createTheme, ThemeProvider } from '@mui/material/styles';
 
+// Explicit lab switch keeps the existing default light-mode contract.
+const dark = new URLSearchParams(location.hash.slice(1)).get('mode') === 'dark';
+const darkTokens = {
+  canvas: '#10141d', surface: '#181d27', primary: '#a8c7fa',
+  boundary: '#8999ad', invalid: '#ffb4ab', keyboard: '#ffde77',
+};
+const keyboardRing = { outline: '2px solid ' + darkTokens.keyboard, outlineOffset: 3 };
 const theme = createTheme({
-  palette: { primary: { main: '#16436f', contrastText: '#ffffff' } },
+  palette: dark ? {
+    mode: 'dark',
+    background: { default: darkTokens.canvas, paper: darkTokens.surface },
+    primary: { main: darkTokens.primary, contrastText: '#10141d' },
+    error: { main: darkTokens.invalid },
+  } : { primary: { main: '#16436f', contrastText: '#ffffff' } },
   breakpoints: { values: { xs: 0, sm: 480, md: 720, lg: 1100, xl: 1500 } },
   spacing: 8,
   components: {
+    ...(dark ? {
+      MuiPaper: { styleOverrides: { root: { backgroundImage: 'none' } } },
+      MuiOutlinedInput: { styleOverrides: {
+        root: {
+          '&:has(input:focus-visible)': keyboardRing,
+          '& .MuiOutlinedInput-notchedOutline': { borderColor: darkTokens.boundary },
+          '&:hover .MuiOutlinedInput-notchedOutline': { borderColor: darkTokens.boundary },
+          '&.Mui-focused .MuiOutlinedInput-notchedOutline': { borderColor: darkTokens.primary },
+          '&.Mui-error .MuiOutlinedInput-notchedOutline': { borderColor: darkTokens.invalid },
+        },
+      } },
+    } : {}),
     MuiButton: {
       styleOverrides: {
-        root: { minHeight: 44, '&.Mui-focusVisible': {
+        root: { minHeight: 44, '&.Mui-focusVisible': dark ? keyboardRing : {
           outline: '2px solid currentColor', outlineOffset: 2,
           boxShadow: '0 0 0 5px #16436f',
         } },

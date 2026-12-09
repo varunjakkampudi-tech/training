@@ -375,6 +375,39 @@ Confirmed historical result + latest state -&gt; explain and display newest vers
       <p>The test observes the actual failed save response, a failed receipt lookup and a 404 that leaves the save uncertain, a subsequent matching receipt despite a newer editor, and an explicit repeat of the same operation at the API. The editor displays the newer state and keeps the confirmed historical copy separately reviewable. The repeat returns the original receipt and never advances the current revision. A different payload under the same ID is rejected.</p>
       <p><strong>Interview:</strong> Why is a timeout neither a rejection nor permission to send a new write? Explain where to persist operation receipts, how their retention must relate to the replay window, and how clients should recover when lookups remain inconclusive. See <a href="https://www.rfc-editor.org/rfc/rfc9110.html#section-9.2.2">HTTP idempotency and retry semantics</a>.</p>
       <p><strong>Limits:</strong> The loopback server retains at most 30 receipts in memory and the UI keeps the pending operation only for the lifetime of the page. There is no durable reload recovery, authentication, distributed transaction, accessibility certification, or production exactly-once guarantee. The learner reads the exact receipt only, never sends a blind retry.</p>
+      <h3 id="reload-receipt-lab">Professional workshop: recover a pending save across a React reload</h3>
+      <p><strong>Goal:</strong> after a connection breaks during a note save, reload the same tab and resolve the original operation without resending the write. React state resets on reload. Persist only an opaque operation ID and deadline in per-tab <code>sessionStorage</code>, not the note, a token, or another user's record. A receipt is evidence about one past operation; the latest note can be different.</p>
+      <figure><pre tabindex="0"><code>React editor
+  |-- tab session storage: pending operation + deadline
+  |-- POST synthetic note: one explicit user action
+  +-- GET receipt: same ID, no write
+             |
+             +-- server receipt and current revision</code></pre><figcaption>High-level design: component state, per-tab recovery state, and server truth have distinct lifetimes.</figcaption></figure>
+      <figure><pre tabindex="0"><code>Save -&gt; persist ID + deadline -&gt; send once
+  interrupted reply -&gt; uncertain
+Reload -&gt; validate stored metadata -&gt; uncertain
+  Check receipt -&gt; same ID; GET only
+    matching result -&gt; show current server; acknowledge to clear ID
+    absent / failed -&gt; stay uncertain
+    expired / malformed -&gt; remove ID; block editing</code></pre><figcaption>Low-level state flow: no mount effect sends a POST, and absence of a receipt is not evidence of failure.</figcaption></figure>
+      <p>From the repository root with Node 22+, install the existing pinned React and browser test dependencies. Start the loopback demo in one terminal. In the printed browser origin, type fictional text and activate Save. Reload, then choose Check saved receipt. After reading the confirmation and current server note, choose Continue editing to clear the pending ID. Try it with keyboard focus and read the live status. The fixture intentionally interrupts the POST response after recording the save.</p>
+      <pre tabindex="0"><code>npm ci --prefix examples/react-optimistic
+npm ci --prefix examples/mui-settings
+node examples/react-system-reload-server.mjs --serve
+# In another terminal: use TRAINING_CHROMIUM for an installed Chrome,
+# or install the pinned browser:
+node examples/mui-settings/node_modules/playwright-core/cli.js install chromium
+node --test examples/react-system-reload.test.mjs</code></pre>
+      <p><a href="examples/react-system-reload-app.jsx">Read the React state machine</a> · <a href="examples/react-system-reload-server.mjs">Read the loopback server</a> · <a href="examples/react-system-reload.test.mjs">Read the browser regression</a>. Automated evidence includes a second editor's newer revision, a failed lookup, two reloads with no replay, and a pre-seeded expired record that makes no requests.</p>
+      <h4>Debugging and interview questions</h4>
+      <dl>
+        <dt><strong>Why persist before calling the network?</strong></dt><dd>A reload can happen immediately after transmission. Persisting the ID first leaves the client enough evidence for lookup. If storage is blocked, this demo refuses to write. The risk is unresolved intent rather than a silent retry.</dd>
+        <dt><strong>What if the receipt is gone or never existed?</strong></dt><dd>Keep uncertainty visible; reconcile against authenticated history or support with an explicit user decision. The unconfirmed draft text is intentionally unavailable after reload. Never infer that 404 means a safe retry.</dd>
+        <dt><strong>How should retention work on shared devices?</strong></dt><dd>Set a bounded recovery window no longer than the guaranteed server receipt window. The demo uses five minutes while its local server remains alive, discards invalid or expired IDs when the page can run, and keeps a non-identifying hold marker. Tab storage is not a strong privacy boundary: a tab can retain or restore storage and an opener can initially copy it. Production needs auth-scoped queries, clear-on-sign-out/account-change behavior, explicit UI for review, no raw IDs in analytics, and server retention keyed to owner and operation.</dd>
+        <dt><strong>What accessibility evidence is still missing?</strong></dt><dd>Semantic status, keyboard activation and disabled states are testable DOM contracts. Manually verify live status announcement and focus after reload and asynchronous recovery with representative screen readers. The automated test does not certify that behavior.</dd>
+      </dl>
+      <p><strong>Limits:</strong> no service restart durability, no real-user data, no production authorization or exactly-once delivery. The server keeps at most 30 in-memory receipts and refuses further writes at capacity. Production retry policy needs a durable, scoped server ledger. See <a href="https://developer.mozilla.org/en-US/docs/Web/API/Window/sessionStorage">tab-session storage lifetime</a> and <a href="https://react.dev/learn/preserving-and-resetting-state">when React state resets</a>.</p>
+
     </section>
 
     <!-- RENDERING -->
