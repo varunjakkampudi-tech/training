@@ -76,6 +76,46 @@ Budget expires -&gt; cancel group -&gt; await cleanup -&gt; TimeoutError</code><
 <p>The tests use events to observe out-of-order execution and deliberate sibling failure, then verify ordering, cleanup after failure and deadline, and refusal to return a partial result. A child cancelling itself does not count as an ordinary failure to <code>TaskGroup</code>, so the result has its own completeness check.</p>
 <p><strong>Interview:</strong> Why is one task per item plus a semaphore different from a fixed worker count? Discuss how the two bound active requests versus live task objects, why cancellation must reach the actual operation, and what an API should return when partial results are useful instead of misleading.</p>
 <p><strong>Limits:</strong> The fixture uses a bounded batch and cooperative synthetic inspectors. The deadline initiates cancellation; asynchronous cleanup can finish later, and blocking CPU work or a cancellation-swallowing inspector cannot be forcibly preempted. This exercise does not demonstrate HTTP cancellation, durable retries, or production throughput. See Python's <a href="https://docs.python.org/3.12/library/asyncio-task.html#task-groups">TaskGroup</a> and <a href="https://docs.python.org/3.12/library/asyncio-task.html#timeouts">timeout documentation</a>.</p></section>
+<section id="http-retry-budget-lab"><h2>Loopback HTTP retry budgets, cancellation and concurrency</h2>
+  <p><strong>Scenario:</strong> An incident dashboard reads current status from an upstream service. Its temporary outage should not cause every client task to multiply traffic or wait endlessly. Build a read-only Python adapter that bounds admission, attempts, backoff, and cancellation on one event loop.</p>
+  <ul>
+    <li><strong>Total deadline:</strong> One budget for waiting in the local admission gate, sending and reading, retry delay, and all attempts. It is not reset after temporary failures.</li>
+    <li><strong>Attempt timeout:</strong> A shorter one-request limit. It leaves time for another allowed attempt. Caller cancellation and the outer deadline are not retryable.</li>
+    <li><strong>Backoff:</strong> A bounded delay between retryable failures. This deterministic lab doubles the delay up to a cap; production should add jitter to avoid synchronized retry bursts.</li>
+    <li><strong>Concurrency:</strong> The semaphore admits at most two operations by default and stays held over a retry sequence. This trades throughput during outages for a simple in-flight bound. It does not limit the number of tasks a caller creates, or impose an application-wide rate.</li>
+  </ul>
+  <figure><pre tabindex="0"><code>Caller / TaskGroup
+       |
+       v
+One operation deadline --&gt; admission gate --&gt; attempts + backoff
+                                                     |
+                                                     v
+                                         IPv4 loopback HTTP fixture
+                                                     |
+                            aggregate outcome counters and in-flight peak</code></pre>
+    <figcaption>High-level design. The task group owns sibling lifetimes; the client owns the concurrency gate, per-operation deadline and attempt policy.</figcaption>
+  </figure>
+  <figure><pre tabindex="0"><code>GET status --&gt; acquire permit --&gt; begin one bounded attempt
+  2xx --&gt; return the complete bounded response
+  two timeout layers: short attempt may retry; total deadline exits
+  502/503/504 or early socket loss --&gt; capped delay if attempts remain
+  Retry-After present, 429, other status or bad framing --&gt; stop
+  caller cancellation --&gt; close socket + release permit + re-raise</code></pre>
+    <figcaption>Low-level decision flow. Retry-After on a retryable status is surfaced rather than silently ignored or scheduled by this minimal fixture. The payload must fit a single Content-Length; this is not a general HTTP parser.</figcaption>
+  </figure>
+  <p><strong>Run:</strong> Python 3.11+, no third-party packages, credentials or external network. The <a href="./examples/python-backend-retry.py">client</a> and <a href="./examples/python-backend-retry-test.py">tests and HTTP server fixture</a> use an ephemeral loopback port. The fixture makes no requests beyond that address.</p>
+  <pre tabindex="0"><code>python -B examples/python-backend-retry-test.py</code></pre>
+  <ol>
+    <li>Observe two actual 503 responses then a successful third attempt; contrast an attempt-count failure with a total-deadline failure.</li>
+    <li>Hold a permit and confirm that a queued request consumes its deadline before opening any socket. Then make the retry delay consume the deadline after only one upstream request.</li>
+    <li>Park a real request, cancel it before any reply, and verify that the server receives EOF and the next caller can use the same admission gate.</li>
+    <li>Keep two real sockets open, submit a third caller, and confirm that only two have reached the endpoint until the first two are released.</li>
+  </ol>
+  <p><strong>Professional troubleshooting:</strong> Track attempt amplification (requests issued per logical operation), retryable status, retryable transport errors, budget exhaustion, and caller cancellation separately. If attempt amplification climbs but success falls, cut or disable retries and examine upstream availability before expanding concurrency. Useful trace details include a request ID and a normalized upstream name; never use raw URLs, query values, user IDs, or exception messages as metric labels. Per-client counters here are teaching evidence, not a deployed telemetry pipeline.</p>
+  <details><summary>Interview: Why not give every retry the entire time budget?</summary><p>It exceeds the original user-facing deadline and multiplies traffic as the upstream is recovering. Use one retry owner, one absolute budget at that owner, and smaller attempts. Propagate the remaining allowable time between production service boundaries.</p></details>
+  <details><summary>Interview: When is a retry unsafe?</summary><p>A mutation may already have committed when its reply is lost. Retry only when the operation is repeatable or a documented, durable idempotency contract proves it; never infer that a timeout means no effect. This fixture uses only GETs intended to be side-effect free.</p></details>
+  <p><strong>Limits:</strong> The fixture does not implement TLS, connection reuse, redirect handling, Retry-After parsing, distributed admission, precise real-time cancellation guarantees, or production ingress behavior. Use a maintained HTTP client for real services. Primary references: <a href="https://docs.python.org/3/library/asyncio-task.html#timeouts">Python asyncio timeouts</a> and <a href="https://www.rfc-editor.org/rfc/rfc9110.html#name-retry-after">HTTP semantics: Retry-After</a>.</p>
+</section>
 <section id="sources"><h2>Official references</h2><ul>
 <li><a href="https://docs.python.org/3.12/tutorial/datastructures.html">Python data structures</a> and <a href="https://docs.python.org/3.12/tutorial/errors.html">errors and exceptions</a>.</li>
 <li><a href="https://docs.python.org/3.12/library/typing.html">typing</a>, <a href="https://docs.python.org/3.12/library/unittest.html">unittest</a> and <a href="https://docs.python.org/3.12/howto/logging.html">logging HOWTO</a>.</li>

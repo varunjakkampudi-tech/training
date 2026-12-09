@@ -154,6 +154,7 @@
     <a class="section-title">Technical</a>
     <a href="#cwv">Core Web Vitals</a>
     <a href="#source-rendered-lab">Lab: Source vs rendered SEO signals</a>
+    <a href="#migration-consistency-lab">Lab: URL migrations</a>
     <a href="#rendering">JS SEO &amp; Rendering</a>
     <a href="#mobile">Mobile &amp; HTTPS</a>
     <a href="#intl">International SEO</a>
@@ -399,6 +400,41 @@ Sitemap: https://site.com/sitemap.xml
       <div class="callout warn"><b>Evidence boundary:</b> this compares source and Chrome DOM for two local routes. A canonical is a preference, not a guarantee; robots allow and sitemap membership are not an indexing decision. No live crawler rendering, chosen canonical, index membership, rich results, or ranking were measured. On a real site, use authenticated Search Console URL Inspection to verify what Google observed.</div>
       <p>Sources: <a href="https://developers.google.com/search/docs/crawling-indexing/javascript/javascript-seo-basics">Google JavaScript SEO basics</a>, <a href="https://developers.google.com/search/docs/crawling-indexing/consolidate-duplicate-urls">canonicalization</a>, and <a href="https://developers.google.com/search/docs/crawling-indexing/block-indexing">noindex guidance</a>.</p>
     </section>
+
+      <section id="migration-consistency-lab">
+        <h2><span class="num"></span> Workshop: keep redirect, canonical and sitemap signals aligned</h2>
+        <p><strong>Scenario:</strong> A live outdoor store moves footwear and bags into a new URL hierarchy. Some old pages have backlinks; one product has no replacement. Help users reach the new equivalent page and make every discovery signal point to the same preferred URL. A <strong>redirect</strong> moves a request, a <strong>canonical tag</strong> identifies a preferred representative of duplicate content, and a <strong>sitemap</strong> lists URLs you want search engines to consider. None guarantees indexing.</p>
+        <figure><pre tabindex="0"><code>Old bookmarks / links
+     |-- legacy URL -&gt; permanent redirect -&gt; new page
+     +-- removed item without replacement -&gt; 410
+New navigation --------------------------&gt; new page
+Crawler discovery -&gt; robots.txt -&gt; sitemap -&gt; new page
+Tracking duplicate -------- 200 + canonical to new page</code></pre><figcaption>High-level design: redirects, internal links, canonical declarations, and the sitemap meet at the same final URLs.</figcaption></figure>
+        <figure><pre tabindex="0"><code>For every reviewed old -&gt; new mapping:
+  request old without automatic following
+  require direct 301 or 308 to intended local path
+  independently request new; require 200
+  require exactly one absolute self-canonical
+  require crawl access and no noindex
+  verify only final URLs are linked and listed
+Unexpected target/status/signal -&gt; fail release check</code></pre><figcaption>Low-level verification: make the first response visible, then test the expected destination directly. An automatic redirect follower can hide a chain or an external destination.</figcaption></figure>
+        <p><strong>Beginner rule:</strong> start with a written old-to-new map reviewed against content intent. Use a relevant equivalent for each permanent redirect. For removed content with no replacement return 404 or 410; this fixture chooses 410. Do not funnel unrelated old URLs to the homepage. Keep parameters that change page content; this small exercise intentionally discards only the synthetic tracking query on the old example.</p>
+        <p><strong>Build the local drill:</strong> from the repository root, run these Python 3.10+ commands. Both spawn a short-lived server on an ephemeral loopback port, make real HTTP requests, and stop it. No credentials, deployed routes, or internet requests are used.</p>
+        <pre tabindex="0"><code>python examples/seo-migration-lab.py
+python examples/seo-migration-test.py</code></pre>
+        <p><a href="examples/seo-migration-lab.py">Read the loopback fixture and verifier</a> · <a href="examples/seo-migration-test.py">Read the release and negative tests</a>. Change an expected migration in the fixture, then run the tests to observe which contract failed. The automated controls cover a redirect chain, loop, external target, canonical drift, crawl block, <code>noindex</code>, stale or duplicate sitemap entries, old in-app links, and retiring an item incorrectly.</p>
+        <p><strong>Professional release workflow:</strong> inventory existing URLs (including indexed, linked, translated and traffic-driving pages), record current user routes and organic baselines, validate final content and redirects in protected staging, and preserve a rollback path. Move internal links and sitemap together; check CDN and origin behaviors and all host/scheme variants. After launch, use authorized Search Console and logs to sample old/new pairs, inspect declared versus selected canonical, track indexing and traffic by cohort, and investigate deviations. Search engines may choose a different canonical, and migration signal processing happens over time.</p>
+        <h3>Debugging and interview prompts</h3>
+        <dl>
+          <dt><strong>New pages return 200, but legacy visits increased the 404 count. What first?</strong></dt><dd>Compare actual legacy URLs from logs against the intended mapping, including query parameters that change content, host/protocol variants and invalid routes. Test first-hop status without auto-follow.</dd>
+          <dt><strong>The sitemap is accepted but Google selects an old URL. Why?</strong></dt><dd>Inspect rendered canonicals, robots/noindex, redirection status, relevant content parity and internal links. A sitemap is a hint, not an override. A robots.txt crawl block can prevent a crawler from seeing a page-level directive.</dd>
+          <dt><strong>Should localization duplicates all canonicalize to English?</strong></dt><dd>No blanket rule. Keep genuinely distinct regional/language variants independently eligible with their own canonical intent and consistent hreflang, then verify the cross-language links, not just one URL.</dd>
+          <dt><strong>When would you roll back?</strong></dt><dd>Define stop criteria before launch: broken high-value routes, unexpected crawl rules or serious user-facing regressions. Restore the old internally consistent routing and delivery state, not just page bytes, and re-run the checks.</dd>
+        </dl>
+        <div class="callout warn"><strong>Evidence boundary:</strong> this bounded fixture checks source HTML, a deliberately simple robots/sitemap contract, exact direct first hops, and synthetic negative cases. It is not a general crawler, rendering audit, indexability verdict or traffic forecast. See the source/rendered workshop for DOM differences and use authorized Search Console for actual indexing evidence.</div>
+        <p>References: <a href="https://developers.google.com/search/docs/crawling-indexing/site-move-with-url-changes">Google's URL migration guidance</a>, <a href="https://developers.google.com/search/docs/crawling-indexing/consolidate-duplicate-urls">canonical signal guidance</a>, and <a href="https://developers.google.com/search/docs/crawling-indexing/sitemaps/build-sitemap">sitemap guidance</a>.</p>
+      </section>
+
 
     <section id="mobile">
       <h2><span class="num"></span> Mobile &amp; HTTPS</h2>

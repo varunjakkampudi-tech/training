@@ -136,7 +136,7 @@
         <h3>SEO</h3>
         <p class="scope">Local evidence</p>
         <p><strong>Run:</strong> <a href="./seo.html#source-rendered-lab">Source/rendered audit</a>: <code>python -B examples/seo-source-rendered.py</code></p>
-        <p><strong>Check:</strong> Correct product and detected preview drift</p>
+        <p><strong>Check:</strong> Correct product and detected preview drift; <a href="./seo.html#migration-consistency-lab">migration consistency</a> verifies two one-hop moves, intentional retirement and coordinated discovery signals</p>
         <p class="limit"><strong>Still to prove:</strong> Indexing, ranking and external crawler behavior</p>
       </article>
       <article id="practice-accessibility" data-course="accessibility">
@@ -271,8 +271,8 @@
         <h3>Python Backend Foundations</h3>
         <p class="scope">Local evidence</p>
         <p><strong>Run:</strong> <a href="./python-backend-foundations.html">Incident event tests</a>: <code>python -B -m unittest discover -s examples -p test_python_incident_events.py</code></p>
-        <p><strong>Check:</strong> Deterministic results and malformed input; <a href="./python-backend-foundations.html#structured-collection-lab">bounded async collection</a> verifies output order, cancellation and cleanup</p>
-        <p class="limit"><strong>Still to prove:</strong> Hosted transport and telemetry pipeline</p>
+        <p><strong>Check:</strong> Deterministic results and malformed input; <a href="./python-backend-foundations.html#structured-collection-lab">bounded async collection</a> verifies output order, cancellation and cleanup; <a href="./python-backend-foundations.html#http-retry-budget-lab">loopback HTTP retry budget</a> covers deadlines, shared concurrency and cancellation</p>
+        <p class="limit"><strong>Still to prove:</strong> Maintained-client connection lifecycle, hosted transport and telemetry pipeline</p>
       </article>
       <article id="practice-aws-devops-track" data-course="aws-devops-track">
         <h3>AWS DevOps Study Track</h3>
