@@ -10,7 +10,7 @@ ENGINE = "npipe:////./pipe/docker_engine" if os.name == "nt" else "unix:///var/r
 NAME = "training-redis-replication-" + uuid.uuid4().hex
 LABEL = "org.training.fixture=" + NAME
 
-DRILL = r"""set -eu
+DRILL = r"""set -efu
 p() { redis-cli -h 127.0.0.1 -p 6381 --raw -e "$@"; }
 r() { redis-cli -h 127.0.0.1 -p 6382 --raw -e "$@"; }
 
@@ -41,18 +41,28 @@ boot() {
       --dir "/tmp/redis-$port" --save '' --appendonly no "$@"
 }
 
+previous_write() {
+    key=$1 value=$2 budget=$3 expected=$4
+    result=$(printf 'CLIENT ID\nSET %s %s\nWAIT 1 %s\nCLIENT ID\n' "$key" "$value" "$budget" | p)
+    # Responses here must be exactly four whitespace-delimited status/number tokens.
+    set -- $result
+    check "$#" 4 'Expected connection, SET, WAIT and connection replies'
+    case "$1" in ''|*[!0-9]*) printf '%s\n' 'Invalid CLIENT ID' >&2; exit 1;; esac
+    check "$4" "$1" 'SET and WAIT must share one connection'
+    check "$2" OK 'Primary SET reply'
+    check "$3" "$expected" 'Replica acknowledgements'
+}
 boot 6381 --repl-diskless-sync-delay 0
 boot 6382 --replicaof 127.0.0.1 6381
 wait_field r master_link_status up
 wait_field p connected_slaves 1
 
 # SET and WAIT intentionally share the same client connection.
-before=$(printf 'SET replicated present\nWAIT 1 2000\n' | p)
-check "$before" "$(printf 'OK\n1')" 'Expected one acknowledgement on the healthy link'
+previous_write replicated present 2000 1
 check "$(r GET replicated)" present 'Direct replica observation'
 printf '%s\n' 'Healthy link: SET acknowledged, WAIT returned 1, replica has marker.'
 
-# Fault injection: move the still-read-only replica to a known unused local port.
+# Fault injection: move the still-read-only replica to a local port with no Redis response.
 if redis-cli -h 127.0.0.1 -p 6399 -e PING >/dev/null 2>&1; then
     printf '%s\n' 'Unexpected third Redis process' >&2
     exit 1
@@ -62,8 +72,7 @@ wait_field r master_link_status down
 wait_field p connected_slaves 0
 check "$(r GET replicated)" present 'Disconnected replica still has earlier marker'
 
-after=$(printf 'SET primary-only accepted\nWAIT 1 200\n' | p)
-check "$after" "$(printf 'OK\n0')" 'No replica acknowledgement during fault'
+previous_write primary-only accepted 200 0
 check "$(p GET primary-only)" accepted 'Old primary really stored the acknowledged write'
 check "$(r EXISTS primary-only)" 0 'Replica must not contain primary-only key'
 printf '%s\n' 'Disconnected link: SET acknowledged, WAIT returned 0, old primary has marker.'
