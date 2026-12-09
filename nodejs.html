@@ -672,6 +672,22 @@ process.on('SIGTERM', () =&gt; {
       <p>Open the <a href="./examples/http-drain.mjs">drain implementation</a> and <a href="./examples/http-drain.test.mjs">loopback HTTP tests</a>, then run this from the repository root:</p>
       <pre tabindex="0"><code>node --test examples/http-drain.test.mjs</code></pre>
       <p><strong>Inspect:</strong> an accepted response completes before resources close, a fresh connection is refused, a parked response is cut off at the simulated deadline, and a resource close failure reaches the caller. The HTTP test drives the signal controlling the deadline, not a process-level SIGTERM. A forced close does not undo an accepted write or cancel arbitrary running code. WebSocket upgrades, HTTP/2, background workers and external load balancers need separate handling. See the official <a href="https://nodejs.org/docs/latest-v22.x/api/http.html#serverclosecallback">server.close</a> and <a href="https://nodejs.org/docs/latest-v22.x/api/http.html#servercloseallconnections">closeAllConnections</a> documentation.</p>
+
+      <h3 id="postgres-cursor-cancel">Production exercise: cancel a PostgreSQL cursor when the HTTP client leaves</h3>
+      <p>Imagine a browser downloading database rows. Disconnecting the browser does not, on its own, guarantee that the database stopped working. This exercise uses real Node HTTP, a one-slot node-postgres pool, and a PostgreSQL 17.6 cursor in a read-only transaction. A separate connection using the same restricted app role asks PostgreSQL to cancel the currently blocked fetch.</p>
+      <figure><pre tabindex="0" aria-label="Cursor cancellation and pool return"><code>GET → checkout reader → BEGIN → DECLARE → FETCH one row → write it
+                                             ↓
+                next FETCH stalls at PostgreSQL, client disconnects
+                                             ↓
+control connection sends cancel → SQLSTATE 57014 (user request)
+                                             ↓
+await cancellation result → ROLLBACK → same backend reusable and cursor absent</code></pre><figcaption>Do not return the backend while a cancellation may still be sent to it. If rollback cannot finish, discard the checkout instead of returning it as healthy.</figcaption></figure>
+      <p>From a clone with Node 22+, npm, Docker Engine 28+ and the local <code>postgres:17.6</code> image, use the <a href="./examples/node-pg-cursor/verify-cursor.test.mjs">fixture</a> with its <a href="./examples/node-pg-cursor/package-lock.json">driver lockfile</a>. It checks an ephemeral loopback-only published port, generates fixture credentials, does not pull the image, and never touches an existing database. The temporary database uses Docker bridge networking, not an air-gapped sandbox.</p>
+      <pre tabindex="0"><code>npm ci --prefix examples/node-pg-cursor --ignore-scripts --no-audit --no-fund
+node --test examples/node-pg-cursor/verify-cursor.test.mjs</code></pre>
+      <p><b>Observe the boundary:</b> first read a complete fast response. In the slow case, read row one, wait for PostgreSQL to report that the second <code>FETCH</code> is sleeping, then close the real HTTP response. The fixture checks <code>57014</code> with a user-request reason rather than the separate statement timeout, confirms rollback cleared the cursor, and issues another query on the same backend. Row counts and error causes are not claims about large exports, process heap, all disconnect races, or production pools and proxies.</p>
+      <p><b>Interview:</b> Why not call cancel over the reader connection it is trying to interrupt? Explain why a positive cancel response alone is not evidence the specific query ended, and when to discard rather than reuse the connection. In a real export also set timeouts, implement subscriber backpressure, bound concurrent exports, and capture cancellation and cleanup outcomes without logging sensitive input.</p>
+      <p>References: <a href="https://www.postgresql.org/docs/17/functions-admin.html#FUNCTIONS-ADMIN-SIGNAL">PostgreSQL query-cancellation functions</a>, <a href="https://node-postgres.com/apis/pool">node-postgres pool ownership</a>, and <a href="https://docs.docker.com/engine/network/port-publishing/">Docker port publishing</a>.</p>
     </section>
 
     <!-- SCENARIO -->
