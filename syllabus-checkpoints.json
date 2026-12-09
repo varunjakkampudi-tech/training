@@ -373,10 +373,10 @@
     [
       "foundation",
       "Protect booking identifiers and resource invariants",
-      "documented",
-      null,
-      "Trace constraints, transaction boundaries and lock intent before choosing optimizations.",
-      null
+      "verified-local",
+      "constraint-boundaries",
+      "The disposable PostgreSQL harness verifies generated room identity, rejects blank and null references, prevents parent deletion and rolls back room creation on a failed booking.",
+      "python -B examples/postgresql-booking.py"
     ],
     [
       "build",

@@ -70,6 +70,44 @@ BEGIN
   END;
 END $$;
 
+-- Foundation: catch the expected constraint class, then prove failed changes
+-- did not persist. The EXCEPTION block rolls back its own database writes.
+DO $$
+DECLARE rolled_back_room bigint;
+BEGIN
+  BEGIN
+    INSERT INTO room (name) VALUES ('Rollback fixture')
+      RETURNING room_id INTO rolled_back_room;
+    INSERT INTO reservation (room_id, starts_at, guest_ref)
+      VALUES (rolled_back_room, '2030-01-02 11:00+00', '   ');
+    RAISE EXCEPTION 'Blank guest reference was accepted';
+  EXCEPTION WHEN check_violation THEN
+    NULL;
+  END;
+  IF EXISTS (SELECT FROM room WHERE name = 'Rollback fixture') THEN
+    RAISE EXCEPTION 'Room survived the failed reservation block';
+  END IF;
+
+  BEGIN
+    INSERT INTO reservation (room_id, starts_at, guest_ref)
+      VALUES (1, '2030-01-02 11:00+00', NULL);
+    RAISE EXCEPTION 'Missing guest reference was accepted';
+  EXCEPTION WHEN not_null_violation THEN
+    NULL;
+  END;
+
+  BEGIN
+    DELETE FROM room WHERE room_id = 1;
+    RAISE EXCEPTION 'Referenced room deletion was accepted';
+  EXCEPTION WHEN foreign_key_violation THEN
+    NULL;
+  END;
+
+  IF NOT EXISTS (SELECT FROM room WHERE room_id = 1) THEN
+    RAISE EXCEPTION 'Referenced room no longer exists';
+  END IF;
+END $$;
+
 -- An expand/backfill/validate migration in miniature. A real backfill may need
 -- small resumable batches, dual-compatible writers, lock/statement timeouts,
 -- and explicit release gates. Do not run a long backfill inside a deploy transaction.
