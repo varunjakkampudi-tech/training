@@ -144,12 +144,14 @@ function firstLine(url) {
       const onData = chunk => {
         buffered += chunk;
         const newline = buffered.indexOf('\n');
+        if ((newline < 0 ? buffered.length : newline) > 256) {
+          response.destroy(new Error('First fixture row exceeded its size bound'));
+          return;
+        }
         if (newline >= 0) {
           response.removeListener('data',onData);
           response.pause();
           resolve({chunk:buffered.slice(0,newline+1),response});
-        } else if (buffered.length > 256) {
-          response.destroy(new Error('First fixture row exceeded its size bound'));
         }
       };
       response.on('data',onData);
