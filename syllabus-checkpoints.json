@@ -123,10 +123,10 @@
     [
       "professional",
       "Correct scheme on first paint after SSR and hydration",
-      "open",
-      null,
-      "Needs a real first-frame observation and a flash-of-wrong-theme control.",
-      null
+      "verified-local",
+      "settings-ssr-theme-lab",
+      "Local Chrome observes pre-hydration FCP with the request-selected style, matched hydration, and mismatched mode recovery. Streaming, forced colors and manual assistive technology are separate.",
+      "node --test examples/mui-settings/ssr-scheme.test.mjs"
     ]
   ],
   "frontend-system-design": [
