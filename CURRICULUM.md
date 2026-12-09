@@ -46,7 +46,7 @@ Start with the [four-week full-stack path](./learning-path.html) for a guided re
 | observability-sre | Signals, SLIs, error budgets and runbooks | Pinned local pipeline, separate scrape failure, and a single transient webhook 503 retry | Local | Repeated failures, real paging, TLS/secret handling and HA |
 | application-security-privacy | Trust boundaries and data minimization | Field projection and SQLite telemetry retention | Local | Production logging, backup retention and physical erasure |
 | git-team-workflows | History, branching, review and conflict resolution | Temporary repo conflict/recovery and deterministic bisect (exact vs skipped verdict) | Local | Organization policy, merge topology and flaky historical builds |
-| postgresql-booking | Relational constraints, queries and transactions | Conflict, schema expansion/contraction and named WAL recovery | Local | Managed backups, production lock behavior and recovery goals |
+| postgresql-booking | Relational constraints, queries and transactions | Conflict, schema expansion/contraction, [queued DDL lock budget](./postgresql-booking.html#migration-lock-budget) and named WAL recovery | Local | Managed backups, live-load lock/replication behavior and recovery goals |
 | python-backend-foundations | Types, iterators, packaging and errors | Deterministic incident-event CLI and bounded TaskGroup collector | Local | Long-running hosted transport, retry strategy and telemetry |
 | aws-devops-track | Linux, delivery, infrastructure and incident response | Rollout incident with exact artifact and rollback or schema block | Local | Authorized hosted recovery and real user-impact evidence |
 
