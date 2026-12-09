@@ -132,11 +132,11 @@
   "frontend-system-design": [
     [
       "foundation",
-      "Rendering and accessibility boundaries",
-      "documented",
-      null,
-      "Describe the rendering path and choose semantic controls before optimizing.",
-      null
+      "Preserve semantic navigation across server and client rendering boundaries",
+      "verified-local",
+      "semantic-rendering-boundary",
+      "Local Chrome, Playwright Firefox and WebKit verify native routes, skip focus, loading and failure fallback. No native Safari, manual assistive technology or field performance proof.",
+      "node --test examples/rendering-semantic-boundaries.test.mjs"
     ],
     [
       "build",
