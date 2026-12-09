@@ -657,8 +657,8 @@ node --test examples/verify-focus-window.test.mjs</code></pre>
       <p>Windowing reduces mounted DOM, but it does not guarantee low interaction latency. This proof uses fixed-height, short labels and a synthetic stable order; variable-height rows, resizing and text zoom across devices, system find, manual screen-reader speech, and field interaction latency remain separate. An ordinary paginated list is preferable when students or users need all items exposed in manageable pages without a custom widget. See the <a href="https://www.w3.org/WAI/ARIA/apg/patterns/listbox/">W3C listbox pattern</a> and its <a href="https://www.w3.org/WAI/ARIA/apg/practices/keyboard-interface/">keyboard focus guidance</a>.</p>
       <p><b>Interview exercise:</b> Why does replacing the entire visible slice on every scroll break <code>aria-activedescendant</code>? Explain keeping one target pinned, using stable IDs and ensuring the next keyboard target is visible. Then describe a production measurement plan that distinguishes DOM node budget, local input-to-paint timing, and field INP.</p>
       <div class="keytk"><h4>✅ Key takeaways</h4><ul>
-        <li>Virtualization caps DOM nodes to the viewport → constant render cost regardless of list size.</li>
-        <li>It's the answer to "how do you render 100k rows?" — pair with infinite scroll + cursor pagination.</li>
+        <li>Virtualization bounds the mounted row count by the visible window, buffer, and any retained focus target. Data processing, layout, and paint can still vary.</li>
+        <li>Consider windowing for long lists when scroll continuity matters; use pagination when simpler controls or broadly exposed content matter more.</li>
       </ul></div>
     </section>
 
