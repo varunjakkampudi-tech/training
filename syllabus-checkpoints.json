@@ -573,10 +573,10 @@
     [
       "professional",
       "Validate retained fields after a synthetic backup restore",
-      "open",
-      null,
-      "Needs a disposable proof distinguishing logical removal from erasure.",
-      null
+      "verified-local",
+      "telemetry-restore-guard",
+      "Trusted synthetic SQLite snapshot proves logical retention, quarantine checks and distinction from backup expiry or erasure.",
+      "python -B examples/privacy-restore-retention.py"
     ]
   ],
   "mongodb": [
