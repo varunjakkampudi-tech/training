@@ -659,10 +659,10 @@
     [
       "foundation",
       "Use filesystem, identity, permissions and process concepts",
-      "documented",
-      null,
-      "Distinguish path ownership and running process state before diagnosing a service.",
-      null
+      "verified-local",
+      "identity-path-boundaries",
+      "Isolated Linux verifies service UID/GID, parent traversal, file checks and current PID; not host or systemd policy.",
+      "Run the pinned local Docker command in the lab"
     ],
     [
       "build",
