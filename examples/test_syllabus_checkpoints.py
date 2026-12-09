@@ -19,7 +19,7 @@ class SubtopicEvidenceTests(unittest.TestCase):
         self.assertEqual(len(self.data), 30)
         self.assertEqual(result.count("data-course="), 30)
         self.assertEqual(result.count("<summary>Subtopic evidence</summary>"), 30)
-        self.assertEqual(result.count("data-state="), 90)
+        self.assertEqual(result.count("data-state="), 91)
         self.assertEqual(result.count("No subtopic audit recorded yet."), 0)
         self.assertIn("No course is signed off", result)
         self.assertIn('href="./gcp-observability.html#gcp-incident-lab"', result)

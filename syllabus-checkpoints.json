@@ -257,6 +257,14 @@
       "abortable-retry-lab",
       "Loopback fetch and cancelled sleep/body; separate persistent cross-process write replay open.",
       "node --test examples/http-budget-client.test.mjs examples/http-retry-policy.test.mjs"
+    ],
+    [
+      "professional",
+      "Persist conditional writes and replay a historical response after restart",
+      "verified-local",
+      "durable-conditional-replay-lab",
+      "Real local child processes and SQLite transaction; a historical receipt is not current resource state. Production auth and distributed storage are unverified.",
+      "node --test examples/http-durable-conditional-replay.test.mjs"
     ]
   ],
   "nodejs": [
