@@ -644,6 +644,18 @@ recycle: unmount rows that leave, mount rows that enter
    ↓ absolutely position rows; a tall spacer preserves scrollbar height</div>
       <div class="callout"><b>How it works:</b> a container of the full scroll height (<code class="inline">totalItems × rowHeight</code>) with only the visible slice absolutely positioned. As you scroll, compute the start index from <code class="inline">scrollTop</code> and render that window. Libraries: <code class="inline">react-window</code>, <code class="inline">react-virtuoso</code>, TanStack Virtual.</p></div>
       <div class="callout warn"><b>Hard parts:</b> variable row heights (measure &amp; cache), scroll restoration, keyboard access, and find-in-page (Ctrl+F won't find off-DOM rows). Weigh these before virtualizing.</div>
+
+      <div class="callout tip" id="focus-window-lab"><b>Lab: keyboard focus across a virtual window.</b> Open the <a href="./examples/focus-window.html">synthetic ticket list</a> or inspect its <a href="./examples/verify-focus-window.test.mjs">browser regression</a>. It represents 25,003 tickets without materializing a 25,003-item array. At the fixture's 180 px viewport, only up to 11 option nodes are mounted: at most 6 intersecting rows, 2 overscan rows on each side, and up to 1 pinned active option.</div>
+      <div class="diagram">Pointer scroll away  →  update visible slice and preserve the active option
+DOM focus             →  stays on the listbox
+Keyboard next        →  reveal logical successor, then update active ID
+Single-select state  →  follows focus here without a server call or side effect</div>
+      <p>Try Tab into the list, move one ticket down, then scroll far away without clicking. The active option is still an owned DOM node with a stable ID. Press Down again to return to the logical successor, End for the final ticket, or type the exact ticket number to jump (a 750 ms gap starts a new digit sequence). Scrolling alone does not change selection. The test checks disjoint scroll, keyboard boundaries, pointer activation, Tab exit, metadata and a failing unpinned control.</p>
+      <pre tabindex="0"><code>npm ci --prefix examples/mui-settings
+npm --prefix examples/mui-settings exec -- playwright-core install chromium
+node --test examples/verify-focus-window.test.mjs</code></pre>
+      <p>Windowing reduces mounted DOM, but it does not guarantee low interaction latency. This proof uses fixed-height, short labels and a synthetic stable order; variable-height rows, resizing and text zoom across devices, system find, manual screen-reader speech, and field interaction latency remain separate. An ordinary paginated list is preferable when students or users need all items exposed in manageable pages without a custom widget. See the <a href="https://www.w3.org/WAI/ARIA/apg/patterns/listbox/">W3C listbox pattern</a> and its <a href="https://www.w3.org/WAI/ARIA/apg/practices/keyboard-interface/">keyboard focus guidance</a>.</p>
+      <p><b>Interview exercise:</b> Why does replacing the entire visible slice on every scroll break <code>aria-activedescendant</code>? Explain keeping one target pinned, using stable IDs and ensuring the next keyboard target is visible. Then describe a production measurement plan that distinguishes DOM node budget, local input-to-paint timing, and field INP.</p>
       <div class="keytk"><h4>✅ Key takeaways</h4><ul>
         <li>Virtualization caps DOM nodes to the viewport → constant render cost regardless of list size.</li>
         <li>It's the answer to "how do you render 100k rows?" — pair with infinite scroll + cursor pagination.</li>
