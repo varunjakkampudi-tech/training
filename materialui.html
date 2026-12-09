@@ -613,6 +613,19 @@ node verify-dark-focus.mjs</code></pre>
     <p>🎨 <b>Material UI — The Complete Hands-On Guide</b> · Part of the Tech Learning Library. Components, theming, styling, responsive, performance, and interview questions.</p>
     <p style="margin-top:6px;"><a href="./index.html">← Back to Library</a></p>
   </footer>
+<section id="settings-ssr-theme-lab"><h2>Pick the Material UI scheme before hydration</h2>
+<p>A workspace settings page remembers a display preference. If the server sends a light page and React learns the dark preference only after mounting, the user may first see the wrong scheme. This fixture makes the request cookie the single source for <em>initial</em> rendering. It is a synthetic preference, not identity or authentication.</p>
+<figure><pre tabindex="0" aria-label="Server and hydration timeline"><code>Preference cookie -&gt; validate dark/light (otherwise light)
+                  -&gt; render Material UI HTML and inline styles
+                  -&gt; serve private, no-store HTML with the same mode
+                  -&gt; Chrome records first contentful paint while deferred JS is held
+                  -&gt; release JS, hydrate the same DOM using the same mode
+                  -&gt; toggle locally from the keyboard</code></pre><figcaption>Do not replace known server state with a different client guess at the first render. Cache preference-specific HTML only under an appropriate privacy and cache-key policy.</figcaption></figure>
+<p>From the repository root with the existing pinned <code>examples/mui-settings</code> dependencies and Chrome installed, run <code>node --test examples/mui-settings/ssr-scheme.test.mjs</code>. Follow the <a href="./examples/mui-settings/ssr-scheme-serve.mjs">loopback SSR server</a>, <a href="./examples/mui-settings/ssr-scheme-app.mjs">shared React/Material UI tree</a>, <a href="./examples/mui-settings/ssr-scheme-client.mjs">hydration entry</a>, and <a href="./examples/mui-settings/ssr-scheme.test.mjs">Chrome test</a>.</p>
+<p>The verifier holds the client script so the observed FCP and computed body background use only server-rendered content and inline styles. It tests a dark preference and an invalid-cookie light fallback even with opposing browser preferences. After hydration, the original focused-control candidate stays in the DOM and reacts to keyboard Enter. The wrong-mode control deliberately gives the client a different initial mode: React reports recoverable hydration, replaces the original node, and changes the scheme.</p>
+<p><strong>Limits:</strong> This is local Chromium and a bounded pre-hydration paint observation, not a video of all rendered frames or an assertion about field FCP speed. It does not test streaming, CSP, persistent post-click toggles, system-mode policy, forced colors, assistive technology, or shared production caching. This sample uses the existing pinned MUI 7 dependencies, not new APIs from the current documentation release.</p>
+<p><strong>Interview:</strong> Why does visually correct server paint not guarantee hydration correctness? Where would you resolve a visitor's default preference, and what must a CDN or framework cache vary on? See <a href="https://mui.com/material-ui/guides/server-rendering/">Material UI server rendering</a>, <a href="https://react.dev/reference/react-dom/client/hydrateRoot">React hydration</a>, and the <a href="https://w3c.github.io/paint-timing/#sec-terminology">Paint Timing specification</a>.</p>
+</section>
 </main>
 
 <script>
