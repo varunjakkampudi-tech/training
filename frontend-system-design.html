@@ -1086,6 +1086,50 @@ Concerns:   reconnection/backoff, ordering, dedupe, optimistic + reconcile,
         <li><b>Feature-level metrics</b> — track performance/errors per feature, not just globally.</li>
       </ul>
       <div class="callout tip"><b>Custom marks example:</b> <code class="inline">performance.mark("feed:start")</code> … <code class="inline">performance.measure("feed", "feed:start")</code>, then report via <code class="inline">PerformanceObserver</code> to your analytics — measure what <em>your</em> users feel.</div>
+      <h3 id="stock-performance-lab">Workshop: measure a stock view before changing its cache</h3>
+      <p><strong>Scenario:</strong> A warehouse dashboard feels slow on a phone. Its JavaScript changes only on a release, but a stock count can change between clicks. Design for one code download across screens without making the next stock validation stale. Assume the sample stock is public; never make a personalized response public-cacheable merely because it is fast.</p>
+      <ol>
+        <li><strong>Foundation:</strong> a fresh cache entry may be reused without going to the origin. A validator is a version token. <code>ETag</code> supplies one; a later conditional request can receive <code>304 Not Modified</code> and reuse the stored body. <code>no-cache</code> allows storage but requires validation; <code>no-store</code> asks caches not to store the response.</li>
+        <li><strong>Build:</strong> publish immutable assets under distinct URLs and give changing data a separate policy. The fixture labels its unchanged bytes with a version; use content hashes in a real build, publish assets before switching the HTML reference, and retain old assets for clients and rollbacks.</li>
+        <li><strong>Professional:</strong> compare cold and warm behavior with measured signals, not an average of stopwatch readings. A local timing measure shows the request and DOM update, not when the change painted or the whole interaction latency. INP evaluates interactions through a later paint; LCP evaluates loading of major visible content; CLS scores unexpected layout movement. Field decisions should use p75 by route/device with comparable traffic and sufficient samples.</li>
+      </ol>
+      <figure><pre tabindex="0"><code>Browser: stock route
+        |
+        +-- HTML navigation --&gt; origin (no-store)
+        +-- Versioned script -&gt; browser HTTP cache
+        |                      miss -&gt; origin
+        +-- Stock request ----&gt; validating browser HTTP cache
+        |                      check -&gt; origin
+        +-- Local timing ------&gt; DevTools / browser assertions</code></pre><figcaption>High-level design: rendering, immutable delivery, mutable data, and measurement have independent responsibilities.</figcaption></figure>
+      <figure><pre tabindex="0"><code>Keyboard activation
+  mark start; disable duplicate activation
+  fetch /stock
+    no stored validator -&gt; 200 + body
+    validator unchanged -&gt; 304; cache supplies body
+    validator changed ---&gt; 200 + updated body
+  parse and update status (or show failure)
+  measure through DOM write; restore button</code></pre><figcaption>Low-level flow: a conditional HTTP response can differ from the response exposed to JavaScript.</figcaption></figure>
+      <p>Run the workshop from the repository root (Node 22+, with Chrome or Playwright Chromium). The server binds an ephemeral loopback port and uses fictional data only. To inspect DevTools, start the server, open the printed URL, navigate through the link and activate the button twice. Then press Enter in the server terminal to change the stock and activate the button once more. Leave DevTools’ “Disable cache” option unchecked.</p>
+      <pre tabindex="0"><code>npm ci --prefix examples/mui-settings
+# Manual browser check: start the following in its own terminal
+node examples/frontend-system-stock-cache.mjs --serve
+# Automated: use either browser setup in a separate terminal.
+# A: install Chromium matching the pinned Playwright version:
+node examples/mui-settings/node_modules/playwright-core/cli.js install chromium
+# B: use installed Chrome with TRAINING_CHROMIUM (PowerShell example):
+# $env:TRAINING_CHROMIUM = 'C:\Program Files\Google\Chrome\Application\chrome.exe'
+node --test examples/frontend-system-stock-cache.test.mjs</code></pre>
+      <p><a href="examples/frontend-system-stock-cache.mjs">Read the loopback server and instrumented UI</a> · <a href="examples/frontend-system-stock-cache.test.mjs">Read the browser assertions</a>.</p>
+      <div class="callout tip"><strong>Read the evidence:</strong> the second view has an asset with positive decoded bytes and zero transfer bytes, plus only one origin request for that asset. A zero transfer size alone is not proof of a cache hit for restricted cross-origin entries. The stock responses observed at the origin are 200 → 304 → 200; the UI shows v1, v1, then v2. Timings vary, so the test asserts evidence, not a machine-specific timing threshold.</div>
+      <h4>Debugging drills and interview prompts</h4>
+      <dl>
+        <dt><strong>Warm transfer is no longer zero. Where do you start?</strong></dt><dd>Check whether the script URL changed, DevTools disabled the cache, or a reload rather than a normal navigation was measured. Compare origin request counts before introducing a CDN.</dd>
+        <dt><strong>Why do stock counts stay stale with a fresh long-lived asset?</strong></dt><dd>Script freshness and data freshness are different contracts. Inspect whether the API incorrectly shares the immutable asset policy or returns the same validator after content changes.</dd>
+        <dt><strong>Validations hammer the origin. What would you trade?</strong></dt><dd>For noncritical shared data, consider a small explicit staleness budget and conditional requests; for availability commitments, show data age and validate at the decision point. Measure validation rate and latency; do not hide stale values behind a loading success.</dd>
+        <dt><strong>How would you operate this in production?</strong></dt><dd>Segment by release and route, sample bounded timings without full URLs, account IDs or stock payloads, distinguish missing/unsupported metrics from zero, and link aggregate regressions to deployment and API health. Verify cold and warm results under representative network/device conditions before deciding a release improved user experience.</dd>
+      </dl>
+      <p>Reference: <a href="https://developer.mozilla.org/en-US/docs/Web/HTTP/Guides/Caching">HTTP cache semantics</a>, <a href="https://developer.mozilla.org/en-US/docs/Web/API/PerformanceResourceTiming/transferSize">Resource Timing transfer size</a>, and <a href="https://web.dev/articles/vitals">Core Web Vitals</a>. This lab does not validate a CDN, signed-in data, or real-user performance.</p>
+
     </section>
 
     <!-- 42 CASE STUDIES -->
