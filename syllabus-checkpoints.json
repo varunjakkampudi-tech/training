@@ -295,10 +295,10 @@
     [
       "foundation",
       "Separate event-loop work and blocking CPU operations",
-      "documented",
-      null,
-      "Explain callbacks, microtasks and when worker offload is useful; no platform performance claim.",
-      null
+      "verified-local",
+      "cpu-event-loop-lab",
+      "Node.js 22 checks heartbeat order and checksum on main vs a real worker, plus fault exits; no platform performance claim.",
+      "node --test examples/node-cpu-event-loop.test.mjs"
     ],
     [
       "build",
