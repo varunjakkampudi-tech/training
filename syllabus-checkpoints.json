@@ -158,11 +158,11 @@
   "backend-system-design": [
     [
       "foundation",
-      "Service requirements, capacity and consistency",
-      "documented",
-      null,
-      "Explain constraints and trade-offs; no load or failover sign-off.",
-      null
+      "Size bounded admission from service requirements",
+      "verified-local",
+      "bounded-service-admission",
+      "Local loopback verifies active and waiting limits, overload rejection, FIFO and disconnect behavior. Capacity forecasts, product consistency requirements and latency targets remain separate.",
+      "node --test examples/bounded-service-admission.test.mjs"
     ],
     [
       "build",
