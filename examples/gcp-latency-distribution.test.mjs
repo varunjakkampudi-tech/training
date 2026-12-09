@@ -39,6 +39,8 @@ test('exact exclusive thresholds, finite caps, empty counts, overflow and incomp
   assert.throws(()=>mergeAligned([a,{...b,scope:{...scope,end:'2026-01-01T00:10:00Z'}}]),RangeError);
   assert.throws(()=>mergeAligned([a,{...b,distribution:histogram([120],[100,200])}]),RangeError);
   assert.throws(()=>mergeAligned([a,a]),RangeError);
+  assert.throws(()=>mergeAligned([{...a,distribution:{bounds:[50],counts:[,0],count:0}}]),RangeError);
+  assert.throws(()=>histogram([1],[,100]),RangeError);
 });
 
 test('bounded exhaustive raw-sort oracle checks interval membership and exact boundary counts',t=>{
