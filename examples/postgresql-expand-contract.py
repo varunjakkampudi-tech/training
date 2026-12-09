@@ -29,16 +29,112 @@ def run(*args, input_text=None, timeout=30, env=None):
     return result.stdout.strip()
 
 
-def query(sql, error=None):
+def query(sql, error=None, timeout=30):
     result = docker(
         "exec", "-i", NAME, "psql", "-X", "-qAt", "-v", "ON_ERROR_STOP=1",
-        "-U", OWNER, "-d", OWNER, input_text="\\set VERBOSITY verbose\n" + sql + "\n",
+        "-U", OWNER, "-d", OWNER, input_text="\\set VERBOSITY verbose\n" + sql + "\n", timeout=timeout,
     )
     if error is not None:
         require(result.returncode != 0 and f"ERROR:  {error}:" in result.stderr, result.stderr)
         return ""
     require(result.returncode == 0, result.stderr)
     return result.stdout.strip()
+
+
+def session(application):
+    return subprocess.Popen(
+        ["docker", "--host", ENGINE, "exec", "-i", "-e", f"PGAPPNAME={application}",
+         NAME, "psql", "-X", "-qAt", "-v", "ON_ERROR_STOP=1", "-U", OWNER, "-d", OWNER],
+        stdin=subprocess.PIPE, stdout=subprocess.PIPE, stderr=subprocess.PIPE,
+        text=True, encoding="utf-8",
+    )
+
+
+def send(process, sql):
+    process.stdin.write(sql + "\n")
+    process.stdin.flush()
+
+
+def wait_for(sql, message, seconds):
+    deadline = time.monotonic() + seconds
+    while time.monotonic() < deadline:
+        remaining = deadline - time.monotonic()
+        if remaining > 0 and query(sql, timeout=remaining) == "t":
+            return
+        time.sleep(0.1)
+    raise RuntimeError(message)
+
+
+def holds_read_lock():
+    return """
+        SELECT EXISTS (
+          SELECT 1 FROM pg_stat_activity a JOIN pg_locks l ON l.pid=a.pid
+          WHERE a.application_name='lock_holder' AND a.state='idle in transaction'
+            AND l.relation='migration_queue'::regclass AND l.mode='AccessShareLock' AND l.granted
+        );
+    """
+
+
+def blocked_by(waiter, blocker, mode):
+    # These literals are fixed lab names and lock modes, never external input.
+    return f"""
+        SELECT EXISTS (
+          SELECT 1
+          FROM pg_stat_activity w JOIN pg_locks l ON l.pid=w.pid
+          JOIN pg_stat_activity b ON b.pid=ANY(pg_blocking_pids(w.pid))
+          WHERE w.application_name='{waiter}' AND b.application_name='{blocker}'
+            AND l.relation='migration_queue'::regclass AND l.mode='{mode}' AND NOT l.granted
+        );
+    """
+
+
+def lock_budget():
+    query("CREATE TABLE migration_queue (id integer PRIMARY KEY); INSERT INTO migration_queue VALUES (7);")
+    clients = []
+    holder = session("lock_holder")
+    clients.append(holder)
+    try:
+        send(holder, "BEGIN; SELECT id FROM migration_queue;")
+        wait_for(holds_read_lock(), "Initial reader does not own the expected lock", 8)
+        ddl = session("lock_migrator")
+        clients.append(ddl)
+        send(ddl, """\\set VERBOSITY verbose
+BEGIN; SET LOCAL lock_timeout='8s'; SET LOCAL statement_timeout='12s';
+ALTER TABLE migration_queue ADD COLUMN delivery_zone text; COMMIT;""")
+        wait_for(blocked_by("lock_migrator", "lock_holder", "AccessExclusiveLock"),
+                 "No exclusive DDL wait on the initial reader", 3)
+
+        reader = session("lock_later_reader")
+        clients.append(reader)
+        send(reader, "SET statement_timeout='12s'; SELECT id FROM migration_queue;")
+        wait_for(blocked_by("lock_later_reader", "lock_migrator", "AccessShareLock"),
+                 "Later reader was not observed behind queued DDL", 3)
+
+        _, error = ddl.communicate(timeout=12)
+        require(ddl.returncode != 0 and "ERROR:  55P03:" in error and "lock timeout" in error,
+                f"Migration did not hit the lock budget: {error}")
+        result, error = reader.communicate(timeout=12)
+        require(reader.returncode == 0 and result.strip() == "7",
+                f"Later reader did not recover after DDL left the queue: {error}")
+        require(query(holds_read_lock()) == "t", "Initial reader was not still open after queue clears")
+        require(query("""SELECT count(*) FROM pg_attribute
+                         WHERE attrelid='migration_queue'::regclass
+                           AND attname='delivery_zone' AND NOT attisdropped;""") == "0",
+                "Timed-out migration left a column")
+        send(holder, "ROLLBACK; \\quit")
+        _, error = holder.communicate(timeout=8)
+        require(holder.returncode == 0, f"Holder did not release cleanly: {error}")
+        query("""BEGIN; SET LOCAL lock_timeout='2s';
+                 ALTER TABLE migration_queue ADD COLUMN delivery_zone text; COMMIT;""")
+        require(query("SELECT id, delivery_zone IS NULL FROM migration_queue;") == "7|t",
+                "Explicit retry did not commit the additive change and preserve the original row")
+        print("PASS: initial read held; DDL queued; later read waited behind DDL; lock timeout 55P03; "
+              "later read resumed while holder remained; no partial schema; explicit retry committed.")
+    finally:
+        for client in clients:
+            if client.poll() is None:
+                client.kill()
+                client.communicate(timeout=5)
 
 
 def exercise():
@@ -55,6 +151,7 @@ def exercise():
     else:
         raise RuntimeError("Isolated PostgreSQL did not start")
     require(query("SHOW server_version_num;") == "170006", "Expected PostgreSQL 17.6")
+    lock_budget()
     query("""
         CREATE TABLE shipment (id integer PRIMARY KEY, region text NOT NULL);
         INSERT INTO shipment VALUES (1,'south'), (2,'north'), (3,'east'), (4,'west');
@@ -136,16 +233,30 @@ def main():
         "--network=none", "--env", f"POSTGRES_USER={OWNER}", "--env", f"POSTGRES_DB={OWNER}",
         "--env", "POSTGRES_PASSWORD", IMAGE, timeout=35, env=start_env,
     )
-    require(len(container) == 64 and all(c in "0123456789abcdef" for c in container),
-            "Unexpected container ID")
     try:
+        require(valid_id(container), "Unexpected container ID")
         exercise()
     finally:
-        if docker("container", "inspect", container).returncode == 0:
-            label = run("inspect", "--format", '{{index .Config.Labels "org.training.fixture"}}', container)
-            require(label == NAME, "Refusing to remove a container without this run's label")
-            run("stop", "--time", "3", container)
+        # Label is randomly generated per run. A failed Docker listing is not proof of absence.
+        matches = owned_containers()
+        if matches:
+            require(len(matches) == 1 and valid_id(matches[0]), "Unexpected fixture identity")
+            owned = matches[0]
+            require(not valid_id(container) or owned == container, "Refusing cleanup of a different ID")
+            run("stop", "--time", "3", owned)
+            deadline = time.monotonic() + 5
+            while owned_containers() and time.monotonic() < deadline:
+                time.sleep(0.1)
+            require(not owned_containers(), "Auto-removal of the fixture was not verified")
 
+
+def valid_id(value):
+    return len(value) == 64 and all(c in "0123456789abcdef" for c in value)
+
+
+def owned_containers():
+    return run("container", "ls", "--all", "--no-trunc", "--filter", f"label={LABEL}",
+               "--format", "{{.ID}}", timeout=5).splitlines()
 
 if __name__ == "__main__":
     main()

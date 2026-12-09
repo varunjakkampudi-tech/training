@@ -19,7 +19,7 @@ code{font-family:ui-monospace,monospace}li+li{margin-top:.35rem}
 <header><a href="./index.html">Learning Library</a><p>Foundations → professional practice · 5 sessions</p>
 <h1>SQL and PostgreSQL: Query, enforce, operate</h1>
 <p>Build an incident-room reservation system with consistent bookings, explain its queries and verify you can recover its synthetic data. SQL expresses what result you want; PostgreSQL chooses a physical plan and enforces declared data rules.</p></header>
-<nav aria-label="On this page"><ul><li><a href="#schema">Schema and constraints</a></li><li><a href="#queries">Query patterns</a></li><li><a href="#transactions">Transactions</a></li><li><a href="#plans">Plans and indexes</a></li><li><a href="#operations">Migrations and recovery</a></li><li><a href="#lab">Run the lab</a></li><li><a href="#expand-contract">Rolling schema changes</a></li><li><a href="#point-in-time-recovery">Point-in-time recovery</a></li><li><a href="#sources">References</a></li></ul></nav>
+<nav aria-label="On this page"><ul><li><a href="#schema">Schema and constraints</a></li><li><a href="#queries">Query patterns</a></li><li><a href="#transactions">Transactions</a></li><li><a href="#plans">Plans and indexes</a></li><li><a href="#operations">Migrations and recovery</a></li><li><a href="#lab">Run the lab</a></li><li><a href="#expand-contract">Rolling schema changes</a></li><li><a href="#migration-lock-budget">Migration lock budget</a></li><li><a href="#point-in-time-recovery">Point-in-time recovery</a></li><li><a href="#sources">References</a></li></ul></nav>
 <main id="main" tabindex="-1">
 <section id="schema"><h2>1. Model rows, relationships and invariants</h2>
 <p>A table stores rows with named typed columns. A primary key identifies one row. A foreign key ensures a reference to an allowed row, and a unique constraint or unique index enforces a key rule across candidate rows. Check constraints validate expressions per row; a check that evaluates to <code>NULL</code> does not fail, so use <code>NOT NULL</code> when a value must exist. Choose data types for domain meaning rather than presentation: the lab uses <code>timestamptz</code> for instants and explicit UTC inputs.</p>
@@ -81,6 +81,22 @@ Session B: BEGIN → same key waits ---------→ cannot acquire same key
 </ol>
 <p><strong>Production design:</strong> the fixture installs the bridge and check in one short transaction, then exercises each batch in a separate transaction. In this design <code>NOT VALID</code> skips the initial scan, not enforcement for subsequent writes. Benchmarks, lock queues under load, replication lag, standby behavior, verification of every live consumer and destructive recovery require a separate drill. Pick and monitor a bounded lock budget; run the historical backfill in small commits; measure drift and old-client traffic; preserve a deliberate compatibility window before contracting. A live service may need a different bridge when the two fields cannot be mapped without loss.</p>
 </section>
+<section id="migration-lock-budget"><h2>7a. Lab: bound a queued migration lock</h2>
+<p>Run the same <a href="./examples/postgresql-expand-contract.py" download>disposable PostgreSQL verifier</a>. Before the mixed-version exercise it uses three participant sessions and independent observer connections in PostgreSQL 17.6. A transaction that has already read a table keeps an <code>ACCESS SHARE</code> lock until it ends. The fixture's additive <code>ALTER TABLE</code> asks for <code>ACCESS EXCLUSIVE</code>. A later reader can queue behind the pending DDL even though it would be compatible with the first reader on its own.</p>
+<figure><pre tabindex="0" aria-label="Wait chain and recovery"><code>Initial read transaction (holds ACCESS SHARE)
+              ↑ blocks
+Migration (waiting for ACCESS EXCLUSIVE, lock_timeout = 8s)
+              ↑ is ahead of
+Later SELECT (waiting for ACCESS SHARE)
+              ↓
+Migration times out → later SELECT resumes → original reader still open
+Original reader ends → new bounded migration transaction commits</code></pre><figcaption>Check the wait chain with pg_locks and pg_blocking_pids before treating an observed timeout as evidence.</figcaption></figure>
+<p><strong>Evidence:</strong> the verifier sees both blocker edges, receives SQLSTATE <code>55P03</code> with a lock-timeout message, reads the original row while the first transaction still holds its lock, confirms no column was added, then explicitly retries after the first transaction ends. A successful retry still requires an ordinary schema and data check.</p>
+<p><strong>Production use:</strong> set a service-specific lock budget separately from the statement budget, observe blockers before escalating, and let the failed migration transaction roll back. Don't rerun blindly or terminate unrelated transactions. The timings in this network-disabled one-container example are not latency targets or evidence about replication, managed services, long backfills, or user load. A metadata-only change can still need a strong lock; <code>NOT VALID</code> skips an initial validation scan, not all locking.</p>
+<p><strong>Interview:</strong> why did the later read stall even though the first read held a compatible lock? How would you tell a lock-acquisition timeout from a statement deadline, and decide whether another attempt is safe?</p>
+<p>References: <a href="https://www.postgresql.org/docs/17/explicit-locking.html">lock compatibility</a>, <a href="https://www.postgresql.org/docs/17/functions-info.html">blocking-process inspection</a>, and <a href="https://www.postgresql.org/docs/17/runtime-config-client.html">client timeouts</a>.</p>
+</section>
+
 <section id="point-in-time-recovery"><h2>8. Lab: restore before an accidental delete</h2>
 <p>A healthy backup job is not evidence that its recovery chain works. This offline incident drill verifies a physical PostgreSQL 17.6 base backup, archives WAL (write-ahead log), then actually restores a new data directory to a named point before an accidental destructive transaction.</p>
 <figure aria-labelledby="pitr-flow"><figcaption id="pitr-flow">Recovery timeline and decision</figcaption><pre><code>base: [1] -- WAL adds 2 -- before_incident -- valid 3 -- destructive 999
