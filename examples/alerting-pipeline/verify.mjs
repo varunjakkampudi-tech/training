@@ -9,7 +9,7 @@ const fixtureBase = 'http://127.0.0.1:18080';
 let healthy = true;
 let scrapeFails = false;
 let canary = false;
-let rejectCanaryOnce = false;
+const canaryRejections = [];
 const notifications = [];
 const attempts = [];
 const fixture = createServer(async (request, response) => {
@@ -35,10 +35,10 @@ const fixture = createServer(async (request, response) => {
       chunks.push(chunk);
     }
     const event = JSON.parse(Buffer.concat(chunks).toString('utf8'));
-    if (rejectCanaryOnce && event.status === 'firing' && event.groupLabels?.alertname === canaryAlert) {
-      rejectCanaryOnce = false;
-      attempts.push({event, code: 503});
-      return response.writeHead(503).end();
+    if (canaryRejections.length && event.status === 'firing' && event.groupLabels?.alertname === canaryAlert) {
+      const code = canaryRejections.shift();
+      attempts.push({event, code});
+      return response.writeHead(code).end();
     }
     attempts.push({event, code: 204});
     notifications.push(event);
@@ -139,30 +139,45 @@ try {
   assert.ok(!notifications.slice(2).some(item => item.groupLabels?.alertname === checkoutAlert));
   console.log('PASS: /metrics 503 -> up=0 and gauge absent while checkout HTTP 200 -> scrape-only alert -> same-key recovery.');
 
-  // Canary pages on purpose; checkout and its telemetry stay healthy throughout.
-  rejectCanaryOnce = true;
+  // Canary pages on purpose; checkout and telemetry stay healthy.
+  const canaryAttempts = () => attempts.filter(item => item.event.groupLabels.alertname === canaryAlert);
+  const assertHealthy = async () => {
+    assert.ok(await sample('up{job="training-pipeline"}', 1));
+    assert.ok(await healthySample(1));
+    assert.equal((await request(fixtureBase + '/checkout')).status, 200);
+    assert.equal(await alert('firing'), undefined);
+    assert.equal(await alert('firing', scrapeAlert), undefined);
+    assert.ok(await alert('firing', canaryAlert));
+  };
+  canaryRejections.push(503, 504);
   canary = true;
   await waitFor('firing independent notification canary', () => alert('firing', canaryAlert));
-  const rejected = await waitFor('rejected firing webhook', () => attempts.find(item => item.code === 503));
-  assert.equal(rejected.event.groupLabels.alertname, canaryAlert);
-  assert.equal(rejected.event.status, 'firing');
-  const retried = await waitFor('accepted firing retry', () => received('firing', canaryAlert));
-  assert.equal(retried.groupKey, rejected.event.groupKey);
+  const retried = await waitFor('accepted firing retry after two 5xx responses',
+    () => received('firing', canaryAlert), 30_000);
+  const rejectedAndAccepted = canaryAttempts();
+  assert.deepEqual(rejectedAndAccepted.map(item => item.code), [503, 504, 204],
+    'Require two unacknowledged deliveries before the first accepted firing');
+  onlyTrainingAlert(retried);
   assert.ok(retried.alerts[0].fingerprint);
-  assert.equal(retried.alerts[0].fingerprint, rejected.event.alerts[0].fingerprint);
-  assert.ok(await sample('up{job="training-pipeline"}', 1));
-  assert.ok(await healthySample(1));
-  assert.equal((await request(fixtureBase + '/checkout')).status, 200);
-  assert.equal(await alert('firing'), undefined);
-  assert.equal(await alert('firing', scrapeAlert), undefined);
+  for (const {event} of rejectedAndAccepted) {
+    assert.equal(event.status, 'firing');
+    assert.equal(event.groupKey, retried.groupKey);
+    assert.equal(event.alerts[0].fingerprint, retried.alerts[0].fingerprint);
+  }
+  await assertHealthy();
+  // More than two configured group intervals but less than the 60s repeat interval.
+  await delay(4_300);
+  await assertHealthy();
+  assert.deepEqual(canaryAttempts().map(item => item.code), [503, 504, 204],
+    'No additional firing attempt expected in this short post-ack window');
   canary = false;
   const canaryResolved = await waitFor('canary recovery', () => received('resolved', canaryAlert));
   assert.equal(canaryResolved.groupKey, retried.groupKey);
-  assert.deepEqual(attempts.filter(item => item.event.groupLabels.alertname === canaryAlert)
-    .map(({code, event}) => [code, event.status]), [[503, 'firing'], [204, 'firing'], [204, 'resolved']]);
+  assert.deepEqual(canaryAttempts().map(({code, event}) => [code, event.status]),
+    [[503, 'firing'], [504, 'firing'], [204, 'firing'], [204, 'resolved']]);
   assert.deepEqual(notifications.map(item => [item.groupLabels.alertname, item.status]),
     [checkoutAlert, scrapeAlert, canaryAlert].flatMap(name => [[name, 'firing'], [name, 'resolved']]));
-  console.log('PASS: healthy checkout and up=1, independent canary fires -> webhook 503 -> same-group fingerprint retry 204 -> resolved 204.');
+  console.log('PASS: healthy checkout and scrape, canary webhook 503 -> 504 -> same-identity 204, no early duplicate attempt, resolved 204.');
 } finally {
   await new Promise(resolve => {
     fixture.close(resolve);
