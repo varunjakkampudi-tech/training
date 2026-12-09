@@ -172,7 +172,8 @@
     <a href="#kubernetes">32 · Kubernetes</a>
     <a href="#cicd">33 · CI/CD</a>
     <a class="section-title">Reliability</a>
-    <a href="#scalability">34 · Scalability</a>
+    <a href="#bounded-service-admission">Lab: Bound service admission</a>
+<a href="#scalability">34 · Scalability</a>
     <a href="#ha">35 · High Availability</a>
     <a href="#dr">36 · Disaster Recovery</a>
     <a href="#resilience">37 · Resilience Patterns</a>
@@ -809,7 +810,20 @@ deploy strategies: rolling · blue-green (instant switch) · canary (1%→100%)<
     </section>
 
     <!-- 34 -->
-    <section id="scalability">
+    <section id="bounded-service-admission"><h2>Admission lab: size a queue without hiding overload</h2>
+<p>For a status-computation endpoint, assume the instance can safely execute no more than two operations at once. Compare immediate rejection with a two-request waiting room. A worker slot represents real in-flight work, not merely an open browser connection. Keep the waiting room finite so a burst cannot become an unbounded backlog.</p>
+<figure><pre tabindex="0" aria-label="Bounded HTTP admission flow"><code>HTTP request -&gt; idle worker? -&gt; run now
+           otherwise -&gt; bounded queue has room? -&gt; wait FIFO
+                   otherwise -&gt; 503 without starting work
+
+Waiter disconnects -&gt; remove waiting entry
+Active client disconnects -&gt; keep counting work until it actually stops
+Worker finishes -&gt; select oldest remaining waiter</code></pre><figcaption>Admission protects resource use. End-to-end deadlines and canceling a running dependency need separate policies.</figcaption></figure>
+<p>Use <code>node --test examples/bounded-service-admission.test.mjs</code> from the repository root. The <a href="./examples/bounded-service-admission.mjs">disposable loopback server</a> exposes its counters only through the fixture, not an external control API. The <a href="./examples/bounded-service-admission.test.mjs">regressions</a> hold actual requests active with explicit gates: no queue rejects the third request; a two-slot queue caps the peaks at two active and two waiting; a waiting disconnect frees one queue slot; an active disconnect does not falsely advertise a worker as free.</p>
+<p><strong>Capacity exercise:</strong> if two independent workers each average 200 ms under a representative steady workload, a rough service ceiling is 2 / 0.2 = 10 requests per second before other bottlenecks. It is not a safe operating goal. Use a measured service-time distribution, headroom, an end-to-end latency target and downstream limits to choose a real queue bound. Even two waiters can wait too long when both active calls stall. This fixture measures counts and ordering, not throughput, tail latency or a hosted SLO. No automatic retry is enabled.</p>
+<p><strong>Interview:</strong> When would you reject promptly rather than wait? How would you tell a slow dependency from oversize admission? What is the difference between abandoning a socket, canceling downstream work and retrying safely? Read <a href="https://sre.google/sre-book/handling-overload/">Google SRE on overload handling</a> and its <a href="https://sre.google/sre-book/addressing-cascading-failures/">discussion of bounded queues and cascading failure</a>.</p>
+</section>
+<section id="scalability">
       <h2><span class="num"></span> Scalability</h2>
       <p class="lead">The full toolkit for handling growth — applied in roughly this order as load increases.</p>
       <div class="diagram">1 server
