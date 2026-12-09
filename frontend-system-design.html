@@ -137,7 +137,8 @@
     <a href="#performance">4 · Performance &amp; Web Vitals</a>
     <a class="section-title">Browser Internals</a>
     <a href="#browser">5 · Browser Internals</a>
-    <a href="#rendering">6 · Rendering Pipeline</a>
+    <a href="#semantic-rendering-boundary">Lab: Semantic rendering and fallback</a>
+<a href="#rendering">6 · Rendering Pipeline</a>
     <a href="#crp">7 · Critical Rendering Path</a>
     <a class="section-title">Architecture</a>
     <a href="#components">8 · Component Architecture</a>
@@ -380,7 +381,22 @@ DOM + CSSOM  →  Render Tree  →  Layout  →  Paint  →  first pixels</div>
     </section>
 
     <!-- 8 -->
-    <section id="components">
+        <section id="semantic-rendering-boundary">
+      <h2><span class="num"></span> Lab: Keep core incident navigation available before JavaScript</h2>
+      <p>A support team must see and switch incident views when a script or browser request fails. Give open and closed incidents real URLs and useful HTML. Use a separate client-rendered comparison to decide which features may wait for a bundle and data, rather than prescribing server rendering for everything.</p>
+      <figure><pre tabindex="0" aria-label="Server semantic content versus client loading"><code>GET /incidents/open or /incidents/closed
+   -&gt; document title, main heading, list, current-view link
+   -&gt; keyboard skip link and normal browser history work without script
+
+GET /client
+   -&gt; loading status, busy main region, link to the server-rendered list
+   -&gt; successful fetch populates list and clears busy state
+   -&gt; failed fetch shows fallback status and leaves the real link usable</code></pre><figcaption>Prefer native URL/link behavior for essential actions. In the app-only path, design loading, failure and recovery together.</figcaption></figure>
+      <p>Run <code>node --test examples/rendering-semantic-boundaries.test.mjs</code> after installing the existing pinned browser test dependencies. See the <a href="./examples/rendering-semantic-boundaries.mjs">small loopback server</a> and <a href="./examples/rendering-semantic-boundaries.test.mjs">browser checks</a>. The test examines raw HTML, verifies skip-link focus and keyboard activation with JavaScript disabled, visits a deep link while an optional script is blocked, and goes back through normal browser history. In the comparison route it holds the actual API fetch, checks the loading DOM, then either releases the request or returns 503 and follows the fallback link.</p>
+      <p><strong>Observed:</strong> Native Chrome 158 and Playwright Firefox 155 and WebKit 26.6 ran the same fixed checks. Set <code>TRAINING_ENGINE</code> to <code>firefox</code> or <code>webkit</code> if those pinned engines are installed. Programmatic link focus followed by real keyboard activation is not a physical Tab-order audit. Playwright WebKit is not native Safari; DOM roles, status text and observed focus do not establish real screen-reader speech, touch behavior or WCAG conformance. No performance or search-indexing claim.</p>
+      <p><strong>Interview:</strong> Which content and actions must work if JavaScript never loads? Which part of the resource owner should control route state, and how do you keep an error path navigable? Primary references: <a href="https://html.spec.whatwg.org/multipage/text-level-semantics.html#the-a-element">HTML links</a>, <a href="https://www.w3.org/WAI/WCAG22/Understanding/bypass-blocks.html">W3C bypass blocks guidance</a>, and <a href="https://www.w3.org/TR/wai-aria-1.2/#aria-busy">ARIA busy state</a>.</p>
+    </section>
+<section id="components">
       <h2><span class="num"></span> Component Architecture</h2>
       <p class="lead">How you split the UI into components determines reusability, testability, and re-render cost. Two complementary models: <b>presentational vs container</b>, and <b>atomic design</b>.</p>
       <div class="lesson-table-scroll" tabindex="0" role="group" aria-label="Scrollable table 8"><table>
