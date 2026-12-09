@@ -33,7 +33,7 @@
   <header>
     <a href="./index.html">All guides</a> · <a href="./learning-path.html">Full-stack study plan</a> · <a href="./interview-practice.html">Interview practice</a>
     <h1>Practice index</h1>
-    <p class="lede">Find an exercise for each of the 29 listed guides. See what to run, what to keep as evidence, and what the result does not prove.</p>
+    <p class="lede">Find an exercise for each of the 30 listed guides. See what to run, what to keep as evidence, and what the result does not prove.</p>
     <p>Local evidence covers the named exercise only. It does not certify the whole course, a production system, or interview readiness.</p>
   </header>
   <main>
@@ -49,7 +49,7 @@
     <a href="#web-apis">Web &amp; APIs</a>
     <a href="#cloud-devops">Cloud &amp; DevOps</a>
     <a href="#system-design">System Design &amp; Data Infrastructure</a>
-    <a href="#workshops">Hands-on Workshops and AWS DevOps Track</a>
+    <a href="#workshops">Hands-on Workshops and Cloud Operations</a>
   </nav>
     <section id="practice" aria-labelledby="practice-title">
       <h2 id="practice-title">Algorithms and Testing</h2>
@@ -210,7 +210,7 @@
       </article>
     </section>
     <section id="workshops" aria-labelledby="workshops-title">
-      <h2 id="workshops-title">Hands-on Workshops and AWS DevOps Track</h2>
+      <h2 id="workshops-title">Hands-on Workshops and Cloud Operations</h2>
       <article id="practice-web-platform-foundations" data-course="web-platform-foundations">
         <h3>Web Platform Foundations</h3>
         <p class="scope">Local evidence</p>
@@ -238,6 +238,13 @@
         <p><strong>Run:</strong> <a href="./observability-sre.html#prometheus-alert-lab">Real Prometheus drill</a> and <a href="./observability-sre.html#alertmanager-delivery">Alertmanager delivery</a>, with pinned setup</p>
         <p><strong>Check:</strong> Pending, firing and recovery from scraped HTTP counters; grouped, deduplicated and resolved local webhooks; <a href="./observability-sre.html#end-to-end-alerting">end-to-end alerting</a> verifies healthy, pending, firing and resolved through both stages; <a href="./observability-sre.html#alerting-fault-isolation">fault isolation</a> verifies scrape loss with healthy checkout and one same-group 503 retry</p>
         <p class="limit"><strong>Still to prove:</strong> Real paging, repeated failures, secret/TLS handling and HA</p>
+      </article>
+      <article id="practice-gcp-observability" data-course="gcp-observability">
+        <h3>GCP Cloud Logging, Monitoring and Incident Debugging</h3>
+        <p class="scope">Local evidence</p>
+        <p><strong>Run:</strong> <a href="./gcp-observability.html#gcp-incident-lab">Synthetic HTTP incident</a>: <code>node --test examples/gcp-observability-lab.test.mjs</code></p>
+        <p><strong>Check:</strong> Revision-specific 5xx counts, actual loopback traffic, scoped trace evidence, recovery and exact duplicate handling</p>
+        <p class="limit"><strong>Still to prove:</strong> Real GCP queries, IAM, metric alignment, notification delivery and production impact</p>
       </article>
       <article id="practice-application-security-privacy" data-course="application-security-privacy">
         <h3>Application Security and Privacy</h3>

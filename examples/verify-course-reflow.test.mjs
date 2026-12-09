@@ -13,7 +13,7 @@ assert.ok(!process.env.TRAINING_CHROMIUM || engine === 'chromium',
 const root = new URL('../',import.meta.url);
 const catalog = JSON.parse(await readFile(new URL('courses.json',root),'utf8'));
 const courses = catalog.sections.flatMap(section => section.courses).filter(course => course.live);
-assert.equal(courses.length,29,'Reassess the measured cohort if the catalog changes');
+assert.equal(courses.length,30,'Reassess the measured cohort if the catalog changes');
 assert.equal(new Set(courses.map(course => course.id)).size,courses.length,'Course IDs must be unique');
 assert.equal(new Set(courses.map(course => course.href)).size,courses.length,'Course URLs must be unique');
 for (const {href} of courses) assert.match(href,/^\.\/[a-z0-9-]+\.html$/u,'Expected a flat local lesson URL');

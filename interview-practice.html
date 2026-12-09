@@ -30,7 +30,7 @@ footer { padding-block:1rem } .skip { position:absolute; left:1rem; top:0; trans
 <a href="#web-apis">Web &amp; APIs</a>
 <a href="#cloud-devops">Cloud &amp; DevOps</a>
 <a href="#system-design">System Design &amp; Data Infrastructure</a>
-<a href="#workshops">Hands-on Workshops and AWS DevOps Track</a></nav><main id="content">
+<a href="#workshops">Hands-on Workshops and Cloud Operations</a></nav><main id="content">
 <section id="practice" aria-labelledby="practice-title"><h2 id="practice-title">Algorithms and Testing</h2>
 <article id="interview-dsa-testing">
 <h3>DSA and Testing</h3>
@@ -223,7 +223,7 @@ footer { padding-block:1rem } .skip { position:absolute; left:1rem; top:0; trans
 <p><a href="./multitenant-saas.html">Read the Multi-tenant SaaS Design guide</a> · <a href="./practice.html#practice-multitenant-saas">Find its runnable lab</a></p>
 </article>
 </section>
-<section id="workshops" aria-labelledby="workshops-title"><h2 id="workshops-title">Hands-on Workshops and AWS DevOps Track</h2>
+<section id="workshops" aria-labelledby="workshops-title"><h2 id="workshops-title">Hands-on Workshops and Cloud Operations</h2>
 <article id="interview-web-platform-foundations">
 <h3>Web Platform Foundations</h3>
 <p><strong>Scenario:</strong> A native form submits on a slow device with JavaScript disabled, then the final response is lost.</p>
@@ -259,6 +259,15 @@ footer { padding-block:1rem } .skip { position:absolute; left:1rem; top:0; trans
 <p><strong>Interview question:</strong> How would you catch a routing failure without confusing it with an application recovery?</p>
 <details><summary>Compare your answer</summary><p>Use a separately routed heartbeat or synthetic notification and verify delivery independently of the app alert. Preserve correlation and document maintenance suppression, retries and duplicate handling.</p></details>
 <p><a href="./observability-sre.html">Read the Observability and Site Reliability Engineering guide</a> · <a href="./practice.html#practice-observability-sre">Find its runnable lab</a></p>
+</article>
+<article id="interview-gcp-observability">
+<h3>GCP Cloud Logging, Monitoring and Incident Debugging</h3>
+<p><strong>Scenario:</strong> After a canary change, Cloud Run request failures are concentrated in one revision while stable traffic remains healthy.</p>
+<p><strong>Beginner:</strong> Scope by resource, project, service, revision and UTC window; separate request counts from structured diagnostic events.</p>
+<p><strong>Practice:</strong> Run the synthetic loopback incident, compare revision counts, follow a failing trace, and verify the recovered cohort without treating local payloads as hosted evidence.</p>
+<p><strong>Interview question:</strong> How do you distinguish a bad rollout, a failing dependency and an observability gap?</p>
+<details><summary>Compare your answer</summary><p>Use comparable traffic and 5xx denominators across revisions, correlate app events and check dependency timing. Verify scope and data completeness first; use compatible recovery and measure the original user signal again.</p></details>
+<p><a href="./gcp-observability.html">Read the GCP Cloud Logging, Monitoring and Incident Debugging guide</a> · <a href="./practice.html#practice-gcp-observability">Find its runnable lab</a></p>
 </article>
 <article id="interview-application-security-privacy">
 <h3>Application Security and Privacy</h3>

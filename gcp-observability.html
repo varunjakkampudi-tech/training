@@ -1,0 +1,141 @@
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>GCP Cloud Logging, Monitoring and Incident Debugging</title>
+<link rel="stylesheet" href="./lesson-reflow.css">
+<style>
+body{font:1rem/1.65 system-ui,sans-serif;color:#162c42;background:#f1f7fb;margin:0}
+main{max-width:66rem;margin:auto;padding:1rem}header,section{background:#fff;border:1px solid #bbcfdd;border-radius:.6rem;margin:1rem 0;padding:1rem clamp(1rem,4vw,2rem)}
+h1,h2,h3{line-height:1.2}a{color:#075787;text-underline-offset:.15em}a:focus-visible,pre:focus-visible{outline:3px solid #0b6694;outline-offset:3px}
+nav{display:flex;gap:.45rem 1rem;flex-wrap:wrap}pre{background:#f3f7fa;border:1px solid #becedb;border-radius:.4rem;padding:.8rem}code{font-family:ui-monospace,monospace}
+figure{margin:1rem 0}figcaption{color:#365276}.note{background:#e8f4fb;border-left:.25rem solid #126689;padding:.7rem 1rem}
+</style>
+<main>
+<header>
+  <nav aria-label="Study resources"><a href="./index.html">All courses</a><a href="./syllabus-audit.html">Course syllabi</a><a href="./observability-sre.html">General observability and SRE</a></nav>
+  <h1>GCP Cloud Logging, monitoring and incident debugging</h1>
+  <p>Build from first principles to an evidence-backed Cloud Run incident investigation. You can run the capstone on your own computer without Google credentials, cloud services, billing, or employer data.</p>
+  <p><b>Prerequisites:</b> <a href="./web-platform-foundations.html">HTTP and browser basics</a>, a terminal and Node 22+. Know requests, status codes and UTC times before using the lab. A Google Cloud project is optional and remains unverified in this course.</p>
+  <nav aria-label="On this page"><a href="#orient">Foundations</a><a href="#log-entry">Log entry</a><a href="#queries">Queries</a><a href="#metrics">Metrics</a><a href="#alerts">Alerts and SLOs</a><a href="#triage">Incident triage</a><a href="#governance">Access and retention</a><a href="#gcp-incident-lab">Hands-on lab</a><a href="#interview">Interview checks</a><a href="#references">References</a></nav>
+</header>
+
+<section id="orient"><h2>1. Orient yourself: service, project, region, revision and signal</h2>
+  <p>A Google Cloud project is an administrative scope; a service may have several immutable deployed revisions and those revisions can receive different traffic. Start with the project you can read, the region, the service, the affected user operation, and a UTC time range. A broad search across unrelated projects may return a believable but irrelevant error.</p>
+  <figure><pre tabindex="0" aria-label="Cloud Run incident investigation flow"><code>Browser timing / failed request
+  → load balancer / Cloud Run revision
+    → application handler → dependency
+      ↘ request + structured app logs → Logs Explorer / correlated trace
+      ↘ request count + latency      → Metrics Explorer / SLO / alerts
+Incident decision: compare revisions → verify dependency clue → recover → confirm user signal</code></pre><figcaption>Logs explain selected events, metrics show change over time, traces link stages of a request. None guarantees complete visibility alone.</figcaption></figure>
+  <ul><li><b>Logs:</b> a request, structured app event, platform event or audit event.</li><li><b>Metrics:</b> regularly sampled/bucketed counts, measurements or distributions that you compare over time.</li><li><b>Traces:</b> correlated spans and timing for one path when instrumented and sampled.</li></ul>
+  <p><b>Try it:</b> describe a case where a healthy container or a lack of ERROR logs would not prove successful checkout. A slow or incorrectly routed request might still fail a user objective.</p>
+</section>
+
+<section id="log-entry"><h2>2. Read and emit structured Cloud Logging entries</h2>
+  <p>Read <code>timestamp</code> (event time), <code>receiveTimestamp</code> when available (ingest time), <code>severity</code>, <code>logName</code>, <code>resource.type</code> and resource labels first. App events can use <code>jsonPayload</code>, and plain text logs use <code>textPayload</code>. Cloud Run request logs can carry <code>httpRequest.status</code> and latency. App severity is a different dimension from request status.</p>
+  <pre tabindex="0"><code>{
+  "severity": "ERROR",
+  "message": "Inventory deadline exceeded",
+  "event": "dependency_timeout",
+  "dependency": "inventory",
+  "logging.googleapis.com/trace":
+    "projects/training-observe-demo/traces/00000000000000000000000000000006"
+}</code></pre>
+  <p>This is a synthetic <b>structured stdout</b> example, not an exported LogEntry. For correctly formatted Cloud Run logs, the special trace field enables correlation with a request trace; an exported entry’s <code>trace</code> is top-level. Confirm the instrumented trace IDs actually match. Use an allowlist of operational fields; never log authorization headers, session IDs, payment details, or personal ticket text. Avoid request IDs, user identifiers or trace IDs as metric labels.</p>
+</section>
+
+<section id="queries"><h2>3. Narrow Logs Explorer queries with explicit scope</h2>
+  <p>Select the intended project or authorized view. Choose the UTC window, resource type and service before searching status or messages. This example filters request entries for one known service by time and request status. The dated window below is the local exercise’s fixed time, not a claim that any events exist in a hosted project.</p>
+  <pre tabindex="0"><code>resource.type="cloud_run_revision"
+resource.labels.service_name="synthetic-checkout"
+timestamp&gt;="2026-01-02T04:00:00Z"
+timestamp&lt;"2026-01-02T04:10:00Z"
+log_id("run.googleapis.com/requests")
+httpRequest.status&gt;=500</code></pre>
+  <p>Newlines combine these restrictions. Group mixed Boolean alternatives explicitly with parentheses; use exact structured field conditions when you can, and use <code>:*</code> to require a field where missing fields matter. Verify the schema in an actual entry before writing <code>jsonPayload</code> predicates, since field spelling and value type matter. If nothing matches, check scope, time, permission, ingestion delay, exclusions and existence of the field before declaring recovery.</p>
+  <pre tabindex="0"><code>resource.type="cloud_run_revision"
+resource.labels.service_name="synthetic-checkout"
+(resource.labels.revision_name="candidate" OR resource.labels.revision_name="stable")
+severity&gt;=ERROR
+jsonPayload.event="dependency_timeout"
+jsonPayload.dependency:*</code></pre>
+  <p>Copy a trace from an affected request and search its exact trace value within the same authorized scope. If a matching app event suggests a dependency timeout, compare timestamps and revision before linking it. A trace is correlation evidence, not proof by itself that the dependency caused the failure. Use the <a href="https://docs.cloud.google.com/logging/docs/view/logging-query-language">official query language</a> for supported operators.</p>
+  <p class="note"><b>Optional hosted step, not run:</b> Use only an authorized personal training sandbox. In the console select a specific project explicitly, use Logs Explorer, and save a filter or use a bounded read such as <code>gcloud logging read 'resource.type="cloud_run_revision" AND severity&gt;=ERROR' --project=YOUR_AUTHORIZED_SANDBOX --freshness=15m --limit=30 --format=json</code>. Do not use company logs for this exercise. This read is not a deployment or a requirement for the local capstone.</p>
+</section>
+
+<section id="metrics"><h2>4. Build a diagnostic Cloud Monitoring dashboard</h2>
+  <ol>
+    <li>Start in Metrics Explorer with <b>Cloud Run Revision</b>. Choose native <code>run.googleapis.com/request_count</code> and <code>run.googleapis.com/request_latencies</code> for the user-facing path.</li>
+    <li>Compare the same service, region, time and revision slices. Compute errors divided by requests in comparable windows, with explicit treatment of redirects and 4xx. Show the request count beside a rate; two errors from four requests and two errors from four thousand are not equivalent.</li>
+    <li>Use a rate or counts appropriate to the metric kind, a documented alignment period, and consistent reduction. Add compatible numerator and denominator counts before dividing across series. Don't sum percentage values or average percentiles from unrelated distributions.</li>
+    <li>Add p50/p95 latency, upstream dependency latency/error, and one external synthetic request or uptime check. Use aggregations available for the distribution metric and distinguish a browser’s full user timing from service-side latency.</li>
+  </ol>
+  <p>A logs-based counter can count a well-defined app event when a native metric does not capture it. A distribution metric needs a numeric value extraction and useful buckets. Use bounded labels, check delayed data and inspect the filter first. Newly created logs-based metrics do not backfill old matching log records; saved queries are not historical metric data.</p>
+  <p><b>Try it:</b> sketch adjacent 5xx fraction, request volume, and p95 charts by revision. Mark where a rollout began; explain why an all-revision dashboard can mask a bad canary.</p>
+</section>
+
+<section id="alerts"><h2>5. Define alert behavior and reliability objectives before paging</h2>
+  <p>Choose an SLI for real success or latency and document the population. An SLO such as 99.9% over 30 days leaves 0.1% error budget for this particular SLI. Burn rate is observed bad fraction divided by the budget fraction; sustained fast burn matters more than a single noisy sample. Availability of request telemetry is separate from request success.</p>
+  <ul>
+    <li>Choose threshold, evaluation range, duration or burn windows, missing-data behavior, minimum traffic and alert routing. A missing time series is not a justified 0% error reading.</li>
+    <li>Include a named owner, overview dashboard, saved log query, customer symptom, current scope, immediate mitigation options and recovery verification in the runbook.</li>
+    <li>Test rule evaluation and notification separately. Rehearse controlled maintenance, notification routing, throttling and recovery to avoid noisy or silent pages.</li>
+  </ul>
+  <p><b>Interview:</b> why can a service with no users make a ratio-based alert vanish? Compare missing data, zero denominator and possible data-ingestion delay, then decide on a distinct signal if needed.</p>
+</section>
+
+<section id="triage"><h2>6. Troubleshoot from symptom to evidence, not assumption</h2>
+  <ol>
+    <li><b>Scope:</b> record failing action, UTC interval, impact, traffic volume, response class, region and service. A browser Network panel can give method, timing and status but do not copy private bodies or tokens.</li>
+    <li><b>Compare:</b> split small rollout revisions rather than treating the service average as universal. Check deployments, config changes and relevant audit logs where authorized.</li>
+    <li><b>Correlate:</b> select a failing request trace, then compare app and downstream timing. Determine which hop owns a timeout, connection failure or permission denial. Check unrelated trace and revision collisions instead of joining only by time.</li>
+    <li><b>Mitigate conditionally:</b> prefer a documented single change with owner approval, measured traffic health, and a compatible rollback or forward fix. Check schema/queue compatibility before rollback. Do not execute live cloud mutation as part of this training exercise.</li>
+    <li><b>Verify and learn:</b> measure the same original user outcome with adequate volume, verify errors and latency after the change, check backend queues and detection/notification, and record what evidence would disprove your hypothesis.</li>
+  </ol>
+  <p><b>Readout example:</b> “Candidate returned two 504s in four requests while stable returned none in four. Both affected traces contain an inventory timeout. This is a clue, not confirmation that inventory caused the incident. The recovered fixture returns zero 5xx in four requests; a real rollback decision needs more traffic and independent compatibility evidence.”</p>
+</section>
+
+<section id="governance"><h2>7. Keep observability useful, affordable and private</h2>
+  <p>Use least-privilege read access at the appropriate scope and log views/buckets where needed. Do not share credentials or export personal or company events for learning. Sinks, exclusion filters and retention determine which logs are routed or retained. Private audit logs can require separate access; a missing permission is not an app failure. Verify the target and allowed retention with the owner before modifying sinks, labels, access or collection.</p>
+  <p>Control volume and cardinality without hiding important errors. Separate sample rates, budgets, regulated retention, deletions and backups. Restrict access to diagnostic fields rather than collecting arbitrary user input. Record where production, employer, or hosted traces are out of scope: use synthetic data here.</p>
+</section>
+
+<section id="gcp-incident-lab"><h2>8. Capstone: reproduce deployment impact with real local HTTP</h2>
+  <p>The <a href="./examples/gcp-observability-lab.mjs">local fixture</a> starts only on loopback and emits synthetic Cloud Run-shaped logs for stable, candidate and recovered cohorts. It does not emulate Logs Explorer or Cloud Monitoring. The request status is observed from actual loopback responses; the latency fields are declared synthetic measurements and the nearest-rank p95 is computed locally. With four observations, its rank is four, so that p95 is the sample maximum, not a reliable estimate of real tail latency. Treat this as a data-shape and incident-reasoning lab, not production timing.</p>
+  <pre tabindex="0"><code>node examples/gcp-observability-lab.mjs
+node examples/gcp-observability-lab.mjs --logs
+node --test examples/gcp-observability-lab.test.mjs</code></pre>
+  <ol>
+    <li>Run it and retain the per-revision counts, not the raw contents of any unrelated logs. Compare stable 0/4, candidate 2/4, recovered 0/4. The candidate’s one 4xx is separate from its 5xx numerator. All four requests are in this lab’s denominator.</li>
+    <li>Read the <code>--logs</code> output as JSON lines. Match one synthetic request trace to its app event, verify the revision and exact UTC window, and explain why earlier, right-boundary and other-service records are excluded.</li>
+    <li>Run the <a href="./examples/gcp-observability-lab.test.mjs">regression tests</a>. Observe deduplicated fixture observations, the differing-same-ID rejection, and false clues from another revision or outside the fixture's five-second pre-request join window. That window is a teaching assumption, not a universal trace-to-request rule. Explain how you'd independently confirm the suspected inventory timeout with a safe staging probe.</li>
+    <li>Create your own evidence note: symptom, time and scope, hypothesis and disproof, decision, before/after signal, residual risk, and next validation. Do not claim real Google Cloud dashboards, alert delivery, provider query execution or recovery from this run.</li>
+  </ol>
+</section>
+
+<section id="interview"><h2>9. Interview practice by level</h2>
+  <dl>
+    <dt><b>Foundation: What changes when you switch project, resource or revision?</b></dt><dd>Different telemetry can enter the denominator. Take a snapshot of scope and time before comparing charts.</dd>
+    <dt><b>Foundation: Why do app errors and HTTP 5xx not have identical counts?</b></dt><dd>One user request can produce several logs, or fail upstream before the application logs anything. Use request metrics for requests and logs for evidence.</dd>
+    <dt><b>Applied: How do you check why logs are missing?</b></dt><dd>Check project/view permission, time and timezone, monitored resource, log source, ingestion lag and filters/exclusions before changing code.</dd>
+    <dt><b>Applied: Why can't you average p95 values across revisions?</b></dt><dd>A percentile depends on sample shape and population size; combine correctly aggregated distribution data, not independent percentile numbers.</dd>
+    <dt><b>Applied: What does a common trace prove?</b></dt><dd>It helps correlate events; it doesn't alone establish cause, complete coverage or correct timing across systems.</dd>
+    <dt><b>Professional: How do you prevent a noisy alert without hiding an outage?</b></dt><dd>Use volume, SLI definitions, meaningful windows and explicit missing-data behavior, and validate notification delivery separately.</dd>
+    <dt><b>Professional: When is rollback not the right mitigation?</b></dt><dd>When the previous binary is incompatible with the current schema, credentials or state, prefer a tested forward fix or other reversible mitigation.</dd>
+    <dt><b>Resume example:</b></dt><dd>Describe what you measured, what evidence changed your decision, and how you verified recovery. If you have only run this lab, say “reproduced in a local fixture,” not that you operated a GCP production incident.</dd>
+  </dl>
+</section>
+
+<section id="references"><h2>10. Primary references and further verification</h2>
+  <ul>
+    <li><a href="https://docs.cloud.google.com/run/docs/logging">Cloud Run logs and request correlation</a> and <a href="https://docs.cloud.google.com/logging/docs/structured-logging">structured logging</a></li>
+    <li><a href="https://docs.cloud.google.com/logging/docs/view/logging-query-language">Logs Explorer query language</a> and <a href="https://docs.cloud.google.com/sdk/gcloud/reference/logging/read">gcloud logging read</a></li>
+    <li><a href="https://docs.cloud.google.com/run/docs/monitoring">Cloud Run monitoring</a>, <a href="https://docs.cloud.google.com/stackdriver/docs/solutions/slo-monitoring/sli-metrics/req-resp-metrics">request-response SLIs</a>, and <a href="https://docs.cloud.google.com/monitoring/alerts">alerting overview</a></li>
+    <li><a href="https://docs.cloud.google.com/logging/docs/logs-based-metrics/troubleshooting">Logs-based metric troubleshooting</a> and <a href="https://docs.cloud.google.com/trace/docs/trace-log-integration">link logs to traces</a></li>
+    <li><a href="https://docs.cloud.google.com/logging/docs/access-control">Logging roles and access</a>, <a href="https://docs.cloud.google.com/logging/docs/routing/overview">routing, sinks and storage</a>, and <a href="https://docs.cloud.google.com/run/docs/troubleshooting">Cloud Run troubleshooting</a></li>
+  </ul>
+  <p>Next, use the <a href="./frontend-system-design.html">frontend architecture guide</a> for end-user timing and the <a href="./backend-system-design.html">backend architecture guide</a> for dependency, queue and recovery decisions. When authorized, separately prove IAM, real query behavior, populated charts, and notification delivery in a disposable personal sandbox. Do not use employer evidence here.</p>
+</section>
+</main>
+</html>

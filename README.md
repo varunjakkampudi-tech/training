@@ -6,7 +6,7 @@ A self-contained **study & interview-prep library** of in-depth technical guides
 
 **Start here:** [Full-stack learning path](./learning-path.html). Follow a four-week plan, practice with a browser-based idempotency lab, and explain a production-oriented task board in a senior interview. The path complements the existing reference guides without changing which guides the catalog publishes.
 
-**Track your practice:** Use the [live practice index](https://varunjakkampudi-tech.github.io/training/practice.html) to find a bounded lab, then record manual or hosted verification separately in the [learner evidence checklist](./LEARNER-EVIDENCE.md). The [coverage matrix](./CURRICULUM.md) maps foundations, runnable practice and the next professional checkpoint for each catalog entry. The [scratch-to-professional syllabus audit](./syllabus-audit.html) sets explicit learning targets and remaining work for all 29 public courses.
+**Track your practice:** Use the [live practice index](https://varunjakkampudi-tech.github.io/training/practice.html) to find a bounded lab, then record manual or hosted verification separately in the [learner evidence checklist](./LEARNER-EVIDENCE.md). The [coverage matrix](./CURRICULUM.md) maps foundations, runnable practice and the next professional checkpoint for each catalog entry. The [scratch-to-professional syllabus audit](./syllabus-audit.html) sets explicit learning targets and remaining work for all 30 public courses.
 
 ---
 
@@ -83,7 +83,7 @@ The PostgreSQL lab requires local PostgreSQL binaries, and creates and stops a d
 
 The homepage reads [courses.json](courses.json). To add or revise a guide, edit its HTML page and catalog entry together. Use a repository-relative `href`; `live: false` hides the entry from the homepage catalog, while `status` describes the state of the material. A guide's absence from the catalog does not make its direct URL private on a static site.
 
-After changing the catalog or learner evidence, regenerate the static practice page with `python -B examples/build_practice_index.py`. The link checker rejects stale output. Before publishing, serve the repository over HTTP. Check that the JSON parses, the intended entry appears on the homepage, its relative links open, and run the [29-course reflow regression](./COURSE-DELIVERY-AUDIT.md) for the narrow viewport and keyboard checks. Changes to the learning path should also be checked from [learning-path.html](learning-path.html).
+After changing the catalog or learner evidence, regenerate the static practice page with `python -B examples/build_practice_index.py`. The link checker rejects stale output. Before publishing, serve the repository over HTTP. Check that the JSON parses, the intended entry appears on the homepage, its relative links open, and run the [public-course reflow regression](./COURSE-DELIVERY-AUDIT.md) for the narrow viewport and keyboard checks. Changes to the learning path should also be checked from [learning-path.html](learning-path.html).
 
 ## 📂 Structure
 
