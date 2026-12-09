@@ -374,11 +374,11 @@
   "javascript": [
     [
       "foundation",
-      "Explain coercion, closures and retained references",
-      "documented",
-      null,
-      "Use the language guide and describe which references outlive a call.",
-      null
+      "Normalize readings and own subscription lifetime with closures",
+      "verified-local",
+      "closure-ownership-lab",
+      "Local Node verifies strict numeric conversion, independent bindings, publication snapshots and disposal before queued delivery. Engine heap behavior unverified.",
+      "node --test examples/reading-closure.test.mjs"
     ],
     [
       "build",

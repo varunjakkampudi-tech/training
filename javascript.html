@@ -147,6 +147,7 @@
     <a href="#hoisting">Hoisting &amp; TDZ</a>
     <a href="#scope">Scope &amp; Lexical Scope</a>
     <a href="#closures">Closures</a>
+    <a href="#closure-ownership-lab">Closure lifetime lab</a>
     <a class="section-title">Types &amp; Objects</a>
     <a href="#types">Types &amp; Coercion</a>
     <a href="#objects">Objects</a>
@@ -605,7 +606,20 @@ s.<span class="tok-fn">padStart</span>(<span class="tok-num">12</span>, <span cl
     </section>
 
     <!-- THIS -->
-    <section id="this">
+    <section id="closure-ownership-lab"><h2>Own input and callback lifetime in a JavaScript reading rule</h2>
+<p>Two widgets subscribe to a local stream of status readings but use different numeric thresholds. Input can arrive as a number or a text field. Generic coercion is not the boundary policy: <code>Number('')</code> yields zero, and comparing two decimal strings can order them lexicographically. This exercise accepts only finite integers 0–9,999 and their canonical decimal strings. Zero is a valid measurement.</p>
+<figure><pre tabindex="0" aria-label="Input normalization and closure lifetime"><code>raw reading -&gt; strict numeric boundary -&gt; normalized primitive
+                                    | compare with each closure's own limit
+                                    v
+                            queue accepted Promise job
+                              | still active? -&gt; deliver saved reading and limit
+                              | disposed?     -&gt; skip; no callback
+dispose: unregister the subscription and clear its callable reference</code></pre><figcaption>Threshold is sampled at publication; the callback's eligibility is checked later, at delivery.</figcaption></figure>
+<p>Run <code>node --test examples/reading-closure.test.mjs</code> with Node.js 22+. Read the <a href="./examples/reading-closure.mjs">channel implementation</a> and <a href="./examples/reading-closure.test.mjs">regressions</a>. The widget copies a normalized threshold from its setup object. The owner can explicitly update the closed-over threshold, but mutating the original object does not change the rule. A queued event carries the old value; a disposed subscriber receives nothing. Both synchronous and asynchronous listener failures are returned as rejected outcomes without suppressing other accepted subscribers.</p>
+<p><strong>Practice:</strong> Predict which callbacks run for: publish 6 under limit 5, change the limit to 9, then dispose before the next JavaScript job. Compare that with the still-registered subscriber and explain why <code>await publish()</code> is useful for checking all outcomes.</p>
+<p><strong>Interview:</strong> What does a closure retain, and which changes affect an event already in flight? Why is unregistering from a registry not necessarily enough to stop callbacks already scheduled? This lab verifies observable lifetime and registration count. It does not measure engine heap retention, promise cancellation, network cancellation, throughput or field performance. See <a href="https://developer.mozilla.org/en-US/docs/Web/JavaScript/Guide/Closures">MDN closures</a> and <a href="https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/Number">MDN Number conversion</a>.</p>
+</section>
+<section id="this">
       <h2><span class="num"></span> this / call / apply / bind</h2>
       <p class="lead"><code class="inline">this</code> is determined by <em>how a function is called</em>, not where it's defined (except arrow functions, which inherit <code class="inline">this</code> lexically).</p>
       <h3>The one question that answers <code class="inline">this</code></h3>
