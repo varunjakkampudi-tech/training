@@ -560,6 +560,20 @@ echo <span class="tok-str">"Done ✓"</span></pre></div>
       </table></div>
     </section>
 
+    <section id="identity-path-boundaries">
+      <h2><span class="num"></span> Lab: find why a service cannot read its runbook</h2>
+      <p>An operations handoff left the runbook readable, but the service still reports <code>EACCES</code>. Distinguish the login running your shell, the service process identity, each parent directory's search permission, and the final file mode before changing anything.</p>
+      <ol>
+        <li>A root-owned readable file (0644) sits under a directory (0744) that the fixture service cannot traverse.</li>
+        <li>Change only the directory to 0711. The service can read its known file path even though it cannot list the directory. The fixture's own process ID matches Linux's <code>/proc/self/status</code>.</li>
+        <li>Leave the directory searchable and change the file to 0600. The service is denied again; parent access does not grant file access.</li>
+      </ol>
+      <pre tabindex="0"><code>$lab = (Resolve-Path ./examples/linux-identity-path.mjs).Path
+docker run --rm --pull=never --network none --read-only --tmpfs /tmp:rw,noexec,nosuid,nodev,size=8m --user 0:0 --cap-drop ALL --cap-add SETUID --cap-add SETGID --security-opt no-new-privileges --memory 128m --pids-limit 32 --mount "type=bind,source=$lab,target=/lab.mjs,readonly" node@sha256:ebfe2f90462722a7a4de65e91990e97fe0d401c70e0e762c5b53302f905ec1c1 node /lab.mjs</code></pre>
+      <p>Run only on a local Linux Docker engine with that pinned image already present. Setup is container root; observations are made by the child at UID/GID 1000. Only the exercise file is mounted, read-only; fixture data stays on disposable tmpfs. Expect one PASS line. This does not verify host ACLs, Linux security modules, systemd, or a production identity policy.</p>
+      <p><strong>Interview prompt:</strong> Why could a service read a known filename in a directory it cannot list? Explain directory search versus read permission, then name the two identities you would check before changing permissions. See <a href="https://man7.org/linux/man-pages/man7/path_resolution.7.html">Linux pathname resolution</a>.</p>
+    </section>
+
     <section id="process-socket-lab">
       <h2><span class="num"></span> Process, socket, HTTP: isolate the failing layer</h2>
       <p>A running process, a listening socket and a healthy HTTP response are separate facts. From the repository root on Docker Desktop with a local Linux engine and PowerShell, run the <a href="./examples/linux-process-socket.mjs">synthetic lab</a> inside a disposable container:</p>
