@@ -205,6 +205,28 @@ node --experimental-strip-types examples/typescript-workflow-types.mts</code></p
 <p>The verifier emits a synthetic old consumer once against release 1.0.0 in the same test run, checks that the identical JavaScript works with 1.1.0, and also recompiles its unchanged source against 1.1.0. The new consumer exercises the richer decoder. The two deliberate failures show a widened public union rejected by the compiler and a runtime-only change rejected even though the types still pass.</p>
 <p><strong>Interview:</strong> How could a new union member break callers that never input the new value? Design gates for both newly compiled and already-deployed consumers, then explain what to deprecate and how to measure adoption. This lab covers one Node ESM package, not CJS, bundlers, public registry delivery, every downstream caller, or organizational release policy. See <a href="https://www.typescriptlang.org/docs/handbook/2/narrowing.html#exhaustiveness-checking">TypeScript exhaustiveness checking</a>.</p>
 </section>
+<section id="bundled-compiler-compat"><h2>Verify a browser-bundled consumer across compiler versions</h2>
+<p>Follow the <a href="#api-evolution">shipped API evolution exercise</a> with a different compatibility question: does the consumer’s TypeScript resolver choose the same branch that the bundler executes? A real package may publish browser-safe and Node implementations with different declarations. Passing the compiler alone does not show which runtime file the bundle actually contains.</p>
+<figure><pre tabindex="0" aria-label="Compare TypeScript and bundler branch resolution"><code>Built package tarball: browser.d.ts + browser.js / node.d.ts + node.js
+  TypeScript Bundler + browser condition → declaration promises browser
+  esbuild browser platform              → bundle selects browser runtime
+  Chromium                              → compact at 320px, wide at 1,000px
+Wrong setup: NodeNext types reject browser claim; Node bundle differs in Chromium</code></pre><figcaption>Compiler, packager, bundler and runtime are separate checkpoints. Verify the installed archive rather than a workspace source import.</figcaption></figure>
+<h3>1. Publish matching declaration and runtime targets</h3>
+<p>The fixture builds an ESM package with explicit <code>browser</code> and <code>node</code> export conditions. Each points at its generated declaration and JavaScript runtime. The runner inspects the actual offline npm tarball and installs it in an independent consumer. The Node branch returns a wide presentation by design; the browser branch uses the supplied viewport width.</p>
+<h3>2. Exercise two compiler baselines with explicit strategies</h3>
+<p>TypeScript 5.8.3 and 5.9.3 each compile the browser consumer with <code>moduleResolution: Bundler</code> and the explicit <code>browser</code> custom condition. Both compile the Node consumer under NodeNext. As a deliberate negative, compile that unchanged browser source with NodeNext; the Node declaration’s literal <code>"node"</code> disagrees with the browser contract and both reject it with TS2322. A single passing TypeScript version is not a consumer compatibility matrix.</p>
+<h3>3. Inspect what actually shipped to the browser</h3>
+<p>The existing pinned esbuild 0.28.2 workshop builds the installed browser consumer. Its dependency report must point at <code>browser.js</code>, not <code>node.js</code>. Chromium executes that bundle at two viewport widths, then executes a build with the intentionally wrong Node target to demonstrate different runtime output. The Node-compiled consumer also runs in Node. No page makes an external request during these runtime checks.</p>
+<h3>4. Repeat the checks in your own checkout</h3>
+<p>Use Node 22+, npm, Python 3.10+ and the two compiler versions in the npm cache. If missing, prime each explicit version with <code>npx --yes --package=typescript@5.8.3 tsc --version</code> and the corresponding 5.9.3 command without the offline flag. See the <a href="./examples/verify-typescript-browser-package.py">offline pack/type runner</a> and <a href="./examples/verify-typescript-browser-target.mjs">bundle and browser helper</a>. The setup commands install the reusable workshop locks; use <code>--offline</code> if dependencies are already cached.</p>
+<pre tabindex="0"><code>npm ci --prefix examples/react-optimistic --ignore-scripts --no-audit --no-fund
+npm ci --prefix examples/mui-settings --ignore-scripts --no-audit --no-fund
+npm --prefix examples/mui-settings exec -- playwright-core install chromium
+python -B examples/verify-typescript-browser-package.py</code></pre>
+<p>If configured, <code>TRAINING_CHROMIUM</code> can point to existing Chrome instead of installing Chromium. <strong>Interview:</strong> why might declaration resolution pass while browser runtime selects the wrong export? Explain which errors would be caught by an independent compiler, the bundler metadata and a real browser. This verifies exactly two compiler versions, one bundler, ESM, and the specified Node/browser cases; it does not certify every bundler, CommonJS, native devices, or registry adoption. See the <a href="https://www.typescriptlang.org/docs/handbook/modules/reference.html#packagejson-exports">TypeScript module reference</a> and <a href="https://esbuild.github.io/api/#conditions">esbuild conditions</a>.</p>
+</section>
+
 </main>
 <footer><p>Read the <a href="https://www.typescriptlang.org/docs/handbook/2/narrowing.html">TypeScript handbook on narrowing</a>. Review <a href="./javascript.html">JavaScript fundamentals</a> if you need a refresher.</p></footer>
 </body>
