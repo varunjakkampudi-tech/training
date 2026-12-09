@@ -80,11 +80,11 @@
   "react": [
     [
       "foundation",
-      "Rendering/state ownership and effect cleanup",
-      "documented",
-      null,
-      "Read the theory and identify one component owner per state value; no separate checkpoint sign-off.",
-      null
+      "Own React state and clean up an external subscription",
+      "verified-local",
+      "subscription-ownership-lab",
+      "Real Chrome with development StrictMode checks scope change, unmount, keyed note reset, parent history and duplicate-delivery control. Network and production render behavior are separate.",
+      "node --test examples/react-optimistic/subscription-owner.test.mjs"
     ],
     [
       "build",
