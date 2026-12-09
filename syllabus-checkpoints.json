@@ -539,10 +539,10 @@
     [
       "professional",
       "Compare merge, squash and rebase topology and revert",
-      "open",
-      null,
-      "Needs reproducible isolated commit graph comparisons and rollback evidence.",
-      null
+      "verified-local",
+      "integration-topology",
+      "Isolated real Git compares parent identity and inverse commits, including wrong mainline. Hosted policy and deployment are outside this fixture.",
+      "python -B examples/git-integration-topology.py"
     ]
   ],
   "application-security-privacy": [
