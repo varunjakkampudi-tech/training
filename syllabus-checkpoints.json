@@ -555,10 +555,10 @@
     [
       "foundation",
       "Identify working tree, index, commits and remotes",
-      "documented",
-      null,
-      "Use local examples and note which operations change shared history.",
-      null
+      "verified-local",
+      "snapshot-boundaries",
+      "Two disposable clones and a bare repository prove stage, commit, push and fetch boundaries; no hosted controls tested.",
+      "python examples/git-snapshot-boundaries.py"
     ],
     [
       "build",
