@@ -1038,6 +1038,65 @@ epoch 3 acknowledges -&gt; no future claim</code></pre><figcaption>The lease tok
 Relay/CDC:     tail outbox / DB log → publish to Kafka → mark sent
 Committed events are eligible for retry; delivery depends on durable outbox retention and a relay that eventually succeeds. Rolled-back writes create no eligible event; successful relay retries can deliver duplicates.</div>
 
+      <h3 id="broker-recovery-lab">Broker delivery and recovery: a ticket-notification incident</h3>
+      <p><strong>Goal:</strong> Accept that a message can arrive again, but make its database effect safe to repeat. Ticket intake has already committed an event; a worker processes it asynchronously. A provider outage must not turn retries into an infinite workload, and an ambiguous worker exit must not create a second notification record.</p>
+      <h4>Foundation: what each component promises</h4>
+      <ul>
+        <li><strong>Publisher confirmation:</strong> The broker tells the producer about accepting a publication. It does not tell the producer that a notification was created. Track unroutable messages separately where the broker supports that distinction.</li>
+        <li><strong>Consumer acknowledgement:</strong> The worker signals that the broker no longer needs to redeliver this delivery. Send it after the durable database transaction commits, not after parsing or queuing an in-memory task.</li>
+        <li><strong>Lease:</strong> A limited processing window in this lab. A monotonically increasing token prevents an old claimant from settling after expiry or takeover. This does not stop a paused worker from doing work; the consumer must also check its durable receipt.</li>
+        <li><strong>Dead-letter queue (DLQ):</strong> A quarantine for messages that exhausted automatic handling or were rejected as permanent failures. <strong>Redrive</strong> is a reviewed replay after diagnosis, not a second automatic infinite retry loop.</li>
+      </ul>
+      <figure>
+        <pre tabindex="0"><code>Ticket API + transactional outbox
+        |
+        v
+Relay -- publish with stable event ID --&gt; Broker -- deliver --&gt; Worker
+                                          ^                      |
+                                          | ack after commit     v
+                                          +--------------- Inbox + projection DB
+                                          |
+                            retry window / exhausted budget
+                                          v
+                              Quarantine + reason + age
+                                          |
+                             operator diagnoses, audits,
+                              then redrives same event ID</code></pre>
+        <figcaption>High-level design. The lab starts at the broker boundary (the preceding outbox lab covers the producer write). The broker and effect store are separate SQLite files; the worker cannot commit and acknowledge atomically across them.</figcaption>
+      </figure>
+      <figure>
+        <pre tabindex="0"><code>READY (due reached) -&gt; LEASED (new token, increment attempt)
+  | worker transaction: receipt + effect in one commit
+  |    duplicate receipt: same payload fingerprint? skip effect : quarantine conflict
+  | ack with current token before expiry ----------------------&gt; ACKED
+  | transient before limit -&gt; READY (schedule 1 then 2 ticks later)
+  | permanent rejection or exhausted attempts -----------------&gt; DEAD
+  | expired lease + attempts left -&gt; re-claim with a new token
+  | final lease expires -&gt; DEAD (effect outcome unknown)
+DEAD -&gt; audited operator redrive (same ID, new budget, no token reset) -&gt; READY</code></pre>
+        <figcaption>Low-level design and recovery flow. Conflict quarantine is a handler choice: catch the identity error and settle as permanent. In production, combine capped exponential backoff with jitter, a deadline, and a shared retry budget.</figcaption>
+      </figure>
+      <h4>Build and verify on your machine</h4>
+      <p>Run the dependency-free <a href="./examples/backend-system-broker-test.py">verification suite</a> with Python 3.10+ from the repository root. Read the <a href="./examples/backend-system-broker.py">delivery model</a> alongside the diagrams. It creates only temporary databases, never starts a server, and uses explicit logical ticks so retries do not require wall-clock sleeps. The fixture persists the last accepted logical tick in the queue transaction and rejects time reversal even after restart; production workers should use a shared authoritative clock.</p>
+      <pre tabindex="0"><code>python -B examples/backend-system-broker-test.py</code></pre>
+      <ol>
+        <li>Predict the recorded state when a separate worker process exits just after committing the projection but before acknowledging. Run the suite: the parent process sees one effect and an outstanding lease. On the retry, the worker checks the same receipt and acknowledges without a second effect.</li>
+        <li>Inject a database failure inside the effect transaction. Verify that it does not leave a receipt on its own; otherwise the next try would believe the effect already ran. Remove the fault and check that the first effect is created.</li>
+        <li>Walk through transient attempts at ticks 0, 1, and 3. Verify that early claims return nothing, that a known permanent failure goes directly to quarantine, and that an expired final lease is explicitly recorded as outcome unknown.</li>
+        <li>Redrive that ambiguous event without changing its identity or payload. Verify the replay audit and unchanged effect count even when the original delivery actually committed.</li>
+      </ol>
+      <h4>Professional incident drill: recover without making the backlog worse</h4>
+      <p><strong>Trigger:</strong> Oldest ready-event age exceeds the freshness objective while the success rate falls. Compare the age and arrival/completion rates against recent deploys, downstream errors, in-flight leases, and dead-letter reasons. Trace one opaque event ID across publish, claim, receipt and acknowledgement. Keep payloads and customer identifiers out of metric labels.</p>
+      <p><strong>Mitigation:</strong> Pause or cap automatic retries if the dependency is saturated; maintain bounded in-flight work and a separate drain limit. If arrival rate is 80 messages/s and verified service capacity after recovery is 120 messages/s, a backlog of 20,000 needs at least 500 seconds at a sustained net 40/s, before retries and downstream limits. A stalled broker confirm, unacked worker and a permanent schema error require different actions.</p>
+      <p><strong>Recovery:</strong> Fix the schema or dependency, compare receipts for ambiguous outcomes, redrive a small audited cohort preserving event IDs, and ramp only while completion rate, p95 latency and the error budget improve. Keep rollback or pause controls. Alert on queue age and repeated replay, not only depth. Retain receipts for the longest approved replay window; after that window, design an explicit reconciliation procedure.</p>
+      <h4>Interview debrief</h4>
+      <dl>
+        <dt>Why not acknowledge first?</dt><dd>A crash between ack and the database commit would lose accepted work. Committing first may duplicate delivery instead, which a transactional inbox can safely handle for that database effect.</dd>
+        <dt>Can this guarantee one customer email?</dt><dd>No. An external send and a local commit are separate. Use a provider-supported idempotency key, or a separate outbox plus reconciliation if the provider cannot establish the outcome.</dd>
+        <dt>What happens when per-ticket order matters?</dt><dd>Partition or serialize by ticket, store a sequence with the projection, handle gaps explicitly, and accept that strict order for one key can delay its later work. This lab does not enforce production ordering.</dd>
+        <dt>What is missing for a production claim?</dt><dd>Real broker routing, durable publish confirmation, replicated failover, load and rebalance tests, real clocks, retention policy, authorization, external effects and operational metrics. The fixture is capped at 64 identities, three deliveries per generation and one manual redrive; its finite logical clock stops issuing new leases before the final tick, and it deliberately uses no jitter or cleanup policy.</dd>
+      </dl>
+      <p>Primary references: <a href="https://www.rabbitmq.com/docs/confirms">RabbitMQ delivery acknowledgements and publisher confirms</a> and <a href="https://www.rabbitmq.com/docs/dlx">RabbitMQ dead lettering</a>. The fixture models a lease explicitly; it is not a RabbitMQ protocol implementation or an assertion that every broker has the same dead-letter safety guarantees.</p>
       <h3>Idempotency — the glue that makes retries safe</h3>
       <p>Because async delivery is <b>at-least-once</b>, consumers WILL sometimes see a message twice. Idempotency makes processing the same message twice have the same effect as once.</p>
       <div class="lesson-table-scroll" tabindex="0" role="group" aria-label="Scrollable table 24"><table>
