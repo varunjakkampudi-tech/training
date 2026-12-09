@@ -460,6 +460,27 @@ w.<span class="tok-fn">on</span>(<span class="tok-str">"message"</span>, (r) =&g
       </table></div>
     </section>
 
+    <section id="cpu-event-loop-lab">
+      <h2><span class="num"></span> CPU isolation: a heartbeat, not a stopwatch</h2>
+      <p>You are adding thumbnail analysis to a small Node.js API. The CPU task is ordinary JavaScript. It must not prevent the main event loop from handling other callbacks. Marking it <code class="inline">async</code> changes how a result is returned, not where synchronous code runs.</p>
+      <div class="code"><pre>Same input and checksum, two fixed CPU chunks
+Main inline:        chunk 1 → chunk 2 → heartbeat
+Main microtask:     chunk 1 → resolved Promise → chunk 2 → heartbeat
+Cooperative main:   chunk 1 → heartbeat → chunk 2  (still main)
+Worker isolate:     chunk 1 → progress message → [wait for main]
+Main during job:                            heartbeat → release worker
+Worker completes:                                      chunk 2 → checksum</pre></div>
+      <ol>
+        <li>Download the <a href="examples/node-cpu-event-loop.mjs">fixture</a> and <a href="examples/node-cpu-event-loop.test.mjs">test</a> in the same folder. From the repo root run <code class="inline">node --test examples/node-cpu-event-loop.test.mjs</code> with Node.js 22. From a download folder omit <code class="inline">examples/</code>.</li>
+        <li>Read the exact event-order assertions. A queued <code class="inline">setImmediate</code> cannot interrupt either synchronous main-thread chunk. Awaiting an already-resolved Promise schedules a microtask, not the main-loop heartbeat. Deliberately yielding to the heartbeat lets it run before the next chunk, but the isolate is unchanged.</li>
+        <li>Read the worker handshake: the real worker completes its first chunk and reports progress, then the main thread handles a heartbeat before allowing the second chunk. The checksums match and the compute thread ID differs. The handshake makes the ordering deterministic; it is not evidence that two CPU instructions ran at the same instant or that the worker is faster.</li>
+        <li>As a fault exercise, route the worker mode to the cooperative version. The heartbeat still occurs in the same slot, but the thread-ID assertion fails, so callback order alone does not establish offload. Restore the worker route. The shipped tests also reject real worker exceptions and clean exits without a result.</li>
+      </ol>
+      <p><strong>In production:</strong> Profile actual workloads before adding offload. Observe event-loop delay, job queue depth and oldest-job wait, worker job time, failures and overall CPU separately. Reuse a bounded pool for repeated heavy requests; cap input and queued jobs, define overload and cancellation semantics, and estimate message-copy and startup cost. This single-job fixture does not measure throughput, enforce a production queue, or establish latency under load.</p>
+      <details class="qa"><summary>Interview: Why does an async CPU handler block other requests? When would you choose cooperative chunking instead of a worker?</summary><div class="ans"><p>Synchronous work occupies its JavaScript thread until it returns; a Promise continuation is not a different isolate. Cooperative chunking can yield at known boundaries for bounded tasks without message copying; larger or unpredictable CPU work calls for explicit isolation, bounded admission and measured operational cost.</p></div></details>
+      <p>Primary references: <a href="https://nodejs.org/learn/asynchronous-work/dont-block-the-event-loop">Node.js event-loop guidance</a>, <a href="https://nodejs.org/docs/latest-v22.x/api/worker_threads.html">Node.js 22 Worker Threads API</a>.</p>
+    </section>
+
     <!-- CACHING -->
     <section id="caching">
       <h2><span class="num"></span> Caching &amp; Redis</h2>
