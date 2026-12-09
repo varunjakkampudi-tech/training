@@ -8,6 +8,7 @@ from urllib.request import urlopen
 import re
 import sys
 
+from build_syllabus_index import document as syllabus_document
 from build_practice_index import document
 from build_interview_index import document as interview_document
 
@@ -115,6 +116,50 @@ def check_curriculum(courses, path=ROOT / "CURRICULUM.md", evidence=ROOT / "LEAR
     return problems
 
 
+def check_syllabus(courses, path=ROOT / "SYLLABUS-DEPTH-AUDIT.md"):
+    """Verify the public syllabus map's structure and anchors, not teaching mastery."""
+    heading = "## Public course progression and next exits"
+    headings = path.read_text(encoding="utf-8").splitlines()
+    if headings.count(heading) != 1:
+        return ["syllabus must contain exactly one public progression section"]
+    problems = []
+    listed = {course["id"]: course["href"] for course in courses if course["live"]}
+    rows = []
+    link = re.compile(r"\[([^]]+)\]\(([^()\s]+)\)")
+    for line in headings[headings.index(heading) + 1:]:
+        if line.startswith("## "):
+            break
+        if not line.startswith("| ") or line.startswith(("| Public guide ", "| --- ")):
+            continue
+        cells = [part.strip() for part in line.strip("|").split("|")]
+        guide = link.fullmatch(cells[0]) if cells else None
+        if len(cells) != 7 or not all(cells) or not guide:
+            problems.append(f"invalid or incomplete syllabus row: {line}")
+            continue
+        slug, href = guide.groups()
+        rows.append(slug)
+        if slug not in listed or href != listed[slug]:
+            problems.append(f"{slug}: syllabus guide must be the public catalog path")
+            continue
+        practice = link.fullmatch(cells[4])
+        practice_url = urlsplit(practice[2]) if practice else None
+        if (practice_url is None or practice_url.scheme or practice_url.netloc
+                or practice_url.query or practice_url.path != href or not practice_url.fragment):
+            problems.append(f"{slug}: current exercise must be on its public guide")
+        elif Document(ROOT / unquote(href)).ids[unquote(practice_url.fragment)] != 1:
+            problems.append(f"{slug}: missing or duplicated current exercise anchor")
+        source = link.fullmatch(cells[6])
+        try:
+            origin = urlsplit(source[2]) if source else None
+        except ValueError:
+            origin = None
+        if not origin or origin.scheme != "https" or not origin.hostname or origin.username or origin.password:
+            problems.append(f"{slug}: primary reference must be an HTTPS reference link")
+    if rows != list(listed):
+        problems.append("syllabus rows must match the listed catalog IDs in order")
+    return problems
+
+
 def main(base_url=None):
     catalog = json.loads((ROOT / "courses.json").read_text(encoding="utf-8-sig"))
     courses = [course for section in catalog["sections"] for course in section["courses"]]
@@ -132,7 +177,7 @@ def main(base_url=None):
                 if response.status != 200:
                     problems.append(f"HTTP {response.status}: {row['href']}")
     checked = 0
-    for filename in [*(f"{slug}.html" for slug in REVISED), "index.html", "learning-path.html", "practice.html", "interview-practice.html"]:
+    for filename in [*(f"{slug}.html" for slug in REVISED), "index.html", "learning-path.html", "practice.html", "interview-practice.html", "syllabus-audit.html"]:
         path = ROOT / filename
         doc = Document(path)
         problems.extend(f"{path.name}: duplicate #{key}" for key, value in doc.ids.items() if value > 1)
@@ -150,6 +195,13 @@ def main(base_url=None):
                 problems.append(f"{path.name}: missing fragment {href}")
     problems.extend(check_evidence(courses))
     problems.extend(check_curriculum(courses))
+    problems.extend(check_syllabus(courses))
+    try:
+        syllabus = (ROOT / "SYLLABUS-DEPTH-AUDIT.md").read_text(encoding="utf-8")
+        if (ROOT / "syllabus-audit.html").read_text(encoding="utf-8") != syllabus_document(catalog, syllabus):
+            problems.append("syllabus index is stale; run python -B examples/build_syllabus_index.py")
+    except (ValueError, OSError) as error:
+        problems.append(f"syllabus index could not be checked: {error}")
     try:
         expected_practice = document(catalog, (ROOT / "LEARNER-EVIDENCE.md").read_text(encoding="utf-8"))
         if (ROOT / "practice.html").read_text(encoding="utf-8") != expected_practice:

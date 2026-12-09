@@ -1,5 +1,7 @@
 # Curriculum coverage matrix
 
+For the planned beginner-to-professional outcomes, authoritative reading and tracked next gaps, see the [29-course syllabus audit](./SYLLABUS-DEPTH-AUDIT.md).
+
 Use this map to choose what to learn, what to practice, and what to verify next. The [course catalog](./courses.json) owns listing and visibility; the [learner evidence checklist](./LEARNER-EVIDENCE.md) owns lab commands, prerequisites and evidence boundaries. The [practice index](./practice.html) renders listed rows for learners without JavaScript. Use the [interview practice guide](./interview-practice.html) for an original scenario, an exercise prompt, and a review question for each listed course. Neither catalog status nor one successful exercise certifies expertise.
 
 Start with the [four-week full-stack path](./learning-path.html) for a guided refresher, or the [AWS DevOps track](./aws-devops-track.html) for an operations-focused plan. Use each row's foundation as a self-check, then reproduce the local exercise and write down what the result did not prove.
