@@ -6,7 +6,7 @@
 <header><nav aria-label="Site"><a href="./">Training catalog</a> · <a href="./learning-path.html">Full-stack learning path</a></nav></header>
 <main id="content"><p>TECH LEARNING LIBRARY / WORKSHOP</p><h1>Web Platform Foundations</h1>
 <p><strong>Case study:</strong> A reservation form has to work at a busy shop even on slow devices and failed JavaScript downloads.</p><p><strong>Prerequisites:</strong> A modern browser and a local copy of this repo; command-line exercises list any additional runtimes. Start with the first lesson before attempting the production checks.</p>
-<nav aria-label="On this page" style="padding:0"><a href="#flow">System diagram</a> · <a href="#lessons">Lessons</a> · <a href="#lab">Lab</a> · <a href="#warehouse-native-build">Native page build</a> | <a href="#progressive-post">Progressive POST</a> | <a href="#durable-form-replay">Durable form replay</a> | <a href="#sources">References</a></nav>
+<nav aria-label="On this page" style="padding:0"><a href="#flow">System diagram</a> · <a href="#lessons">Lessons</a> · <a href="#lab">Lab</a> · <a href="#warehouse-native-build">Native page build</a> | <a href="#progressive-post">Progressive POST</a> | <a href="#durable-form-replay">Durable form replay</a> | <a href="#offline-versioned-shell-lab">Offline releases</a> | <a href="#sources">References</a></nav>
 <section id="flow"><h2>System diagram</h2><ol class="flow"><li>HTML document</li><li>CSS layout</li><li>native constraint checks</li><li>HTTP request</li><li>server response</li></ol><p>The baseline is a semantic form and a documented HTTP contract. CSS improves layout; JavaScript enhances but never owns correctness.</p></section>
 <div id="lessons"><section id="lesson-1"><h2>1. HTML, semantics and form submission</h2><p>Use a main landmark, one h1, and a form with labelled native fields. Names are the serialized keys, labels are for people, and disabled controls are not submitted. Buttons inside a form submit by default unless type is specified. Use GET for a read-only filter and POST for a change.</p><p><strong>Check your understanding:</strong> Inspect the request in DevTools or the resulting URL. Rename a field and explain why the backend contract changes although the on-screen label does not.</p></section>
 <section id="lesson-2"><h2>2. CSS cascade, layout and responsive design</h2><p>Resolve cascade origin and importance before specificity and order. Use a flexible grid for adjacent fields, set min-width:0 on flexible children when needed, and use relative spacing and media queries rather than device names. Keep layout changes separate from reading order.</p><p><strong>Check your understanding:</strong> At 320 CSS pixels, tab in source order. Increase text size and verify labels reflow instead of overlapping.</p></section>
@@ -66,5 +66,44 @@ GET receipt again -&gt; 200, no write</code></pre><figcaption>Persist the intent
 <p><strong>Production boundary:</strong> in a real server-rendered form, mint an opaque token for the user's intent and retain it on retry; scope it to the authenticated principal and operation. Define expiration and retention, and verify CSRF independently. Retries with new intent keys can still create new rows. This run restarts only the local HTTP listener, not the machine. It does not demonstrate cross-region deduplication, crash-safe external side effects, or browser behavior.</p>
 </section>
 
+<section id="offline-versioned-shell-lab"><h2>Build a versioned offline shell without caching private responses</h2>
+  <p><strong>Scenario:</strong> A warehouse dashboard must still open without a connection. Two tabs may keep the old release alive while a new release installs. Serve HTML and CSS from the same validated version, and never cache or queue a signed-in write merely because the client is offline.</p>
+  <ul>
+    <li><strong>Scope:</strong> This service worker handles pages under <code>/offline/</code>. CacheStorage is origin-level, not scope-private: deleting every cache would erase other features' data.</li>
+    <li><strong>Application shell:</strong> A public, immutable HTML/CSS pair, with release-specific paths and a release marker. The installer fetches without credentials and rejects an unexpected status, type, redirect, or release marker.</li>
+    <li><strong>Waiting and activation:</strong> Install the new cache independently, keep it waiting while controlled old tabs exist, then retire only the obsolete copies under this fixture's reserved cache-name prefix. A failed download leaves the old active release available.</li>
+    <li><strong>Allowlist:</strong> Handle the canonical shell navigation and the exact public manifest URLs only, on the same origin and without a query. Other GETs and all POSTs pass through; no work is queued for later delivery.</li>
+  </ul>
+  <figure><pre tabindex="0"><code>Loopback release origin --&gt; installing worker --&gt; validate immutable assets
+                                                          |
+                                                          v
+Old tabs --&gt; active worker v1 --&gt; v1 cache      waiting worker v2 --&gt; v2 cache
+                  |
+          last controlled tab closes --&gt; activate v2 --&gt; retire old owned cache
+Unrelated feature cache -----------------------------------------&gt; keep</code></pre>
+    <figcaption>High-level design. Each worker reads its own release cache by exact name. No credentialed or user-specific data is loaded during install.</figcaption>
+  </figure>
+  <figure><pre tabindex="0"><code>Request --&gt; GET, own origin, no query?
+  no --&gt; network (offline failure; no queued write)
+  yes --&gt; canonical shell navigation or exact manifest asset?
+    no --&gt; network (even for private GET)
+    yes --&gt; match within active release cache only
+      hit --&gt; that release's response
+      miss --&gt; explicit local 503; do not open or borrow another cache</code></pre>
+    <figcaption>Low-level flow. A read must not create an empty cache after retirement or mix a stale response from another cache into an active shell.</figcaption>
+  </figure>
+  <p><strong>Run:</strong> Use Node 22+ and installed Chrome. Read the <a href="./examples/web-offline-shell-sw.js">service worker</a> and run the <a href="./examples/web-offline-shell.test.mjs">browser fixture</a>. A short-lived loopback server and fresh browser context are created and closed by the test; a browser profile you already use is not modified.</p>
+  <pre tabindex="0"><code>npm ci --prefix examples/mui-settings
+node --test examples/web-offline-shell.test.mjs</code></pre>
+  <ol>
+    <li>Start v1 with two controlled tabs. A broken release has a 503 CSS asset; its installation fails and v1 stays active.</li>
+    <li>Install v2 while both tabs are open. Chrome reports v2 waiting; the old shell and its CSS still load offline. Close only one tab and confirm v1 remains active.</li>
+    <li>Close the last controlled tab. Verify v2 serves both shell and CSS offline, deletes the owned v1 cache, and leaves a separate cache and its contents unchanged.</li>
+    <li>Verify the private GET and POST reach the server online once each, then reject offline with no extra server write. Old version paths and personalized-query navigations are not served from the active cache.</li>
+    <li>In this disposable context, delete the active shell cache and seed an identical URL in another cache. The next offline shell read returns 503 instead of exposing that unrelated response.</li>
+  </ol>
+  <details><summary>Interview: Why not call skipWaiting and delete all old caches on every deploy?</summary><p>Old pages may still load old asset paths; immediate takeover can mix shell and asset versions. Define a controlled reload or compatibility policy, and restrict cleanup to cache names owned by the feature. Waiting trades immediate rollout for version consistency.</p></details>
+  <p><strong>Limits:</strong> This fixture uses immutable unique version identifiers, one stable scope and public assets only. It does not test storage eviction, native mobile/Safari, shared sign-in lifecycle, background sync or gradual hosted rollouts. For production, plan explicit updates, storage quotas and version recovery. See <a href="https://developer.mozilla.org/en-US/docs/Web/API/ServiceWorkerRegistration/waiting">waiting worker</a>, <a href="https://developer.mozilla.org/en-US/docs/Web/API/ExtendableEvent/waitUntil">lifecycle work with waitUntil</a>, and <a href="https://developer.mozilla.org/en-US/docs/Web/API/CacheStorage/match">scoped cache matching</a>.</p>
+</section>
 <section id="sources"><h2>Primary references and related courses</h2><ul><li><a href="https://developer.mozilla.org/en-US/curriculum/">MDN Curriculum</a></li><li><a href="https://developer.mozilla.org/en-US/docs/Web/HTML/Guides/Constraint_validation">Constraint validation</a>, <a href="https://developer.mozilla.org/en-US/docs/Web/HTTP/Reference/Status/303">303 See Other</a> and <a href="https://developer.mozilla.org/en-US/docs/Web/HTTP/Reference/Status/422">422 Unprocessable Content</a></li><li><a href="./accessibility.html">Accessibility guide</a></li><li><a href="./restapi.html">REST API guide</a></li></ul></section>
 </main><footer><a href="./">Back to Training</a></footer></body></html>
