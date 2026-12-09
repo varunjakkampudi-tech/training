@@ -656,6 +656,34 @@ npm --prefix examples/mui-settings exec -- playwright-core install chromium
 node --test examples/verify-focus-window.test.mjs</code></pre>
       <p>Windowing reduces mounted DOM, but it does not guarantee low interaction latency. This proof uses fixed-height, short labels and a synthetic stable order; variable-height rows, resizing and text zoom across devices, system find, manual screen-reader speech, and field interaction latency remain separate. An ordinary paginated list is preferable when students or users need all items exposed in manageable pages without a custom widget. See the <a href="https://www.w3.org/WAI/ARIA/apg/patterns/listbox/">W3C listbox pattern</a> and its <a href="https://www.w3.org/WAI/ARIA/apg/practices/keyboard-interface/">keyboard focus guidance</a>.</p>
       <p><b>Interview exercise:</b> Why does replacing the entire visible slice on every scroll break <code>aria-activedescendant</code>? Explain keeping one target pinned, using stable IDs and ensuring the next keyboard target is visible. Then describe a production measurement plan that distinguishes DOM node budget, local input-to-paint timing, and field INP.</p>
+      <h3 id="variable-height-anchor-lab">Measure variable row heights without moving the reader's scroll anchor</h3>
+      <p><strong>Scenario:</strong> A ticket immediately above the visible window expands when its details arrive. If you reposition rows without correcting <code>scrollTop</code>, the reader loses their place. The anchor is a visible row's stable identity and offset in that row, not the raw scrollbar value. The keyboard-active row can be elsewhere.</p>
+      <ul>
+        <li><strong>Prefix offsets:</strong> Each row's top is the sum of earlier heights. Binary search finds the row at an offset; a bounded rebuild updates offsets after measured heights change.</li>
+        <li><strong>Overscan:</strong> Keep nearby rows mounted so measurement and scrolling have a small buffer. This fixture mounts three extra rows on each side plus one out-of-window active row if needed.</li>
+        <li><strong>Anchor correction:</strong> Before updating measured heights, remember the row intersecting the viewport's top and its intra-row offset. After updating the layout, set scroll to the new row top plus that offset.</li>
+      </ul>
+      <figure><pre tabindex="0"><code>Estimated heights --&gt; prefix offsets --&gt; mounted scroll window
+                                ^                    |
+                                |                    v
+                     measured border-box heights &lt;-- ResizeObserver
+                                |
+                                v
+                     anchor-adjusted scrollTop
+Keyboard selection --&gt; independent active ID --&gt; keep one owned option mounted</code></pre>
+      <figcaption>High-level design. Scroll position and keyboard selection are separate states. An offscreen active option must not become the geometry anchor just because it is selected.</figcaption></figure>
+      <figure><pre tabindex="0"><code>Before: first visible row starts 7 px above viewport; its predecessor grows 37 px
+Measure: collect changed border-box heights and rebuild their prefix offsets
+Apply:   new scrollTop = new anchor row top + old intra-row offset
+Assert:  reader still sees the same row at -7 px; focus stays on the listbox
+Control: omit scroll correction --&gt; the same row visibly moves down 37 px</code></pre>
+      <figcaption>Low-level flow verified in Chrome. Native CSS scroll anchoring is disabled for the fixture, so it cannot mask the negative control. A real browser boundary can clamp scroll near the end; a shrinking anchor may also clamp the retained offset.</figcaption></figure>
+      <p>Open the <a href="./examples/frontend-variable-window.html">variable-height queue</a>. Tab to the queue, Arrow Down once, then wheel away. Press E to expand and collapse whichever mounted row lies immediately above the anchor. Press Arrow Down again to return to the next logical keyboard target, try Home and End, and click a visible row to select it. The <a href="./examples/frontend-variable-window.test.mjs">browser test</a> measures actual geometry and DOM identity at 320 and 900 CSS px.</p>
+      <pre tabindex="0"><code>npm ci --prefix examples/mui-settings
+node --test examples/frontend-variable-window.test.mjs</code></pre>
+      <p><strong>Bound:</strong> 600 logical rows, a 248 px viewport, and a 40 px minimum row height cap the mounted options at 15 (up to eight viewport rows, six overscan, one pinned). The checked scenario mounted 12. Run the browser test with installed Chrome; <code>TRAINING_CHROMIUM</code> can select a compatible installed Chromium executable.</p>
+      <details class="solution"><summary>Interview: What should change for 100,000 rows with frequent resize updates?</summary><p>Separate measurements from DOM reconciliation and coalesce them. A prefix rebuild here is O(n) per changed batch; a cumulative-height tree can support point updates and offset searches in O(log n). Profile on target devices before choosing complexity. Establish policies for key removal, orders that change, asynchronous measurements during gestures, and queued updates above an unmounted region.</p></details>
+      <p><strong>Limits:</strong> The fixture measures mounted rows in stable order; the proof expands and collapses one predecessor. It does not test concurrent resize batches, shrinking the anchor itself, or detached observer callbacks. It does not prove native IME, screen-reader speech, physical mobile behavior, zoom-induced reflow, dynamic reordering or field INP. Use a paginated view when its simpler accessibility and find-in-page trade-offs fit. See <a href="https://www.w3.org/TR/resize-observer/">Resize Observer</a>, the <a href="https://www.w3.org/TR/css-scroll-anchoring-1/">CSS scroll anchoring specification</a>, and the <a href="https://www.w3.org/WAI/ARIA/apg/patterns/listbox/">W3C listbox pattern</a>.</p>
       <div class="keytk"><h4>✅ Key takeaways</h4><ul>
         <li>Virtualization bounds the mounted row count by the visible window, buffer, and any retained focus target. Data processing, layout, and paint can still vary.</li>
         <li>Consider windowing for long lists when scroll continuity matters; use pagination when simpler controls or broadly exposed content matter more.</li>
