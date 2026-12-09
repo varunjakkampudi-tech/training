@@ -213,6 +213,14 @@
       null,
       "Needs an authorized sandbox Google Cloud project, a notification destination and a cost/cleanup plan.",
       null
+    ],
+    [
+      "build",
+      "Diagnose a masked revision latency tail with compatible bucket counts",
+      "verified-local",
+      "gcp-latency-distribution-lab",
+      "Synthetic Node arithmetic verifies aligned merges, percentile bucket bounds and exact boundary SLI. No Cloud Monitoring interpolation, alerting or hosted access.",
+      "node --test examples/gcp-latency-distribution.test.mjs"
     ]
   ],
   "python-backend-foundations": [
