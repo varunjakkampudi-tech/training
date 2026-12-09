@@ -19,8 +19,34 @@ code { font-family: ui-monospace, monospace; } summary { cursor: pointer; } nav 
 <header><a href="./">← Learning Library</a><p>Foundations → production practice · 45 minutes</p>
 <h1>TypeScript: From unknown to trusted data</h1>
 <p>Start with an API response you cannot trust. Finish with a UI state the compiler can check and tests that cover bad data.</p></header>
-<nav aria-label="On this page"><ul><li><a href="#model">Model the data</a></li><li><a href="#lab">Run the lab</a></li><li><a href="#practice">Practice and interview questions</a></li><li><a href="#progression">Professional progression</a></li></ul></nav>
+<nav aria-label="On this page"><ul><li><a href="#entry-type-system">Start with the type system</a></li><li><a href="#model">Model the data</a></li><li><a href="#lab">Run the lab</a></li><li><a href="#practice">Practice and interview questions</a></li><li><a href="#progression">Professional progression</a></li></ul></nav>
 <main>
+<section id="entry-type-system"><h2>Start here: go from JavaScript values to a reliable typed boundary</h2>
+<p><strong>Prerequisite:</strong> complete the JavaScript guide’s functions, objects and arrays before this chapter. TypeScript adds a language for checking assumptions about JavaScript values; it does not change what an HTTP response can contain. Use the same help-desk tickets as the <a href="./dsa-testing.html#entry-data-structures">data-structure exercises</a> so data modeling is not a separate example.</p>
+<figure><pre tabindex="0" aria-label="Ticket boundary progression"><code>JavaScript value → typed object and function
+External unknown → validate shape and literal values → discriminated result
+Trusted tickets  → generic index → explicit missing lookup
+Allowed edits    → keyed mapped type → compiler rejects forbidden changes</code></pre><figcaption>Static types make the next step explicit; runtime checks establish the facts for external data.</figcaption></figure>
+<h3>1. Inference, literals, properties and function signatures</h3>
+<p><code>let title = "Reset password"</code> infers a mutable string. A union such as <code>"access" | "billing"</code> deliberately admits only the listed literals. Give public function inputs and outputs contracts: for example a decoder takes <code>unknown</code> and returns a modeled result. Object types are normally structural: matching the required fields is what matters. <code>Readonly</code> prevents these assignments in the type checker, not at runtime and not recursively for nested values.</p>
+<pre tabindex="0"><code>type Lane = "access" | "billing";
+type Ticket = Readonly&lt;{ id: string; lane: Lane; title: string }&gt;;
+function caption(ticket: Ticket): string {
+  return ticket.id + ": " + ticket.title;
+}</code></pre>
+<h3>2. Use strict nulls and narrow one branch at a time</h3>
+<p>A function can return <code>{kind: "valid", ticket: ...}</code> or <code>{kind: "invalid", reason: ...}</code>. Branching on <code>kind</code> lets the compiler tell when <code>ticket</code> exists. An exhaustiveness branch assigns the remaining value to <code>never</code>; adding a third variant forces the compiler to report consumers that have not been updated. That is useful inside a service and a compatibility concern at a public API boundary.</p>
+<p>JSON parse output is not trusted merely by adding a type annotation. Treat it as <code>unknown</code>, check object versus null/array, confirm expected own fields and literal types, and return a new object with just the data the app needs. <code>as Ticket</code> alone would leave every runtime risk unchanged. Try an unknown lane, inherited properties, a missing ID and a blank title. The exercise assumes usually parsed JSON, not arbitrary JavaScript getters or proxies.</p>
+<h3>3. Generics keep information; they do not invent it</h3>
+<p>Use a constraint like <code>T extends { id: string }</code> for a reusable index. The implementation knows it can read the ID, and the result keeps extra verified fields in <code>T</code> rather than erasing them to a base type. A match from <code>Map.get</code> can still be missing, and the code must handle that explicitly. This exercise rejects duplicate IDs rather than choosing a silent last-writer policy. Generics do not replace validation of external inputs.</p>
+<h3>4. Map an edit contract and verify it twice</h3>
+<p><code>type Patch&lt;T, Fields extends keyof T&gt; = { [K in Fields]?: T[K] }</code> selects editable keys and their types. The supplied edit type admits <code>title</code> and <code>lane</code>, not ID changes. With <code>exactOptionalPropertyTypes</code>, an omitted title and an explicit <code>undefined</code> title are not interchangeable unless the contract says so. Use <code>satisfies Record&lt;Lane, string&gt;</code> to catch missing lane labels without silently casting an incomplete map. Here the mapped type makes selected fields optional; it does not make it safe to mutate the original ticket.</p>
+<p>Open the <a href="./examples/typescript-ticket-foundations.mts">runnable typed ticket sequence</a>. Use Node 22+ and TypeScript 5.9.3. If the exact compiler is not already cached, prime it once with the same npx command without <code>--offline</code>. Check the compile-negative assertions and the runtime checks independently:</p>
+<pre tabindex="0"><code>npx --offline --yes --package=typescript@5.9.3 tsc --noEmit --strict --noUncheckedIndexedAccess --exactOptionalPropertyTypes --target ES2022 --module NodeNext examples/typescript-ticket-foundations.mts
+node --experimental-strip-types examples/typescript-ticket-foundations.mts</code></pre>
+<p>Expect a successful compile with seven intentional <code>@ts-expect-error</code> cases and eleven passing runtime assertions. A compiler passing is not proof the boundary decoder behaves correctly; likewise Node’s type stripping runs code without checking types. <strong>Interview:</strong> design an optional patch that can explicitly clear a title using <code>null</code> but cannot change the ticket’s ID. Then follow the existing <a href="#progression">strict production progression</a> into <a href="#api-evolution">compatibility tests for shipped APIs</a>. Primary reading: the <a href="https://www.typescriptlang.org/docs/handbook/intro.html">TypeScript Handbook</a>.</p>
+</section>
+
 <section id="model"><h2>1. Model the boundary</h2>
 <ol><li><strong>Foundation:</strong> <code>"normal" | "urgent"</code> allows two string literals. <code>string</code> would allow any string.</li>
 <li><strong>Boundary:</strong> Start with <code>unknown</code> for parsed JSON and check the values at runtime. <code>as Ticket</code> does not verify or convert the response. Invalid JSON itself fails during parsing and must be handled before this validator.</li>
