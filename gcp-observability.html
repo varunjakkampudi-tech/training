@@ -17,7 +17,7 @@ figure{margin:1rem 0}figcaption{color:#365276}.note{background:#e8f4fb;border-le
   <h1>GCP Cloud Logging, monitoring and incident debugging</h1>
   <p>Build from first principles to an evidence-backed Cloud Run incident investigation. You can run the capstone on your own computer without Google credentials, cloud services, billing, or employer data.</p>
   <p><b>Prerequisites:</b> <a href="./web-platform-foundations.html">HTTP and browser basics</a>, a terminal and Node 22+. Know requests, status codes and UTC times before using the lab. A Google Cloud project is optional and remains unverified in this course.</p>
-  <nav aria-label="On this page"><a href="#orient">Foundations</a><a href="#log-entry">Log entry</a><a href="#queries">Queries</a><a href="#metrics">Metrics</a><a href="#alerts">Alerts and SLOs</a><a href="#triage">Incident triage</a><a href="#governance">Access and retention</a><a href="#gcp-incident-lab">Hands-on lab</a><a href="#interview">Interview checks</a><a href="#references">References</a></nav>
+  <nav aria-label="On this page"><a href="#orient">Foundations</a><a href="#log-entry">Log entry</a><a href="#queries">Queries</a><a href="#metrics">Metrics</a><a href="#gcp-latency-distribution-lab">Latency debugging lab</a><a href="#alerts">Alerts and SLOs</a><a href="#triage">Incident triage</a><a href="#governance">Access and retention</a><a href="#gcp-incident-lab">Hands-on lab</a><a href="#interview">Interview checks</a><a href="#references">References</a></nav>
 </header>
 
 <section id="orient"><h2>1. Orient yourself: service, project, region, revision and signal</h2>
@@ -75,6 +75,21 @@ jsonPayload.dependency:*</code></pre>
   <p><b>Try it:</b> sketch adjacent 5xx fraction, request volume, and p95 charts by revision. Mark where a rollout began; explain why an all-revision dashboard can mask a bad canary.</p>
 </section>
 
+<section id="gcp-latency-distribution-lab"><h2>Debug latency regressions that fleet p95 hides</h2>
+<p>A deployment can harm a small candidate cohort while pooled p95 still appears normal. Use the same service, region, metric, timestamp window and request population for comparisons. In this local lab, all durations are synthetic integers in milliseconds. The source does not contact Google Cloud, create metrics or approximate its percentile implementation.</p>
+<figure><pre tabindex="0" aria-label="Compute revision and fleet latency correctly"><code>Aligned same-metric distribution counts
+  + stable revision (96 requests at 80 ms)
+  + candidate revision (4 requests at 800 ms)
+      -&gt; merge matching bucket counts for fleet
+      -&gt; fleet nearest-rank p95 bucket [50, 100)
+      -&gt; candidate nearest-rank p95 bucket [500, 1000)
+      -&gt; below-200-ms objective: 96/100 good for fleet
+Raise candidate share to 10/100 -&gt; fleet p95 bucket changes.</code></pre><figcaption>Ask for the cohort, sample count and scope before interpreting a percentile or clearing a rollout.</figcaption></figure>
+<p>Run <code>node --test examples/gcp-latency-distribution.test.mjs</code> to exercise the <a href="./examples/gcp-latency-distribution.mjs">aggregation code</a> and <a href="./examples/gcp-latency-distribution.test.mjs">raw-sort oracle</a>. Bucket boundaries are lower-inclusive and upper-exclusive. The no-upper-bound final bucket returns an unknown upper edge, not an invented maximum. To count “good latency &lt; 200 ms” exactly from buckets, choose 200 as a boundary; for an interior cutoff the bucket alone cannot tell which observations passed. Empty data has neither a percentile nor a success ratio.</p>
+<p><strong>Troubleshoot:</strong> Inspect per-revision latency and request counts beside a pooled fleet view. The four candidate observations are evidence about this fixture, not a robust live alert sample. Check project/service, region, metric/unit, alignment window, population, bounds and missing points before diagnosing a regression. Don't average precomputed p95s (even traffic-weighting those percentiles is not a substitute for merging compatible counts). Verify the bad cohort with request logs and traces, and compare recovery using the same definitions. The tests reject mixed windows and labels, duplicate revisions and incompatible buckets.</p>
+<p><strong>Proof boundary:</strong> The lab performs deterministic nearest-rank <em>bucket bounds</em> with 5,832 independently raw-sorted/count-checked cases. Real Cloud Monitoring distribution percentiles are estimates and may use interpolation; consult <a href="https://docs.cloud.google.com/monitoring/api/v3/distribution-metrics">Cloud Monitoring distributions</a> and <a href="https://docs.cloud.google.com/monitoring/api/v3/aggregation">alignment/reduction guidance</a>. No hosted metrics, interpolation equivalence, real alerting threshold or API access were tested.</p>
+<p><strong>Interview:</strong> Fleet p95 looks flat after a rollout. What three graphs would you compare before approving further exposure, and how would you handle small sample size and bucket resolution?</p>
+</section>
 <section id="alerts"><h2>5. Define alert behavior and reliability objectives before paging</h2>
   <p>Choose an SLI for real success or latency and document the population. An SLO such as 99.9% over 30 days leaves 0.1% error budget for this particular SLI. Burn rate is observed bad fraction divided by the budget fraction; sustained fast burn matters more than a single noisy sample. Availability of request telemetry is separate from request success.</p>
   <ul>
