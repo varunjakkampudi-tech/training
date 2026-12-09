@@ -685,10 +685,10 @@
     [
       "foundation",
       "Explain image/container lifecycle and filesystem boundaries",
-      "documented",
-      null,
-      "Distinguish image layers, writable container layer, bind mounts and volumes.",
-      null
+      "verified-local",
+      "filesystem-boundaries-lab",
+      "Same-container restart preserves the writable layer; replacement loses only its layer marker. Named volume and read-only bind data remain independently observable.",
+      "python -B examples/docker-filesystem-boundaries.py"
     ],
     [
       "build",

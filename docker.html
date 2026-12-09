@@ -152,6 +152,7 @@
     <a href="#volumes">Volumes &amp; Storage</a>
     <a href="#volume-replacement-lab">Lab: Keep data after replacement</a>
     <a href="#volume-restore-lab">Lab: Prove volume backup and restore</a>
+    <a href="#filesystem-boundaries-lab">Lab: Filesystem boundaries</a>
     <a href="#active-writer-backup">Lab: Backup during database writes</a>
     <a href="#network">Networking</a>
     <a href="#env">Env &amp; Secrets</a>
@@ -329,6 +330,20 @@
     </section>
 
     <!-- NETWORK -->
+    <section id="filesystem-boundaries-lab">
+      <h2>Lab: Image, layer, bind mount, and volume</h2>
+      <p><strong>Prediction:</strong> Which files survive starting the same stopped container, replacing it from the same image, or editing the host file? Make your predictions before running the fixture.</p>
+      <ol>
+        <li>Start a disposable container from the pinned image. Its writable layer and named volume have no fixture marker. Read the host sentinel through a read-only bind mount; a write through that mount must fail. Write one marker to the container layer and another to the volume.</li>
+        <li>Edit the host sentinel from the host and start the same container again. All three new values should be visible.</li>
+        <li>Remove that container, then start a replacement from the same image with the same volume and bind mount. The layer marker is gone, the volume marker remains, and the current host sentinel is visible. The image identity has not changed.</li>
+      </ol>
+      <p>Use Python 3 and a local Linux Docker engine (Docker Desktop Linux containers works). Preload the pinned image if it is not present; the script itself never pulls and publishes no ports:</p>
+      <pre><code>docker pull node@sha256:ebfe2f90462722a7a4de65e91990e97fe0d401c70e0e762c5b53302f905ec1c1
+python -B examples/docker-filesystem-boundaries.py</code></pre>
+      <p><a href="./examples/docker-filesystem-boundaries.py">Download the local lab</a>. It mounts only a fresh synthetic temporary directory and uses random labeled Docker resources, then removes its own containers and volume. This is not a backup, a disk-loss test, or a guarantee about other storage drivers. See <a href="https://docs.docker.com/engine/storage/">Docker storage</a> and <a href="https://docs.docker.com/engine/storage/bind-mounts/">bind mounts</a>.</p>
+    </section>
+
     <section id="active-writer-backup">
       <h2><span class="num"></span> Workshop: back up PostgreSQL during an active write transaction</h2>
       <p>A Docker volume preserves bytes after a container is replaced; it does not make concurrent database files into one application-consistent backup. The earlier <a href="#volume-restore-lab">volume archive lab</a> deliberately stops changing its sample files. Here the source has a real open PostgreSQL write transaction. Use the database's supported logical backup and verify a business invariant after restore.</p>
