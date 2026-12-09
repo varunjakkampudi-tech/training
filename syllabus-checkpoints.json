@@ -149,10 +149,10 @@
     [
       "professional",
       "Variable-height list window anchoring",
-      "open",
-      null,
-      "Needs real scroll/focus checks under measurement changes, not just fixed rows.",
-      null
+      "verified-local",
+      "variable-height-anchor-lab",
+      "Real Windows Chrome checks a measured predecessor resize, a stable anchor and active identity. Batch resize, native mobile, manual assistive technology and field latency remain separate.",
+      "node --test examples/frontend-variable-window.test.mjs"
     ]
   ],
   "backend-system-design": [

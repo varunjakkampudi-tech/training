@@ -1,0 +1,153 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Variable-height work queue lab</title>
+<style>
+  body { margin: 16px auto; max-width: 44rem; padding: 0 12px; font: 1rem system-ui; color: #192739; }
+  #queue { position: relative; height: 248px; overflow-y: auto; overflow-anchor: none;
+    border: 2px solid #526780; background: #fff; }
+  #queue:focus-visible { outline: 3px solid #125c9a; outline-offset: 2px; }
+  #content { position: relative; }
+  .ticket { box-sizing: border-box; position: absolute; inset-inline: 0; height: var(--nominal);
+    overflow: hidden; border-bottom: 1px solid #637b94; padding: 7px 10px; background: #f2f7ff; }
+  .ticket[data-expanded="true"] { height: calc(var(--nominal) + 37px); }
+  .ticket[aria-selected="true"] { background: #c7defa; color: #07172b; font-weight: 700; }
+</style>
+</head>
+<body>
+<a href="../frontend-system-design.html#variable-height-anchor-lab">Return to the lesson</a>
+<h1>Variable-height work queue</h1>
+<p id="guide">Use Arrow keys, Home or End to change the selected ticket. Scroll without moving
+selection or click a visible ticket to select it. With the queue focused, press E to expand or collapse the mounted ticket immediately
+above the visible anchor. Ticket heights vary; no text entry is expected.</p>
+<div id="queue" role="listbox" tabindex="0" aria-label="Work queue" aria-describedby="guide">
+  <div id="content" role="presentation"></div>
+</div>
+<button type="button">Next control</button>
+<script>
+(() => {
+'use strict';
+const COUNT = 600, OVERSCAN = 3, MIN_HEIGHT = 40, EXPANSION = 37;
+const queue = document.getElementById('queue');
+const content = document.getElementById('content');
+const nominal = index => MIN_HEIGHT + (index % 3) * 12;
+const heights = Float64Array.from({ length: COUNT }, (_, i) => nominal(i));
+const prefix = new Float64Array(COUNT + 1);
+const expanded = new Set();
+const mounted = new Map();
+let active = 0;
+let batches = 0;
+
+function rebuildPrefix() {
+  for (let index = 0; index < COUNT; index++) prefix[index + 1] = prefix[index] + heights[index];
+  content.style.height = prefix[COUNT] + 'px';
+}
+function rowAt(y) {
+  let left = 0, right = COUNT;
+  while (left + 1 < right) {
+    const middle = (left + right) >> 1;
+    if (prefix[middle] <= y) left = middle;
+    else right = middle;
+  }
+  return left;
+}
+function rowFor(index) {
+  const row = document.createElement('div');
+  row.id = 'ticket-' + (index + 1);
+  row.className = 'ticket';
+  row.dataset.index = String(index);
+  row.setAttribute('role', 'option');
+  row.setAttribute('aria-posinset', String(index + 1));
+  row.setAttribute('aria-setsize', String(COUNT));
+  row.style.setProperty('--nominal', nominal(index) + 'px');
+  row.textContent = 'Ticket ' + (index + 1);
+  return row;
+}
+function reconcile() {
+  const top = queue.scrollTop;
+  const low = Math.max(0, rowAt(top) - OVERSCAN);
+  const high = Math.min(COUNT - 1, rowAt(top + queue.clientHeight) + OVERSCAN);
+  const keep = new Set([active]);
+  for (let index = low; index <= high; index++) keep.add(index);
+  for (const [index, node] of mounted) {
+    if (!keep.has(index)) {
+      resize.unobserve(node);
+      node.remove();
+      mounted.delete(index);
+    }
+  }
+  let next = null;
+  for (const index of [...keep].sort((a, b) => b - a)) {
+    let row = mounted.get(index);
+    if (!row) {
+      row = rowFor(index);
+      mounted.set(index, row);
+      resize.observe(row);
+    }
+    row.style.top = prefix[index] + 'px';
+    row.dataset.expanded = String(expanded.has(index));
+    row.setAttribute('aria-selected', String(index === active));
+    if (!row.isConnected || row.nextElementSibling !== next) content.insertBefore(row, next);
+    next = row;
+  }
+  queue.setAttribute('aria-activedescendant', mounted.get(active).id);
+}
+const resize = new ResizeObserver(entries => {
+  const anchor = rowAt(queue.scrollTop);
+  const offset = queue.scrollTop - prefix[anchor];
+  let changed = false;
+  for (const entry of entries) {
+    const index = Number(entry.target.dataset.index);
+    if (mounted.get(index) !== entry.target) continue;
+    const measured = entry.borderBoxSize[0].blockSize;
+    if (measured < MIN_HEIGHT || measured > nominal(index) + EXPANSION) continue;
+    if (measured !== heights[index]) {
+      heights[index] = measured;
+      changed = true;
+    }
+  }
+  if (!changed) return;
+  rebuildPrefix();
+  queue.scrollTop = prefix[anchor] + Math.min(offset, heights[anchor] - 1);
+  reconcile();
+  queue.dataset.batches = String(++batches);
+});
+queue.addEventListener('scroll', reconcile, { passive: true });
+queue.addEventListener('click', event => {
+  const row = event.target.closest('[role=option]');
+  if (!row || !content.contains(row)) return;
+  active = Number(row.dataset.index);
+  queue.focus({ preventScroll: true });
+  reconcile();
+});
+queue.addEventListener('keydown', event => {
+  let target = active;
+  if (event.key === 'ArrowDown') target += 1;
+  else if (event.key === 'ArrowUp') target -= 1;
+  else if (event.key === 'Home') target = 0;
+  else if (event.key === 'End') target = COUNT - 1;
+  else if (event.key.toLowerCase() === 'e') {
+    event.preventDefault();
+    const predecessor = rowAt(queue.scrollTop) - 1;
+    if (!mounted.has(predecessor)) return;
+    if (expanded.has(predecessor)) expanded.delete(predecessor);
+    else expanded.add(predecessor);
+    reconcile();
+    return;
+  } else return;
+  event.preventDefault();
+  active = Math.max(0, Math.min(COUNT - 1, target));
+  if (prefix[active] < queue.scrollTop) queue.scrollTop = prefix[active];
+  else if (prefix[active + 1] > queue.scrollTop + queue.clientHeight) {
+    queue.scrollTop = prefix[active + 1] - queue.clientHeight;
+  }
+  reconcile();
+});
+rebuildPrefix();
+reconcile();
+})();
+</script>
+</body>
+</html>
