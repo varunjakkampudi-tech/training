@@ -160,6 +160,7 @@
     <a href="#caching">Caching</a>
     <a href="#observability">Observability</a>
     <a href="#testing">Testing</a>
+    <a href="#validation-dependency-lab">Lab: Route and dependency boundaries</a>
     <a href="#openapi-rollback-lab">Lab: OpenAPI and PostgreSQL rollback</a>
     <a href="#bounded-db-pool-lab">Lab: Bounded database checkout</a>
     <a href="#deploy">Deployment</a>
@@ -554,6 +555,13 @@ client = <span class="tok-fn">TestClient</span>(app)
     </section>
 
     <!-- DEPLOY -->
+    <section id="validation-dependency-lab">
+      <h2>FastAPI foundation lab: route validation and dependencies</h2>
+      <p>In a disposable environment, install <code>fastapi==0.139.2 pydantic==2.13.4 httpx==0.28.1</code> and run the <a href="./examples/fastapi-validation-boundaries.py">route boundary verifier</a>:</p>
+      <pre tabindex="0"><code>python -B examples/fastapi-validation-boundaries.py</code></pre>
+      <p>Send a synthetic reservation with a known workspace header and a strict quantity from 1 to 5. A valid request reaches the handler and returns 201. Holding the header valid, strings, booleans and out-of-range numbers produce a body-field 422 without calling the handler. Holding the body valid, a missing workspace returns 403. Replacing the dependency with an in-process test override lets the same valid body through; cleanup removes the override.</p>
+      <p><strong>Limits:</strong> This is a pinned ASGI fixture with no network service, credentials or database. The allowlisted header demonstrates dependency injection, not authentication or tenant isolation. Error precedence for combined invalid inputs and other versions are not verified.</p>
+    </section>
     <section id="openapi-rollback-lab">
       <h2><span class="num"></span> Workshop: Prove the OpenAPI contract and transaction rollback</h2>
       <p>Build one synthetic packing-slot endpoint. It writes the reservation first and a receipt record second. Reuse a receipt with a new reservation reference to make PostgreSQL reject the second write. Both writes belong to one transaction, so the new reservation must also disappear. A retry with a new receipt can then commit both records.</p>

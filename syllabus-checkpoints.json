@@ -321,10 +321,10 @@
     [
       "foundation",
       "Route validation and dependency boundaries",
-      "documented",
-      null,
-      "Trace input shape and error semantics; no pass for every Pydantic or FastAPI version.",
-      null
+      "verified-local",
+      "validation-dependency-lab",
+      "Pinned ASGI requests verify strict quantity errors, dependency rejection and a test override; no authentication or live service claim.",
+      "python -B examples/fastapi-validation-boundaries.py"
     ],
     [
       "build",
