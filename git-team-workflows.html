@@ -87,6 +87,22 @@ If the probe can test that revision and passes, only B is the first bad commit.<
 <p>Inspect the verifier's <code>git bisect start --no-checkout</code>, <code>git bisect run</code>, <code>git bisect log</code>, and <code>git bisect reset</code> calls. A stable probe outside the fixture history reads the candidate's data from <code>BISECT_HEAD</code>. It returns 0 for a pass, 1 for the reproduced failure, 125 for the one unsupported schema, or 128 to abort on an unexpected error. Run both paths and compare the result with the actual commit history.</p>
 <p><strong>Practice:</strong> In a disposable copy, teach the probe to interpret <code>legacy_limit</code> as a maximum. Predict why the skipped case no longer meets the verifier's inconclusive assertion. Do not report an exact change from the original run: first rerun against the repaired probe and reproduce the request on each suspect revision.</p>
 <p><strong>Interview:</strong> A candidate fails to build. Why not call it bad? Explain how it differs from reproducing the incident, when to abort instead of skip, and how testing the candidate with its historical toolchain could resolve uncertainty. This exercise verifies a synthetic, linear history; merge topology and flaky builds require separate evidence. See the <a href="https://git-scm.com/docs/git-bisect">official Git bisect reference</a>.</p></section>
+<section id="integration-topology"><h2>7. Compare merge, squash, rebase and recovery</h2>
+<p>A two-commit topic adds a route and its test while main adds an operator note. No changes overlap, so produced file content should be identical for each integration, but the commit graph and recovery choice differ. Run the <a href="./examples/git-integration-topology.py">disposable verifier</a> from a clone with Python 3.10+ and Git 2.28+:</p>
+<pre tabindex="0"><code>python -B examples/git-integration-topology.py</code></pre>
+<figure><pre tabindex="0" aria-label="Three integration graphs"><code>Start: B - M     main adds the note
+        `- T1 - T2    topic adds route and test
+
+Merge:   M and T2 are both parents of X; X is new main.
+Squash:  M - S; S has both topic changes but no T2 ancestry.
+Rebase:  M - T1' - T2'; replay on a private copy, then fast-forward.</code></pre><figcaption>The same content does not imply the same reviewed commit identity or history.</figcaption></figure>
+<h3>Check the graph, then the content</h3>
+<p>The suite checks exact parents, original topic IDs, file content and clean status. A true merge preserves both parents. <code>merge --squash</code> prepares the index without moving HEAD until an ordinary single-parent commit. The rebase runs on a disposable topic copy, changes the parent links of both commits, and promotes it only by fast-forward. Do not rebase someone else's shared history. Validate the exact resulting tree and commit under your team's policy before release.</p>
+<h3>Undo without rewriting shared history</h3>
+<p>For the two-parent merge, first confirm which parent is the pre-integration main revision. In this fixture <code>revert -m 1</code> keeps that parent's viewpoint, while <code>-m 2</code> produces the topic tree and removes the independent operator note. A test reproduces this negative case in its own temporary repo. The squash needs one inverse commit; the replayed sequence can be reversed tip first into one new inverse commit. Each recovery preserves ancestry, so Git will not automatically reapply the same reverted merge's already-merged source tip. Reverting Git content cannot undo migrations, notifications or deployment side effects.</p>
+<p><strong>Interview:</strong> If two PR strategies produce identical trees, why might a gate still require fresh exact-commit evidence? What evidence tells you which merge parent to use? What happens when the team wants the same reverted change later?</p>
+<p><strong>Primary references:</strong> <a href="https://git-scm.com/docs/git-merge">git merge</a>, <a href="https://git-scm.com/docs/git-rebase">git rebase</a>, <a href="https://git-scm.com/docs/git-revert">git revert</a>.</p>
+</section>
 </main>
 </body>
 </html>
