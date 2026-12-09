@@ -201,7 +201,7 @@ def main(base_url=None):
         syllabus_checkpoints = json.loads((ROOT / "syllabus-checkpoints.json").read_text(encoding="utf-8"))
         rendered_syllabus = syllabus_document(catalog, syllabus, syllabus_checkpoints)
         for slug, rows in syllabus_checkpoints.items():
-            for _, _, status, anchor, _ in rows:
+            for _, _, status, anchor, _, _ in rows:
                 if status == "verified-local" and Document(ROOT / f"{slug}.html").ids[anchor] != 1:
                     problems.append(f"{slug}: missing or duplicated local checkpoint anchor {anchor}")
         if (ROOT / "syllabus-audit.html").read_text(encoding="utf-8") != rendered_syllabus:

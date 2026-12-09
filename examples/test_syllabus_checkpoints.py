@@ -37,6 +37,14 @@ class SubtopicEvidenceTests(unittest.TestCase):
             with self.subTest(status=status, anchor=anchor), self.assertRaises(ValueError):
                 checkpoint_groups(self.catalog, data)
 
+    def test_local_result_requires_a_visible_reproduction_recipe(self):
+        data = deepcopy(self.data)
+        output = checkpoint_groups(self.catalog, data)["react"]
+        self.assertIn("node --test examples/react-system-reload.test.mjs", output)
+        data["react"][-1][5] = None
+        with self.assertRaisesRegex(ValueError, "requires a reproduction recipe"):
+            checkpoint_groups(self.catalog, data)
+
     def test_duplicate_missing_and_invented_states_are_rejected(self):
         candidates = []
         data = deepcopy(self.data); data["react"].pop(); candidates.append(data)

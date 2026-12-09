@@ -21,7 +21,7 @@ def html_link(markdown):
 
 STAGES = {"foundation": "Foundation", "build": "Build", "professional": "Professional"}
 STATES = {"documented": "Documented; not separately verified",
-          "verified-local": "Verified locally", "open": "Open",
+          "verified-local": "Local result recorded", "open": "Open",
           "environment-gated": "Needs a separate environment"}
 ANCHOR = re.compile(r"[a-z][a-z0-9-]*")
 
@@ -38,9 +38,9 @@ def checkpoint_groups(catalog, checkpoints):
         by_stage = {stage: [] for stage in STAGES}
         names = set()
         for row in rows:
-            if not isinstance(row, list) or len(row) != 5:
-                raise ValueError(f"{slug}: checkpoint must provide stage, subtopic, evidence status, anchor and scope")
-            stage, title, status, anchor, note = row
+            if not isinstance(row, list) or len(row) != 6:
+                raise ValueError(f"{slug}: checkpoint must provide stage, subtopic, evidence status, anchor, scope and reproduction")
+            stage, title, status, anchor, note, reproduce = row
             if not all(isinstance(value, str) and value.strip()
                        for value in (stage, title, status, note)):
                 raise ValueError(f"{slug}: missing checkpoint detail")
@@ -51,10 +51,12 @@ def checkpoint_groups(catalog, checkpoints):
             if status == "verified-local":
                 if not isinstance(anchor, str) or not ANCHOR.fullmatch(anchor):
                     raise ValueError(f"{slug}: local verification requires a same-guide anchor")
+                if not isinstance(reproduce, str) or not reproduce.strip():
+                    raise ValueError(f"{slug}: local result requires a reproduction recipe")
                 address = html_link(f"[Local exercise]({listed[slug]}#{anchor})")
-                evidence = " " + address
-            elif anchor is not None:
-                raise ValueError(f"{slug}: only local verification has an evidence anchor")
+                evidence = f" {address} <span>Reproduce (see exercise setup): <code>{escape(reproduce)}</code></span>"
+            elif anchor is not None or reproduce is not None:
+                raise ValueError(f"{slug}: only a local result can have an anchor and reproduction recipe")
             by_stage[stage].append(
                 f'<li data-state="{status}"><strong>{escape(title)}</strong> '
                 f'<span>{escape(STATES[status])}.</span> {escape(note)}{evidence}</li>'
@@ -126,7 +128,7 @@ details h3{{margin:.6rem 0 .25rem;font-size:1rem}}details ul{{padding-inline-sta
 </nav>
 <main>
 <h1>Scratch-to-professional course syllabi</h1>
-<p>{len(cards)} public courses. Each card shows planned outcomes, a current representative exercise, and one next closure. Target topics are not completion claims. {len(audits)} courses include a first subtopic evidence pass. A locally verified checkpoint covers only its stated exercise; documented, open and environment-gated checkpoints are not passes. No course is signed off.</p>
+<p>{len(cards)} public courses. Each card shows planned outcomes, a current representative exercise, and one next closure. Target topics are not completion claims. {len(audits)} courses include a first subtopic evidence pass. A recorded local result covers only its stated exercise. The index checks the evidence links and recipe, not whether each exercise was rerun for this release; documented, open and environment-gated checkpoints are not passes. No course is signed off.</p>
 <ol aria-label="Public course syllabi" role="list">
 {body}
 </ol>
