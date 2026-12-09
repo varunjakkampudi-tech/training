@@ -22,7 +22,9 @@ The default run selects Chromium. Set `TRAINING_ENGINE` to `firefox` or `webkit`
 
 ## Windows cross-engine result
 
-The same 29 public source guides passed at 320 and 1,280 CSS pixels with JavaScript disabled and at 320 pixels with JavaScript enabled in three installed desktop engines (87 route-engine pairs). Each run also passed the focused sample table, long-code scroll, and stylesheet-removal control. This is evidence for those combinations, not all responsive states, all tables by keyboard, native Safari, or installed consumer Firefox. [Playwright documents its patched browser builds and operating-system differences](https://playwright.dev/docs/browsers).
+Before the GCP incident course was added, the same 29 public source guides passed at 320 and 1,280 CSS pixels with JavaScript disabled and at 320 pixels with JavaScript enabled in three installed desktop engines (87 route-engine pairs). Each run also passed the focused sample table, long-code scroll, and stylesheet-removal control. This is evidence for those combinations, not all responsive states, all tables by keyboard, native Safari, or installed consumer Firefox. [Playwright documents its patched browser builds and operating-system differences](https://playwright.dev/docs/browsers).
+
+The later GCP course addition raised the current check to 30 public guides. The same width/script scenario matrix passed on Windows with Chrome 158, Playwright Firefox 155 and Playwright WebKit 26.6 (90 route-engine pairs). The original baseline and reduction numbers above remain historical.
 
 ## Evidence still needed
 

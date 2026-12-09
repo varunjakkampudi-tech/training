@@ -167,6 +167,13 @@
     "question": "How would you catch a routing failure without confusing it with an application recovery?",
     "answer": "Use a separately routed heartbeat or synthetic notification and verify delivery independently of the app alert. Preserve correlation and document maintenance suppression, retries and duplicate handling."
   },
+  "gcp-observability": {
+    "scenario": "After a canary change, Cloud Run request failures are concentrated in one revision while stable traffic remains healthy.",
+    "foundation": "Scope by resource, project, service, revision and UTC window; separate request counts from structured diagnostic events.",
+    "practice": "Run the synthetic loopback incident, compare revision counts, follow a failing trace, and verify the recovered cohort without treating local payloads as hosted evidence.",
+    "question": "How do you distinguish a bad rollout, a failing dependency and an observability gap?",
+    "answer": "Use comparable traffic and 5xx denominators across revisions, correlate app events and check dependency timing. Verify scope and data completeness first; use compatible recovery and measure the original user signal again."
+  },
   "application-security-privacy": {
     "scenario": "A support dashboard needs latency and outcome trends, not ticket or identity contents.",
     "foundation": "Purpose, field allowlist and retention should be explicit before collecting data.",

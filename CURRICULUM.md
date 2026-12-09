@@ -1,6 +1,6 @@
 # Curriculum coverage matrix
 
-For the planned beginner-to-professional outcomes, authoritative reading and tracked next gaps, see the [29-course syllabus audit](./SYLLABUS-DEPTH-AUDIT.md).
+For the planned beginner-to-professional outcomes, authoritative reading and tracked next gaps, see the [public syllabus audit](./SYLLABUS-DEPTH-AUDIT.md).
 
 Use this map to choose what to learn, what to practice, and what to verify next. The [course catalog](./courses.json) owns listing and visibility; the [learner evidence checklist](./LEARNER-EVIDENCE.md) owns lab commands, prerequisites and evidence boundaries. The [practice index](./practice.html) renders listed rows for learners without JavaScript. Use the [interview practice guide](./interview-practice.html) for an original scenario, an exercise prompt, and a review question for each listed course. Neither catalog status nor one successful exercise certifies expertise.
 
@@ -46,6 +46,7 @@ Start with the [four-week full-stack path](./learning-path.html) for a guided re
 | cicd-infrastructure | Immutable builds, deployment identity and drift | Digest-qualified release, rollback, signed artifact evidence, and [builder key rotation](./cicd-infrastructure.html#builder-key-rotation) | Local | Registry provenance, distributed policy freshness, policy-root recovery and authenticated deployment |
 | kubernetes-orchestration | Pods, Deployments, Services and probes | Readiness failure, Service HTTP and rollback on local kind | Local | Managed networking and real capacity or autoscaling |
 | observability-sre | Signals, SLIs, error budgets and runbooks | Pinned local pipeline, separate scrape failure, and a single transient webhook 503 retry | Local | Repeated failures, real paging, TLS/secret handling and HA |
+| gcp-observability | Cloud Run resources, UTC scopes and structured logs | [Real local HTTP incident, revision comparisons and trace correlation](./gcp-observability.html#gcp-incident-lab) | Local | Authorized Logs Explorer and Cloud Monitoring queries, actual alert delivery, IAM and provider retention |
 | application-security-privacy | Trust boundaries and data minimization | Field projection and SQLite telemetry retention | Local | Production logging, backup retention and physical erasure |
 | git-team-workflows | History, branching, review and conflict resolution | Temporary repo conflict/recovery and deterministic bisect (exact vs skipped verdict) | Local | Organization policy, merge topology and flaky historical builds |
 | postgresql-booking | Relational constraints, queries and transactions | Conflict, schema expansion/contraction, [queued DDL lock budget](./postgresql-booking.html#migration-lock-budget) and named WAL recovery | Local | Managed backups, live-load lock/replication behavior and recovery goals |

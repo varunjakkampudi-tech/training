@@ -343,7 +343,7 @@
     },
 {
   "id": "workshops",
-  "title": "Hands-on Workshops and AWS DevOps Track",
+  "title": "Hands-on Workshops and Cloud Operations",
   "courses": [
     {
       "id": "web-platform-foundations",
@@ -391,6 +391,20 @@
       "live": true,
       "tags": [
         "Hands-on workshop"
+      ]
+    },
+    {
+      "id": "gcp-observability",
+      "title": "GCP Cloud Logging, Monitoring and Incident Debugging",
+      "desc": "Trace Cloud Run-shaped request failures through structured logs, metrics, and a synthetic deployment incident.",
+      "icon": "",
+      "href": "./gcp-observability.html",
+      "status": "wip",
+      "live": true,
+      "tags": [
+        "GCP",
+        "Cloud Logging",
+        "Incident Debugging"
       ]
     },
     {

@@ -18,7 +18,7 @@ REVISED = (
     "accessibility", "aws", "backend-system-design", "crossbrowser", "docker", "expressjs", "fastapi", "frontend-system-design", "javascript", "linux", "materialui", "mongodb", "multitenant-saas", "nodejs", "react", "redis", "restapi", "seo",
     "aws-devops-track", "git-team-workflows", "postgresql-booking",
     "python-backend-foundations", "web-platform-foundations",
-    "cicd-infrastructure", "kubernetes-orchestration", "observability-sre",
+    "cicd-infrastructure", "kubernetes-orchestration", "observability-sre", "gcp-observability",
     "application-security-privacy", "dsa-testing", "typescript", "kafka", "nextjs",
 )
 
