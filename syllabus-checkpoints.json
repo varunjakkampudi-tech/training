@@ -711,10 +711,10 @@
     [
       "foundation",
       "Choose TTL/expiry semantics of cached data",
-      "documented",
-      null,
-      "Clarify stale allowance, key identity and fallback behavior before selecting cache policy.",
-      null
+      "verified-local",
+      "scoped-cache-expiry-lab",
+      "Pinned isolated Redis verifies expiry states, independent currency scope, stale window and synthetic origin refill, not production invalidation.",
+      "python -B examples/verify-redis-expiry.py"
     ],
     [
       "build",
