@@ -1,0 +1,210 @@
+{
+  "dsa-testing": [
+    [
+      "foundation",
+      "Hash-map multiplicity and FIFO queue invariants",
+      "verified-local",
+      "entry-data-structures",
+      "Oracle-backed operations on bounded sequence cases; not a workload benchmark.",
+      "node --test examples/ticket-triage-foundations.test.mjs"
+    ],
+    [
+      "build",
+      "Duplicate-aware bounded backtracking",
+      "verified-local",
+      "bounded-backtracking",
+      "Compare emitted combinations with an exhaustive oracle; exponential worst case remains.",
+      "node --test examples/bounded-backtracking.test.mjs"
+    ],
+    [
+      "professional",
+      "Resource-budget optimization vs greedy choice",
+      "open",
+      null,
+      "Needs a counterexample, a DP recurrence and an exact optimization oracle.",
+      null
+    ]
+  ],
+  "typescript": [
+    [
+      "foundation",
+      "Narrow unknown input and reject invalid ticket data and types",
+      "verified-local",
+      "entry-type-system",
+      "Pinned compiler and runtime; diagnose intentional invalid inputs.",
+      "Follow the strict TypeScript 5.9.3 compile recipe in the exercise, then run node --experimental-strip-types examples/typescript-ticket-foundations.mts"
+    ],
+    [
+      "build",
+      "Conditional inference and variance at workflow boundaries",
+      "verified-local",
+      "conditional-inference-variance",
+      "Strict compile-time diagnostics and runtime cases are separate proofs.",
+      "Follow the strict TypeScript 5.9.3 compile recipe in the exercise, then run node --experimental-strip-types examples/typescript-workflow-types.mts"
+    ],
+    [
+      "professional",
+      "Bundled library compatibility",
+      "verified-local",
+      "bundled-compiler-compat",
+      "Two pinned TypeScript versions and selected browser/Node execution; CommonJS support is not implied.",
+      "python -B examples/verify-typescript-browser-package.py"
+    ]
+  ],
+  "web-platform-foundations": [
+    [
+      "foundation",
+      "Semantic form labels and native GET without JavaScript",
+      "verified-local",
+      "warehouse-native-build",
+      "Local Chromium native keyboard and submit behavior.",
+      "node --test examples/verify-warehouse-entry.test.mjs"
+    ],
+    [
+      "build",
+      "Progressive POST and failure messaging",
+      "verified-local",
+      "progressive-post",
+      "Bounded local form progression; no assistive-technology sign-off.",
+      "node examples/verify-progressive-form.mjs"
+    ],
+    [
+      "professional",
+      "Versioned offline cache migration",
+      "open",
+      null,
+      "Needs a controlled upgrade, stale-cache behavior and an explicit data-retention test.",
+      null
+    ]
+  ],
+  "react": [
+    [
+      "foundation",
+      "Rendering/state ownership and effect cleanup",
+      "documented",
+      null,
+      "Read the theory and identify one component owner per state value; no separate checkpoint sign-off.",
+      null
+    ],
+    [
+      "build",
+      "Version conflicts with two browser editors",
+      "verified-local",
+      "server-save-conflict-lab",
+      "Real loopback HTTP conflict and explicit retry after reviewing the new revision.",
+      "From examples/react-optimistic: python -B verify-drafts.py"
+    ],
+    [
+      "professional",
+      "Pending operation receipt survives page reload",
+      "verified-local",
+      "reload-receipt-lab",
+      "Same-tab expiry and GET-only reconciliation; session restart and real auth changes are open.",
+      "node --test examples/react-system-reload.test.mjs"
+    ]
+  ],
+  "materialui": [
+    [
+      "foundation",
+      "Theme tokens, spacing and breakpoint ownership",
+      "verified-local",
+      "settings-token-lab",
+      "Pinned MUI with measured rendered behavior near the breakpoint.",
+      "node examples/mui-settings/verify.mjs"
+    ],
+    [
+      "build",
+      "Painted dark outline and keyboard focus",
+      "verified-local",
+      "settings-nontext-focus-lab",
+      "Selected Chrome paints and failure controls; not WCAG conformance.",
+      "node examples/mui-settings/verify-dark-focus.mjs"
+    ],
+    [
+      "professional",
+      "Correct scheme on first paint after SSR and hydration",
+      "open",
+      null,
+      "Needs a real first-frame observation and a flash-of-wrong-theme control.",
+      null
+    ]
+  ],
+  "frontend-system-design": [
+    [
+      "foundation",
+      "Rendering and accessibility boundaries",
+      "documented",
+      null,
+      "Describe the rendering path and choose semantic controls before optimizing.",
+      null
+    ],
+    [
+      "build",
+      "Separate static asset cache from stock validation and timing",
+      "verified-local",
+      "stock-performance-lab",
+      "Actual browser request/cache evidence; local click-to-DOM only.",
+      "node --test examples/frontend-system-stock-cache.test.mjs"
+    ],
+    [
+      "professional",
+      "Variable-height list window anchoring",
+      "open",
+      null,
+      "Needs real scroll/focus checks under measurement changes, not just fixed rows.",
+      null
+    ]
+  ],
+  "backend-system-design": [
+    [
+      "foundation",
+      "Service requirements, capacity and consistency",
+      "documented",
+      null,
+      "Explain constraints and trade-offs; no load or failover sign-off.",
+      null
+    ],
+    [
+      "build",
+      "Redelivery, deduplication and recovery after worker exit",
+      "verified-local",
+      "broker-recovery-lab",
+      "Two real SQLite files model the boundary; not an actual network broker.",
+      "python -B examples/backend-system-broker-test.py"
+    ],
+    [
+      "professional",
+      "Network broker reconnect and durable retention",
+      "environment-gated",
+      null,
+      "Needs a disposable real broker and evidence for routing, reconnect and retained replay.",
+      null
+    ]
+  ],
+  "gcp-observability": [
+    [
+      "foundation",
+      "Trace/revision correlation with structured request entries",
+      "verified-local",
+      "gcp-incident-lab",
+      "Local synthetic HTTP request and application events; no real project.",
+      "node --test examples/gcp-observability-lab.test.mjs"
+    ],
+    [
+      "build",
+      "Diagnose a candidate revision against stable and recovered cohorts",
+      "verified-local",
+      "gcp-incident-lab",
+      "Compare 5xx denominators and de-duplicate scoped application join; not a hosted metric.",
+      "node --test examples/gcp-observability-lab.test.mjs"
+    ],
+    [
+      "professional",
+      "Cloud Logging/Monitoring rule and notification validation",
+      "environment-gated",
+      null,
+      "Needs an authorized sandbox Google Cloud project, a notification destination and a cost/cleanup plan.",
+      null
+    ]
+  ]
+}

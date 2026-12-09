@@ -1,0 +1,64 @@
+from copy import deepcopy
+import json
+from pathlib import Path
+import unittest
+
+from build_syllabus_index import checkpoint_groups, document
+
+ROOT = Path(__file__).resolve().parents[1]
+
+
+class SubtopicEvidenceTests(unittest.TestCase):
+    def setUp(self):
+        self.catalog = json.loads((ROOT / "courses.json").read_text(encoding="utf-8-sig"))
+        self.data = json.loads((ROOT / "syllabus-checkpoints.json").read_text(encoding="utf-8"))
+        self.text = (ROOT / "SYLLABUS-DEPTH-AUDIT.md").read_text(encoding="utf-8")
+
+    def test_baseline_retains_full_catalog_and_labels_partial_audit(self):
+        result = document(self.catalog, self.text, self.data)
+        self.assertEqual(len(self.data), 8)
+        self.assertEqual(result.count("data-course="), 30)
+        self.assertEqual(result.count("<summary>Subtopic evidence</summary>"), 8)
+        self.assertEqual(result.count("data-state="), 24)
+        self.assertEqual(result.count("No subtopic audit recorded yet."), 22)
+        self.assertIn("No course is signed off", result)
+        self.assertIn('href="./gcp-observability.html#gcp-incident-lab"', result)
+        self.assertNotIn('data-course="nextjs"', result)
+
+    def test_hidden_and_unrecognized_course_ids_are_rejected(self):
+        for slug in ("nextjs", "unknown", "../private"):
+            with self.subTest(slug=slug), self.assertRaisesRegex(ValueError, "listed public"):
+                checkpoint_groups(self.catalog, {slug: self.data["react"]})
+
+    def test_only_local_may_use_evidence_anchor(self):
+        for status, anchor in (("verified-local", None), ("verified-local", "../a"), ("open", "reload-receipt-lab")):
+            data = deepcopy(self.data)
+            data["react"][-1][2:4] = [status, anchor]
+            with self.subTest(status=status, anchor=anchor), self.assertRaises(ValueError):
+                checkpoint_groups(self.catalog, data)
+
+    def test_local_result_requires_a_visible_reproduction_recipe(self):
+        data = deepcopy(self.data)
+        output = checkpoint_groups(self.catalog, data)["react"]
+        self.assertIn("node --test examples/react-system-reload.test.mjs", output)
+        data["react"][-1][5] = None
+        with self.assertRaisesRegex(ValueError, "requires a reproduction recipe"):
+            checkpoint_groups(self.catalog, data)
+
+    def test_duplicate_missing_and_invented_states_are_rejected(self):
+        candidates = []
+        data = deepcopy(self.data); data["react"].pop(); candidates.append(data)
+        data = deepcopy(self.data); data["react"][1][1] = data["react"][0][1]; candidates.append(data)
+        data = deepcopy(self.data); data["react"][0][2] = "mastered"; candidates.append(data)
+        for data in candidates:
+            with self.assertRaises(ValueError):
+                checkpoint_groups(self.catalog, data)
+
+    def test_summary_escapes_title_and_scope(self):
+        data = deepcopy(self.data)
+        data["react"][0][1] = "<script>unsafe</script>"
+        data["react"][0][4] = "<strong>unsafe</strong>"
+        output = checkpoint_groups(self.catalog, data)["react"]
+        self.assertIn("&lt;script&gt;", output)
+        self.assertIn("&lt;strong&gt;", output)
+        self.assertNotIn("<script>", output)

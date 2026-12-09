@@ -198,7 +198,13 @@ def main(base_url=None):
     problems.extend(check_syllabus(courses))
     try:
         syllabus = (ROOT / "SYLLABUS-DEPTH-AUDIT.md").read_text(encoding="utf-8")
-        if (ROOT / "syllabus-audit.html").read_text(encoding="utf-8") != syllabus_document(catalog, syllabus):
+        syllabus_checkpoints = json.loads((ROOT / "syllabus-checkpoints.json").read_text(encoding="utf-8"))
+        rendered_syllabus = syllabus_document(catalog, syllabus, syllabus_checkpoints)
+        for slug, rows in syllabus_checkpoints.items():
+            for _, _, status, anchor, _, _ in rows:
+                if status == "verified-local" and Document(ROOT / f"{slug}.html").ids[anchor] != 1:
+                    problems.append(f"{slug}: missing or duplicated local checkpoint anchor {anchor}")
+        if (ROOT / "syllabus-audit.html").read_text(encoding="utf-8") != rendered_syllabus:
             problems.append("syllabus index is stale; run python -B examples/build_syllabus_index.py")
     except (ValueError, OSError) as error:
         problems.append(f"syllabus index could not be checked: {error}")
