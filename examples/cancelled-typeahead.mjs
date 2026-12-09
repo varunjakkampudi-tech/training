@@ -7,6 +7,8 @@ export function bindTypeahead(input, {
   let revision = 0;
   let timer = null;
   let active = null;
+  let composing = false;
+  let committedValue = null;
 
   function stopPending() {
     if (timer !== null) {
@@ -20,7 +22,7 @@ export function bindTypeahead(input, {
     }
   }
 
-  function onInput() {
+  function scheduleSearch() {
     if (disposed) return;
     const current = ++revision;
     const query = input.value.trim();
@@ -54,12 +56,48 @@ export function bindTypeahead(input, {
     }, delayMs);
   }
 
-  input.addEventListener('input', onInput);
+  function onCompositionStart() {
+    if (disposed) return;
+    composing = true;
+    committedValue = null;
+    revision++;
+    stopPending();
+    if (!disposed && composing) render({state:'idle'});
+  }
+
+  function onInput(event) {
+    if (disposed || composing || event.isComposing) return;
+    const repeatsCommit = committedValue !== null && input.value === committedValue;
+    committedValue = null; // Consume at most the first non-composing follow-up input.
+    if (!repeatsCommit) scheduleSearch();
+  }
+
+  function onCompositionEnd() {
+    if (disposed || !composing) return;
+    composing = false;
+    committedValue = input.value;
+    scheduleSearch();
+  }
+
+  function onBlur() {
+    if (disposed) return;
+    composing = false;
+    committedValue = null;
+    revision++;
+    stopPending();
+  }
+
+  const handlers = [
+    ['input',onInput],['compositionstart',onCompositionStart],
+    ['compositionend',onCompositionEnd],['blur',onBlur],
+  ];
+  for (const [name,handler] of handlers) input.addEventListener(name,handler);
+
   return function dispose() {
     if (disposed) return;
     disposed = true;
     revision += 1;
-    input.removeEventListener('input', onInput);
+    for (const [name,handler] of handlers) input.removeEventListener(name,handler);
     stopPending();
   };
 }
