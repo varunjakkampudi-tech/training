@@ -261,10 +261,10 @@
     [
       "foundation",
       "Model resource identity, methods and status semantics",
-      "documented",
-      null,
-      "Track safe versus idempotent and avoid equating this with automatic replay safety.",
-      null
+      "verified-local",
+      "http-resource-semantics-lab",
+      "Real loopback verifies resource identity, POST and read semantics, repeat PUT/DELETE effects, and 404 versus 405. No persistence or replay guarantee.",
+      "node --test examples/http-resource-semantics.test.mjs"
     ],
     [
       "build",

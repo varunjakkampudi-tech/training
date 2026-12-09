@@ -144,6 +144,7 @@
     <a href="#intro">Overview</a>
     <a href="#principles">REST Principles</a>
     <a href="#resources">Resources &amp; URIs</a>
+ <a href="#http-resource-semantics-lab">HTTP semantics lab</a>
     <a href="#methods">HTTP Methods</a>
     <a href="#status">Status Codes</a>
     <a href="#headers">Headers</a>
@@ -245,7 +246,19 @@ Content-Type: application/json
     </section>
 
     <!-- RESOURCES -->
-    <section id="resources">
+    <section id="http-resource-semantics-lab">
+ <h2><span class="num"></span> Lab: one ticket, two URLs, different method contracts</h2>
+ <p>Run <code>node --test examples/http-resource-semantics.test.mjs</code> on Node 22 or later. The tests start real HTTP on an ephemeral loopback port and use a new in-memory store per test.</p>
+ <ol>
+ <li><code>POST /tickets</code> creates a ticket and responds <code>201</code> with a relative <code>Location</code>. Follow the location with <code>GET</code>; it returns the same representation. Send the same POST again and compare the two distinct resource identities.</li>
+ <li>Read the ticket with <code>HEAD</code>: verify the success status and representation type match <code>GET</code>, but there is no response body. Reading the ticket does not change its state in this fixture.</li>
+ <li>Repeat the same full replacement with <code>PUT</code>; the collection still has one ticket in the requested state. Delete it twice: the first response is <code>204</code> with no content, the second <code>404</code>, and the ticket remains absent. Idempotence is about the intended effect, not identical status codes.</li>
+ <li>Compare <code>405</code> and its <code>Allow</code> header on the collection with <code>404</code> for an unknown path. A URL identifies the target; the method determines the operation.</li>
+ </ol>
+ <p>This synthetic fixture accepts only one fixed replacement and does not persist records. It does not establish exactly-once behavior, safe replay after an ambiguous failure, or the behavior of a deployed API. See <a href="https://www.rfc-editor.org/rfc/rfc9110.html#section-9.2">RFC 9110 §9.2</a>.</p>
+ </section>
+
+ <section id="resources">
       <h2><span class="num"></span> Resources &amp; URI Design</h2>
       <div class="lesson-table-scroll" tabindex="0" role="group" aria-label="Scrollable table 2"><table>
         <tr><th>Good</th><th>Avoid</th></tr>
