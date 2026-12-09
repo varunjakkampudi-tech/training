@@ -2,7 +2,7 @@ const MAX_BUDGET = 4096;
 const MAX_OPTIONS = 64;
 const MAX_SCORE = 1_000_000;
 
-export function bestMaintenanceScore(options, budget) {
+export function validateMaintenanceOptions(options, budget) {
   if (!Array.isArray(options) || options.length > MAX_OPTIONS ||
       !Number.isSafeInteger(budget) || budget < 0 || budget > MAX_BUDGET) {
     throw new RangeError('expected an options array up to 64 and a budget in 0..4096');
@@ -15,6 +15,10 @@ export function bestMaintenanceScore(options, budget) {
       throw new RangeError('expected integer units in 1..4096 and score in 0..1000000');
     }
   }
+}
+
+export function bestMaintenanceScore(options, budget) {
+  validateMaintenanceOptions(options, budget);
   const best = new Uint32Array(budget + 1);
   let updates = 0;
   for (const {units, score} of options) {

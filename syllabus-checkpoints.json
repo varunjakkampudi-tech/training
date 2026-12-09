@@ -23,6 +23,14 @@
       "resource-budget-dp",
       "A density counterexample, one-use invariant and 2,728 subset comparisons. Value only; deterministic plan reconstruction and large workloads remain separate.",
       "node --test examples/maintenance-budget.test.mjs"
+    ],
+    [
+      "professional",
+      "Recover the exact resource-budget plan with deterministic ties",
+      "verified-local",
+      "resource-budget-plan",
+      "Independent positional subset oracle checks 6,248 local witnesses. Explicit input-index tie order and bounded table counts; not a timing or production scheduling benchmark.",
+      "node --test examples/maintenance-plan.test.mjs examples/maintenance-budget.test.mjs"
     ]
   ],
   "typescript": [
