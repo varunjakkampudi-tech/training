@@ -1,0 +1,52 @@
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Warehouse workshop: native search</title>
+<style>
+  *{box-sizing:border-box}
+  body{font:1rem/1.55 system-ui,sans-serif;color:#172c42;background:#f3f8fb;margin:0}
+  main{max-width:60rem;margin:auto;padding:1rem}
+  h1{line-height:1.2}
+  a{color:#07547b;text-underline-offset:.15em}
+  fieldset{min-width:0;margin:1rem 0 0;padding:1rem;border:1px solid #647f91;border-radius:.5rem;background:white}
+  legend,label{font-weight:700}
+  label,input,select,button{display:block}
+  label + input,label + select{margin:.2rem 0 .75rem}
+  input,select,button{font:inherit;min-height:2.75rem}
+  input,select{width:100%;padding:.5rem;border:1px solid #617b91}
+  button{padding:.45rem .9rem;color:white;background:#125778;border:0;border-radius:.25rem}
+  :focus-visible{outline:3px solid #115c88;outline-offset:3px}
+  @supports(display:grid){
+    .fields{display:grid;gap:.5rem;grid-template-columns:minmax(0,1fr)}
+    @media(min-width:40rem){
+      .fields{grid-template-columns:minmax(0,2fr) minmax(0,1fr)}
+    }
+  }
+</style>
+<main>
+  <h1>Find a warehouse</h1>
+  <p>A plain HTML form sends your query to a private loopback workshop server. Scripts aren't required.</p>
+  <form action="/workshop/results" method="get" aria-label="Warehouse search">
+    <fieldset>
+      <legend>Search filters</legend>
+      <div class="fields">
+        <div>
+          <label for="query">Warehouse prefix</label>
+          <input type="search" id="query" name="q" maxlength="40" required aria-describedby="query-help">
+          <p id="query-help">Try <b>al</b> for Alpha and Alpine.</p>
+        </div>
+        <div>
+          <label for="region">Region</label>
+          <select id="region" name="region">
+            <option value="all">All regions</option>
+            <option value="north">North</option>
+            <option value="south">South</option>
+          </select>
+        </div>
+      </div>
+      <button type="submit">Search warehouses</button>
+    </fieldset>
+  </form>
+  <p><a href="/">Try the enhanced typeahead</a></p>
+</main>

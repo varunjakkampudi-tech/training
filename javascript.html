@@ -1470,6 +1470,22 @@ user.name;      <span class="tok-com">// "&lt;no name&gt;"</span></pre></div>
     <p>🟨 <b>JavaScript — The Complete Hands-On Guide</b> · Part of the Tech Learning Library. Foundations, async, patterns, performance, debugging, machine coding, and interview questions.</p>
     <p style="margin-top:6px;"><a href="./index.html">← Back to Library</a></p>
   </footer>
+<section id="ime-aware-typeahead"><h2><span class="num"></span> Handle text composition before searching</h2>
+<p>Continue from the <a href="./web-platform-foundations.html#warehouse-native-build">plain HTML warehouse search</a> and the <a href="#typeahead-http-combobox">same loopback combobox</a>. Some input methods build a character or word through multiple intermediate values. A search field that treats every raw input as a finished query can send fragments, replace the suggestions with stale results or intercept Enter while the user is choosing a character.</p>
+<figure><pre tabindex="0" aria-label="Composition and request lifecycle"><code>ordinary input → debounce → start search with one revision
+compositionstart → cancel pending timer/request, invalidate old revision, hide suggestions
+composition text → do not send requests or apply combobox shortcuts
+compositionend → schedule committed value → coalesce one same-value follow-up input
+blur → cancel pending work, invalidate any unfinished composition</code></pre><figcaption>A cancellation signal conserves work, but only the revision check owns the right to paint. These responsibilities stay separate.</figcaption></figure>
+<h3>1. Distinguish DOM value from a finished search</h3>
+<p>Track composition start and end, and ignore intermediate <code>input</code> events even if a browser reports the final input before the end event. The fixture also ignores an input reporting <code>isComposing</code>. On completion it reads the DOM’s committed value, not event data alone. A first non-composing input with the same raw value is treated as the common follow-up notification; a different value follows the ordinary debounce path.</p>
+<h3>2. Invalidate old work before changing what can paint</h3>
+<p>A timer cancel stops work that has not begun. An abort requests cancellation of work already in flight, but a transport might still return data or an error. Increment the revision when composition starts so a late response from the previous input cannot reopen suggestions. At blur, cancel a pending timer/request and clear an unfinished composition; on disposal, detach all listeners and stop pending work. While composition is active, the app leaves Enter and arrows to text input rather than executing a combobox selection.</p>
+<h3>3. Verify both event orders and the no-script boundary</h3>
+<p>The <a href="./examples/cancelled-typeahead.mjs">controller source</a> is shared by the enhanced form. Run <code>node --test examples/cancelled-typeahead.test.mjs examples/verify-warehouse-entry.test.mjs</code> with the pinned Playwright setup described in the <a href="./web-platform-foundations.html#warehouse-native-build">starter chapter</a>. The deterministic test resolves an old transport even after abort and verifies no paint. Chromium tests use synthetic composition events with real local HTTP; the old request must abort, fragments create no request, and each of two committed event orders produces one search followed by keyboard selection. The separate plain form works even with scripts disabled.</p>
+<p><strong>Interview:</strong> How would you distinguish too many requests from stale result paints or accidental Enter handling? Show the tests you would add for a long composition, an event ordering variation and a device where the OS keyboard behaves differently. These tests do not simulate a person using a physical IME, native Safari, mobile keyboards or a screen reader. See <a href="https://w3c.github.io/uievents/#events-compositionevents">UI Events composition events</a> and the <a href="https://www.w3.org/WAI/ARIA/apg/patterns/combobox/">WAI combobox pattern</a>.</p>
+</section>
+
 </main>
 
 <script>

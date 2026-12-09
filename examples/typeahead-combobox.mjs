@@ -6,6 +6,7 @@ const status = document.getElementById('search-status');
 let active = -1;
 let items = [];
 let dismissed = false;
+let composing = false;
 
 function highlight(index) {
   active = index;
@@ -37,14 +38,20 @@ function choose(index) {
   status.textContent = selected + ' selected.';
 }
 
-input.addEventListener('input', () => { dismissed = false; });
+input.addEventListener('input', event => { if (!composing && !event.isComposing) dismissed = false; });
+input.addEventListener('compositionstart', () => { composing = true; dismissed = false; });
+input.addEventListener('compositionend', () => {
+  composing = false;
+  if (document.activeElement === input) dismissed = false;
+});
 input.addEventListener('blur', () => {
+  composing = false;
   dismissed = true;
   closeList();
   status.textContent = '';
 });
 input.addEventListener('keydown', event => {
-  if (event.isComposing) return;
+  if (composing || event.isComposing) return;
   if (event.key === 'Escape' && (items.length || status.textContent === 'Searching…')) {
     event.preventDefault();
     dismissed = true;

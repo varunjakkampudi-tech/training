@@ -1,10 +1,13 @@
 import { createServer } from 'node:http';
 import { readFile } from 'node:fs/promises';
+import {workshopResults} from './warehouse-workshop.mjs';
 
 const html = await readFile(new URL('./typeahead-combobox.html', import.meta.url));
 const script = await readFile(new URL('./typeahead-combobox.mjs', import.meta.url));
 const controller = await readFile(new URL('./cancelled-typeahead.mjs', import.meta.url));
+const workshop = await readFile(new URL('./warehouse-workshop.html', import.meta.url));
 const assets = new Map([
+  ['/workshop',['text/html; charset=utf-8',workshop]],
   ['/', ['text/html; charset=utf-8', html]],
   ['/typeahead-combobox.mjs', ['text/javascript; charset=utf-8', script]],
   ['/cancelled-typeahead.mjs', ['text/javascript; charset=utf-8', controller]],
@@ -14,6 +17,10 @@ const rows = ['Alpha', 'Alpine', 'Atlas', 'Boreal', 'Cedar'];
 const server = createServer((request, response) => {
   if (request.method !== 'GET') return response.writeHead(405).end();
   const url = new URL(request.url, 'http://127.0.0.1');
+  if (url.pathname === '/workshop/results') {
+    const {status,body} = workshopResults(url.searchParams);
+    return response.writeHead(status,{'Content-Type':'text/html; charset=utf-8','Cache-Control':'no-store'}).end(body);
+  }
   if (url.pathname !== '/api/search') {
     const asset = assets.get(url.pathname);
     if (!asset) return response.writeHead(404).end();
