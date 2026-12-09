@@ -19,10 +19,10 @@
     [
       "professional",
       "Resource-budget optimization vs greedy choice",
-      "open",
-      null,
-      "Needs a counterexample, a DP recurrence and an exact optimization oracle.",
-      null
+      "verified-local",
+      "resource-budget-dp",
+      "A density counterexample, one-use invariant and 2,728 subset comparisons. Value only; deterministic plan reconstruction and large workloads remain separate.",
+      "node --test examples/maintenance-budget.test.mjs"
     ]
   ],
   "typescript": [

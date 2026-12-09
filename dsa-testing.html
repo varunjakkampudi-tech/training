@@ -17,7 +17,7 @@ pre { background:#142940; border:1px solid #527a9a; border-radius:.5rem; padding
 <body>
 <header><a href="./">← Learning Library</a><p>Foundations → interview practice · 50 minutes</p>
 <h1>DSA and testing: Find the first match</h1><p>Find an insertion point in a sorted list. Explain why the algorithm is correct, then try to break it with boundary tests.</p></header>
-<nav aria-label="On this page"><ul><li><a href="#entry-data-structures">Start with data structures</a></li><li><a href="#model">Model the search</a></li><li><a href="#lab">Run the tests</a></li><li><a href="#production">Apply it to a real system</a></li><li><a href="#trees-heaps-traversals">Trees, routes, heaps</a></li><li><a href="#dependencies">Deployment dependency lab</a></li><li><a href="#least-cost-routing">Least-cost routing lab</a></li><li><a href="#weighted-interval-dp">Weighted interval DP</a></li><li><a href="#offline-connectivity">Offline connectivity</a></li><li><a href="#banded-edit-distance">Banded edit distance</a></li><li><a href="#bounded-backtracking">Bounded backtracking</a></li></ul></nav>
+<nav aria-label="On this page"><ul><li><a href="#resource-budget-dp">Greedy versus budget DP</a></li><li><a href="#entry-data-structures">Start with data structures</a></li><li><a href="#model">Model the search</a></li><li><a href="#lab">Run the tests</a></li><li><a href="#production">Apply it to a real system</a></li><li><a href="#trees-heaps-traversals">Trees, routes, heaps</a></li><li><a href="#dependencies">Deployment dependency lab</a></li><li><a href="#least-cost-routing">Least-cost routing lab</a></li><li><a href="#weighted-interval-dp">Weighted interval DP</a></li><li><a href="#offline-connectivity">Offline connectivity</a></li><li><a href="#banded-edit-distance">Banded edit distance</a></li><li><a href="#bounded-backtracking">Bounded backtracking</a></li></ul></nav>
 <main>
 <section id="entry-data-structures"><h2>Start here: choose a data structure from the operation you need</h2>
 <p><strong>Prerequisite:</strong> if JavaScript is new to you, begin with the <a href="./javascript.html">language guide</a> for arrays, loops and functions. No graph or recursion knowledge is needed for this entry sequence. The running scenario is a help desk that must count distinct tickets, inspect a nested rule, dispatch ready work in order and display a stable urgency ranking.</p>
@@ -174,6 +174,33 @@ choose 3 → [3] → record a copy</code></pre><figcaption>Equal values at the s
 <p>Even with pruning, arbitrary inputs can require exponentially many decision states, with exponential output. This teaching entry point limits input length, visited states and result count, and throws instead of returning silent partial results. Track the input sort separately from explored states, and account for the recursion path and the copies of completed plans. A search service with time budgets, cancellation or pagination needs its own contract; a finite recursion depth is not a wall-clock promise.</p>
 <h3>4. Verify completeness against a different method</h3>
 <p>Read the <a href="./examples/bounded-backtracking.mjs">search implementation</a> and <a href="./examples/bounded-backtracking.test.mjs">subset enumerator tests</a>; run <code>node --test examples/bounded-backtracking.test.mjs</code>. The independent reference enumerates positional subsets, then sorts and deduplicates results only after evaluating each sum. It checks 17,745 bounded decisions; separate checks cover zero, valid multiplicity, budget failures and the nine-state duplicate-heavy example. <strong>Interview:</strong> explain why a Boolean subset-sum DP can answer “is a plan possible?” more efficiently for some bounded targets, but cannot return every plan without paying for the output. See <a href="https://ocw.mit.edu/courses/6-006-introduction-to-algorithms-spring-2020/">MIT 6.006 algorithm analysis</a>.</p>
+</section>
+
+<section id="resource-budget-dp"><h2>Greedy or dynamic programming? Select jobs under a resource budget</h2>
+<p>Each distinct maintenance job has a positive time cost and a nonnegative stability score. The window is at most 50 units, a job can run only once, and there are no prerequisites or parallel slots. Choose the maximum total score without using more than the budget. This differs from <a href="#bounded-backtracking">enumerating every exact-duration plan</a> and from <a href="#weighted-interval-dp">choosing non-overlapping time intervals</a>.</p>
+<figure><pre tabindex="0" aria-label="Density greedy versus optimal selection"><code>Job   Cost   Value   Value per unit
+A       10      60       6
+B       20     100       5
+C       30     120       4
+
+Density order: A + B = cost 30, value 160; C does not fit
+Optimal:       B + C = cost 50, value 220</code></pre><figcaption>Density-first is not exact when each job is indivisible. The flexible “unused budget is fine” condition does not make it exact.</figcaption></figure>
+<h3>1. Define the state before optimizing memory</h3>
+<p>For the first <var>i</var> jobs, let <var>D[i,b]</var> be the best score using <strong>at most</strong> capacity <var>b</var>. Every optimum either skips the new job or includes it exactly once. If the job costs <var>w</var> and scores <var>v</var>, take the greater of <var>D[i-1,b]</var> and <var>v + D[i-1,b-w]</var> when it fits. The all-zero first row is correct because the empty subset is feasible; it would not represent “must fill every capacity” without an unreachable marker.</p>
+<figure><pre tabindex="0" aria-label="Previous-row ownership in a compact budget table"><code>new job (cost 2, value 5), capacity 4
+iterate b = 4, 3, 2
+  at b=4, read cell 2 BEFORE this job writes cell 2
+  at b=2, write 5 using previous cell 0
+result: one job may contribute at most 5
+
+mutant b = 2, 3, 4
+  at b=4, uses already updated cell 2
+result: 10, illegally counts the same job twice</code></pre><figcaption>Descending capacity protects previous-row ownership with one mutable array.</figcaption></figure>
+<h3>2. Verify with a different method and a bounded work model</h3>
+<p>Read the <a href="./examples/maintenance-budget.mjs">value-only implementation</a> and <a href="./examples/maintenance-budget.test.mjs">independent subset oracle</a>. The oracle enumerates positional subsets rather than reusing the recurrence. It checks 2,728 ordered option/budget cases, including equal jobs at different indices. Other tests reject invalid inputs, give an ascending-capacity counterexample, and count 262,144 updates at the maximum allowed workload.</p>
+<pre tabindex="0"><code>node --test examples/maintenance-budget.test.mjs</code></pre>
+<p><strong>Complexity:</strong> The recurrence uses at most O(nB) time and B+1 cells, where B is the numeric budget. O(nB) is pseudo-polynomial, not polynomial in the binary length of B. The teaching API caps jobs at 64, budget at 4,096, and score per job at 1,000,000, so scores fit its Uint32 cells. Timing, actual job scheduling, and ID reconstruction are not claimed. For selected IDs, keep decisions or justify a reconstruction strategy; a single overwritten value row is not a decision history.</p>
+<p><strong>Practice:</strong> Add a fifth available job that helps a small window but not the 50-unit example; predict both optima and assert them. <strong>Interview:</strong> How would the initialization and traversal change for exactly-full and unlimited-copy variants? Why might a small-n enumeration or a score-indexed recurrence be preferable when B is a huge input number? Reference: <a href="https://ocw.mit.edu/courses/6-006-introduction-to-algorithms-spring-2020/7232b0ff982f501556118a8552654762_MIT6_006S20_r19.pdf#page=1">MIT 6.006, Recitation 19 on knapsack and input size</a>.</p>
 </section>
 
 </main><footer><p>Continue with the <a href="./learning-path.html">four-week learning path</a> and the <a href="./typescript.html">TypeScript boundary lab</a>.</p></footer>
