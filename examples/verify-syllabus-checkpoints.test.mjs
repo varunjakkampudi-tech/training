@@ -13,8 +13,12 @@ test('subtopic evidence is visible and keyboard-operable without JavaScript', as
     const page = await context.newPage();
     await page.goto(new URL('../syllabus-audit.html',import.meta.url).href);
     assert.equal(await page.locator('main > ol > li').count(),30);
-    assert.equal(await page.locator('details').count(),8);
+    assert.equal(await page.locator('details').count(),14);
     assert.equal(await page.locator('[data-course="nextjs"]').count(),0);
+    const postgres = page.locator('[data-course="postgresql-booking"]');
+    await postgres.locator('summary').focus();
+    await page.keyboard.press('Enter');
+    assert.ok(await postgres.getByText('Restore a disposable database before a destructive event').isVisible());
     const gcp = page.locator('[data-course="gcp-observability"]');
     const details = gcp.locator('details');
     const summary = details.locator('summary');
@@ -30,7 +34,7 @@ test('subtopic evidence is visible and keyboard-operable without JavaScript', as
     await local.click();
     assert.match(page.url(), /gcp-observability\.html#gcp-incident-lab$/u);
     assert.equal(await page.locator('#gcp-incident-lab').count(),1);
-    t.diagnostic('30 plans, 8 detailed audits, keyboard no-JS interaction and same-guide evidence at 320 CSS px.');
+    t.diagnostic('30 plans, 14 detailed audits, keyboard no-JS interaction and same-guide evidence at 320 CSS px.');
   } finally {
     await browser.close();
   }

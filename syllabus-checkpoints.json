@@ -206,5 +206,161 @@
       "Needs an authorized sandbox Google Cloud project, a notification destination and a cost/cleanup plan.",
       null
     ]
+  ],
+  "python-backend-foundations": [
+    [
+      "foundation",
+      "Validate event types and malformed payloads at the boundary",
+      "verified-local",
+      "lab",
+      "Deterministic incident-event unit tests use synthetic data.",
+      "python -B -m unittest discover -s examples -p test_python_incident_events.py"
+    ],
+    [
+      "build",
+      "Bound async collection and clean up cancelled children",
+      "verified-local",
+      "structured-collection-lab",
+      "Local bounded worker set and cancellation; not an HTTP policy.",
+      "python -B -m unittest discover -s examples -p test_python_async_collection.py -v"
+    ],
+    [
+      "professional",
+      "Share HTTP concurrency and end-to-end retry budget",
+      "verified-local",
+      "http-retry-budget-lab",
+      "Actual loopback I/O, deadline and cancellation; no maintained pool or hosted dependency.",
+      "python -B examples/python-backend-retry-test.py"
+    ]
+  ],
+  "restapi": [
+    [
+      "foundation",
+      "Model resource identity, methods and status semantics",
+      "documented",
+      null,
+      "Track safe versus idempotent and avoid equating this with automatic replay safety.",
+      null
+    ],
+    [
+      "build",
+      "Separate retry eligibility, Retry-After and attempt exhaustion",
+      "verified-local",
+      "retry-lab",
+      "Deterministic policy and one real response header; no permission to blindly replay a write.",
+      "node --test examples/http-retry-policy.test.mjs"
+    ],
+    [
+      "professional",
+      "Carry a deadline through retry and aborted body",
+      "verified-local",
+      "abortable-retry-lab",
+      "Loopback fetch and cancelled sleep/body; separate persistent cross-process write replay open.",
+      "node --test examples/http-budget-client.test.mjs examples/http-retry-policy.test.mjs"
+    ]
+  ],
+  "nodejs": [
+    [
+      "foundation",
+      "Separate event-loop work and blocking CPU operations",
+      "documented",
+      null,
+      "Explain callbacks, microtasks and when worker offload is useful; no platform performance claim.",
+      null
+    ],
+    [
+      "build",
+      "Respect backpressure with a slower writable consumer",
+      "verified-local",
+      "stream-backpressure-lab",
+      "Read-only stream fixture binds queue behavior; not a whole-heap limit.",
+      "node --test examples/stream-backpressure.test.mjs"
+    ],
+    [
+      "professional",
+      "Cancel real PostgreSQL work on client disappearance",
+      "verified-local",
+      "postgres-cursor-cancel",
+      "Local HTTP/PG cancellation proof and clean pool reuse; long/large export measurement open.",
+      "node --test examples/node-pg-cursor/verify-cursor.test.mjs"
+    ]
+  ],
+  "fastapi": [
+    [
+      "foundation",
+      "Route validation and dependency boundaries",
+      "documented",
+      null,
+      "Trace input shape and error semantics; no pass for every Pydantic or FastAPI version.",
+      null
+    ],
+    [
+      "build",
+      "Verify OpenAPI contract and PostgreSQL transaction rollback",
+      "verified-local",
+      "openapi-rollback-lab",
+      "Local database and generated schema; production deployment not verified.",
+      "python -B examples/fastapi-openapi-rollback.py"
+    ],
+    [
+      "professional",
+      "Bound pool checkout and return a clean connection",
+      "verified-local",
+      "bounded-db-pool-lab",
+      "Local PostgreSQL pool/transaction evidence; mixed schema/application version gate still open.",
+      "python -B examples/fastapi-pool-lab.py"
+    ]
+  ],
+  "expressjs": [
+    [
+      "foundation",
+      "Middleware order and request/response ownership",
+      "documented",
+      null,
+      "Explain one owner for response completion and centralized errors.",
+      null
+    ],
+    [
+      "build",
+      "Preserve intended network identity at a declared proxy boundary",
+      "verified-local",
+      "middleware-proxy-lab",
+      "Known local topology; not a guarantee for arbitrary ingress configuration.",
+      "node examples/express-middleware-proxy.mjs"
+    ],
+    [
+      "professional",
+      "Withdraw admission before draining already accepted requests",
+      "verified-local",
+      "readiness-drain-lab",
+      "Local proxy/listener test proves bounded order; real SIGTERM/managed ingress remain open.",
+      "node --test examples/express-ready-drain.test.mjs examples/http-drain.test.mjs"
+    ]
+  ],
+  "postgresql-booking": [
+    [
+      "foundation",
+      "Protect booking identifiers and resource invariants",
+      "documented",
+      null,
+      "Trace constraints, transaction boundaries and lock intent before choosing optimizations.",
+      null
+    ],
+    [
+      "build",
+      "Bound queued DDL lock acquisition and retry safely",
+      "verified-local",
+      "migration-lock-budget",
+      "Local PostgreSQL lock and timeout evidence; traffic/load semantics are not generalized.",
+      "python -B examples/postgresql-expand-contract.py"
+    ],
+    [
+      "professional",
+      "Restore a disposable database before a destructive event",
+      "verified-local",
+      "point-in-time-recovery",
+      "Local targeted restore fixture; representative backup sizing, RPO/RTO and hosted recovery are open.",
+      "python -B examples/postgresql-pitr.py"
+    ]
   ]
 }
