@@ -518,6 +518,40 @@ npm start</pre></div>
                  -&gt; require at least 4.5:1 for these text pairs</code></pre><figcaption>Accessibility depends on the resolved foreground/background pair, not one token in isolation.</figcaption></figure>
       <p>Use the pinned settings fixture above and run its existing <code>npm test</code>. Read the <a href="./examples/mui-settings/contrast.mjs">solid-fill probe</a> and <a href="./examples/mui-settings/verify.mjs">browser verifier</a>. It checks the default, hovered and keyboard-focused edit button text, dialog description, regular and invalid help text, and saved status. A disposable in-browser style change deliberately paints nearly white text against its light background; the verifier must measure it below the threshold.</p>
       <p><strong>Interview:</strong> Why is checking only the primary palette's contrast text insufficient? Explain alpha, hover and error states; name the separate requirements and evidence for focus indicators and non-text controls. This probe is scoped to simple solid colors. It rejects unsupported paint such as gradients and opacity, does not sample screenshots or every animation frame, and does not establish WCAG conformance, dark mode, or manual screen-reader behavior. See <a href="https://www.w3.org/WAI/WCAG22/Understanding/contrast-minimum.html">W3C understanding of text contrast</a>.</p>
+      <h3 id="settings-nontext-focus-lab">Dark-mode control boundaries and painted keyboard focus</h3>
+      <p><strong>Scenario:</strong> A theme change keeps a profile dialog readable but hides its input boundary and keyboard focus. A passing text contrast test cannot detect either. Run the same settings fixture in explicit dark mode and check the final pixels, not just the theme tokens.</p>
+      <ul>
+        <li><strong>Non-text contrast:</strong> Where visual information is needed to identify a control or state, compare that paint with adjacent colors. The targeted minimum is 3:1; do not round up to pass. Not every decorative line or button border is needed to identify a control.</li>
+        <li><strong>Visible focus:</strong> A focused DOM node does not prove its indicator is visible; transparent, clipped, or covered paint can hide it. The sample locations do not prove the separate Focus Appearance area requirement.</li>
+        <li><strong>Invalid state:</strong> The error border complements an explicit message and <code>aria-invalid</code>. Do not communicate the error through color alone.</li>
+      </ul>
+      <figure><pre tabindex="0"><code>Dark tokens: canvas / paper / boundary / invalid / keyboard
+       |
+       v
+MUI theme --&gt; Button and OutlinedInput overrides
+       |
+       v
+Real Chrome --&gt; keyboard navigation --&gt; painted pixels
+       |
+       v
+Adjacent colors --&gt; contrast threshold --&gt; positive and mutation controls</code></pre>
+        <figcaption>High-level design: change theme tokens or overrides, then test the colors the browser actually paints.</figcaption>
+      </figure>
+      <figure><pre tabindex="0"><code>Tab to opener --&gt; sample ring and neighboring paper
+Enter --&gt; dialog autofocus --&gt; sample textbox ring
+Tab to Cancel --&gt; sample resting input border inside and outside
+Tab to Save --&gt; submit blank --&gt; check error message and border
+Tab --&gt; hide border or ring paint --&gt; threshold must fail
+Escape --&gt; focus returns --&gt; opener ring is painted again</code></pre>
+        <figcaption>Low-level flow: take a lossless screenshot at 1× and sample a straight edge away from text and rounded corners. A 3 px gap separates the 2 px outline from the component.</figcaption>
+      </figure>
+      <p>From <code>examples/mui-settings</code>, use Node 22+, Chrome and the pinned lockfile. Run <code>npm start</code> and append <code>#mode=dark</code> to the printed URL and load it (reload if only the fragment changed in an open tab) to inspect it manually. This lab setting does not follow system theme; light remains the default.</p>
+      <pre tabindex="0"><code>npm ci
+npm test
+node verify-dark-focus.mjs</code></pre>
+      <p>The <a href="./examples/mui-settings/verify-dark-focus.mjs">paint verifier</a> checks 11 pairs at 320 and 900 CSS px plus independent transparent-border and transparent-ring negative controls at each width. Trace the tokens in the <a href="./examples/mui-settings/app.jsx">settings source</a>. The fixture removes the dark Paper elevation gradient for a controlled surface, then samples actual composited pixels, including the surrounding paint.</p>
+      <details class="solution"><summary>Interview: Why not assert that the CSS outline color equals the token?</summary><p>The right token can be covered, hard to see against a nearby fill, or applied to the wrong element. Move focus with the keyboard, compare the rendered indicator to its surroundings, and confirm that suppressing the paint fails the test. Separately review clipping, overlays, forced colors, and the target browser and assistive-technology matrix.</p></details>
+      <p><strong>Limits:</strong> These Chrome samples do not test every pixel or state, native high contrast, sticky overlays, Safari, screen readers, or whole-page conformance. See <a href="https://www.w3.org/WAI/WCAG22/Understanding/non-text-contrast.html">Non-text Contrast</a>, <a href="https://www.w3.org/WAI/WCAG22/Understanding/focus-visible.html">Focus Visible</a>, and <a href="https://mui.com/material-ui/customization/dark-mode/">Material UI dark mode</a>.</p>
     </section>
     <section id="scenario">
       <h2><span class="num"></span> Scenario-Based Questions</h2>
