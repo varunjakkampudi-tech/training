@@ -167,6 +167,7 @@
     <a href="#leaderboard">29 · Leaderboards</a>
     <a href="#queue">30 · Job Queues</a>
     <a href="#cache-fallback-lab">Lab: Cache fallback under eviction and outage</a>
+    <a href="#redis-promotion-lab">Lab: replica acknowledgement and promotion</a>
       <a href="#cache-singleflight-lab">Lab: Coalesce concurrent cache refills</a>
     <a href="#realtime">31 · Real-Time Systems</a>
     <a class="section-title">Production</a>
@@ -871,6 +872,18 @@ Owner stalls → follower times out → lease expires → new owner can fill</co
         <li><strong>Evidence boundary:</strong> this runs separate clients against one pinned Redis process and counts synthetic origin calls, not actual database capacity, cross-host latency, replicas, partitions or failover. The test barrier arranges concurrent misses; it is deliberately not part of a production request path.</li>
       </ul>
       <p>See the official <a href="https://redis.io/docs/latest/reference/patterns/distributed-locks/">Redis lease and token guidance</a>. Start with this single-primary model only when occasional duplicate work is tolerable.</p>
+    </section>
+
+    <section id="redis-promotion-lab">
+      <h2><span class="num"></span> Lab: distinguish a primary write from replica acknowledgement</h2>
+      <p>Use two real Redis processes inside a temporary, network-disabled Docker container. No host port is opened; the two processes talk over the container’s own loopback. The fixture uses synthetic keys, no persistence, and the same preinstalled image digest as the preceding Redis lease lab.</p>
+      <figure><pre tabindex="0" aria-label="Redis replication drill flow"><code>Healthy replica:      SET first marker → WAIT 1 → replica observes it
+Replica redirects:    SET second marker → WAIT 0 → old primary still sees it
+Old primary stopped:  promote replica → first marker present, second absent</code></pre><figcaption>Each SET and its WAIT are issued on the same connection. The number shown after WAIT is the reply: how many replicas acknowledged, not a guarantee of durability.</figcaption></figure>
+      <p>Download the <a href="./examples/verify-redis-promotion.py" download>Redis promotion verifier</a> and run <code>python -B examples/verify-redis-promotion.py</code> from the repository root. It checks the healthy link and reads the marker directly on the replica. Then it redirects the replica to an unused local port, verifies the original primary has zero connected replicas, checks the second write is present only on the old primary, stops the old primary, and promotes the still-running replica. Read both keys and write another key to confirm the promoted process is writable.</p>
+      <p><b>Production lesson:</b> a successful SET is not evidence that a replica has the value. <code>WAIT</code> reports acknowledgement for preceding writes from that client, but a successful acknowledgement does not turn Redis into a strongly consistent store or prove it was flushed to disk. A zero reply does not undo the old primary’s write. Use an authoritative source and an explicit cache-rebuild plan for data that cannot be lost.</p>
+      <p><b>Interview:</b> What should clients do when <code>WAIT</code> reports zero and the previous <code>SET</code> returned OK? Discuss ambiguous outcomes, why the lab stops the old primary before promotion, how to avoid double writer authority, and what to measure during automated failover.</p>
+      <p>This is one intentional local disconnection and manual promotion; it does not test Sentinel or Cluster elections, client reconnection, fences, disk recovery, cross-host timing, or a production recovery objective. See official <a href="https://redis.io/docs/latest/commands/wait/">WAIT semantics</a> and <a href="https://redis.io/docs/latest/commands/replicaof/">manual replica reconfiguration</a>.</p>
     </section>
 
     <section id="realtime">
