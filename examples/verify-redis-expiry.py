@@ -101,7 +101,7 @@ def main():
     try:
         result = command(
             "run", "--pull=never", "--rm", "--interactive", "--name", NAME, "--label", LABEL,
-            "--network=none", "--read-only", "--cap-drop=ALL", "--security-opt=no-new-privileges", "--tmpfs", "/tmp:rw,noexec,nosuid,nodev,mode=1777",
+            "--network=none", "--read-only", "--cap-drop=ALL", "--security-opt=no-new-privileges", "--tmpfs", "/tmp:rw,noexec,nosuid,nodev,mode=1777", "--tmpfs", "/data:rw,noexec,nosuid,nodev,mode=1777",
             "--workdir", "/tmp", "--user", "65534:65534", "--memory", "128m", "--pids-limit", "100",
             "--entrypoint", "sh", IMAGE, "-s", script=DRILL, timeout=55,
         )
