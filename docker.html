@@ -152,6 +152,7 @@
     <a href="#volumes">Volumes &amp; Storage</a>
     <a href="#volume-replacement-lab">Lab: Keep data after replacement</a>
     <a href="#volume-restore-lab">Lab: Prove volume backup and restore</a>
+    <a href="#active-writer-backup">Lab: Backup during database writes</a>
     <a href="#network">Networking</a>
     <a href="#env">Env &amp; Secrets</a>
     <a href="#compose">Docker Compose</a>
@@ -328,6 +329,21 @@
     </section>
 
     <!-- NETWORK -->
+    <section id="active-writer-backup">
+      <h2><span class="num"></span> Workshop: back up PostgreSQL during an active write transaction</h2>
+      <p>A Docker volume preserves bytes after a container is replaced; it does not make concurrent database files into one application-consistent backup. The earlier <a href="#volume-restore-lab">volume archive lab</a> deliberately stops changing its sample files. Here the source has a real open PostgreSQL write transaction. Use the database's supported logical backup and verify a business invariant after restore.</p>
+      <figure><pre tabindex="0" aria-label="Concurrent PostgreSQL backup and restore flow"><code>Source before transfer: debit 80, credit 20 (total 100)
+Writer updates both rows to 50 + 50, still uncommitted
+Observer sees the two writer locks; logical dump finishes
+Writer commits: source now 50 + 50
+Restore archive into a new database: restore is 80 + 20
+Bad alternative: independently timed relation reads = 80 + 50 (reject)</code></pre><figcaption>The mixed-time control illustrates why a valid-looking copied row or a successful command exit is insufficient.</figcaption></figure>
+      <p>Use Python 3.10+, a local Linux Docker engine, and <a href="./examples/docker-postgres-active-backup.py">the complete verifier</a>. It requires the checked PostgreSQL 17.6 image digest, never pulls automatically, publishes no network ports, uses no host mounts and cleans up its exact fixture. If the image is missing, verify the expected image/digest before pulling it separately. Windows defaults to the Docker Desktop Linux engine; Linux defaults to the standard Unix socket. The script does not accept a remote endpoint.</p>
+      <pre tabindex="0"><code>python -B examples/docker-postgres-active-backup.py</code></pre>
+      <p>Observe that <code>pg_stat_activity</code> and <code>pg_locks</code> establish the writer transaction and both relation locks before and after <code>pg_dump</code>. The observer cannot see the uncommitted values. A fresh database, not the source, receives the custom archive via <code>pg_restore --exit-on-error</code>. Check both expected row values separately from the total. The bad comparison reads one table before and the other after commit, rather than claiming that a particular raw volume copy reproduced corruption.</p>
+      <p><strong>Limits:</strong> Both databases and the ephemeral artifact are in one isolated local container. This tests logical consistency across two rows, not recovery onto independent storage, a raw filesystem snapshot, WAL/PITR, RPO/RTO, DDL during backup, clustered or production loads, or external durability. For supported physical backups, follow the database's consistency requirements and verify all relevant volumes and WAL together. See PostgreSQL's <a href="https://www.postgresql.org/docs/17/app-pgdump.html">logical dump documentation</a> and <a href="https://www.postgresql.org/docs/17/backup-file.html">file-system backup requirements</a>.</p>
+      <p><strong>Interview:</strong> A backup container successfully copies all database files during peak traffic. What would you need to accept that backup? How would you distinguish logical snapshot consistency from application restore tests, backup integrity, and recovery objectives?</p>
+    </section>
     <section id="network">
       <h2><span class="num"></span> Networking</h2>
       <div class="lesson-table-scroll" tabindex="0" role="group" aria-label="Scrollable table 4"><table>

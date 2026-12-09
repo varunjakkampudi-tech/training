@@ -174,8 +174,8 @@
         <h3>Docker</h3>
         <p class="scope">Local evidence</p>
         <p><strong>Run:</strong> <a href="./docker.html#volume-replacement-lab">Volume replacement</a>: <code>./examples/docker-volume-replacement/verify.ps1</code>; <a href="./docker.html#volume-restore-lab">backup and restore</a>: <code>python -B examples/docker-volume-restore.py</code></p>
-        <p><strong>Check:</strong> Non-root runtime and preserved volume; digest match and checksum rejection before extraction</p>
-        <p class="limit"><strong>Still to prove:</strong> Live database consistency, remote backups, permissions and production recovery timing</p>
+        <p><strong>Check:</strong> Non-root runtime and preserved volume; digest match and checksum rejection before extraction; <a href="./docker.html#active-writer-backup">active-writer PostgreSQL</a> verifies original balances in a fresh restore and a failing mixed-time control</p>
+        <p class="limit"><strong>Still to prove:</strong> Physical backup, remote storage, permissions and production recovery timing</p>
       </article>
     </section>
     <section id="system-design" aria-labelledby="system-design-title">
