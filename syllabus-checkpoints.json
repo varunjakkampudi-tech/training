@@ -71,10 +71,10 @@
     [
       "professional",
       "Versioned offline cache migration",
-      "open",
-      null,
-      "Needs a controlled upgrade, stale-cache behavior and an explicit data-retention test.",
-      null
+      "verified-local",
+      "offline-versioned-shell-lab",
+      "Local Chrome proves a failed install preserves v1, both tabs must leave for v2, the offline shell version is coherent, and unrelated caches and network-only routes stay isolated. Hosted and cross-browser behavior are separate.",
+      "node --test examples/web-offline-shell.test.mjs"
     ]
   ],
   "react": [
