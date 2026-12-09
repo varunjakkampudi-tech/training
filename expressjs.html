@@ -484,6 +484,24 @@ node examples/express-middleware-proxy.mjs</pre></div>
       <p>References: <a href="https://expressjs.com/en/guide/behind-proxies/">Express behind proxies</a>, <a href="https://expressjs.com/en/guide/writing-middleware.html">Express middleware order</a>, and <a href="https://nodejs.org/api/async_context.html#class-asynclocalstorage">Node.js AsyncLocalStorage</a>.</p>
     </section>
 
+    <section id="response-ownership-lab">
+      <h2><span class="num"></span> Lab: One response owner before and after headers</h2>
+      <p>In a report API, validation can stop the request before business work. A route can fail before sending headers, or a stream can fail after the client has already seen the first chunk. These are different states, not three places to call <code class="inline">res.json()</code>.</p>
+      <div class="code"><pre>Request → shared context → route stack or 404
+  Validation rejects  → 422 and stop
+  Returned async error → centralized error middleware
+      Headers unsent   → write one sanitized 500 and stop
+      Headers sent     → pass error onward; Express closes partial response</pre></div>
+      <ol>
+        <li>Save the <a href="examples/express-response-ownership.test.mjs">loopback test</a>. Use Node.js 22 and Express 5.2.1 as in the preceding workshop. With Express installed locally or its absolute directory in <code class="inline">TRAINING_EXPRESS</code>, run <code class="inline">node --test examples/express-response-ownership.test.mjs</code> from the repository root. Omit <code class="inline">examples/</code> if running a downloaded file from its directory.</li>
+        <li>Follow the trace: the 422 never calls a downstream handler; the separate 404 is not an exception. The rejected async handler before headers produces a complete, generic 500 without internal detail.</li>
+        <li>For the late failure, the test only lets the handler reject after its real HTTP client observes body bytes. It sees the original 200 and text prefix, but Node marks that message incomplete. The handler delegates using <code class="inline">next(error)</code> instead of inventing a second status or a success terminator.</li>
+        <li>Try a fault in a disposable copy: replace the committed branch's <code class="inline">return next(error)</code> with <code class="inline">return res.end()</code>. The 200 now looks complete and the late-failure test rejects that change. Restore delegation.</li>
+      </ol>
+      <details class="qa"><summary>Interview: Why can a client see 200 on a failed response?</summary><div class="ans"><p>Headers report the status selected before streaming. Later failure can leave a partial message. Treat stream completion or the agreed terminal protocol marker as distinct from status. Define retry safety separately; do not blindly replay writes.</p></div></details>
+      <p>This fixture verifies a direct local HTTP/1.1 exchange with Express's default terminal error handler, not what a CDN buffers, what an HTTP/2 client signals, or how a real streaming API should encode application-level failures. Reference: <a href="https://expressjs.com/en/guide/error-handling/">Express error handling</a>.</p>
+    </section>
+
     <section id="testing">
       <h2><span class="num"></span> Testing</h2>
       <div class="code"><div class="code-head"><span>Supertest</span><button class="copy">Copy</button></div><pre><span class="tok-fn">test</span>(<span class="tok-str">"POST /users creates"</span>, <span class="tok-key">async</span> () =&gt; {

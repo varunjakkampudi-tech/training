@@ -347,10 +347,10 @@
     [
       "foundation",
       "Middleware order and request/response ownership",
-      "documented",
-      null,
-      "Explain one owner for response completion and centralized errors.",
-      null
+      "verified-local",
+      "response-ownership-lab",
+      "Pinned Express HTTP/1.1 trace checks one response owner, generic preheader 500 and actual incomplete postheader 200 locally.",
+      "node --test examples/express-response-ownership.test.mjs"
     ],
     [
       "build",
