@@ -19,7 +19,7 @@ code { font-family: ui-monospace, monospace; } summary { cursor: pointer; } nav 
 <header><a href="./">← Learning Library</a><p>Foundations → production practice · 45 minutes</p>
 <h1>TypeScript: From unknown to trusted data</h1>
 <p>Start with an API response you cannot trust. Finish with a UI state the compiler can check and tests that cover bad data.</p></header>
-<nav aria-label="On this page"><ul><li><a href="#entry-type-system">Start with the type system</a></li><li><a href="#model">Model the data</a></li><li><a href="#lab">Run the lab</a></li><li><a href="#practice">Practice and interview questions</a></li><li><a href="#progression">Professional progression</a></li></ul></nav>
+<nav aria-label="On this page"><ul><li><a href="#entry-type-system">Start with the type system</a></li><li><a href="#model">Model the data</a></li><li><a href="#lab">Run the lab</a></li><li><a href="#practice">Practice and interview questions</a></li><li><a href="#conditional-inference-variance">Conditional types and variance</a></li><li><a href="#progression">Professional progression</a></li></ul></nav>
 <main>
 <section id="entry-type-system"><h2>Start here: go from JavaScript values to a reliable typed boundary</h2>
 <p><strong>Prerequisite:</strong> complete the JavaScript guide’s functions, objects and arrays before this chapter. TypeScript adds a language for checking assumptions about JavaScript values; it does not change what an HTTP response can contain. Use the same help-desk tickets as the <a href="./dsa-testing.html#entry-data-structures">data-structure exercises</a> so data modeling is not a separate example.</p>
@@ -122,6 +122,34 @@ console.log("9 assertions passed");
 <details><summary>Why prefer unknown to any at a boundary?</summary><p><code>unknown</code> forces consumers to narrow before using a value. <code>any</code> suppresses that check and can mask a bad assumption until runtime.</p></details>
 <details><summary>Does exhaustiveness protect against a newer server response?</summary><p>Only after validation. The switch covers compile-time variants; the runtime parser still needs a policy for unknown data. For this example it fails explicitly rather than pretending the value was supported.</p></details>
 </section>
+<section id="conditional-inference-variance"><h2>Design type-level workflows without weakening the public contract</h2>
+<p>Complete the <a href="#entry-type-system">typed ticket foundations</a> first. The help desk now needs event handlers, default routing rules and composable result types. Add an advanced type only if it expresses an invariant a plain interface would miss; runtime validation still belongs at untrusted boundaries.</p>
+<figure><pre tabindex="0" aria-label="Choose the TypeScript tool by the contract"><code>Union of outcomes   → conditional distribution and infer → successful values
+A whole union rule  → wrap both sides in tuples            → test all members together
+Known lane list     → infer from list, NoInfer on fallback → default cannot widen the list
+Event descriptions  → mapped key remapping + satisfies    → complete checked handlers
+Function boundary   → wider inputs, narrower outputs       → safe substitution</code></pre><figcaption>Static transforms constrain a caller; they do not inspect a network message or choose a production rollout.</figcaption></figure>
+<h3>1. Filter a union using a distributive conditional type</h3>
+<p>With a naked type parameter on the left of <code>extends</code>, TypeScript applies the condition to each union member. <code>SuccessValue&lt;T&gt;</code> extracts the value in success members with <code>infer</code> and sends each failure member to <code>never</code>, which disappears from the union. Combining outcomes for strings and numbers yields <code>string | number</code>, not a dynamically checked value. The runtime helper still looks at <code>ok</code> before reading a value.</p>
+<h3>2. Suppress distribution when the question is about the whole union</h3>
+<p>If you need a type-level answer to “are <em>all</em> outcomes successes?”, wrap both sides in tuples. A mixed success/failure union then fails as a whole rather than producing a union of <code>true</code> and <code>false</code>. The exercise handles empty <code>never</code> explicitly as false, a deliberate application rule rather than a universal mathematical definition of “all”. The test uses compile-time type identities for the filtered values and whole-union cases.</p>
+<h3>3. Constrain inference and generate a coherent handler map</h3>
+<p>Infer allowed lane literals from the permitted list, and use <code>NoInfer&lt;Lane&gt;</code> for the fallback. Without this rule, an argument can become another inference source and widen the type beyond the original policy. Preserve literals with a readonly tuple; if you intentionally widen to <code>string[]</code>, a runtime membership check still matters. Separately, use a mapped type with template-literal key remapping so <code>queued</code> requires <code>onQueued</code> and <code>escalated</code> requires <code>onEscalated</code>. A <code>satisfies</code> check ensures that each handler handles the specified payload.</p>
+<pre tabindex="0"><code>type SuccessValue&lt;T&gt; = T extends { ok: true; value: infer V } ? V : never;
+function selectLane&lt;Lane extends string&gt;(
+  permitted: readonly Lane[], fallback: NoInfer&lt;Lane&gt;
+): Lane {
+  if (!permitted.includes(fallback)) throw new RangeError("Fallback is not permitted");
+  return fallback;
+}</code></pre>
+<h3>4. Understand which direction safe substitution flows</h3>
+<p>With <code>strictFunctionTypes</code>, compare the function-type assignments in the fixture. A consumer that accepts any ticket can safely stand in when only incident tickets will be passed. An incident-only consumer cannot handle every base ticket, so the reverse assignment is not safe. A provider returning an incident ticket can stand in where a base ticket is expected; a broad provider cannot promise incident metadata. This is contravariance of inputs and covariance of outputs for these function types. Do not generalize the argument to unchecked assertions, method-signature exceptions, mutable containers, or all generic declarations.</p>
+<p>Read the <a href="./examples/typescript-workflow-types.mts">paired executable workflow</a>. With Node 22+ and the cached TypeScript 5.9.3 toolchain, run the compiler and then the small runtime check:</p>
+<pre tabindex="0"><code>npx --offline --yes --package=typescript@5.9.3 tsc --noEmit --strict --noUncheckedIndexedAccess --exactOptionalPropertyTypes --target ES2022 --module NodeNext examples/typescript-workflow-types.mts
+node --experimental-strip-types examples/typescript-workflow-types.mts</code></pre>
+<p>Expect five positive type identities, six compiler-negative cases and eight runtime assertions. As an interview exercise, remove <code>NoInfer</code> and explain why the invalid fallback annotation should now fail as unused; then change the incident callback to a more general one and explain why the safe substitution proof still holds. Next, apply the same discipline to <a href="#api-evolution">a versioned package boundary</a>. References: <a href="https://www.typescriptlang.org/docs/handbook/2/conditional-types.html">conditional types</a>, <a href="https://www.typescriptlang.org/docs/handbook/utility-types.html#noinfertype">NoInfer</a>, <a href="https://www.typescriptlang.org/docs/handbook/2/mapped-types.html">key remapping</a>, and <a href="https://www.typescriptlang.org/tsconfig/strictFunctionTypes.html">strict function types</a>.</p>
+</section>
+
 <section id="progression"><h2>4. From strict types to an evolving API</h2>
 <p><strong>Start with JavaScript values:</strong> A type describes what callers may supply at compile time; it is erased at runtime. Prefer inference for local variables and explicit annotations at public boundaries. A structural type matches compatible members, not a class name. Add a narrow literal union when a field really has a fixed vocabulary.</p>
 <h3>Reusable contracts without losing evidence</h3>
