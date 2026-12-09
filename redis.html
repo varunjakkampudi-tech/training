@@ -523,6 +523,23 @@ With pipeline:     cmd1,cmd2,cmd3 → ... ← reply1,reply2,reply3   (1 × RTT)<
     </section>
 
     <!-- 19 -->
+    <section id="scoped-cache-expiry-lab">
+      <h2><span class="num"></span> Lab: Define cache lifetime and prove what expires</h2>
+      <p>A product card can tolerate briefly stale prices, but the checkout must use fresh authoritative data. Decide the allowed staleness first. A cache identity includes inputs that change the result: here, product and currency. A longer TTL trades fewer origin calls for a longer stale window.</p>
+      <div class="code"><pre>Request → product + currency key → Redis GET
+  Hit (even briefly stale) → cached price for this scope only
+  Missing after expiry      → read authoritative price → write with a TTL
+Separate scopes are separate keys; checkout does not trust the cached price.</pre></div>
+      <ol>
+        <li>Download <a href="examples/verify-redis-expiry.py">the verifier</a> and run <code class="inline">python -B examples/verify-redis-expiry.py</code> from the repository. It needs Python 3, local Linux-container Docker, and the lab's exact Redis image digest already available locally. It cannot pull. Use <code class="inline">python -B verify-redis-expiry.py</code> when the file is downloaded on its own.</li>
+        <li>Interpret <code class="inline">PTTL</code>: <code class="inline">-2</code> is absent, <code class="inline">-1</code> exists without expiry, and a nonnegative interval is milliseconds remaining. The verifier uses <code class="inline">PEXPIRETIME</code> to check that <code class="inline">SET … KEEPTTL</code> preserves the same deadline, while plain <code class="inline">SET</code> removes it.</li>
+        <li>The synthetic source advances the USD price while the cache holds the prior version. Wait by polling for Redis to say the key is absent, not by assuming a sleep is precise. The INR entry and persistent sentinel stay; the USD miss is refilled from the new source version with a fresh lifetime. Redis counters distinguish expiry from memory eviction here.</li>
+        <li>In a disposable copy, remove <code class="inline">KEEPTTL</code> from the preserved update. The absolute-deadline assertion should fail. Keep explicit ownership of expiration on every replacement path.</li>
+      </ol>
+      <details class="qa"><summary>Interview: Does refreshing the value always reset its lifetime?</summary><div class="ans"><p>No. Choose deliberately: plain SET clears expiry, KEEPTTL retains an existing deadline and writing with PX assigns a new one. Consider the acceptable stale-read window before extending a deadline; cached data is not an authoritative write decision.</p></div></details>
+      <p>The isolated container has no network, host ports or host-data mounts. This single-client exercise does not verify clock shifts, remote cache outages, distributed invalidation, stampede protection or a production staleness guarantee. Primary references: <a href="https://redis.io/docs/latest/commands/pttl/">Redis PTTL</a> and <a href="https://redis.io/docs/latest/commands/set/">Redis SET</a>.</p>
+    </section>
+
     <section id="persistence">
       <h2><span class="num"></span> Persistence — RDB &amp; AOF</h2>
       <p class="lead">Redis is in-memory, but it can survive restarts by writing to disk. There are two mechanisms with different durability/performance trade-offs — and you can combine them.</p>
