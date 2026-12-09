@@ -677,10 +677,10 @@
     [
       "professional",
       "Compare database-consistent backup under active writers",
-      "open",
-      null,
-      "Needs a disposable database and controlled concurrent workload; not established by a file-copy proof.",
-      null
+      "verified-local",
+      "active-writer-backup",
+      "Real local PostgreSQL custom dump and fresh logical restore verified while a writer held both locks. Mixed-time samples fail the application invariant; raw volumes, multi-writer load and recovery objectives remain unverified.",
+      "python -B examples/docker-postgres-active-backup.py"
     ]
   ],
   "redis": [
