@@ -2,6 +2,7 @@
 import os
 import secrets
 import subprocess
+import sys
 import time
 
 IMAGE = "postgres:17.6"
@@ -226,29 +227,45 @@ def exercise():
 
 
 def main():
-    # Remove only the container we own, verified by immutable ID and per-run label.
     start_env = {**os.environ, "POSTGRES_PASSWORD": secrets.token_urlsafe(24)}
-    container = run(
-        "run", "--pull=never", "--detach", "--rm", "--name", NAME, "--label", LABEL,
-        "--network=none", "--env", f"POSTGRES_USER={OWNER}", "--env", f"POSTGRES_DB={OWNER}",
-        "--env", "POSTGRES_PASSWORD", IMAGE, timeout=35, env=start_env,
-    )
+    container = ""
     try:
+        container = run(
+            "run", "--pull=never", "--detach", "--rm", "--name", NAME, "--label", LABEL,
+            "--network=none", "--env", f"POSTGRES_USER={OWNER}", "--env", f"POSTGRES_DB={OWNER}",
+            "--env", "POSTGRES_PASSWORD", IMAGE, timeout=35, env=start_env,
+        )
         require(valid_id(container), "Unexpected container ID")
         exercise()
     finally:
-        # Label is randomly generated per run. A failed Docker listing is not proof of absence.
-        matches = owned_containers()
-        if matches:
-            require(len(matches) == 1 and valid_id(matches[0]), "Unexpected fixture identity")
-            owned = matches[0]
-            require(not valid_id(container) or owned == container, "Refusing cleanup of a different ID")
-            run("stop", "--time", "3", owned)
-            deadline = time.monotonic() + 5
-            while owned_containers() and time.monotonic() < deadline:
-                time.sleep(0.1)
-            require(not owned_containers(), "Auto-removal of the fixture was not verified")
+        prior_error = sys.exc_info()[1]
+        try:
+            cleanup(container)
+        except (RuntimeError, OSError, subprocess.SubprocessError) as cleanup_error:
+            if prior_error is None:
+                raise
+            print(f"Fixture cleanup also failed: {cleanup_error}", file=sys.stderr)
 
+
+def cleanup(launched_id):
+    # Include ambiguous launch failures: Docker may start before the CLI times out.
+    # Confirm label, generated name, image and immutable ID before stopping anything.
+    matches = owned_containers()
+    if not matches:
+        return
+    require(len(matches) == 1 and valid_id(matches[0]), "Unexpected fixture identity")
+    owned = matches[0]
+    require(not valid_id(launched_id) or owned == launched_id, "Refusing cleanup of a different ID")
+    fmt = '{{.Id}}|{{.Name}}|{{.Config.Image}}|{{index .Config.Labels "org.training.fixture"}}'
+    require(run("inspect", "--format", fmt, owned, timeout=5) == f"{owned}|/{NAME}|{IMAGE}|{NAME}",
+            "Refusing cleanup without matching fixture identity")
+    run("stop", "--time", "3", owned)
+    deadline = time.monotonic() + 5
+    while time.monotonic() < deadline:
+        if not owned_containers():
+            return
+        time.sleep(0.1)
+    raise RuntimeError("Auto-removal of the fixture was not verified")
 
 def valid_id(value):
     return len(value) == 64 and all(c in "0123456789abcdef" for c in value)
