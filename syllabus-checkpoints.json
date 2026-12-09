@@ -31,6 +31,14 @@
       "resource-budget-plan",
       "Independent positional subset oracle checks 6,248 local witnesses. Explicit input-index tie order and bounded table counts; not a timing or production scheduling benchmark.",
       "node --test examples/maintenance-plan.test.mjs examples/maintenance-budget.test.mjs"
+    ],
+    [
+      "professional",
+      "Preserve exact budget witnesses with sparse dominance pruning",
+      "verified-local",
+      "resource-budget-sparse",
+      "Bounded independent oracle, safe-integer capacities, complete tie order and an explicit frontier failure. No load or latency claim.",
+      "node --test examples/maintenance-sparse-plan.test.mjs"
     ]
   ],
   "typescript": [
