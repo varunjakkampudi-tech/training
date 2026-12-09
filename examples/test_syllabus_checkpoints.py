@@ -16,14 +16,15 @@ class SubtopicEvidenceTests(unittest.TestCase):
 
     def test_baseline_retains_full_catalog_and_labels_partial_audit(self):
         result = document(self.catalog, self.text, self.data)
-        self.assertEqual(len(self.data), 14)
+        self.assertEqual(len(self.data), 30)
         self.assertEqual(result.count("data-course="), 30)
-        self.assertEqual(result.count("<summary>Subtopic evidence</summary>"), 14)
-        self.assertEqual(result.count("data-state="), 42)
-        self.assertEqual(result.count("No subtopic audit recorded yet."), 16)
+        self.assertEqual(result.count("<summary>Subtopic evidence</summary>"), 30)
+        self.assertEqual(result.count("data-state="), 90)
+        self.assertEqual(result.count("No subtopic audit recorded yet."), 0)
         self.assertIn("No course is signed off", result)
         self.assertIn('href="./gcp-observability.html#gcp-incident-lab"', result)
         self.assertIn('href="./postgresql-booking.html#point-in-time-recovery"', result)
+        self.assertIn('href="./cicd-infrastructure.html#release-provenance-lab"', result)
         self.assertNotIn('data-course="nextjs"', result)
 
     def test_hidden_and_unrecognized_course_ids_are_rejected(self):
