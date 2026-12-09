@@ -11,7 +11,7 @@ This is the scope and gap map for the **30 public courses**. The two unlisted gu
 
 ## Subtopic evidence rules
 
-The [learner syllabus](./syllabus-audit.html) exposes a first named subtopic evidence pass for fourteen resume-priority guides alongside the 30-course progression plan. [Checkpoint data](./syllabus-checkpoints.json) records stage, one concrete subtopic, status, scope and a same-guide exercise anchor plus reproduction recipe for recorded local results. The index validates the metadata and targets but does not rerun each exercise. Add evidence only when the exercise actually ran and describe the observed boundary. Documented means the theory is available, not passed. Open means proof is still missing; environment-gated means a separate environment or access is needed. These rows are a sample of audited outcomes, not a denominator for mastery or course completion.
+The [learner syllabus](./syllabus-audit.html) exposes a first named subtopic evidence pass for all 30 public guides alongside the 30-course progression plan. [Checkpoint data](./syllabus-checkpoints.json) records stage, one concrete subtopic, status, scope and a same-guide exercise anchor plus reproduction recipe for recorded local results. The index validates the metadata and targets but does not rerun each exercise. Add evidence only when the exercise actually ran and describe the observed boundary. Documented means the theory is available, not passed. Open means proof is still missing; environment-gated means a separate environment or access is needed. These rows are a sample of audited outcomes, not a denominator for mastery or course completion.
 
 ## Public course progression and next exits
 

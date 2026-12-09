@@ -362,5 +362,421 @@
       "Local targeted restore fixture; representative backup sizing, RPO/RTO and hosted recovery are open.",
       "python -B examples/postgresql-pitr.py"
     ]
+  ],
+  "javascript": [
+    [
+      "foundation",
+      "Explain coercion, closures and retained references",
+      "documented",
+      null,
+      "Use the language guide and describe which references outlive a call.",
+      null
+    ],
+    [
+      "build",
+      "Cancel stale typeahead and commit the latest HTTP result by keyboard",
+      "verified-local",
+      "typeahead-http-combobox",
+      "Loopback and browser order checks; composition events are synthetic.",
+      "python -B examples/verify-typeahead-http.py"
+    ],
+    [
+      "professional",
+      "Confirm native OS IME and assistive technology",
+      "environment-gated",
+      null,
+      "Requires real supported desktop/mobile input, IME and manual announcements.",
+      null
+    ]
+  ],
+  "seo": [
+    [
+      "foundation",
+      "Distinguish discovery, rendering and indexing",
+      "documented",
+      null,
+      "Separate canonical hints, crawl rules and actual indexing.",
+      null
+    ],
+    [
+      "build",
+      "Compare source and browser-rendered crawl directives",
+      "verified-local",
+      "source-rendered-lab",
+      "Two local pages and intentionally changed preview head; not a crawler test.",
+      "python -B examples/seo-source-rendered.py"
+    ],
+    [
+      "professional",
+      "Check redirects, canonicals, sitemap and links together",
+      "verified-local",
+      "migration-consistency-lab",
+      "Loopback HTTP two migrations and retirement; live index not verified.",
+      "python -B examples/seo-migration-test.py"
+    ]
+  ],
+  "accessibility": [
+    [
+      "foundation",
+      "Choose semantic controls, labels and keyboard order",
+      "documented",
+      null,
+      "Review names, instructions and the focus path from the primary reference.",
+      null
+    ],
+    [
+      "build",
+      "Inspect native desktop browser zoom and keyboard flow",
+      "verified-local",
+      "reservation-native-zoom",
+      "Tested local desktop scenario; no manual screen reader or touch device claim.",
+      "python -B examples/verify-reservation-zoom.py"
+    ],
+    [
+      "professional",
+      "Record actual screen-reader speech and focus",
+      "environment-gated",
+      null,
+      "Requires a manual run on a specified screen reader and platform.",
+      null
+    ]
+  ],
+  "crossbrowser": [
+    [
+      "foundation",
+      "Distinguish engine behavior from operating-system support",
+      "documented",
+      null,
+      "Explain feature detection, fallback and why engine coverage is not device coverage.",
+      null
+    ],
+    [
+      "build",
+      "Check modal focus/validation across browser engines",
+      "verified-local",
+      "reservation-dialog-lab",
+      "Local Chromium, Firefox and Playwright WebKit, not Apple Safari hardware.",
+      "node examples/verify-reservation-dialog.mjs"
+    ],
+    [
+      "professional",
+      "Confirm touch, zoom and native mobile Safari",
+      "environment-gated",
+      null,
+      "Needs a real supported iOS device and manual interaction record.",
+      null
+    ]
+  ],
+  "cicd-infrastructure": [
+    [
+      "foundation",
+      "Gate an immutable artifact before promotion",
+      "verified-local",
+      "lab",
+      "Deterministic release decision fixture; no hosted runner or credentials.",
+      "node --test examples/release-gate.test.mjs"
+    ],
+    [
+      "build",
+      "Require exact signed artifact identity and covered fields",
+      "verified-local",
+      "release-provenance-lab",
+      "Synthetic signed evidence and local trust decisions; no live builder integration.",
+      "node --test examples/release-provenance-lab.test.mjs"
+    ],
+    [
+      "professional",
+      "Run a controlled deployment/registry identity rehearsal",
+      "environment-gated",
+      null,
+      "Authorized disposable registry, builder identity and target are needed.",
+      null
+    ]
+  ],
+  "observability-sre": [
+    [
+      "foundation",
+      "Calculate SLI denominator and handle zero traffic",
+      "verified-local",
+      "lab",
+      "Pinned synthetic eligibility, burn and zero-traffic cases.",
+      "python -m unittest discover -s examples -p test_operations_check.py"
+    ],
+    [
+      "build",
+      "Distinguish failed metric scrape from delivery failure",
+      "verified-local",
+      "alerting-fault-isolation",
+      "Disposable Prometheus/Alertmanager/receiver fixture; no external pager or HA.",
+      "python -B examples/alerting-pipeline/verify.py"
+    ],
+    [
+      "professional",
+      "Exercise persistent delivery failures and acknowledgement",
+      "open",
+      null,
+      "Needs a repeat-response scenario; external notification and high availability remain separate.",
+      null
+    ]
+  ],
+  "git-team-workflows": [
+    [
+      "foundation",
+      "Identify working tree, index, commits and remotes",
+      "documented",
+      null,
+      "Use local examples and note which operations change shared history.",
+      null
+    ],
+    [
+      "build",
+      "Triage a bad release revision with bisect",
+      "verified-local",
+      "bisect-incident",
+      "Temporary Git repos; handles good/bad/unknown and isolated history.",
+      "python -B examples/git-bisect-incident.py"
+    ],
+    [
+      "professional",
+      "Compare merge, squash and rebase topology and revert",
+      "open",
+      null,
+      "Needs reproducible isolated commit graph comparisons and rollback evidence.",
+      null
+    ]
+  ],
+  "application-security-privacy": [
+    [
+      "foundation",
+      "Identify trust boundaries and minimize private data",
+      "documented",
+      null,
+      "Map synthetic fields by purpose and expected access only.",
+      null
+    ],
+    [
+      "build",
+      "Keep allowlisted telemetry, then expire it",
+      "verified-local",
+      "telemetry-lifecycle",
+      "Local synthetic records; not deletion from copies or real user data.",
+      "python -B -m unittest discover -s examples -p test_privacy_telemetry.py -v"
+    ],
+    [
+      "professional",
+      "Validate retained fields after a synthetic backup restore",
+      "open",
+      null,
+      "Needs a disposable proof distinguishing logical removal from erasure.",
+      null
+    ]
+  ],
+  "mongodb": [
+    [
+      "foundation",
+      "Model document shape and index-backed identity",
+      "documented",
+      null,
+      "Explain BSON, validation and the limits of application-only assumptions.",
+      null
+    ],
+    [
+      "build",
+      "Restore index/query behavior with disposable MongoDB",
+      "verified-local",
+      "compound-index-restore-lab",
+      "Pinned disposable instance with index/explain checks; not a recovery history proof.",
+      "python -B examples/mongodb-index-restore.py"
+    ],
+    [
+      "professional",
+      "Verify majority-write visibility after a replacement election",
+      "verified-local",
+      "replica-election-lab",
+      "Disposable replica-set election proof; no point-in-time recovery or managed SLA.",
+      "python -B examples/mongodb-replica-election.py"
+    ]
+  ],
+  "aws": [
+    [
+      "foundation",
+      "Identify region, resource ownership and IAM boundaries",
+      "documented",
+      null,
+      "Explain shared responsibilities and resource permissions without making an account change.",
+      null
+    ],
+    [
+      "build",
+      "Consume every S3 list page without losing results",
+      "verified-local",
+      "s3-pagination-lab",
+      "Local S3-compatible fixture and SDK pagination, not AWS service validation.",
+      "python -B examples/aws-s3-pagination/verify.py"
+    ],
+    [
+      "professional",
+      "Rehearse authorized sandbox identity and rollback",
+      "environment-gated",
+      null,
+      "Needs authorized cost-limited cloud access, cleanup and independent health checks.",
+      null
+    ]
+  ],
+  "linux": [
+    [
+      "foundation",
+      "Use filesystem, identity, permissions and process concepts",
+      "documented",
+      null,
+      "Distinguish path ownership and running process state before diagnosing a service.",
+      null
+    ],
+    [
+      "build",
+      "Separate process state, listening socket and HTTP readiness",
+      "verified-local",
+      "process-socket-lab",
+      "Disposable Linux container; no host service changes or real systemd signoff.",
+      "Follow the PowerShell and Docker command printed in the exercise."
+    ],
+    [
+      "professional",
+      "Confirm actual systemd restart and rollback lifecycle",
+      "environment-gated",
+      null,
+      "Needs a disposable Linux VM with systemd; do not touch installed services.",
+      null
+    ]
+  ],
+  "docker": [
+    [
+      "foundation",
+      "Explain image/container lifecycle and filesystem boundaries",
+      "documented",
+      null,
+      "Distinguish image layers, writable container layer, bind mounts and volumes.",
+      null
+    ],
+    [
+      "build",
+      "Replace a disposable container and keep a checked volume",
+      "verified-local",
+      "volume-restore-lab",
+      "Local fresh fixture including volume persistence and recovery.",
+      "python -B examples/docker-volume-restore.py"
+    ],
+    [
+      "professional",
+      "Compare database-consistent backup under active writers",
+      "open",
+      null,
+      "Needs a disposable database and controlled concurrent workload; not established by a file-copy proof.",
+      null
+    ]
+  ],
+  "redis": [
+    [
+      "foundation",
+      "Choose TTL/expiry semantics of cached data",
+      "documented",
+      null,
+      "Clarify stale allowance, key identity and fallback behavior before selecting cache policy.",
+      null
+    ],
+    [
+      "build",
+      "Bound fallback when a cache dependency fails",
+      "verified-local",
+      "cache-fallback-lab",
+      "Disposable local cache path; no managed-cluster observation.",
+      "python -B examples/redis-cache-fallback.py"
+    ],
+    [
+      "professional",
+      "Observe role and replication-link change during manual promotion",
+      "verified-local",
+      "redis-promotion-lab",
+      "Local controlled promotion and role/link checks; does not prove network partition fencing or automatic client recovery.",
+      "python -B examples/verify-redis-promotion.py"
+    ]
+  ],
+  "multitenant-saas": [
+    [
+      "foundation",
+      "Identify tenant context, ownership and isolation model",
+      "documented",
+      null,
+      "Distinguish shared schema/isolation models and record assumptions before querying.",
+      null
+    ],
+    [
+      "build",
+      "Check export authorization at request, worker and delivery boundaries",
+      "verified-local",
+      "tenant-export-lifecycle",
+      "Synthetic local fixture checks revocation and durable worker boundary; not production accounts.",
+      "python -B -m unittest discover -s examples -p test_tenant_export_lab.py -v"
+    ],
+    [
+      "professional",
+      "Test overlapping tenant identities across API/cache/worker",
+      "open",
+      null,
+      "Needs defensive synthetic verification across multiple services; no external probing.",
+      null
+    ]
+  ],
+  "kubernetes-orchestration": [
+    [
+      "foundation",
+      "Read resource and reconciliation state",
+      "documented",
+      null,
+      "Differentiate controller desired state, Pods and Services.",
+      null
+    ],
+    [
+      "build",
+      "Apply held/rollout decisions to synthetic status cases",
+      "verified-local",
+      "lab",
+      "Local model validates decisions; not a live deployment or network proof.",
+      "python -m unittest discover -s examples -p test_operations_check.py"
+    ],
+    [
+      "professional",
+      "Measure readiness, disruption and capacity on a disposable cluster",
+      "environment-gated",
+      null,
+      "Local scenario and instructions do not certify managed cluster behavior.",
+      null
+    ]
+  ],
+  "aws-devops-track": [
+    [
+      "foundation",
+      "Connect version control, shell, HTTP and build inputs",
+      "documented",
+      null,
+      "Use immutable build identity to tie source to the release candidate.",
+      null
+    ],
+    [
+      "build",
+      "Drive HTTP readiness, promotion and rollback",
+      "verified-local",
+      "http-rollout",
+      "Fixture shows local probe and state transition logic; not AWS deployment.",
+      "node --test examples/http-rollout-lab.test.mjs"
+    ],
+    [
+      "professional",
+      "Recover a failed release with known good evidence",
+      "verified-local",
+      "release-incident",
+      "Synthetic capstone with local response and deterministic verification; authorized cloud drill remains separate.",
+      "node --test examples/release-incident-capstone.test.mjs"
+    ]
   ]
 }
