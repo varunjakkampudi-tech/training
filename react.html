@@ -154,6 +154,7 @@
     <a class="section-title">Hooks (Deep Dive)</a>
     <a href="#usestate">useState</a>
     <a href="#useeffect">useEffect</a>
+    <a href="#subscription-ownership-lab">Subscription ownership lab</a>
     <a href="#useref">useRef</a>
     <a href="#usememo">useMemo &amp; useCallback</a>
     <a href="#usereducer">useReducer</a>
@@ -538,7 +539,21 @@ node --test examples/react-system-reload.test.mjs</code></pre>
     </section>
 
     <!-- useRef -->
-    <section id="useref">
+    <section id="subscription-ownership-lab"><h2>Own state deliberately and clean up a React subscription</h2>
+<p>A dashboard shows one room's live samples. Changing rooms should preserve the dashboard's historical samples, reset the room editor's local note, and stop listening to the previous room. These are three different lifetime decisions: shared history belongs to the dashboard, the note belongs to a keyed child, and the subscription belongs to the panel's Effect.</p>
+<figure><pre tabindex="0" aria-label="React room state and effect ownership"><code>Dashboard (stays mounted)
+  holds selected room and per-room sample history
+  Panel effect [room, onRead]
+    setup(room) -&gt; receive samples only while mounted
+    cleanup(old) -&gt; setup(new) on room change
+    cleanup(current) on unmount
+  Editor key={room}
+    owns local draft; switching keys creates a fresh draft</code></pre><figcaption>Development StrictMode intentionally exercises setup, cleanup and setup once again on initial mount. One active handler after the cycle is the invariant, not one setup.</figcaption></figure>
+<p>With the pinned local React and MUI workshop dependencies installed, run <code>node --test examples/react-optimistic/subscription-owner.test.mjs</code>. Read the <a href="./examples/react-optimistic/subscription-owner-app.jsx">fixture</a> and <a href="./examples/react-optimistic/subscription-owner.test.mjs">browser verifier</a>. It uses a real development React bundle and local synthetic events. The browser checks initial 2 setups / 1 cleanup / 1 active listener, source switch and unmount, keyboard controls, retained parent samples and reset child draft. A separate disposable bundle omits cleanup: its duplicate listener delivers the same sample twice.</p>
+<p><strong>Practice:</strong> Predict the sample history and the note after typing a note in alpha, switching to beta, then returning to alpha. Which pieces should move higher if you need per-room draft recovery, and what should stay separate from a live connection?</p>
+<p><strong>Interview:</strong> Why does disabling StrictMode hide rather than fix a cleanup problem? Explain how a stable callback, the room dependency and a keyed child solve different problems. This fixture tests a synchronous removable source in one Chrome browser. It does not certify a network transport, cancellation of already-started requests, external identity policy, production render counts or manual assistive technology. See <a href="https://react.dev/reference/react/useEffect">React Effects</a>, <a href="https://react.dev/reference/react/StrictMode">development StrictMode</a>, and <a href="https://react.dev/learn/preserving-and-resetting-state">state identity and keys</a>.</p>
+</section>
+<section id="useref">
       <h2><span class="num"></span> useRef</h2>
       <p><b>What:</b> a mutable box (<code class="inline">.current</code>) that persists across renders <em>without</em> causing re-renders. <b>Use:</b> DOM access, storing timers/previous values.</p>
       <div class="code"><div class="code-head"><span>DOM ref &amp; mutable value</span><button class="copy">Copy</button></div><pre><span class="tok-key">const</span> inputRef = <span class="tok-fn">useRef</span>(<span class="tok-key">null</span>);
