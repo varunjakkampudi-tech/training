@@ -35,6 +35,12 @@ figure{margin:1rem 0}pre{background:#142940;border:1px solid #527a9a;padding:1re
 <li>Inspect <code>git log --oneline --decorate --graph --all</code>. Make a second branch with <code>git switch -c BRANCH</code> and observe which reference moves after a commit.</li>
 </ol>
 <p>Commit small, coherent changes that compile independently where feasible. Ignore generated output and secrets before staging. Adding a tracked file to <code>.gitignore</code> does not untrack it, and publishing a secret calls for revocation/rotation rather than merely removing the current file.</p>
+<aside id="snapshot-boundaries"><h3>Verify the boundaries yourself</h3>
+<p>Run <code>python examples/git-snapshot-boundaries.py</code> from a checkout of this training repository. The lab creates two clones of a temporary local bare repository, without contacting a server or changing the course checkout.</p>
+<ol><li>After staging <code>queue=staged</code> and editing it again to <code>queue=working</code>, <code>git status --short</code> shows <code>MM</code>: the first character is a change staged against <code>HEAD</code>; the second is a working-file change against the index.</li>
+<li>A normal commit records <code>queue=staged</code>. <code>queue=working</code> stays on disk and the bare repository still points to the baseline until the push.</li>
+<li>After that push, the peer still has the old <code>origin/main</code>. Fetch advances the peer’s remote-tracking ref, not its checked-out <code>HEAD</code> or its working file. The peer’s separate <code>merge --ff-only</code> advances the branch only if no divergence needs resolution.</li></ol>
+<p><a href="./examples/git-snapshot-boundaries.py">Read the disposable fixture and assertions</a>. This verifies Git behavior with the local file transport; it does not test hosting authentication, branch protections, or CI.</p></aside>
 </section>
 <section id="team"><h2>2. Collaborate without guessing which revision shipped</h2>
 <p><code>git clone</code> creates a local copy and ordinarily sets up <code>origin</code>. Know whether that remote points at the canonical repository or your fork; <code>git remote -v</code> shows URLs, not permission to write. Fetch and inspect before integrating. <code>git pull</code> fetches and integrates according to options/configuration; <code>git pull --ff-only</code> stops on divergence rather than making an integration choice for you.</p>
