@@ -15,6 +15,19 @@ test('subtopic evidence is visible and keyboard-operable without JavaScript', as
     assert.equal(await page.locator('main > ol > li').count(),30);
     assert.equal(await page.locator('details').count(),30);
     assert.equal(await page.locator('[data-course="nextjs"]').count(),0);
+    const backend = page.locator('[data-course="backend-system-design"]');
+    await backend.locator('summary').focus();
+    await page.keyboard.press('Enter');
+    const retention = backend.getByText('Network broker reconnect and durable retention', {exact:true}).locator('..');
+    assert.equal(await retention.getAttribute('data-state'), 'verified-local');
+    const exercise = retention.getByRole('link', {name:'Local exercise'});
+    await exercise.focus();
+    await page.keyboard.press('Enter');
+    await page.waitForURL(/backend-system-design\.html#network-broker-retention$/u);
+    assert.equal(await page.locator('#network-broker-retention').count(), 1);
+    assert.equal(await page.getByRole('link', {name:'executable exercise'}).getAttribute('href'),
+      './examples/nats-durable-retention.py');
+    await page.goBack();
     const postgres = page.locator('[data-course="postgresql-booking"]');
     await postgres.locator('summary').focus();
     await page.keyboard.press('Enter');

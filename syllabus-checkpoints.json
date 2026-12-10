@@ -191,10 +191,10 @@
     [
       "professional",
       "Network broker reconnect and durable retention",
-      "environment-gated",
-      null,
-      "Needs a disposable real broker and evidence for routing, reconnect and retained replay.",
-      null
+      "verified-local",
+      "network-broker-retention",
+      "Real NATS JetStream in a disposable Docker container verifies unmatched subject exclusion, restart reconnect and independent replay of the final three retained messages. Replication and production retention remain separate.",
+      "python -B examples/nats-durable-retention.py"
     ]
   ],
   "gcp-observability": [
