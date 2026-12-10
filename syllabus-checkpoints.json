@@ -477,10 +477,10 @@
     [
       "foundation",
       "Distinguish engine behavior from operating-system support",
-      "documented",
-      null,
-      "Explain feature detection, fallback and why engine coverage is not device coverage.",
-      null
+      "verified-local",
+      "capability-fallback-lab",
+      "Windows Chrome 158 and Firefox 155 confirmed grid and forced block fallback, keyboard order and hidden-list negative control; not native device or OS coverage.",
+      "node --test examples/crossbrowser-capability.test.mjs"
     ],
     [
       "build",

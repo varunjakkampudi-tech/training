@@ -255,6 +255,17 @@
         <figcaption>Every feature-detection check is a fork in the road decided <em>at runtime by capability</em>, never by guessing the browser name — so it keeps working correctly even when a new browser ships or an old one gets an update.</figcaption>
       </figure>
       <div class="callout tip"><b>Rule:</b> Detect features, not browsers. Use <code class="inline">@supports</code> in CSS and <code class="inline">"x" in window</code> / <code class="inline">CSS.supports()</code> in JS.</div>
+      <div class="callout tip" id="capability-fallback-lab">
+        <h3>Lab: prove the baseline before enhancing it</h3>
+        <p>A receipt and delivery menu starts as a plain list of links. Add a two-column layout only inside <code class="inline">@supports (display: grid)</code>. Keep the same source order, link names and destinations in both layouts; do not gate essential links on CSS or JavaScript.</p>
+        <div class="code"><div class="code-head"><span>Block first, grid second</span><button class="copy">Copy</button></div><pre>.tools { display: block; }
+@supports (display: grid) {
+  .tools { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); }
+}</pre></div>
+        <p>Run the <a href="./examples/crossbrowser-capability.test.mjs">offline browser fixture</a> after <code class="inline">npm ci --prefix examples/mui-settings</code>. On Windows PowerShell, set <code class="inline">$env:TRAINING_CHROMIUM</code> to an installed Chrome executable if needed, or install the pinned browser with <code class="inline">npx --prefix examples/mui-settings playwright-core install chromium</code>. Run <code class="inline">node --test examples/crossbrowser-capability.test.mjs</code>. For Firefox, install the pinned Firefox browser, remove the Chrome override, and set <code class="inline">$env:TRAINING_ENGINE = 'firefox'</code> before rerunning.</p>
+        <p>The test checks real computed layout and sequential keyboard focus with page JavaScript disabled. It supplies an intentionally unsupported declaration to select the fallback and a hidden-list mutation to prove the fallback check can fail. This is a branch test on the current engines, not a simulation of an old engine or evidence of Safari, touch input, native zoom or OS-specific accessibility.</p>
+        <p>Interview check: why not sniff a browser name? A build can support a property and still have layout or input differences. Capability selects a code path; an engine and device matrix supplies the behavior evidence. See the <a href="https://www.w3.org/TR/css-conditional-3/#at-supports">CSS Conditional Rules specification</a> and <a href="https://playwright.dev/docs/browsers">Playwright browser documentation</a>.</p>
+      </div>
     </section>
 
     <!-- POLYFILLS -->
