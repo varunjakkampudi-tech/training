@@ -789,10 +789,10 @@
     [
       "foundation",
       "Connect version control, shell, HTTP and build inputs",
-      "documented",
-      null,
-      "Use immutable build identity to tie source to the release candidate.",
-      null
+      "verified-local",
+      "source-build-candidate",
+      "A real disposable Git revision produces a deterministic local candidate served over loopback; a 200 response with the same revision but altered bytes fails the digest check. Not a cloud or provenance-signing exercise.",
+      "node --test examples/source-build-candidate.test.mjs"
     ],
     [
       "build",
