@@ -1047,6 +1047,17 @@ Concerns:   reconnection/backoff, ordering, dedupe, optimistic + reconcile,
         <tr><td>Lighthouse perf score</td><td>≥ 90 in CI</td></tr>
       </table></div>
       <div class="callout tip"><b>Enforce in CI:</b> bundlesize / size-limit fail the build if a chunk grows; Lighthouse-CI gates PRs on Core Web Vitals + a performance budget. Budgets make perf a team habit, not a heroic cleanup.</div>
+      <h3 id="event-timing-click-lab">Measure a click separately from the work it starts</h3>
+      <p>Two inventory buttons run eight equal synthetic time slices. One holds the click handler until all eight finish. The other runs one slice and schedules the rest beyond the handler. This is a controlled way to see that improving responsiveness does not necessarily reduce time until the whole job is complete.</p>
+      <figure><pre tabindex="0"><code>Click → input delay → handler processing → rendering opportunity
+  Blocking handler: eight slices before returning
+  Split handler: first slice → return → schedule seven later slices
+Work-completion measurement ends only after all eight slices.</code></pre><figcaption>Event Timing's rounded duration includes more than handler processing. Measure application completion separately.</figcaption></figure>
+      <p>Open the <a href="./examples/frontend-event-timing/index.html">local Event Timing fixture</a> in Chromium or run the <a href="./examples/frontend-event-timing/verify.py">optional browser verifier</a> from the repository root with Playwright and Chromium installed in an isolated Python environment:</p>
+      <pre tabindex="0"><code>python -B examples/frontend-event-timing/verify.py</code></pre>
+      <p>Compare <code>processingStart - startTime</code> for input delay and <code>processingEnd - processingStart</code> for the handler; <code>duration</code> is rounded in 8 ms increments. The observer requests a 16 ms threshold and selects trusted click entries with a nonzero <code>interactionId</code>. That deliberately omits other events and fast entries below the threshold. In one Chromium 131 run, blocking median click duration and processing were about 200 and 192 ms; splitting gave about 24 and 24 ms. Work still took about 192 and 209 ms, respectively. Values vary; the regression checks that all work finished and that processing was materially shorter, not a fixed duration or speedup.</p>
+      <details class="qa"><summary>Interview: Is a shorter click duration proof that the workflow got faster?</summary><div class="ans"><p>No. Deferring non-urgent work can keep input responsive while adding scheduling overhead to completion. Measure both. A rendering opportunity is not proof that the user saw a specific intermediate frame, and this small sample is not a page-level field INP result.</p></div></details>
+      <p><strong>Limits:</strong> This local synthetic busy-wait fixture observes one browser's click entries, not all events in each interaction, real user devices, field INP, touch, or deployed performance. See the <a href="https://www.w3.org/TR/event-timing/">W3C Event Timing specification</a>.</p>
     </section>
 
     <!-- 36 CSS ARCH -->

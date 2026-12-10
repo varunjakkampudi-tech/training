@@ -1,0 +1,80 @@
+<!doctype html>
+<html lang="en">
+<head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>Interaction timing lab</title>
+<style>body { margin: 1rem auto; padding: 0 1rem; font: 1rem/1.5 system-ui; max-width: 42rem } button { font: inherit; margin: 0.3rem } pre { white-space: pre-wrap; overflow-wrap: anywhere }</style>
+</head><body><main>
+<h1>Measure one click, then measure completed work</h1>
+<p>The two buttons run the same synthetic schedule of eight bounded work slices. Use this example only on a local test page.</p>
+<button id="blocking">Run one blocking handler</button>
+<button id="split">Run short handler and defer work</button>
+<p id="state" role="status">Ready</p>
+<pre id="measurements" aria-label="Measurement log"></pre>
+<script>
+const supported = globalThis.PerformanceObserver?.supportedEntryTypes?.includes('event');
+const state = document.querySelector('#state');
+const measurements = document.querySelector('#measurements');
+const buttons = [...document.querySelectorAll('button')];
+const entries = [];
+const completions = [];
+const budgetPerSlice = 24;
+const sliceCount = 8;
+let busy = false;
+
+const eventObserver = supported ? new PerformanceObserver((list) => {
+  for (const entry of list.getEntries()) {
+    if (entry.name !== 'click' || entry.interactionId === 0 || !buttons.includes(entry.target)) continue;
+    const item = {
+      target: entry.target.id, id: entry.interactionId, duration: entry.duration,
+      inputDelay: entry.processingStart - entry.startTime,
+      processing: entry.processingEnd - entry.processingStart,
+    };
+    entries.push(item);
+    measurements.textContent += `click timing: ${JSON.stringify(item)} ms\n`;
+  }
+}) : null;
+eventObserver?.observe({type: 'event', durationThreshold: 16});
+if (!supported) measurements.textContent = 'This browser does not expose Event Timing entries.\n';
+
+function spendSlice() {
+  const end = performance.now() + budgetPerSlice;
+  while (performance.now() < end) { /* bounded synthetic work, not production work */ }
+}
+
+function run(mode) {
+  if (busy) return;
+  busy = true;
+  const start = performance.now();
+  let completed = 0;
+  state.textContent = mode === 'split' ? 'Queued' : 'Working';
+  const finish = () => {
+    busy = false;
+    const elapsed = performance.now() - start;
+    completions.push({mode, completed, elapsed});
+    measurements.textContent += `work completion: ${mode}; ${completed} slices; ${Math.round(elapsed)} ms\n`;
+    state.textContent = 'Complete';
+  };
+  if (mode === 'blocking') {
+    while (completed < sliceCount) {
+      spendSlice();
+      completed++;
+    }
+    finish();
+    return;
+  }
+  spendSlice();
+  completed++;
+  // A timer scheduled from the animation callback leaves a rendering
+  // opportunity before the next slice. That is not a proof of a paint.
+  const later = () => requestAnimationFrame(() => setTimeout(nextSlice, 0));
+  function nextSlice() {
+    spendSlice();
+    completed++;
+    if (completed === sliceCount) finish();
+    else later();
+  }
+  later();
+}
+for (const button of buttons) button.addEventListener('click', () => run(button.id));
+window.readLab = () => ({supported, entries, completions});
+</script>
+</main></body></html>
