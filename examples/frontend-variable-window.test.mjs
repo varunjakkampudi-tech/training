@@ -264,6 +264,36 @@ test('one scroll write per resize batch, including a clipped anchor that shrinks
       assert.equal(shrunk.scroll, clipped.scroll - 74 + before.anchorHeight - 1 - deepOffset);
       t.diagnostic(width + ' CSS px: +74 once; shrink clamped the offset to ' + (-shrunk.y) + ' px.');
     }
+    // Reacquire from live scroll between two independently delivered measurements.
+    // A closed-over anchor from the first delivery would jump back to the old window.
+    const movedHandles = await prepare();
+    try {
+      const first = await snapshot();
+      const delivered = await toggleAndWait(first, 37);
+      assert.equal(delivered.batches, first.batches + 1);
+      assert.equal(delivered.y, first.y);
+      const firstNode = await page.locator('#' + first.id).elementHandle();
+      try {
+        await container.evaluate(el => { el.scrollTop += 1600; });
+        await page.waitForFunction(row => !row.isConnected, firstNode);
+        const moved = await snapshot();
+        assert.notEqual(moved.id, first.id);
+        const deliveredAgain = await toggleAndWait(moved, 37);
+        assert.equal(deliveredAgain.batches, moved.batches + 1);
+        assert.equal(deliveredAgain.scroll, moved.scroll + 74);
+        assert.deepEqual(deliveredAgain.writes, [deliveredAgain.scroll]);
+        assert.deepEqual(deliveredAgain.predecessors, moved.predecessors.map(height => height + 37));
+        assert.equal(deliveredAgain.first, moved.id);
+        assert.equal(deliveredAgain.y, moved.y);
+        await assertIdentity(movedHandles);
+        t.diagnostic('Two deliveries: displaced the window 1600 CSS px, reacquired the new anchor, then applied exactly one +74 px correction.');
+      } finally {
+        await firstNode.dispose();
+      }
+    } finally {
+      await movedHandles.focus.dispose();
+      await movedHandles.active.dispose();
+    }
     const noClamp = html.replace('Math.min(offset, heights[anchor] - 1)', 'offset');
     assert.notEqual(noClamp, html);
     const control = await exercise(noClamp);
