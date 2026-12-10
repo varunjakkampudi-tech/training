@@ -119,20 +119,31 @@ function Write-LabObject([hashtable]$Object) {
     Assert-Lab ($LASTEXITCODE -eq 0) "Could not create owned fixture $($Object.metadata.name)."
 }
 
-function New-CapacityProbe([string]$Name, [long]$CpuMilli, [bool]$CanRun) {
-    $command = if ($CanRun) { @('sleep', '120') } else { @('true') }
-    $limits = @{memory = '16Mi'}
-    if ($CanRun) { $limits.cpu = '25m' }
+function New-OversizedCapacityProbe([long]$CpuMilli) {
     Write-LabObject @{
-        apiVersion = 'v1'; kind = 'Pod'; metadata = @{name = $Name}
+        apiVersion = 'v1'; kind = 'Pod'; metadata = @{name = 'probe-oversized'}
         spec = @{
             automountServiceAccountToken = $false; restartPolicy = 'Never'
             containers = @(@{
-                name = 'probe'; image = $workloadImage; imagePullPolicy = 'IfNotPresent'
-                command = @($command)
-                resources = @{requests = @{cpu = "$($CpuMilli)m"; memory = '8Mi'}; limits = $limits}
+                name = 'probe'; image = $workloadImage; imagePullPolicy = 'IfNotPresent'; command = @('true')
+                resources = @{requests = @{cpu = "$($CpuMilli)m"; memory = '8Mi'}; limits = @{memory = '16Mi'}}
             })
         }
+    }
+}
+
+function Write-LabProbeDiagnostics([string]$Name) {
+    try {
+        $probePod = Read-LabJson @('get', 'pod', $Name, '-o', 'json')
+        $events = Read-LabJson @('get', 'events', '--field-selector', "involvedObject.uid=$($probePod.metadata.uid)", '-o', 'json')
+        $detail = @{
+            node = $probePod.spec.PSObject.Properties['nodeName']?.Value
+            status = $probePod.status
+            events = @($events.items | Select-Object reason, message, count -Last 8)
+        }
+        Write-Warning "Owned Pod $Name diagnostics: $($detail | ConvertTo-Json -Depth 12 -Compress)"
+    } catch {
+        Write-Warning "Could not collect owned Pod $Name diagnostics: $($_.Exception.Message)"
     }
 }
 
@@ -149,8 +160,8 @@ function Wait-LabBudget([int]$Allowed) {
     throw "Budget never observed the expected generation and $Allowed allowed disruption(s): $($budget | ConvertTo-Json -Depth 12 -Compress)"
 }
 
-function Read-ProfessionalService([string]$Address, [object[]]$Endpoints) {
-    $body = Invoke-LabKube @('exec', 'probe-small', '--', 'wget', '-T', '3', '-qO-', ("http://{0}:80/" -f $Address))
+function Read-ProfessionalService([string]$ClientPod, [string]$Address, [object[]]$Endpoints) {
+    $body = Invoke-LabKube @('exec', $ClientPod, '--', 'wget', '-T', '3', '-qO-', ("http://{0}:80/" -f $Address))
     Assert-Lab (($body | Out-String).Trim() -ceq 'healthy-v1') 'The sampled ClusterIP response was not healthy-v1.'
     Write-Output ("{0:o} sample: {1} ready endpoint(s), body=healthy-v1." -f [DateTimeOffset]::UtcNow, $Endpoints.Count)
 }
@@ -177,9 +188,23 @@ function Invoke-ProfessionalScenario {
     Assert-Lab ($allocatable -ge 10) 'Node allocatable CPU cannot support the 10m probe.'
     $oversized = $allocatable + 1
 
-    New-CapacityProbe 'probe-small' 10 $true
-    Invoke-LabKube @('wait', '--for=condition=Ready', 'pod/probe-small', '--timeout=20s')
-    New-CapacityProbe 'probe-oversized' $oversized $false
+    $victim = $initial[0].targetRef
+    $survivor = $initial[1].targetRef
+    Assert-Lab ($victim.uid -and $survivor.uid -and $victim.uid -cne $survivor.uid) 'Expected two distinct original endpoint target UIDs.'
+    foreach ($target in @($victim, $survivor)) {
+        $pod = Read-LabJson @('get', 'pod', $target.name, '-o', 'json')
+        $ready = @($pod.status.conditions | Where-Object { $_.type -eq 'Ready' -and $_.status -eq 'True' })
+        $owners = @($pod.metadata.ownerReferences | Where-Object { $_.controller -and $_.kind -eq 'ReplicaSet' })
+        if ($target.kind -cne 'Pod' -or $pod.metadata.namespace -cne $labNamespace -or
+            $pod.metadata.uid -cne $target.uid -or $pod.metadata.labels.app -cne 'rollout-demo' -or
+            $pod.spec.nodeName -cne $nodes.items[0].metadata.name -or $ready.Count -ne 1 -or
+            $owners.Count -ne 1 -or $pod.spec.containers.Count -ne 1 -or
+            $pod.spec.containers[0].resources.requests.cpu -cne '10m') {
+            Write-LabProbeDiagnostics $target.name
+            throw 'Expected both original endpoint targets to be fixture-owned, scheduled, Ready 10m Pods.'
+        }
+    }
+    New-OversizedCapacityProbe $oversized
     $timer = [Diagnostics.Stopwatch]::StartNew()
     do {
         $pod = Read-LabJson @('get', 'pod', 'probe-oversized', '-o', 'json')
@@ -190,11 +215,14 @@ function Invoke-ProfessionalScenario {
             $scheduled[0].message -match 'Insufficient cpu') { break }
         Start-Sleep -Milliseconds 300
     } until ($timer.Elapsed.TotalSeconds -gt 15)
-    Assert-Lab (@($scheduled).Count -eq 1 -and $scheduled[0].reason -eq 'Unschedulable' -and
-        $scheduled[0].message -match 'Insufficient cpu' -and $pod.status.phase -eq 'Pending' -and
-        !$pod.spec.PSObject.Properties['nodeName']) 'Expected an unbound Pending Pod rejected for insufficient CPU.'
-    Write-Output "Capacity: 10m probe Ready; $($oversized)m request unscheduled on $($allocatable)m allocatable."
-    Read-ProfessionalService $service.spec.clusterIP $initial
+    if (@($scheduled).Count -ne 1 -or $scheduled[0].reason -ne 'Unschedulable' -or
+        $scheduled[0].message -notmatch 'Insufficient cpu' -or $pod.status.phase -ne 'Pending' -or
+        $pod.spec.PSObject.Properties['nodeName']) {
+        Write-LabProbeDiagnostics 'probe-oversized'
+        throw 'Expected an unbound Pending Pod rejected for insufficient CPU.'
+    }
+    Write-Output "Capacity: both original 10m Pods scheduled and Ready; $($oversized)m request unscheduled on $($allocatable)m allocatable."
+    Read-ProfessionalService $survivor.name $service.spec.clusterIP $initial
 
     Write-LabObject @{
         apiVersion = 'policy/v1'; kind = 'PodDisruptionBudget'
@@ -202,9 +230,6 @@ function Invoke-ProfessionalScenario {
         spec = @{minAvailable = 2; selector = @{matchLabels = @{app = 'rollout-demo'}}}
     }
     Wait-LabBudget 0
-    $victim = $initial[0].targetRef
-    $survivor = $initial[1].targetRef
-    Assert-Lab ($victim.uid -and $survivor.uid -and $victim.uid -cne $survivor.uid) 'Expected two distinct original endpoint target UIDs.'
     $podPath = "/api/v1/namespaces/$labNamespace/pods/$($victim.name)/eviction"
     @{apiVersion = 'policy/v1'; kind = 'Eviction'; metadata = @{name = $victim.name; namespace = $labNamespace};
         deleteOptions = @{preconditions = @{uid = $victim.uid}}} |
@@ -218,7 +243,7 @@ function Invoke-ProfessionalScenario {
     Assert-Lab ($afterDenial.Count -eq 2 -and
         @(Compare-Object @($victim.uid, $survivor.uid) @($afterDenial | ForEach-Object { $_.targetRef.uid }) -CaseSensitive).Count -eq 0) 'Denied eviction changed ready endpoint UIDs.'
     Write-Output 'Disruption: eviction denied with both original ready endpoints unchanged.'
-    Read-ProfessionalService $service.spec.clusterIP $afterDenial
+    Read-ProfessionalService $survivor.name $service.spec.clusterIP $afterDenial
 
     Set-Content -LiteralPath $patchFile -Encoding utf8 -Value '{"spec":{"minAvailable":1}}'
     Invoke-LabKube @('patch', 'pdb', 'rollout-budget', '--type=merge', '--patch-file', $patchFile)
@@ -230,7 +255,7 @@ function Invoke-ProfessionalScenario {
         $during = @(Get-LabEndpoints)
         $ids = @($during | ForEach-Object { $_.targetRef.uid })
         Assert-Lab ($survivor.uid -cin $ids -and $ids.Count -le 2) 'Original survivor not ready in this sample, or sample had extra endpoints.'
-        Read-ProfessionalService $service.spec.clusterIP $during
+        Read-ProfessionalService $survivor.name $service.spec.clusterIP $during
         if ($during.Count -eq 1) { $sawOne = $true }
         if ($during.Count -eq 2 -and $victim.uid -cnotin $ids -and
             @($ids | Sort-Object -Unique).Count -eq 2) { break }
