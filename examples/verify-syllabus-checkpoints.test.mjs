@@ -65,6 +65,19 @@ test('subtopic evidence is visible and keyboard-operable without JavaScript', as
     assert.equal(await tenancyLab.getByRole('heading',{name:'Lab: resolve the account before choosing storage'}).count(),1);
     assert.equal(await tenancyLab.getByRole('link',{name:'two storage layouts'}).count(),1);
     assert.equal(await tenancyLab.getByRole('link',{name:'fixture checks'}).count(),1);
+    await page.goBack();
+    const aws = page.locator('[data-course="aws"]');
+    if (!(await aws.locator('details').evaluate(el => el.open))) {
+      await aws.locator('summary').focus();
+      await page.keyboard.press('Enter');
+    }
+    const awsRecipe = aws.locator('li').filter({hasText:'Identify region, resource ownership and IAM boundaries'});
+    await awsRecipe.getByRole('link',{name:'Local exercise'}).click();
+    assert.match(page.url(), /aws\.html#region-owner-iam-lab$/u);
+    const awsLab = page.locator('#region-owner-iam-lab');
+    assert.ok(await awsLab.getByRole('heading',{name:'Lab: identify the Region, owner and access boundary'}).isVisible());
+    assert.equal(await awsLab.getByRole('link',{name:'decision worksheet'}).count(),1);
+    assert.equal(await awsLab.getByRole('link',{name:'fixture checks'}).count(),1);
     t.diagnostic('30 plans, 30 detailed audits, keyboard no-JS interaction and same-guide evidence at 320 CSS px.');
   } finally {
     await browser.close();
