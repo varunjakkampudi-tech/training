@@ -43,3 +43,5 @@ class TenantModelTests(unittest.TestCase):
         for model, store, _ in self.stores():
             with self.subTest(model=model):
                 self.assertIsNone(read_task(store, "sam", "orchard", 999))
+                self.assertEqual(read_task(store, "sam", "orchard", 8), "Count baskets")
+                self.assertIsNone(read_task(store, "sam", "harbor", 8))

@@ -15,7 +15,11 @@ MEMBERSHIPS = {
     ("lee", "orchard"): "reader",
     ("lee", "harbor"): "pending",
 }
-RECORDS = (("orchard", 7, "Pack apples"), ("harbor", 7, "Check the dock"))
+RECORDS = (
+    ("orchard", 7, "Pack apples"),
+    ("orchard", 8, "Count baskets"),
+    ("harbor", 7, "Check the dock"),
+)
 
 
 def resolve_scope(actor, requested_account):
@@ -45,12 +49,12 @@ class SharedRows:
 class SeparateDatabases:
     def __init__(self, connections):
         self.connections = connections
-        for account, task_id, title in RECORDS:
-            connection = connections[account]
+        for connection in connections.values():
             connection.execute(
                 "CREATE TABLE tasks (task_id INTEGER PRIMARY KEY, title TEXT NOT NULL)"
             )
-            connection.execute("INSERT INTO tasks VALUES (?, ?)", (task_id, title))
+        for account, task_id, title in RECORDS:
+            connections[account].execute("INSERT INTO tasks VALUES (?, ?)", (task_id, title))
 
     def read(self, scope, task_id):
         row = self.connections[scope.account].execute(
