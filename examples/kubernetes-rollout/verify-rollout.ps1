@@ -67,6 +67,42 @@ function Await-LabEndpoints {
     throw "Expected two ready Service endpoints, found $($ready.Count)."
 }
 
+function Read-LabReconciliation([object[]]$Endpoints, [object]$Candidate) {
+    $deployment = Read-LabJson @('get', 'deployment', 'rollout-demo', '-o', 'json')
+    $replicaSets = Read-LabJson @('get', 'replicasets', '-l', 'app=rollout-demo', '-o', 'json')
+    $pods = Read-LabJson @('get', 'pods', '-l', 'app=rollout-demo', '-o', 'json')
+    $ownedSets = @($replicaSets.items | Where-Object {
+        @($_.metadata.ownerReferences | Where-Object {
+            $_.controller -and $_.kind -eq 'Deployment' -and $_.uid -eq $deployment.metadata.uid
+        }).Count -eq 1
+    })
+    $readyPods = @($pods.items | Where-Object {
+        @($_.status.conditions | Where-Object { $_.type -eq 'Ready' -and $_.status -eq 'True' }).Count -eq 1
+    })
+    $readyIds = @($readyPods | ForEach-Object { $_.metadata.uid })
+    Assert-Lab ($deployment.spec.replicas -eq 2 -and
+        $deployment.status.observedGeneration -eq $deployment.metadata.generation) 'Expected a controller observation of the current two-replica spec.'
+    $endpointIds = @($Endpoints | ForEach-Object { $_.targetRef.uid })
+    Assert-Lab ($readyIds.Count -eq 2 -and $endpointIds.Count -eq 2 -and
+        @(Compare-Object -ReferenceObject $readyIds -DifferenceObject $endpointIds -CaseSensitive).Count -eq 0) 'Ready Pod UIDs and ready Service endpoint target UIDs disagree.'
+    $setDesired = ($ownedSets | ForEach-Object { $_.spec.replicas } | Measure-Object -Sum).Sum
+    if ($null -eq $Candidate) {
+        Assert-Lab ($ownedSets.Count -eq 1 -and $setDesired -eq 2 -and @($pods.items).Count -eq 2) 'Stable Deployment did not reconcile to one owned ReplicaSet and two Pods.'
+        Write-Output 'Reconciliation baseline: Deployment wants 2; owned ReplicaSet wants 2; Pods=2, Ready=2, ready endpoints=2.'
+    } else {
+        $candidateSet = @($ownedSets | Where-Object {
+            $set = $_
+            @($Candidate.metadata.ownerReferences | Where-Object {
+                $_.controller -and $_.kind -eq 'ReplicaSet' -and $_.uid -eq $set.metadata.uid
+            }).Count -eq 1
+        })
+        Assert-Lab ($ownedSets.Count -eq 2 -and $setDesired -eq 3 -and @($pods.items).Count -eq 3 -and
+            $candidateSet.Count -eq 1 -and $candidateSet[0].spec.replicas -eq 1 -and
+            $Candidate.metadata.uid -notin $readyIds) 'Expected one owned surge candidate, not a third ready Pod.'
+        Write-Output 'Reconciliation negative: Deployment wants 2; owned ReplicaSets want 3 with surge; Pods=3, Ready=2, ready endpoints=2.'
+    }
+}
+
 function Read-ServiceBody([object]$Endpoint, [string]$ServiceAddress) {
     $body = Invoke-LabKube @('exec', $Endpoint.targetRef.name, '--',
         'wget', '-T', '3', '-qO-', ("http://{0}:80/" -f $ServiceAddress))
@@ -106,6 +142,7 @@ try {
     $stable = @(Await-LabEndpoints)
     $stableIds = @($stable | ForEach-Object { $_.targetRef.uid })
     $service = Read-LabJson @('get', 'service', 'app', '-o', 'json')
+    Read-LabReconciliation -Endpoints $stable -Candidate $null
     Read-ServiceBody $stable[0] $service.spec.clusterIP
     Write-Output 'Baseline: two ready endpoints, ClusterIP returned healthy-v1.'
 
@@ -129,6 +166,7 @@ try {
     $during = @(Get-LabEndpoints)
     Assert-Lab ($during.Count -eq 2 -and
         @($during | Where-Object { $_.targetRef.uid -notin $stableIds }).Count -eq 0) 'The unready candidate received a ready Service endpoint or stable endpoints were lost.'
+    Read-LabReconciliation -Endpoints $during -Candidate $candidate
     Read-ServiceBody $during[0] $service.spec.clusterIP
     Write-Output 'Failed rollout: Running / not Ready candidate has no ready endpoint, both stable endpoints still serve healthy-v1.'
 
