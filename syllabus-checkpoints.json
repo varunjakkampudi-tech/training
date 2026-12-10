@@ -763,10 +763,10 @@
     [
       "foundation",
       "Read resource and reconciliation state",
-      "documented",
-      null,
-      "Differentiate controller desired state, Pods and Services.",
-      null
+      "verified-local",
+      "resource-reconciliation",
+      "Pinned local kind compares Deployment and ReplicaSet desired state, Pod readiness, and ready Service endpoints; no production evidence.",
+      "./examples/kubernetes-rollout/verify-rollout.ps1 -KindExecutable C:/lab-tools/kind.exe -KubectlExecutable C:/lab-tools/kubectl.exe"
     ],
     [
       "build",
