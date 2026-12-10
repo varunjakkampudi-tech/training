@@ -102,6 +102,32 @@ try {
   await send('Page.navigate', {url:page});
   await waitFor("document.querySelector('form')?.noValidate === true");
   assert.ok(await fits(), 'initial form overflows 320 CSS px');
+
+  const semanticControls = await evaluate(`(() => {
+    const date = document.querySelector('#date');
+    const party = document.querySelector('#party');
+    const apply = document.querySelector('#apply');
+    const back = document.querySelector('#back');
+    return {
+      date: [date.type, date.labels[0]?.textContent, date.required],
+      party: [party.type, party.labels[0]?.textContent, party.required],
+      apply: [apply.tagName, apply.type, Boolean(apply.form)],
+      back: [back.tagName, back.hasAttribute('href')]
+    };
+  })()`);
+  assert.deepEqual(semanticControls, {
+    date:['date', 'Requested date', true],
+    party:['number', 'Number of guests', true],
+    apply:['BUTTON', 'submit', true],
+    back:['A', true]
+  });
+  const initialTree = (await send('Accessibility.getFullAXTree')).nodes;
+  const exposed = (role, name) => initialTree.some(node =>
+    !node.ignored && node.role?.value === role && node.name?.value === name);
+  assert.ok(exposed('link', 'Back to the course'), 'native link name missing');
+  assert.ok(exposed('spinbutton', 'Number of guests'), 'guest label missing from accessibility tree');
+  assert.ok(exposed('button', 'Apply filters'), 'native submit button name missing');
+
   await tab();
   assert.equal(await focus(),'back');
   await tab();
