@@ -904,6 +904,23 @@ Old primary stopped:  promote replica → first marker present, second absent</c
       <p>This is one intentional local disconnection and manual promotion; it does not test Sentinel or Cluster elections, client reconnection, fences, disk recovery, cross-host timing, or a production recovery objective. See official <a href="https://redis.io/docs/latest/commands/wait/">WAIT semantics</a> and <a href="https://redis.io/docs/latest/commands/replicaof/">manual replica reconfiguration</a>.</p>
     </section>
 
+    <section id="redis-sentinel-rediscovery">
+      <h2>Lab: rediscover a writable node after automatic Sentinel failover</h2>
+      <p>A loopback inventory cache has one primary, one replica and three Sentinel processes. A client remembers the primary address from its last connection. Stopping the primary makes that address unreachable; reconnecting to the same address cannot repair it. Keep process failure, election, discovery and successful application writes separate in your diagnosis.</p>
+      <figure><pre tabindex="0"><code>Healthy: verify Sentinel peers and replica link
+  → write marker, WAIT on the same connection, read replica
+Stop the old primary process: cached address fails
+  → ask the Sentinels for their currently reported primary
+  → accept only an owned node with two matching replies and ROLE master
+  → read the earlier marker, then send one new write</code></pre><figcaption>Only Sentinel promotes the replica here. The fixture does not run a manual promotion command or replay a write to the old primary.</figcaption></figure>
+      <p>Use a non-root Linux user with Python 3.10+ and trusted Redis 8 server and client binaries. Run the <a href="./examples/verify-redis-sentinel.py" download>optional verifier</a> from the repository root. It uses five temporary loopback ports and no external target, disables disk persistence, and stops the processes it starts.</p>
+      <pre tabindex="0"><code>TRAINING_REDIS_BIN=/absolute/redis8/bin python -B examples/verify-redis-sentinel.py</code></pre>
+      <p><strong>Expected:</strong> a real Redis 8.0.2 run observed the old port become unavailable, confirmed the automatically promoted replica before the 12-second fixture deadline, and verified both the earlier replicated value and an explicit new write. The two matching discovery replies and role check are a teaching condition, not a fencing token or a guarantee against a reachable stale primary. For production use a maintained Sentinel-aware client and explicitly design timeouts, connection replacement and retry policy.</p>
+      <details class="qa"><summary>Interview: should the client replay every ambiguous write?</summary><div class="ans"><p>No. A lost response does not show whether a write happened. Reconcile the result or repeat only when the operation has an idempotency contract. Report election and connection recovery separately from durability. <code>WAIT</code> can provide acknowledgement evidence, not a promise that every acknowledged write survives failover.</p></div></details>
+      <p><strong>Limits:</strong> This is one intentional primary-process stop, not a network partition, a majority-node outage, a disk recovery test, Redis Cluster, managed Redis or a failover SLO. See Redis's <a href="https://redis.io/docs/latest/operate/oss_and_stack/management/sentinel/">Sentinel guide</a>, <a href="https://redis.io/docs/latest/develop/reference/sentinel-clients/">client discovery specification</a>, and <a href="https://redis.io/docs/latest/commands/wait/">WAIT documentation</a>.</p>
+    </section>
+
+
     <section id="realtime">
       <h2><span class="num"></span> Real-Time Systems (chat, presence, feeds)</h2>
       <p class="lead">Redis is the state layer behind many real-time features: who's online, live chat fan-out, notification counts, and typing indicators.</p>
