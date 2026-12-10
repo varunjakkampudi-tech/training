@@ -451,10 +451,10 @@
     [
       "foundation",
       "Choose semantic controls, labels and keyboard order",
-      "documented",
-      null,
-      "Review names, instructions and the focus path from the primary reference.",
-      null
+      "verified-local",
+      "reservation-native-semantics",
+      "Native Chromium checks associated labels, named link and form controls, and real keyboard order; not screen reader speech or other engines.",
+      "node examples/verify-reservation-browser.mjs"
     ],
     [
       "build",
