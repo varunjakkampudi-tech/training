@@ -78,6 +78,20 @@ test('subtopic evidence is visible and keyboard-operable without JavaScript', as
     assert.ok(await awsLab.getByRole('heading',{name:'Lab: identify the Region, owner and access boundary'}).isVisible());
     assert.equal(await awsLab.getByRole('link',{name:'decision worksheet'}).count(),1);
     assert.equal(await awsLab.getByRole('link',{name:'fixture checks'}).count(),1);
+    await page.goBack();
+    const kube = page.locator('[data-course="kubernetes-orchestration"]');
+    if (!(await kube.locator('details').evaluate(el => el.open))) {
+      await kube.locator('summary').focus();
+      await page.keyboard.press('Enter');
+    }
+    const kubeRecipe = kube.locator('li').filter({hasText:'Measure readiness, disruption and capacity on a disposable cluster'});
+    const kubeLink = kubeRecipe.getByRole('link',{name:'Local exercise'});
+    await kubeLink.focus();
+    await page.keyboard.press('Enter');
+    await page.waitForURL(/kubernetes-orchestration\.html#disruption-capacity$/u);
+    const kubeLab = page.locator('#disruption-capacity');
+    assert.ok(await kubeLab.getByRole('heading',{name:'Measure scheduling capacity and voluntary disruption'}).isVisible());
+    assert.equal(await kubeLab.getByRole('link',{name:'runner'}).count(),1);
     t.diagnostic('30 plans, 30 detailed audits, keyboard no-JS interaction and same-guide evidence at 320 CSS px.');
   } finally {
     await browser.close();
