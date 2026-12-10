@@ -87,6 +87,27 @@ The homepage reads [courses.json](courses.json). To add or revise a guide, edit 
 
 After changing the catalog or learner evidence, regenerate the static practice page with `python -B examples/build_practice_index.py`. The link checker rejects stale output. Before publishing, serve the repository over HTTP. Check that the JSON parses, the intended entry appears on the homepage, its relative links open, and run the [public-course reflow regression](./COURSE-DELIVERY-AUDIT.md) for the narrow viewport and keyboard checks. Changes to the learning path should also be checked from [learning-path.html](learning-path.html).
 
+## Static publishing flow
+
+```mermaid
+flowchart LR
+  C["courses.json"] --> H["Homepage catalog"]
+  C --> P["Practice index generator"]
+  E["Learner evidence"] --> P
+  C --> S["Syllabus index generator"]
+  D["Syllabus audit and checkpoints"] --> S
+  P --> PI["practice.html"]
+  S --> SI["syllabus-audit.html"]
+  C --> V["Training PR checks"]
+  PI --> V
+  SI --> V
+  L["Guide HTML and linked examples"] --> V
+  V --> M["Reviewed main branch"]
+  M --> G["GitHub Pages"]
+```
+
+The generators write the checked-in indexes; CI verifies they are current and checks guide links. GitHub Pages publishes from `main`; it does not run the lab environments.
+
 ## 📂 Structure
 
 ```
