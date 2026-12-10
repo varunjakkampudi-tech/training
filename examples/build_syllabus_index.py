@@ -1,4 +1,5 @@
 """Render a no-JavaScript learner syllabus index from its checked Markdown source."""
+from collections import Counter
 from html import escape
 from pathlib import Path
 import json
@@ -21,8 +22,10 @@ def html_link(markdown):
 
 STAGES = {"foundation": "Foundation", "build": "Build", "professional": "Professional"}
 STATES = {"documented": "Documented; not separately verified",
-          "verified-local": "Local result recorded", "open": "Open",
+          "verified-local": "Local result recorded",
+          "verified-hosted": "Hosted result recorded", "open": "Open",
           "environment-gated": "Needs a separate environment"}
+VERIFIED_LINK_LABELS = {"verified-local": "Local exercise", "verified-hosted": "Hosted exercise"}
 ANCHOR = re.compile(r"[a-z][a-z0-9-]*")
 
 
@@ -48,15 +51,16 @@ def checkpoint_groups(catalog, checkpoints):
                 raise ValueError(f"{slug}: invalid stage/status or duplicate checkpoint")
             names.add(title.casefold())
             evidence = ""
-            if status == "verified-local":
+            if status in VERIFIED_LINK_LABELS:
                 if not isinstance(anchor, str) or not ANCHOR.fullmatch(anchor):
-                    raise ValueError(f"{slug}: local verification requires a same-guide anchor")
+                    raise ValueError(f"{slug}: verification requires a same-guide anchor")
                 if not isinstance(reproduce, str) or not reproduce.strip():
-                    raise ValueError(f"{slug}: local result requires a reproduction recipe")
-                address = html_link(f"[Local exercise]({listed[slug]}#{anchor})")
+                    raise ValueError(f"{slug}: verified result requires a reproduction recipe")
+                label = VERIFIED_LINK_LABELS[status]
+                address = html_link(f"[{label}]({listed[slug]}#{anchor})")
                 evidence = f" {address} <span>Reproduce (see exercise setup): <code>{escape(reproduce)}</code></span>"
             elif anchor is not None or reproduce is not None:
-                raise ValueError(f"{slug}: only a local result can have an anchor and reproduction recipe")
+                raise ValueError(f"{slug}: only a verified result can have an anchor and reproduction recipe")
             by_stage[stage].append(
                 f'<li data-state="{status}"><strong>{escape(title)}</strong> '
                 f'<span>{escape(STATES[status])}.</span> {escape(note)}{evidence}</li>'
@@ -103,6 +107,8 @@ def document(catalog, text, checkpoints):
     if not cards:
         raise ValueError("No public syllabus rows")
     body = "\n".join(cards)
+    counts = Counter(row[2] for rows in checkpoints.values() for row in rows)
+    total = sum(counts.values())
     return f"""<!doctype html>
 <html lang="en">
 <meta charset="utf-8">
@@ -128,7 +134,8 @@ details h3{{margin:.6rem 0 .25rem;font-size:1rem}}details ul{{padding-inline-sta
 </nav>
 <main>
 <h1>Scratch-to-professional course syllabi</h1>
-<p>{len(cards)} public courses. Each card shows planned outcomes, a current representative exercise, and one next closure. Target topics are not completion claims. {len(audits)} courses include a first subtopic evidence pass. A recorded local result covers only its stated exercise. The index checks the evidence links and recipe, not whether each exercise was rerun for this release; documented, open and environment-gated checkpoints are not passes. No course is signed off.</p>
+<p>{len(cards)} public courses. Each card shows planned outcomes, a current representative exercise, and one next closure. Target topics are not completion claims. {len(audits)} courses include a first subtopic evidence pass. A local or hosted result covers only its stated exercise. The index checks the evidence links and recipe, not whether each exercise was rerun for this release; documented, open and environment-gated checkpoints are not passes. No course is signed off.</p>
+<p><strong>{total} named checkpoints</strong>: {counts["verified-local"]} verified locally, {counts["verified-hosted"]} verified in a hosted environment, {counts["environment-gated"]} requiring a separate environment.</p>
 <ol aria-label="Public course syllabi" role="list">
 {body}
 </ol>
