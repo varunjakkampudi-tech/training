@@ -27,7 +27,7 @@
   });
 
   document.addEventListener('keydown', (event) => {
-    if (event.key !== 'Escape' || event.defaultPrevented || !compact.matches || !isOpen()) return;
+    if (event.key !== 'Escape' || event.isComposing || event.defaultPrevented || !compact.matches || !isOpen()) return;
     if (event.target !== control && !drawer.contains(event.target)) return;
     event.preventDefault();
     drawer.classList.remove('open');
@@ -85,4 +85,72 @@
   window.addEventListener('resize', schedule, {passive:true});
   document.fonts?.ready.then(schedule);
   schedule();
+})();
+
+// Preserve each guide's existing label matching and add the same feedback
+// after the guide's input handler has shown or hidden its links.
+(() => {
+  const filter = document.querySelector('#sidebar #navSearch');
+  const search = filter?.closest('.search');
+  const nav = document.querySelector('#sidebar :is(#nav, #guide-nav)');
+  if (!search || !nav) return;
+
+  const groups = [];
+  let group = { heading: null, links: [] };
+  groups.push(group);
+  for (const item of nav.querySelectorAll(':scope > .section-title, :scope > a[href^="#"]')) {
+    if (item.classList.contains('section-title')) {
+      group = { heading: item, links: [] };
+      groups.push(group);
+    } else {
+      group.links.push(item);
+    }
+  }
+  const total = groups.reduce((sum, entry) => sum + entry.links.length, 0);
+  if (!total) return;
+
+  filter.setAttribute('aria-controls', nav.id);
+  const feedback = document.createElement('div');
+  feedback.className = 'lesson-topic-feedback';
+  const status = document.createElement('span');
+  status.setAttribute('role', 'status');
+  status.setAttribute('aria-atomic', 'true');
+  const clear = document.createElement('button');
+  clear.type = 'button';
+  clear.textContent = 'Clear';
+  clear.setAttribute('aria-label', 'Clear topic filter');
+  feedback.append(status, clear);
+  search.append(feedback);
+
+  const sync = () => {
+    const filtering = filter.value !== '';
+    let visible = 0;
+    for (const { heading, links } of groups) {
+      // Existing in-page filters write element.style.display; no layout reads.
+      const matches = filtering ? links.filter(link => link.style.display !== 'none').length : links.length;
+      visible += matches;
+      if (heading) heading.hidden = filtering && matches === 0;
+    }
+    const count = visible + (visible === 1 ? ' topic' : ' topics');
+    const next = !filtering ? count : visible ? count + ' found' : 'No matching topics. Try a different word.';
+    clear.hidden = !filtering;
+    if (status.textContent !== next) status.textContent = next;
+  };
+  const reset = () => {
+    filter.value = '';
+    filter.focus();
+    filter.dispatchEvent(new Event('input', { bubbles: true }));
+  };
+
+  search.addEventListener('input', sync);
+  filter.addEventListener('keydown', (event) => {
+    if (event.key === 'Escape' && filter.value && !event.isComposing) {
+      event.preventDefault();
+      reset();
+    }
+  });
+  clear.addEventListener('click', reset);
+  // Also synchronize prefilled/restored input with the original filter.
+  if (filter.value) filter.dispatchEvent(new Event('input', { bubbles: true }));
+  else sync();
 })();
