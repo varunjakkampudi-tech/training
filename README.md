@@ -76,6 +76,8 @@ python -m unittest discover -s examples -p "test_*.py"
 python examples/git-team-workflow.py
 ```
 
+Pull requests run [Training PR checks](.github/workflows/training-pr-checks.yml) on Linux and Windows. They validate the catalog and generated indexes, run the Python unittest suite, and run a named sample of JavaScript tests without installing project packages. Optional browser, Docker and cloud labs are separate checks.
+
 The PostgreSQL lab requires local PostgreSQL binaries, and creates and stops a disposable loopback cluster. The Terraform sample and live Kubernetes drill require their own tools and are not covered by the automated suite. No AWS resources are created by these checks.
 
 
