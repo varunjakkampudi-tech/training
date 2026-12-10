@@ -48,7 +48,30 @@ name UNIQUE                    reservation_id PK
 Session B: BEGIN → same key waits ---------→ cannot acquire same key
                                                retry / report conflict</code></pre><figcaption>The competing insert can wait for the outcome of the first transaction. After A commits, the second identical insert fails uniqueness unless the statement uses a defined conflict-handling strategy. If A rolls back, the outcome may differ.</figcaption></figure>
 <p>Choose locks and isolation purposefully. A row lock protects an existing row, not every possible new row for an absent key. Optimistic version checks prevent lost updates, and serializable transactions can abort on contention; retry the <em>whole transaction</em> after a serialization failure with bounded backoff, not just its final query. Keep database transactions short and avoid holding locks during external calls.</p>
-<p><strong>Production choices:</strong> Distinguish expected uniqueness conflicts from timeouts and permanent data errors. Log safe correlation data, not booking payloads. For arbitrary intervals, use range types and an exclusion constraint or a separately justified concurrency-safe design; this lab intentionally models fixed-start slots only.</p>
+<p><strong>Production choices:</strong> Distinguish expected uniqueness conflicts from timeouts and permanent data errors. Log safe correlation data, not booking payloads. For arbitrary intervals, use range types and an exclusion constraint or a separately justified concurrency-safe design; the fixed-start lab below deliberately uses only exact start keys. The separate <a href="#range-exclusion">interval lab</a> verifies the range alternative.</p>
+</section>
+<section id="range-exclusion"><h2>3a. Lab: enforce arbitrary booking intervals</h2>
+<p>A salon can offer both a 60-minute service starting at 09:00 and another 60-minute service starting at 09:30. Their start times differ, so a unique room/start key cannot detect the overlap. Define <code>[start,end)</code> as inclusive at the start and exclusive at the end: 09:00–10:00 and 10:00–11:00 can share a room. Store explicit UTC instants; choose and validate any local-time conversion before writing them.</p>
+<figure><pre tabindex="0"><code>Room 1: [09:00 -------- 10:00) [10:00 -------- 11:00)  allowed
+Room 1:         [09:30 -------- 10:30)                 overlaps
+Room 2:         [09:30 -------- 10:30)                 different room
+
+A inserts [13:00, 14:00) but has not committed.
+B's lookup sees no row; its [13:30, 14:30) INSERT waits on A.
+  A commits    → B gets an exclusion violation.
+  A rolls back → B commits and is the only survivor.</code></pre><figcaption>Availability checks help the interface; the database constraint is the final referee. The lab observes the blocking backend ID, not merely elapsed time.</figcaption></figure>
+<pre tabindex="0"><code>CREATE EXTENSION btree_gist;
+-- In the booking table, after validating starts_at &lt; ends_at:
+CONSTRAINT no_room_overlap EXCLUDE USING gist (
+    room_id WITH =,
+    tstzrange(starts_at, ends_at, '[)') WITH &amp;&amp;
+) WHERE (status = 'confirmed')</code></pre>
+<p><code>btree_gist</code> supplies integer equality in the GiST index; <code>&amp;&amp;</code> means the ranges overlap. The exclusion constraint rejects a pair only when both predicates hold. The partial constraint ignores cancelled rows, but changing one back to confirmed must recheck it. Keep required inputs non-null and reject non-finite or zero-length intervals; an empty range would not protect a booking.</p>
+<p>Run the <a href="./examples/postgresql-overlap.py" download>interval verifier</a> on Linux as a non-root user with Python 3.10+ and trusted PostgreSQL 17 binaries (including <code>btree_gist</code>). It starts its own password-authenticated loopback cluster, refuses an external connection string, and removes temporary data when finished. <code>TRAINING_PG_CLIENT_BIN</code> can select a separate absolute PostgreSQL 17 bin directory for <code>psql</code>.</p>
+<pre tabindex="0"><code>TRAINING_PG_BIN=/absolute/pg17/bin python -B examples/postgresql-overlap.py</code></pre>
+<p><strong>Observed on PostgreSQL 17.12:</strong> adjacency and different rooms were accepted; a same-room overlap and reconfirming cancelled history were refused. The observer used <code>pg_blocking_pids</code> to verify both waits. Commit made B fail with <code>23P01</code> on <code>no_room_overlap</code>; rollback let B commit. This does not test high contention, fairness, distributed calendars, time-zone conversion, or a deployed application's error mapping.</p>
+<details class="solution"><summary>Interview: Should a failed booking always be retried?</summary><p>No. For the named exclusion constraint, the requested time is already booked; offer a different interval. Bound and separately classify temporary lock or serialization failures. If retrying an application request, protect it against duplicate side effects with a request identity strategy; that is separate from the interval invariant.</p></details>
+<p>Read PostgreSQL's references on <a href="https://www.postgresql.org/docs/17/rangetypes.html#RANGETYPES-CONSTRAINT">range constraints</a>, <a href="https://www.postgresql.org/docs/17/btree-gist.html">btree_gist</a>, and <a href="https://www.postgresql.org/docs/17/functions-info.html">blocking-session inspection</a>.</p>
 </section>
 <section id="plans"><h2>4. Read EXPLAIN before reaching for another index</h2>
 <p>Indexes trade faster lookup or ordered access for write overhead and storage. Match a composite B-tree to real filters and sort keys; a partial index applies only when the planner can show the query predicate implies its condition. A tiny table may rightly use a sequential scan even when an index exists.</p>
