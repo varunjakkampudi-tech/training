@@ -779,10 +779,10 @@
     [
       "professional",
       "Measure readiness, disruption and capacity on a disposable cluster",
-      "environment-gated",
-      null,
-      "Local scenario and instructions do not certify managed cluster behavior.",
-      null
+      "verified-local",
+      "disruption-capacity",
+      "Pinned disposable kind proves insufficient CPU scheduling, PDB denial and allowed replacement, and sampled ClusterIP responses. No managed or continuous availability claim.",
+      "./examples/kubernetes-rollout/verify-rollout.ps1 -Professional -KindExecutable C:/lab-tools/kind.exe -KubectlExecutable C:/lab-tools/kubectl.exe"
     ]
   ],
   "aws-devops-track": [
