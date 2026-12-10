@@ -38,6 +38,20 @@ test('subtopic evidence is visible and keyboard-operable without JavaScript', as
     await local.click();
     assert.match(page.url(), /gcp-observability\.html#gcp-incident-lab$/u);
     assert.equal(await page.locator('#gcp-incident-lab').count(),1);
+    await page.goBack();
+    const privacy = page.locator('[data-course="application-security-privacy"]');
+    if (!(await privacy.locator('details').evaluate(el => el.open))) {
+      await privacy.locator('summary').focus();
+      await page.keyboard.press('Enter');
+    }
+    const recipe = privacy.locator('li').filter({hasText:'Identify trust boundaries and minimize private data'});
+    assert.equal(await recipe.getByRole('link',{name:'Local exercise'}).count(),1);
+    await recipe.getByRole('link',{name:'Local exercise'}).click();
+    assert.match(page.url(), /application-security-privacy\.html#receipt-data-boundaries$/u);
+    const lab = page.locator('#receipt-data-boundaries');
+    assert.equal(await lab.getByRole('heading',{name:'Map receipt fields before sharing them'}).count(),1);
+    assert.equal(await lab.getByRole('link',{name:'field and recipient map'}).count(),1);
+    assert.equal(await lab.getByRole('link',{name:'fixture checks'}).count(),1);
     t.diagnostic('30 plans, 30 detailed audits, keyboard no-JS interaction and same-guide evidence at 320 CSS px.');
   } finally {
     await browser.close();
