@@ -31,3 +31,189 @@ main :where(pre, .diagram):focus-visible {
   outline: 2px solid currentColor;
   outline-offset: -2px;
 }
+
+/* Match heading, reading column and footer gutters without replacing course palettes. */
+:root {
+  --lesson-gutter: clamp(1rem, 3.2vw, 3.25rem);
+  --lesson-paragraph-measure: 76ch;
+}
+
+main :where(section, article, .content) :where(p, dd, blockquote) {
+  max-inline-size: var(--lesson-paragraph-measure);
+}
+
+main :where(h1, h2, h3, h4) {
+  line-height: 1.22;
+  text-wrap: pretty;
+}
+
+main :where(h2[id], h3[id], h4[id], section[id], article[id]) {
+  scroll-margin-block-start: 1rem;
+}
+
+main :where(p + p, dl, blockquote) {
+  margin-block: .75em;
+}
+
+main :where(dd + dt) {
+  margin-block-start: .8em;
+}
+
+main :where(td, th) {
+  vertical-align: top;
+}
+
+main .lesson-table-scroll {
+  margin-block: 1rem 1.4rem;
+}
+
+main .lesson-table-scroll > table {
+  margin-block: 0;
+}
+
+/* Three or more columns need space for meaningful headings and comparisons. */
+main .lesson-table-scroll > table:has(tr > :nth-child(3)) {
+  min-inline-size: 30rem;
+}
+
+main :where(figure, .code, .diagram, .lesson-table-scroll) {
+  max-inline-size: 100%;
+}
+
+main :where(figure) > :where(img, svg) {
+  max-inline-size: 100%;
+  height: auto;
+}
+
+main :where(a, button, input, select, textarea, summary):focus-visible,
+#sidebar :where(a, input):focus-visible,
+#menuBtn:focus-visible {
+  outline: 2px solid currentColor;
+  outline-offset: 3px;
+}
+
+#sidebar .search input:focus-visible {
+  outline: 2px solid currentColor;
+  outline-offset: 2px;
+}
+
+/* Inset indicators don't disappear under a code panel or a clipped disclosure. */
+main :where(details summary, .code button):focus-visible {
+  outline-offset: -3px;
+}
+
+#sidebar {
+  height: 100dvh;
+  scrollbar-gutter: stable;
+}
+
+#sidebar nav a {
+  line-height: 1.45;
+  overflow-wrap: anywhere;
+}
+
+#sidebar nav a.section-title {
+  color: var(--blue-dark, var(--text));
+}
+
+#sidebar ~ main > header.hero {
+  padding-inline: var(--lesson-gutter);
+  padding-block: clamp(2.2rem, 5vw, 4.3rem) clamp(1.9rem, 4vw, 3.4rem);
+}
+
+#sidebar ~ main > header.hero h1 {
+  max-inline-size: 29ch;
+  font-size: clamp(1.9rem, 1.28rem + 2.25vw, 2.9rem);
+  line-height: 1.12;
+  text-wrap: balance;
+}
+
+#sidebar ~ main > header.hero p {
+  max-inline-size: 65ch;
+}
+
+#sidebar ~ main .content {
+  max-inline-size: 72rem;
+  padding-inline: var(--lesson-gutter);
+  padding-block-start: 1.1rem;
+}
+
+#sidebar ~ main .content > section {
+  padding-block-start: clamp(1.55rem, 3vw, 2.6rem);
+}
+
+#sidebar ~ main .content > section > h2 {
+  gap: clamp(.55rem, 1.2vw, .85rem);
+  align-items: start;
+  font-size: clamp(1.45rem, 1.16rem + .84vw, 1.9rem);
+}
+
+#sidebar ~ main :is(footer, .site-footer) {
+  padding-inline: var(--lesson-gutter);
+}
+
+@media (max-width: 900px) {
+  /* Moving the drawer off-screen is not enough to remove its tab stops. */
+  #sidebar:not(.open) { visibility: hidden; }
+  #sidebar.open { visibility: visible; }
+  #menuBtn {
+    min-inline-size: 2.75rem;
+    min-block-size: 2.75rem;
+    top: .75rem;
+    left: var(--lesson-gutter);
+  }
+  #sidebar ~ main > header.hero {
+    padding-block-start: 4.6rem;
+  }
+  #sidebar ~ main :where(h2[id], h3[id], h4[id], section[id], article[id],
+    pre, .diagram, .lesson-table-scroll, figure) {
+    scroll-margin-block-start: 4.25rem;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  html { scroll-behavior: auto; }
+  #sidebar, #sidebar nav a, #menuBtn, .card, main .code button, main .toc a {
+    animation: none !important;
+    transition: none !important;
+  }
+}
+
+@media (forced-colors: active) {
+  header.hero h1 .g, main h1 .g { color: CanvasText; }
+  #sidebar nav a.active { border-inline-start-color: Highlight; }
+  #sidebar nav a:focus-visible,
+  main :where(a, button, input, select, textarea, summary, pre, .diagram, .lesson-table-scroll):focus-visible,
+  #menuBtn:focus-visible { outline-color: Highlight; }
+}
+
+/* The catalog keeps its own dark colors and cards, with the same mobile scale. */
+body > header.hero:has(.stats) {
+  padding: clamp(2.5rem, 6vw, 5rem) var(--lesson-gutter) clamp(2rem, 4vw, 3.6rem);
+}
+
+body > header.hero:has(.stats) h1 {
+  font-size: clamp(2rem, 1.38rem + 3vw, 3.2rem);
+  text-wrap: balance;
+}
+
+body > header.hero:has(.stats) p {
+  max-inline-size: 63ch;
+}
+
+body > header.hero:has(.stats) .stats {
+  gap: clamp(.9rem, 3.5vw, 2.3rem);
+  margin-block-start: clamp(1.25rem, 3vw, 2rem);
+}
+
+body > main.wrap {
+  padding: clamp(1.5rem, 4vw, 3.5rem) var(--lesson-gutter) clamp(2.5rem, 6vw, 5rem);
+}
+
+body > main.wrap .grid {
+  gap: clamp(.8rem, 1.7vw, 1.3rem);
+}
+
+body > main.wrap .card {
+  padding: clamp(1rem, 2vw, 1.45rem);
+}

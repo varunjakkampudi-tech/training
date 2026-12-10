@@ -468,6 +468,22 @@
       ]
     }
   ]
-}
+},
+    {
+      "id": "artificial-intelligence",
+      "title": "AI Engineering",
+      "courses": [
+        {
+          "id": "ai-engineering",
+          "title": "AI Foundations and Engineering",
+          "desc": "Learn model foundations, grounded answers and bounded tool workflows with a synthetic Python lab.",
+          "icon": "",
+          "href": "./ai-engineering.html",
+          "status": "wip",
+          "live": true,
+          "tags": ["Machine Learning", "LLMs", "RAG", "MCP", "Evaluations"]
+        }
+      ]
+    }
   ]
 }

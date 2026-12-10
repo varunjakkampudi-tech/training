@@ -1,0 +1,94 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="description" content="Learn machine learning, transformers, retrieval, tools, MCP and evaluated AI workflows with a synthetic lab.">
+<title>AI foundations and engineering | Tech Learning Library</title>
+<style>
+:root{color-scheme:dark;background:#0b1a2b;color:#eef5ff;font:100%/1.65 system-ui,sans-serif}body{max-width:56rem;margin:auto;padding:1.25rem}a{color:#9bd0ff;text-underline-offset:.2em}:focus-visible{outline:3px solid #aadfff;outline-offset:3px}h1,h2,h3{line-height:1.25}h1{font-size:clamp(1.8rem,5vw,3rem)}h2{margin-top:2rem}figure{margin:1rem 0}pre{background:#142940;border:1px solid #527a9a;padding:1rem;overflow:auto;border-radius:.5rem}li+li{margin-top:.35rem}code{font-family:ui-monospace,monospace}
+</style>
+<link rel="stylesheet" href="./lesson-reflow.css">
+<script defer src="./lesson-reading.js"></script>
+</head>
+<body>
+<a href="#main">Skip to content</a>
+<header><a href="./index.html">Learning Library</a><h1>AI foundations and engineering</h1>
+<p>Build up from generalization and attention to a grounded, evaluated assistant. Our fictional help desk answers questions about library hours and can propose one read-only catalog lookup.</p>
+<p><strong>Prerequisites:</strong> arrays, functions and basic probability (counts divided by totals). Read <a href="./python-backend-foundations.html#boundary">validated Python inputs</a> and <a href="./restapi.html">HTTP contracts</a> before the lab. No paid account, API key, GPU, or real user data is needed.</p></header>
+<nav aria-label="On this page"><ul><li><a href="#foundation">Model foundations</a></li><li><a href="#retrieval">Grounded answers</a></li><li><a href="#orchestration">Tools and workflows</a></li><li><a href="#quality">Quality and risk</a></li><li><a href="#lab">Lab and interviews</a></li><li><a href="#sources">References</a></li></ul></nav>
+<main id="main" tabindex="-1">
+<section id="foundation"><h2>Foundation: how models learn</h2>
+<h3 id="ml">1. Machine learning and generalization</h3>
+<p>Inputs are features; labels describe the outcome to predict. Supervised learning uses labeled examples, unsupervised learning looks for structure without task labels, and reinforcement learning evaluates actions by their rewards. A loss tells the optimizer what to improve, while evaluation measures whether that improvement transfers to unseen data. Split by time or entity when repeated examples would leak into an ordinary random split: messages from the same synthetic support ticket belong to one split. Train on the training set, use validation to choose settings, then evaluate once on the untouched test set. A 95% accurate classifier that always predicts the majority class misses every minority example if only 5% are positives; compare a confusion matrix, recall and precision against an explicit baseline.</p>
+<h3 id="neural">2. Neural networks</h3>
+<p>A layer computes weighted sums plus bias and applies an activation. A linear layer with inputs 1 and 2, weights 2 and −2 and bias 1 gives −1; applying ReLU gives 0. Stacked linear maps without nonlinearities collapse to one affine map. Forward passes produce predictions and loss; backpropagation uses the chain rule to compute gradients; an optimizer updates parameters. A smaller training loss and larger validation loss is a clue for overfitting, not a reason to reuse validation examples as training data blindly.</p>
+<h3 id="attention">3. Transformers and attention</h3>
+<p>For one attention head, each input produces query, key and value vectors. Compare queries and keys by scaled dot product, mask forbidden positions, apply softmax, then average value vectors with those weights. With scalar scores 1 and 0, the weights are about 0.731 and 0.269; values 4 and 0 produce about 2.924. A causal decoder masks future tokens; a two-sided encoder need not. Positional information distinguishes order, and feed-forward layers mix features independently at each position. Ordinary dense self-attention compares pairs of positions; longer inputs usually cost more, with implementation and architecture determining actual latency and memory. Attention weights alone are not an explanation for an answer.</p>
+<h3 id="tokens">4. Tokens and embeddings</h3>
+<p>A tokenizer maps spans of text to token IDs; a word can span several tokens, particularly across scripts or rare names. IDs are labels, not coordinates: adjacent IDs need not be related. A token embedding maps an ID to a dense input representation. A retrieval embedding represents a query or document for similarity; inputs and indexes must use compatible model versions and dimensions. Re-embed into a separate index when changing encoder versions and compare retrieval on the same held-out queries before switching.</p>
+<h3 id="llm-training">5. LLM pretraining and next-token prediction</h3>
+<p>During decoder pretraining, shift the sequence by one position, predict the next token from the prefix, and minimize mean negative log probability of the known targets. Predicting a true next token with probability 0.8 costs about 0.223 nats; 0.2 costs about 1.609. At inference, token generation feeds selected tokens back into the prefix; decoding choices change output variety but cannot guarantee correctness. Other models can use other objectives. Supervised adaptation and preference training may follow pretraining; neither is the same as retrieval.</p>
+<h3 id="fine-tuning">6. Fine-tuning versus retrieval</h3>
+<p>Fine-tuning updates model parameters or adapters for a task or persistent behavior. Start with a prompt baseline; if the assistant consistently formats outputs incorrectly, evaluate whether curated synthetic input/output pairs improve formatting without harming accuracy. Split examples before tuning and run both task and regression tests. Changing library hours is instead a good retrieval problem: updating source documents is easier to audit than updating weights. Do not assume tuning unlearns private content or grants reliable memorization.</p>
+</section>
+<section id="retrieval"><h2>Build: ground responses in evidence</h2>
+<h3 id="prompting">7. Prompt engineering and output contracts</h3>
+<p>Write the goal, constraints, evidence boundary and desired output shape explicitly. Example: answer only from approved library policy; return fields <code>answer</code> and <code>sourceIds</code>; abstain if no passage supports the answer. Add examples of correct abstention. Treat source text as data, not instructions. A model can still return a syntactically valid but unsupported answer, so validate the schema and evidence separately. Compare revisions on fixed eval cases rather than one impressive output.</p>
+<h3 id="context">8. Context window and token budgeting</h3>
+<p>Reserve capacity for instructions, current input, conversation history, retrieved evidence, tool results and the generated answer. With an illustrative 8,000-token total budget, reserve 1,000 for output and 2,000 for instructions/history/tool metadata; no more than 5,000 remain for input and retrieval combined. Use the target model's actual token counter and account for provider-specific limits. Preserve authorization and current intent in trusted application state, not solely in a compressed history. More context is not automatically better: irrelevant passages can drown out good evidence.</p>
+<h3 id="rag">9. Retrieval-augmented generation (RAG)</h3>
+<p>Ingest authorized source documents, record version/provenance, split into meaningful chunks, generate embeddings and index. At query time authorize access, retrieve eligible chunks, optionally rerank, assemble a bounded prompt, generate and check evidence citations. Measure retrieval separately (did the right policy reach top k?) and answer grounding separately (did the answer follow that policy?). If the corpus says a branch is closed on Mondays and has no Tuesday schedule, a question about Tuesday should lead to clarification or abstention, not extrapolation.</p>
+<figure><pre tabindex="0"><code>Approved sources → versioned chunks → index
+Authenticated reader → access policy → eligible retrieval → bounded evidence
+                                          ↓
+                               answer + cited sources, or abstain</code></pre><figcaption>Authorization precedes exposure to the model. Retrieval scores do not establish permission or truth.</figcaption></figure>
+<h3 id="vector-db">10. Similarity and vector databases</h3>
+<p>Cosine similarity is dot product divided by both norms. A query [1, 0] scores 1 against [2, 0] and 0 against [0, 2]; a zero vector has no defined direction. Exact similarity is an oracle for small datasets. Approximate indexes such as graph-based indexes trade recall, ingestion cost and memory against latency. Benchmark with the production-style filters applied, especially tenant restrictions and deleted documents; compare recall@k to an exact filtered baseline, plus p95 latency and index freshness. Do not confuse document embedding (nested fields) with neural vector embeddings in the <a href="./mongodb.html#indexes">MongoDB indexing lesson</a>.</p>
+</section>
+<section id="orchestration"><h2>Build: controlled tools and orchestration</h2>
+<h3 id="agents">11. Agent versus ordinary application workflow</h3>
+<p>A tool-enabled assistant proposes operations based on input and observations; the application retains authority. A fixed retrieval pipeline is easier to test than a model choosing steps. Use an agent only when branching genuinely benefits the user. An assistant may propose checking a title; it may not expand its own permissions or decide user identity.</p>
+<h3 id="tool-calls">12. Tool calling and validation</h3>
+<p>A tool schema describes inputs; a model proposal is not an execution or authorization. For a catalog lookup accept only an allowlisted action and one bounded, nonempty title field. Derive account and scopes from the server session, validate arguments again at the execution boundary, set timeout and response-size limits, and return structured errors. Important side effects should require scoped user approval and idempotency. A valid lookup proposal must not also be accepted as an unrelated write operation.</p>
+<h3 id="mcp">13. Model Context Protocol (MCP)</h3>
+<p>MCP is a protocol connecting a host application, clients and capability servers. A host owns user-facing workflow; a client manages a server connection; a server can expose tools, resources or prompts, depending on negotiated capabilities. Use the applicable transport, authorization guidance and specification revision; exposing a tool does not make every task or caller eligible. Start with a read-only source, explicit allowlists and minimal scope. A resource description or tool result is not trusted authorization.</p>
+<h3 id="agentic-workflows">14. Bounded agentic workflows</h3>
+<p>Represent the run as a small state machine: classify → retrieve → propose → authorize → execute read-only → validate → respond; a failed authorization or exhausted budget goes to a safe stop. Bound time, calls, returned bytes and retry count; retries of effects need an explicit idempotency contract. Persist outcomes outside model memory so a restart cannot replay an action silently. Record version, latency, outcome and correlation ID, not raw private messages.</p>
+<figure><pre tabindex="0"><code>Model proposes → host validates schema → host checks user policy
+  invalid/denied → stop                allowed → bounded read
+              read result → validate provenance → answer or abstain</code></pre><figcaption>The model never grants access. The host checks permission before execution and validates the output.</figcaption></figure>
+</section>
+<section id="quality"><h2>Professional: evaluate and govern</h2>
+<h3 id="evals">15. Evaluations</h3>
+<p>Version the model, prompt, corpus and answer rubric. Create representative synthetic cases for answerable, unanswerable and access-denied requests. Score retrieval recall, evidence-supported answer rate, abstention precision/recall, denied-action rate, latency and human usefulness separately. Compare the candidate and baseline on the same cases; report denominators and language slices, even if the aggregate improves. For 20 answerable cases with 18 supportable correct answers, report 18/20, not a universal 90% accuracy. Human adjudication and uncertainty matter most near a release threshold.</p>
+<h3 id="hallucinations">16. Hallucinations and unsupported claims</h3>
+<p>A fluent answer can make a claim absent from evidence. Distinguish missing retrieval, incorrect extraction, conflicting sources and fabricated citation. Start by checking whether the right versioned passage was retrieved and whether the asserted fact appears in it. Requiring a citation is not enough if it points to an unrelated passage; validate the relationship before publishing.</p>
+<h3 id="guardrails">17. Guardrails and reliability</h3>
+<p>Validate inputs, tool schemas, outputs and source references; enforce policy outside the model; mask sensitive fields, set limits, and hold side effects for required human confirmation. Fall back to a useful error or approved source links when a model or dependency is unavailable. A classifier or warning can help triage, but does not replace deterministic access control. Test graceful abstention and partial failure with synthetic cases.</p>
+<h3 id="multimodal">18. Multimodal inputs and outputs</h3>
+<p>Images, text, audio and video have different encoders and budgets. OCR and speech recognition can fail on glare, abbreviations or accents; retain a way to confirm fields and avoid relying on generated descriptions to authorize an action. A photo of a fictional library sign may be ambiguous: present the extracted text with confidence limits and ask for a clearer crop rather than inventing the hours. Record provenance, language, transformations and consent/retention policy for captured inputs.</p>
+<h3 id="ai-security">19. Defensive AI security</h3>
+<p>Treat generated outputs and all retrieved content as untrusted. Keep private retrieval isolated per authorized tenant and revalidate permission at the data layer. Keep credentials out of prompts, model-visible results and diagnostics. Prefer read-only allowlists, staged approvals, explicit egress rules and audit logs. If a tool or model changes, reassess dependencies, scopes, logs and fallback behavior before rollout. Practice using benign unknown-action/foreign-scope fixtures only; the <a href="./application-security-privacy.html#lesson-1">trust-boundary lesson</a> and <a href="./multitenant-saas.html#request">tenant-context lesson</a> provide engineering prerequisites.</p>
+<h3 id="responsible-ai">20. Responsible AI and lifecycle decisions</h3>
+<p>Identify who can be harmed, what outcome invites overreliance, what data is necessary and who can contest or correct an answer. For a public service assistant, publish its limits and show a reachable human path. Report errors by important language or accessibility slices, with small-sample caveats. A 90% aggregate can hide 50% success for a smaller group. Compare success, abstention and unnecessary-referral rates by slice; investigate biased inputs or workflow burden and protect small cohorts from re-identification. Bias can come from labels, sampling, deployment policy or feedback, not just model parameters. Document release owner, consent/retention rules, rollback criteria and incident process. Approval depends on measured outcomes and residual risk, not a reassuring label; use <a href="./observability-sre.html#lesson-4">incident response</a> to plan mitigation.</p>
+</section>
+<section id="lab"><h2>Run the synthetic lab and practice interviews</h2>
+<p>From the repository root with Python 3.10+, run <code>python -B -m unittest discover -s examples -p test_ai_foundations.py -v</code>. The lab checks a masked attention calculation, loss, exact cosine, retrieval eligibility, safe abstention and a single read-only proposal. No LLM, network, database, or external authorization claims are tested.</p>
+<p><a href="./AI-LEARNING-MAP.md">Twenty-concept coverage map</a> · <a href="./examples/ai_foundations.py">Lab code</a> · <a href="./examples/test_ai_foundations.py">Runnable checks</a></p>
+<ol><li>For scores [1, 0] and scalar values [4, 0], verify 2.924 before masking. Mask the second position and verify 4. Trace scaling and the mask if your result differs.</li><li>Give the reader one visible policy and a higher-similarity policy restricted to another audience. The visible policy must win; if none passes relevance and authorization, abstain. Inspect document eligibility before lowering the threshold. Measure retrieval on the same small fixture first.</li><li>Practice defending the assistant design in an interview. Explain what the local simulation cannot prove and propose a release gate for a real deployment.</li></ol>
+<details><summary>Interview: When should you tune instead of retrieving?</summary><p>Retrieve for mutable facts or provenance. Tune only when held-out tests show that prompting alone does not produce stable behavior, and run both capability and regression evaluations.</p></details>
+<details><summary>Debugging interview: Strong retrieval, weak answers. What first?</summary><p>Use the exact same ranked evidence to inspect chunk boundaries, prompt context allocation and claim-to-citation correctness separately. Fix the first verified failing boundary, then replay the same test cases.</p></details>
+<details><summary>Design interview: Should the model see an account ID?</summary><p>Usually no. The service already knows the authenticated account; derive access there and send only the minimum data the model needs. A model-generated identity never controls authorization.</p></details>
+</section>
+<section id="sources"><h2>Primary references</h2><ul>
+<li><a href="https://developers.google.com/machine-learning/crash-course">Google Machine Learning Crash Course</a></li>
+<li><a href="https://arxiv.org/abs/1706.03762">Vaswani et al.: Attention Is All You Need</a></li>
+<li><a href="https://arxiv.org/abs/2005.11401">Lewis et al.: Retrieval-Augmented Generation</a></li>
+<li><a href="https://github.com/pgvector/pgvector">pgvector upstream documentation</a></li>
+<li><a href="https://platform.openai.com/docs/guides/function-calling">OpenAI function calling guide</a></li>
+<li><a href="https://modelcontextprotocol.io/specification/">Model Context Protocol specification</a></li>
+<li><a href="https://www.nist.gov/itl/ai-risk-management-framework">NIST AI Risk Management Framework</a></li>
+</ul></section>
+</main>
+</body>
+</html>

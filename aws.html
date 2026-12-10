@@ -2118,6 +2118,7 @@
       }
     </style>
 <link rel="stylesheet" href="./lesson-reflow.css">
+<script defer src="./lesson-reading.js"></script>
 </head>
 <body>
   <button class="menu-btn" id="menuBtn" aria-label="Toggle menu">☰</button>
@@ -2189,6 +2190,7 @@
                                 This page combines beginner-friendly explanations, corrected AWS terminology, practical examples, comparison tables,
                                 architecture flows, and quick revision blocks. It is organized as a handbook, exam guide, and interview cheat sheet in one place.
                             </p>
+                            <p><a href="#aws-core-services">Start the offline 15-service track</a>. No AWS account required.</p>
                             <div class="hero-actions">
                                 <span class="action-chip"><span class="chip-icon">☼</span><span>Light theme optimized</span></span>
                                 <span class="action-chip"><span class="chip-icon">↕</span><span>Sticky sidebar navigation</span></span>
@@ -6579,7 +6581,7 @@ Edge Location → Delivers content closer to users</p>
                     <div class="chart-card" data-searchable>
                         <h3>Traffic and observability flow</h3>
                         <p class="text-diagram">Users -> ELB -> EC2 Auto Scaling Group -> CloudWatch Metrics -> Auto Scaling Decisions</p>
-                        <p class="subtle">CloudWatch monitors CPU, memory, and network metrics and provides alarms; this helps ASG make scaling decisions based on metrics and alarms.</p>
+                        <p class="subtle">CloudWatch provides EC2 CPU and network metrics and alarms; guest memory and filesystem metrics need separate collection, such as the CloudWatch agent. Auto Scaling policies can use metrics to make scaling decisions.</p>
                     </div>
                 </div>
 
@@ -8451,6 +8453,176 @@ Browser -> S3 static website</p>
                     </div>
                 </div>
             </section>
+
+    <section class="section section-anchor" id="aws-core-services" data-searchable aria-labelledby="aws-core-services-title">
+      <h2 id="aws-core-services-title">AWS core services: 15 decisions to practice offline</h2>
+      <p>Start with the term and the earlier guide, work the scenario on paper, then answer the interview check before opening it. This study path needs no AWS account, credentials, provisioning, public deployment, or payments. Older modules contain cloud deployment commands for reference; do not execute them for this track.</p>
+      <ol aria-label="Core services">
+        <li><a href="#core-aws-ec2">Amazon EC2</a></li>
+        <li><a href="#core-aws-s3">Amazon S3</a></li>
+        <li><a href="#core-aws-iam">AWS IAM</a></li>
+        <li><a href="#core-aws-vpc">Amazon VPC</a></li>
+        <li><a href="#core-aws-ebs">Amazon EBS</a></li>
+        <li><a href="#core-aws-elb">Elastic Load Balancing</a></li>
+        <li><a href="#core-aws-auto-scaling">EC2 Auto Scaling</a></li>
+        <li><a href="#core-aws-route53">Amazon Route 53</a></li>
+        <li><a href="#core-aws-rds">Amazon RDS</a></li>
+        <li><a href="#core-aws-dynamodb">Amazon DynamoDB</a></li>
+        <li><a href="#core-aws-lambda">AWS Lambda</a></li>
+        <li><a href="#core-aws-eks">Amazon EKS</a></li>
+        <li><a href="#core-aws-cloudwatch">Amazon CloudWatch</a></li>
+        <li><a href="#core-aws-cloudfront">Amazon CloudFront</a></li>
+        <li><a href="#core-aws-sqs">Amazon SQS</a></li>
+      </ol>
+      <figure>
+        <pre tabindex="0"><code>Browser -&gt; Route 53 lookup -&gt; CloudFront edge -&gt; S3 static asset origin
+API callers -&gt; ALB -&gt; app subnet: EC2 group OR EKS workload
+                               |- EBS block volume where needed
+                               |- RDS writer OR DynamoDB per access pattern
+                               '- SQS -&gt; Lambda -&gt; durable idempotent result
+IAM scopes workload identities; CloudWatch records telemetry; VPC routes private requests.</code></pre>
+        <figcaption>Design sketch, not a deployment. The alternatives are choices, not a bill of materials.</figcaption>
+      </figure>
+      <h3 id="aws-offline-verification">Run the offline reasoning checks</h3>
+      <p>From the repository root, run the standard-library <a href="./examples/test_aws_core_reasoning.py">fixture checks</a> with Python 3.10 or later. Predict each output before reading the tests. The fixture models only the declared assumptions; it is not AWS emulation.</p>
+      <pre tabindex="0"><code>python -B -m unittest discover -s examples -p test_aws_core_reasoning.py -v</code></pre>
+      <p>The tests cover capacity after a failure, snapshot recovery-point calculations, a cached DNS answer, a simplified alarm window and a queue-worker replay. They do not validate AWS IAM, routing, managed service behavior, costs, durability, or production readiness.</p>
+      <article class="card" data-searchable>
+        <h3 id="core-aws-ec2">Amazon EC2</h3>
+        <p><strong>Earlier guide:</strong> <a href="#module-2">Instance families, AMIs, security groups and instance lifecycle</a>.</p>
+        <p><strong>Concept:</strong> An instance is compute, not durable application state. AMI, instance type and launch template describe image, capacity and startup configuration; instance profile supplies short-lived credentials.</p>
+        <p><strong>Work it offline:</strong> Two instances serve 30 requests/s each; a 45 requests/s workload fits normally but not after losing one. Place three instances across three failure domains in the worksheet; any two then leave 60 requests/s under the model.</p>
+        <p><strong>Troubleshoot:</strong> The instance is running but requests fail: inspect target health, startup logs, listener binding and dependency readiness before replacing it.</p>
+        <details><summary>Interview check</summary><p>Does restarting an EC2 instance prove its data will survive replacement? No. Trace every write to its storage boundary and check deletion-on-termination and recovery behavior.</p></details>
+        <p><a href="https://docs.aws.amazon.com/AWSEC2/latest/UserGuide/concepts.html">Official Amazon EC2 documentation</a></p>
+      </article>
+      <article class="card" data-searchable>
+        <h3 id="core-aws-s3">Amazon S3</h3>
+        <p><strong>Earlier guide:</strong> <a href="#s3-pagination-lab">Object keys, versioning, lifecycle and an AWS CLI fixture for pagination</a>.</p>
+        <p><strong>Concept:</strong> Object storage uses buckets and object keys rather than attached block devices. Separate data access policy, object versioning, lifecycle and recovery; none substitutes for the others.</p>
+        <p><strong>Work it offline:</strong> For a synthetic report under the same key, record versions v1 and v2 plus a delete marker. A normal read becomes unavailable while the marker is current, but version-specific recovery may remain possible if the version was not explicitly deleted or expired.</p>
+        <p><strong>Troubleshoot:</strong> An inventory imports 2+2+1 keys, but crashes after writing page two and before saving the cursor: expect page two again; deduplicate the effects rather than skipping the page.</p>
+        <details><summary>Interview check</summary><p>Does a ListObjectsV2 listing enumerate every older version? No. Use the version-aware listing interface and treat a multi-request listing of a changing bucket separately from a frozen snapshot.</p></details>
+        <p><a href="https://docs.aws.amazon.com/AmazonS3/latest/userguide/Versioning.html">Official Amazon S3 documentation</a></p>
+      </article>
+      <article class="card" data-searchable>
+        <h3 id="core-aws-iam">AWS IAM</h3>
+        <p><strong>Earlier guide:</strong> <a href="#region-owner-iam-lab">Users, roles, policy examples and a local owner/Region worksheet</a>.</p>
+        <p><strong>Concept:</strong> A user or federated person calls a service with credentials; a role is an identity a trusted principal can assume. The trust policy controls assumption; the role permission policy describes actions. Temporary credentials expire.</p>
+        <p><strong>Work it offline:</strong> Draw a report-reader role trusted by an approved caller. A read Allow and an applicable explicit Deny for the same operation produce Deny. Removing the explicit deny is not proof of access: then inspect applicable boundaries and owner-side policy.</p>
+        <p><strong>Troubleshoot:</strong> A permitted role assumption succeeds, but the read fails: separate caller identity and account, resource ownership, action, applicable explicit denies and relevant boundaries; do not broaden policy blindly.</p>
+        <details><summary>Interview check</summary><p>Does allowing AssumeRole grant the final resource read? No. Evaluate that resource request using the assumed session's context and relevant policies separately.</p></details>
+        <p><a href="https://docs.aws.amazon.com/IAM/latest/UserGuide/reference_policies_evaluation-logic.html">Official AWS IAM documentation</a></p>
+      </article>
+      <article class="card" data-searchable>
+        <h3 id="core-aws-vpc">Amazon VPC</h3>
+        <p><strong>Earlier guide:</strong> <a href="#module-6">CIDR, subnets, routing, connectivity and flow logs</a>.</p>
+        <p><strong>Concept:</strong> A subnet is an address range in one Availability Zone. Routes choose a next hop, security groups filter statefully, and network ACLs statelessly control subnet-edge traffic. Internet gateway routes and a public IP are separate from permission to reach a workload.</p>
+        <p><strong>Work it offline:</strong> On paper place a load balancer in public subnets and two app nodes in private subnets. Trace client → load balancer → app and the return path. Add a private route to the required data endpoint only; do not move the app to a public subnet to solve a routing question.</p>
+        <p><strong>Troubleshoot:</strong> A target fails readiness: distinguish route/ACL/SG reachability from app binding and HTTP status; inspect both directions for a stateless ACL.</p>
+        <details><summary>Interview check</summary><p>Does a public subnet automatically expose each instance? No. Addressing, routes, filtering and listening services all matter.</p></details>
+        <p><a href="https://docs.aws.amazon.com/vpc/latest/userguide/what-is-amazon-vpc.html">Official Amazon VPC documentation</a></p>
+      </article>
+      <article class="card" data-searchable>
+        <h3 id="core-aws-ebs">Amazon EBS</h3>
+        <p><strong>Earlier guide:</strong> <a href="#module-5">Volume types, attachment rules, snapshots and AMIs</a>.</p>
+        <p><strong>Concept:</strong> An EBS volume is persistent block storage in an Availability Zone. A filesystem is a separate layer, and a snapshot can seed a new volume; snapshot restore and application recovery are not the same.</p>
+        <p><strong>Work it offline:</strong> An offline invoice service takes an application-consistent snapshot every 30 minutes. If the last known-good snapshot captured the 10:00 application-consistent state and later completed successfully, a disk failure at 10:27 can leave up to 27 minutes of writes missing. Measure from the captured recovery point, not from snapshot completion. Restore to a new volume in the target instance's AZ and validate invoice totals.</p>
+        <p><strong>Troubleshoot:</strong> A volume was expanded but disk free space did not rise: verify block capacity, partition size and filesystem growth in that order.</p>
+        <details><summary>Interview check</summary><p>Is 30-minute backup scheduling a guaranteed 30-minute RPO? No: missing or unusable backups, snapshot delays, and restore verification matter.</p></details>
+        <p><a href="https://docs.aws.amazon.com/ebs/latest/userguide/what-is-ebs.html">Official Amazon EBS documentation</a></p>
+      </article>
+      <article class="card" data-searchable>
+        <h3 id="core-aws-elb">Elastic Load Balancing</h3>
+        <p><strong>Earlier guide:</strong> <a href="#module-2">ELB types, health checks, routing and Auto Scaling relationship</a>.</p>
+        <p><strong>Concept:</strong> Listeners accept traffic, rules select a target group, and health checks report routing eligibility. Use ALB for HTTP host/path routing, NLB for transport-layer use cases, and GWLB for compatible network appliances.</p>
+        <p><strong>Work it offline:</strong> Given /api → API target group and / → web target group, mark one API target unready. Route requests by matching rule before choosing a compatible healthy target; reason separately about all targets becoming unhealthy.</p>
+        <p><strong>Troubleshoot:</strong> A target answers a manual request but stays unready: compare health path, protocol, port, timeout and success codes. Confirm separately how the selected balancer behaves with no healthy targets.</p>
+        <details><summary>Interview check</summary><p>Does a health check replace an instance? Not by itself. Routing and instance replacement are separate control loops; configure the group to consume the intended health signal.</p></details>
+        <p><a href="https://docs.aws.amazon.com/elasticloadbalancing/latest/application/target-group-health-checks.html">Official Elastic Load Balancing documentation</a></p>
+      </article>
+      <article class="card" data-searchable>
+        <h3 id="core-aws-auto-scaling">EC2 Auto Scaling</h3>
+        <p><strong>Earlier guide:</strong> <a href="#module-2">Desired capacity, scaling policies and diagrams</a>.</p>
+        <p><strong>Concept:</strong> Minimum and maximum bound desired capacity. Launch templates shape replacements; warm-up, health grace and instance refresh address different problems. Scale on a signal related to real work, not every brief spike.</p>
+        <p><strong>Work it offline:</strong> Min 2, desired 3, max 5. A measured load requires seven workers under the worksheet's assumptions, so group capacity can reach only five. Decide which work to queue, reject, or defer and when to raise the limit after capacity review.</p>
+        <p><strong>Troubleshoot:</strong> New instances appear but useful capacity stays flat: inspect startup readiness, target registration, group warm-up, AZ capacity and whether the bottleneck is downstream.</p>
+        <details><summary>Interview check</summary><p>Can raising maximum capacity fix a saturated database? Not reliably. More callers can make the dependency bottleneck worse; tie admission and scaling to downstream limits.</p></details>
+        <p><a href="https://docs.aws.amazon.com/autoscaling/ec2/userguide/what-is-amazon-ec2-auto-scaling.html">Official EC2 Auto Scaling documentation</a></p>
+      </article>
+      <article class="card" data-searchable>
+        <h3 id="core-aws-route53">Amazon Route 53</h3>
+        <p><strong>Earlier guide:</strong> <a href="#module-6">Hosted DNS, routing policy table and DNS/CDN request flows</a>.</p>
+        <p><strong>Concept:</strong> An authoritative DNS service returns records. Alias records can target supported AWS resources; DNS failover and weighted answers operate at resolution time, not per application request.</p>
+        <p><strong>Work it offline:</strong> A recursive resolver caches the old record for 60 seconds; assume 40 seconds remain when the target changes. Some clients keep the old answer for the remaining TTL in this simplified scenario. Keep the old destination safe while traffic drains.</p>
+        <p><strong>Troubleshoot:</strong> DNS looks correct in one network but wrong in another: compare answers from the authoritative service and a recursive resolver, TTLs, delegation and public versus private hosted zones.</p>
+        <details><summary>Interview check</summary><p>Is 10% weighted DNS an exact 10% of HTTP requests? No. Resolver caching, clients and request volume can skew observed traffic.</p></details>
+        <p><a href="https://docs.aws.amazon.com/Route53/latest/DeveloperGuide/Welcome.html">Official Amazon Route 53 documentation</a></p>
+      </article>
+      <article class="card" data-searchable>
+        <h3 id="core-aws-rds">Amazon RDS</h3>
+        <p><strong>Earlier guide:</strong> <a href="#module-7">Managed relational engines, Multi-AZ/read replicas and backup comparisons</a>.</p>
+        <p><strong>Concept:</strong> RDS manages portions of relational database operations; schema, query quality, application credentials and recovery tests remain your responsibility. Multi-AZ DB instances and readable Multi-AZ DB clusters are distinct deployment types.</p>
+        <p><strong>Work it offline:</strong> A checkout must read its own recent commit; route that read to the writer rather than assuming a lagging read replica sees it. For reporting, define an acceptable stale window and decide which replica can serve it.</p>
+        <p><strong>Troubleshoot:</strong> A writer failover recovers database service but app errors continue: recreate failed connections, respect deadlines, and use idempotency for ambiguous writes before retrying.</p>
+        <details><summary>Interview check</summary><p>Is a read replica a tested backup? No. Replication may copy mistakes. Validate a point-in-time restore to a distinct instance and measure recovery.</p></details>
+        <p><a href="https://docs.aws.amazon.com/AmazonRDS/latest/UserGuide/Welcome.html">Official Amazon RDS documentation</a></p>
+      </article>
+      <article class="card" data-searchable>
+        <h3 id="core-aws-dynamodb">Amazon DynamoDB</h3>
+        <p><strong>Earlier guide:</strong> <a href="#module-7">Keys, indexes, capacity and cache comparison</a>.</p>
+        <p><strong>Concept:</strong> Model each access pattern first. Partition keys distribute requests; a sort key orders related items. A global secondary index supports another lookup pattern with its own key structure and eventually consistent reads.</p>
+        <p><strong>Work it offline:</strong> Represent each order as PK=CUSTOMER#42 and SK=ORDER#date#id. Query that customer's recent orders using its key; design a separate index only if the status query is required, and avoid a single globally hot status key.</p>
+        <p><strong>Troubleshoot:</strong> Throttling affects one tenant despite healthy overall rates: inspect hot keys and access patterns, not only aggregate capacity. Sharding improves distribution but adds fan-out and ordering trade-offs.</p>
+        <details><summary>Interview check</summary><p>Can a GSI serve a read-after-write requirement with strong reads? No. Use a suitable strongly consistent read on the table or local secondary index when that fits your access pattern.</p></details>
+        <p><a href="https://docs.aws.amazon.com/amazondynamodb/latest/developerguide/bp-partition-key-design.html">Official Amazon DynamoDB documentation</a></p>
+      </article>
+      <article class="card" data-searchable>
+        <h3 id="core-aws-lambda">AWS Lambda</h3>
+        <p><strong>Earlier guide:</strong> <a href="#module-12">Handler code, invocation modes, trigger examples and cloud-only CLI labs</a>.</p>
+        <p><strong>Concept:</strong> Lambda runs handlers in managed execution environments. Timeouts and concurrency bound work; initialization can be reused but not relied on for correctness. Retry behavior depends on the invocation path.</p>
+        <p><strong>Work it offline:</strong> A handler transforms an order event. If the effect succeeds but the acknowledgement is lost, replay the same durable event ID; the model returns the prior result rather than applying a second effect.</p>
+        <p><strong>Troubleshoot:</strong> A burst increases invocation throttles and also overwhelms SQL connections: inspect concurrency, retry rate and downstream connection budget before increasing parallelism.</p>
+        <details><summary>Interview check</summary><p>Does an async event retry have the same rules as a synchronous call or an SQS event source? No. Determine who owns retries, acknowledgement and redrive for the named integration.</p></details>
+        <p><a href="https://docs.aws.amazon.com/lambda/latest/dg/invocation-retries.html">Official AWS Lambda documentation</a></p>
+      </article>
+      <article class="card" data-searchable>
+        <h3 id="core-aws-eks">Amazon EKS</h3>
+        <p><strong>Earlier guide:</strong> <a href="#module-3">Basic ECS/EKS/Fargate comparison; workload operations need more detail</a>.</p>
+        <p><strong>Concept:</strong> EKS manages Kubernetes control-plane responsibilities. Workload placement, resource requests, probes, identity, upgrades and node strategy still need explicit design; AWS compute/management choices affect the split.</p>
+        <p><strong>Work it offline:</strong> Three pods serve an API. Mark a new pod alive but not Ready after a slow startup. It must not receive normal Service traffic until ready; compare startup, readiness and liveness probe purposes.</p>
+        <p><strong>Troubleshoot:</strong> Pods stay Pending: separate scheduling capacity, labels/taints, requested resources and zone-bound storage from a pod that starts and then crashes.</p>
+        <details><summary>Interview check</summary><p>Does managing the control plane guarantee application availability across AZs? No. Spread replicas deliberately, set disruption budgets, and verify real placement and failure behavior.</p></details>
+        <p><a href="https://docs.aws.amazon.com/eks/latest/userguide/what-is-eks.html">Official Amazon EKS documentation</a></p>
+      </article>
+      <article class="card" data-searchable>
+        <h3 id="core-aws-cloudwatch">Amazon CloudWatch</h3>
+        <p><strong>Earlier guide:</strong> <a href="#module-2">Scaling metrics, alarm overviews and the CloudTrail distinction</a>.</p>
+        <p><strong>Concept:</strong> Metrics are time series, logs carry event detail, and alarms evaluate metric windows. Choose user-impact signals, explicitly handle missing data, and limit high-cardinality dimensions.</p>
+        <p><strong>Work it offline:</strong> With a five-window alarm requiring three breaches, mark windows breach, good, breach, good, breach. Trigger in this paper model; replace the last sample with no data and compare treating it as breaching, not breaching or missing.</p>
+        <p><strong>Troubleshoot:</strong> A healthy dashboard goes blank at deploy time: distinguish stopped traffic from broken telemetry, look at freshness, and cross-check request logs before acknowledging an incident.</p>
+        <details><summary>Interview check</summary><p>Does CloudWatch automatically see guest filesystem use for every EC2 instance? No. Base instance metrics and guest/agent-collected telemetry are different.</p></details>
+        <p><a href="https://docs.aws.amazon.com/AmazonCloudWatch/latest/monitoring/CloudWatch_Alarms.html">Official Amazon CloudWatch documentation</a></p>
+      </article>
+      <article class="card" data-searchable>
+        <h3 id="core-aws-cloudfront">Amazon CloudFront</h3>
+        <p><strong>Earlier guide:</strong> <a href="#module-6">CDN basics, edge flow and comparison with DNS and Global Accelerator</a>.</p>
+        <p><strong>Concept:</strong> CloudFront caches eligible origin responses by cache key and behavior. Cache policy determines key inputs; origin request policy controls other forwarded inputs. A private S3 REST origin can use Origin Access Control.</p>
+        <p><strong>Work it offline:</strong> Use /assets/main.abc.js with a long TTL because its name changes on release; serve a short-lived HTML shell. Inspect whether a viewer-specific route should bypass shared cache entirely.</p>
+        <p><strong>Troubleshoot:</strong> An older UI remains visible after deploy: compare HTML and asset cache headers, actual cache behavior and origin deploy; do not assume invalidation solves inconsistent rollout ordering.</p>
+        <details><summary>Interview check</summary><p>Can forwarding a header without adding it to the cache key safely support per-user shared cache responses? Not on its own. Avoid sharing personalized responses and deliberately define cache boundaries.</p></details>
+        <p><a href="https://docs.aws.amazon.com/AmazonCloudFront/latest/DeveloperGuide/understanding-the-cache-key.html">Official Amazon CloudFront documentation</a></p>
+      </article>
+      <article class="card" data-searchable>
+        <h3 id="core-aws-sqs">Amazon SQS</h3>
+        <p><strong>Earlier guide:</strong> <a href="#module-13">Standard/FIFO, visibility timeout, redrive and Lambda integration</a>.</p>
+        <p><strong>Concept:</strong> A queue decouples producers and consumers. Standard queues can redeliver and may deliver out of order; FIFO ordering is per message group, and a business effect still needs idempotency.</p>
+        <p><strong>Work it offline:</strong> A worker receives one synthetic order and writes its effect, then stops before deleting the message. After visibility expires, replay the same order ID and verify the effect count remains one.</p>
+        <p><strong>Troubleshoot:</strong> Growing age with a flat queue count can still mean slow progress; check oldest-message age, backlog, in-flight limits, timeout, worker errors and DLQ policy.</p>
+        <details><summary>Interview check</summary><p>Is the visibility timeout a deletion or a processing deadline? Neither. It temporarily hides an in-flight message; acknowledge with its receipt handle after durable success.</p></details>
+        <p><a href="https://docs.aws.amazon.com/AWSSimpleQueueService/latest/SQSDeveloperGuide/sqs-visibility-timeout.html">Official Amazon SQS documentation</a></p>
+      </article>
+    </section>
 
     <section class="section section-anchor" id="region-owner-iam-lab" data-searchable aria-labelledby="region-owner-iam-title">
       <h2 id="region-owner-iam-title">Lab: identify the Region, owner and access boundary</h2>

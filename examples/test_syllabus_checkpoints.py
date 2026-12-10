@@ -16,10 +16,13 @@ class SubtopicEvidenceTests(unittest.TestCase):
 
     def test_baseline_retains_full_catalog_and_labels_partial_audit(self):
         result = document(self.catalog, self.text, self.data)
-        self.assertEqual(len(self.data), 30)
-        self.assertEqual(result.count("data-course="), 30)
-        self.assertEqual(result.count("<summary>Subtopic evidence</summary>"), 30)
-        self.assertEqual(result.count("data-state="), 94)
+        listed = {course["id"] for group in self.catalog["sections"]
+                  for course in group["courses"] if course["live"]}
+        self.assertEqual(set(self.data), listed)
+        self.assertEqual(result.count("data-course="), len(listed))
+        self.assertEqual(result.count("<summary>Subtopic evidence</summary>"), len(listed))
+        self.assertEqual(result.count("data-state="), sum(len(rows) for rows in self.data.values()))
+        self.assertIn('href="./ai-engineering.html#lab"', result)
         self.assertEqual(result.count("No subtopic audit recorded yet."), 0)
         self.assertIn("No course is signed off", result)
         self.assertIn('href="./gcp-observability.html#gcp-incident-lab"', result)

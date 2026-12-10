@@ -33,7 +33,7 @@
   <header>
     <a href="./index.html">All guides</a> · <a href="./learning-path.html">Full-stack study plan</a> · <a href="./interview-practice.html">Interview practice</a>
     <h1>Practice index</h1>
-    <p class="lede">Find an exercise for each of the 30 listed guides. See what to run, what to keep as evidence, and what the result does not prove.</p>
+    <p class="lede">Find an exercise for each of the 31 listed guides. See what to run, what to keep as evidence, and what the result does not prove.</p>
     <p>Local evidence covers the named exercise only. It does not certify the whole course, a production system, or interview readiness.</p>
   </header>
   <main>
@@ -50,6 +50,7 @@
     <a href="#cloud-devops">Cloud &amp; DevOps</a>
     <a href="#system-design">System Design &amp; Data Infrastructure</a>
     <a href="#workshops">Hands-on Workshops and Cloud Operations</a>
+    <a href="#artificial-intelligence">AI Engineering</a>
   </nav>
     <section id="practice" aria-labelledby="practice-title">
       <h2 id="practice-title">Algorithms and Testing</h2>
@@ -160,7 +161,7 @@
         <h3>AWS</h3>
         <p class="scope">Local evidence</p>
         <p><strong>Run:</strong> <a href="./aws.html#s3-pagination-lab">Bounded S3 inventory</a>: <code>python -B examples/aws-s3-pagination/verify.py</code> with the pinned CLI image</p>
-        <p><strong>Check:</strong> Service continuation, aggregated five keys, CLI resume 2+2+1, rejected invalid token</p>
+        <p><strong>Check:</strong> Service continuation, aggregated five keys, CLI resume 2+2+1, rejected invalid token; <a href="./aws.html#aws-offline-verification">core-service reasoning checks</a> cover five offline models</p>
         <p class="limit"><strong>Still to prove:</strong> Hosted S3, IAM authorization, costs, crash-safe checkpoint storage</p>
       </article>
       <article id="practice-linux" data-course="linux">
@@ -280,6 +281,16 @@
         <p><strong>Run:</strong> <a href="./aws-devops-track.html#release-incident">Cross-course incident lab</a>: run both <code>node examples/release-incident-capstone.mjs rollback</code> and <code>node examples/release-incident-capstone.mjs schema-block</code></p>
         <p><strong>Check:</strong> Exact digest, retry decision, recovery or no-recovery trace</p>
         <p class="limit"><strong>Still to prove:</strong> Hosted restore, user recovery and production MTTR</p>
+      </article>
+    </section>
+    <section id="artificial-intelligence" aria-labelledby="artificial-intelligence-title">
+      <h2 id="artificial-intelligence-title">AI Engineering</h2>
+      <article id="practice-ai-engineering" data-course="ai-engineering">
+        <h3>AI Foundations and Engineering</h3>
+        <p class="scope">Local evidence</p>
+        <p><strong>Run:</strong> <a href="./ai-engineering.html#lab">Synthetic local lab</a>: run <code>python -B -m unittest discover -s examples -p test_ai_foundations.py -v</code></p>
+        <p><strong>Check:</strong> Masked attention, probability, scoped cosine retrieval, abstention and proposal validation</p>
+        <p class="limit"><strong>Still to prove:</strong> No actual model, external tools, database, connector, or production eval</p>
       </article>
     </section>
   </main>

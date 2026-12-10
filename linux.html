@@ -131,6 +131,7 @@
   ::-webkit-scrollbar-thumb:hover { background: var(--blue-mid); }
 </style>
 <link rel="stylesheet" href="./lesson-reflow.css">
+<script defer src="./lesson-reading.js"></script>
 </head>
 <body>
 
@@ -144,6 +145,7 @@
     <a class="section-title">Foundations</a>
     <a href="#intro">Overview</a>
     <a href="#fhs">Filesystem (FHS)</a>
+    <a href="#linux-command-workshops">20 command workshops</a>
     <a href="#files">File Commands</a>
     <a href="#permissions">Permissions</a>
     <a class="section-title">System</a>
@@ -231,10 +233,10 @@
 <span class="tok-cmd">cd</span> /var/log; <span class="tok-cmd">pwd</span>
 <span class="tok-cmd">cp</span> -r src dst      <span class="tok-com"># recursive copy</span>
 <span class="tok-cmd">mv</span> a b            <span class="tok-com"># move/rename</span>
-<span class="tok-cmd">rm</span> -rf dir        <span class="tok-com"># ⚠️ recursive force delete</span>
+<span class="tok-cmd">rm</span> -i -- sample.tmp  <span class="tok-com"># prompt for one reviewed scratch file</span>
 <span class="tok-cmd">mkdir</span> -p a/b/c    <span class="tok-com"># create nested dirs</span>
 <span class="tok-cmd">ln</span> -s target link <span class="tok-com"># symbolic link</span>
-<span class="tok-cmd">find</span> /var -name <span class="tok-str">"*.log"</span> -mtime +7 -delete <span class="tok-com"># old logs</span></pre></div>
+<span class="tok-cmd">find</span> ./scratch -type f -name <span class="tok-str">"*.log"</span> -print <span class="tok-com"># inspect only</span></pre></div>
       <div class="code"><div class="code-head"><span>Viewing files</span><button class="copy">Copy</button></div><pre><span class="tok-cmd">cat</span> file        <span class="tok-com"># whole file</span>
 <span class="tok-cmd">less</span> file       <span class="tok-com"># paged viewer</span>
 <span class="tok-cmd">head</span> -n 20 file  <span class="tok-cmd">tail</span> -f app.log  <span class="tok-com"># follow live logs</span>
@@ -316,9 +318,7 @@
       <h2><span class="num"></span> Processes &amp; Signals</h2>
       <div class="code"><div class="code-head"><span>Inspect &amp; control</span><button class="copy">Copy</button></div><pre><span class="tok-cmd">ps</span> aux              <span class="tok-com"># all processes</span>
 <span class="tok-cmd">top</span> / <span class="tok-cmd">htop</span>          <span class="tok-com"># live resource view</span>
-<span class="tok-cmd">kill</span> -9 &lt;pid&gt;       <span class="tok-com"># SIGKILL (force)</span>
 <span class="tok-cmd">kill</span> -15 &lt;pid&gt;      <span class="tok-com"># SIGTERM (graceful)</span>
-<span class="tok-cmd">pkill</span> -f node       <span class="tok-com"># by name/pattern</span>
 <span class="tok-cmd">nice</span> -n 10 cmd;  <span class="tok-cmd">renice</span> -n 5 -p &lt;pid&gt; <span class="tok-com"># priority</span>
 <span class="tok-cmd">jobs</span>;  <span class="tok-cmd">bg</span>;  <span class="tok-cmd">fg</span>;  cmd &amp;   <span class="tok-com"># job control</span>
 <span class="tok-cmd">nohup</span> cmd &amp;         <span class="tok-com"># survive logout</span></pre></div>
@@ -399,8 +399,6 @@ WantedBy=multi-user.target</pre></div>
       <div class="code"><div class="code-head"><span>Space &amp; mounts</span><button class="copy">Copy</button></div><pre><span class="tok-cmd">df</span> -h              <span class="tok-com"># disk free per filesystem</span>
 <span class="tok-cmd">du</span> -sh /var/*      <span class="tok-com"># dir sizes (find space hogs)</span>
 <span class="tok-cmd">lsblk</span>;  <span class="tok-cmd">blkid</span>       <span class="tok-com"># block devices / UUIDs</span>
-<span class="tok-cmd">mount</span> /dev/sdb1 /mnt
-<span class="tok-cmd">sudo</span> mkfs.ext4 /dev/sdb1   <span class="tok-com"># format</span>
 <span class="tok-com"># persist mounts in /etc/fstab (by UUID)</span></pre></div>
       <div class="callout warn"><b>Full disk?</b> <code class="inline">df -h</code> shows which FS is full, <code class="inline">du -sh /var/* | sort -h</code> finds the hog. Watch out for large logs, <code class="inline">/tmp</code>, and deleted-but-open files (<code class="inline">lsof | grep deleted</code>).</div>
     </section>
@@ -469,7 +467,7 @@ echo <span class="tok-str">"Done ✓"</span></pre></div>
       <h2><span class="num"></span> SSH &amp; Remote Access</h2>
       <div class="code"><div class="code-head"><span>Key-based login &amp; transfer</span><button class="copy">Copy</button></div><pre><span class="tok-cmd">ssh-keygen</span> -t ed25519          <span class="tok-com"># generate key pair</span>
 <span class="tok-cmd">ssh-copy-id</span> user@host           <span class="tok-com"># install public key</span>
-<span class="tok-cmd">ssh</span> user@host -p 2222
+<span class="tok-cmd">ssh</span> -p 2222 user@host
 <span class="tok-cmd">scp</span> file user@host:/path        <span class="tok-com"># copy over ssh</span>
 <span class="tok-cmd">rsync</span> -avz src/ user@host:/dst  <span class="tok-com"># efficient sync</span></pre></div>
       <div class="callout warn"><b>Harden SSH</b> (<code class="inline">/etc/ssh/sshd_config</code>): disable root login (<code class="inline">PermitRootLogin no</code>), disable password auth (keys only), change default port, and use <b>fail2ban</b>.</div>
@@ -595,6 +593,45 @@ docker run --rm --network none --read-only --user 1000:1000 --cap-drop ALL --sec
     <p>🐧 <b>Linux Administration — The Complete Hands-On Guide</b> · Part of the Tech Learning Library. Filesystem, permissions, systemd, networking, scripting, security, and interview questions.</p>
     <p style="margin-top:6px;"><a href="./index.html">← Back to Library</a></p>
   </footer>
+
+<section id="linux-command-workshops"><h2>Linux command workshops: navigate, inspect and diagnose</h2>
+<p>Use Linux with common GNU and procps tools, Python 3.10+, and a disposable workspace. The verifier creates synthetic files and one owned child; it never uses sudo, system services or a remote SSH host. See the command entries for manual pager use.</p>
+<figure><pre tabindex="0"><code>Confirm path → inspect file/permission/process → choose the smallest change → verify the effect.</code></pre><figcaption>Read before changing state; record each before and after check.</figcaption></figure>
+<p><strong>Practice setup:</strong> For a manual replay, create your own disposable path with <code>lab=$(mktemp -d)</code>, confirm it with <code>test -n "$lab" &amp;&amp; test -d "$lab"</code>, and use synthetic files only. The verifier creates and cleans its own directory. Commands using <code>$pid</code> refer only to a child you started and identified for the exercise. Do not use a server path, administrator rights or a live user’s session.</p>
+<p><strong>Debugging exercise:</strong> Make one tiny log containing an INFO and an ERROR line. Record <code>grep</code> results for a matching line, a nonmatch and an absent file. Verify the configured SSH port using the client-only <code>-G</code> example; no DNS lookup, login or host-key enrollment is necessary.</p>
+<p>From the repository root, run <code>python -B examples/linux-command-workshop.py</code>. Read the <a href="./examples/linux-command-workshop.py">bounded executable verifier</a> and its <a href="./examples/command_workshop_env.py">isolated environment helper</a> (save both together if downloading).</p>
+<h3>Navigate and create a safe workspace</h3><dl>
+<dt id="linux-cmd-ls"><code>ls</code></dt><dd><p><code>ls -la -- .</code></p><p>Show names and metadata including dotfiles; the mode, owner and size columns help triage permissions and capacity. Do not parse ls for automation or assume hidden files are protected. Quote paths and use -- where supported.</p></dd>
+<dt id="linux-cmd-cd"><code>cd</code></dt><dd><p><code>cd -- &quot;$lab/space dir&quot;</code></p><p>Change the current shell working directory. A subshell or other terminal has its own working directory. Check failures before running relative follow-ups: cd ... &amp;&amp; pwd. Quote spaces and shell metacharacters.</p></dd>
+<dt id="linux-cmd-pwd"><code>pwd</code></dt><dd><p><code>pwd -P</code></p><p>Print the physical current directory, resolving symlinks. The output is the anchor for reviewing relative paths. Compare logical and physical paths when a symlink changes which filesystem or tree you are looking at.</p></dd>
+<dt id="linux-cmd-mkdir"><code>mkdir</code></dt><dd><p><code>mkdir -p -- &quot;$lab/space dir&quot;</code></p><p>Create a directory and any missing parents. -p also accepts an already existing directory, not a file of the same name. Inspect the parent and ownership. Avoid creating application directories as root just to bypass permission errors.</p></dd>
+<dt id="linux-cmd-touch"><code>touch</code></dt><dd><p><code>touch -- &quot;$lab/space dir/new.txt&quot;</code></p><p>Create an empty file if absent, or update access/modification timestamps of an existing file without rewriting content. Verify using stat or a size check. touch is not a way to erase contents or write a line.</p></dd>
+</dl>
+<h3>Manage and read a small file</h3><dl>
+<dt id="linux-cmd-cp"><code>cp</code></dt><dd><p><code>cp -i -- &quot;$lab/run.log&quot; &quot;$lab/run.copy&quot;</code></p><p>Copy data into a distinct file. -i asks before replacing an existing destination; the original still exists after a copy. Review destination, compare contents, and distinguish plain copy from metadata-preserving archive use.</p></dd>
+<dt id="linux-cmd-mv"><code>mv</code></dt><dd><p><code>mv -i -- &quot;$lab/run.copy&quot; &quot;$lab/run.saved&quot;</code></p><p>Rename or move the selected entry. A same-filesystem rename differs from crossing filesystems, which can require a copy and removal. Check that the destination is correct and that no process assumes the old path. Decline an unexpected overwrite.</p></dd>
+<dt id="linux-cmd-rm"><code>rm</code></dt><dd><p><code>rm -i -- &quot;$lab/disposable.marker&quot;</code></p><p>Remove one reviewed fixture file, after a prompt. On most shells this is not a move to Trash. Inspect the exact absolute path first and avoid broad globs/recursion. An open removed file can keep allocating space until it is closed.</p></dd>
+<dt id="linux-cmd-cat"><code>cat</code></dt><dd><p><code>cat -- &quot;$lab/run.log&quot;</code></p><p>Read a small text file to standard output or concatenate selected inputs. For a big or binary file this is often the wrong view. Use less for paging or grep for a selection. Redirecting output to the very same input may truncate it before cat starts.</p></dd>
+<dt id="linux-cmd-less"><code>less</code></dt><dd><p><code>less -- &quot;$lab/run.log&quot;</code></p><p>Page through a text file interactively; /ERROR searches and q quits. It does not edit the file. For automation choose a noninteractive command. If less is absent, read a bounded excerpt; do not dump private logs.</p></dd>
+</dl>
+<h3>Search and control access</h3><dl>
+<dt id="linux-cmd-grep"><code>grep</code></dt><dd><p><code>grep -nF -- &#x27;ERROR&#x27; &quot;$lab/run.log&quot;</code></p><p>Find literal matches with line numbers. Exit 0 means a match, 1 means none, and 2 indicates an error with GNU grep. Do not hide all nonzero outcomes: a missing input is different from a clean log with no matching line.</p></dd>
+<dt id="linux-cmd-find"><code>find</code></dt><dd><p><code>find &quot;$lab&quot; -type f -name &#x27;*.log&#x27; -print</code></p><p>Search beneath a scoped starting point. Quote the pattern to let find match names rather than expanding it in the shell. Review the complete output before any action. Do not add -delete across a system tree or follow links without an explicit reason.</p></dd>
+<dt id="linux-cmd-chmod"><code>chmod</code></dt><dd><p><code>chmod u=rw,go= -- &quot;$lab/run.log&quot;</code></p><p>Set owner read/write and remove group/other access on this file. Octal 600 represents the same regular-file mode. Use stat to confirm. On a directory, execute means traversal; use the required permission on each ancestor instead of chmod 777.</p></dd>
+<dt id="linux-cmd-chown"><code>chown</code></dt><dd><p><code>chown -- &quot;$(id -u):$(id -g)&quot; &quot;$lab/run.log&quot;</code></p><p>Set file owner and group (here the same synthetic file owner/group). Assigning a different user usually needs an authorized privilege. Inspect with stat, trust the actual service identity, and do not run recursive ownership changes or sudo in this lab.</p></dd>
+</dl>
+<h3>Investigate process, storage and SSH</h3><dl>
+<dt id="linux-cmd-ps"><code>ps</code></dt><dd><p><code>ps -p &quot;$pid&quot; -o pid=,ppid=,stat=,comm=</code></p><p>Inspect one known process at a point in time. Check PID, parent and command to identify the intended work. A listed process does not prove it serves traffic. Inspect socket binding and a safe health request separately.</p></dd>
+<dt id="linux-cmd-top"><code>top</code></dt><dd><p><code>top -b -n 1 -p &quot;$pid&quot;</code></p><p>On Linux procps, collect a single noninteractive snapshot for the known PID. Interactive top displays changing samples; q exits. Do not infer a sustained CPU or memory problem from one sample. Confirm the workload, cgroup and time window.</p></dd>
+<dt id="linux-cmd-kill"><code>kill</code></dt><dd><p><code>kill -TERM &quot;$pid&quot;</code></p><p>Request termination of the exact child created for this fixture; wait for the process and check its result. TERM can be handled or ignored. Never target a guessed PID or start with KILL: confirm identity/ownership and follow the service stop procedure.</p></dd>
+<dt id="linux-cmd-df"><code>df</code></dt><dd><p><code>df -h -- &quot;$lab&quot;</code></p><p>Report usage and free blocks of the filesystem containing this path. Use df -i when inodes may be exhausted. A full filesystem does not identify the large directory. Check the target mount and compare with a scoped du.</p></dd>
+<dt id="linux-cmd-du"><code>du</code></dt><dd><p><code>du -sh -- &quot;$lab&quot;</code></p><p>Summarize disk blocks reachable from this directory. It may differ from df because of deleted-open files, permissions, other users/directories, sparse files, reserved blocks or mount boundaries.</p></dd>
+<dt id="linux-cmd-ssh"><code>ssh</code></dt><dd><p><code>ssh -G -F /dev/null -o StrictHostKeyChecking=yes -p 2222 student@example.invalid</code></p><p>Print effective client settings without connecting. -F /dev/null avoids the learner&#x27;s usual config for this example. For an authorized real host, confirm address, user and verified fingerprint first. A changed host key is a reason to investigate, not disable verification.</p></dd>
+</dl>
+<details><summary>Beginner: why quote the find pattern and the directory?</summary><p>The shell would otherwise split paths or expand the pattern before find sees it.</p></details>
+<details><summary>Builder: permission looks correct on the file but the service cannot read it. What next?</summary><p>Check the service UID/group and traversal on every ancestor. Do not broaden every permission to hide which boundary failed.</p></details>
+<details><summary>Professional: users report a full filesystem but du finds little below the application path. What next?</summary><p>Confirm the mount with df, then check inodes, authorized process/file ownership and deleted-but-open files before changing retention or restarting a service.</p></details>
+<p>Primary references: <a href="https://www.gnu.org/software/coreutils/manual/html_node/">GNU Coreutils</a>, <a href="https://www.gnu.org/software/findutils/manual/html_mono/find.html">GNU Findutils</a>, and <a href="https://man.openbsd.org/ssh">OpenSSH client manual</a>.</p></section>
 </main>
 
 <script>
