@@ -737,10 +737,10 @@
     [
       "foundation",
       "Identify tenant context, ownership and isolation model",
-      "documented",
-      null,
-      "Distinguish shared schema/isolation models and record assumptions before querying.",
-      null
+      "verified-local",
+      "tenant-context-and-storage",
+      "Two real in-memory SQLite layouts show overlapping identifiers and membership resolution before SQL; no hosted tenancy claim.",
+      "python -B -m unittest discover -s examples -p test_tenant_model_lab.py -v"
     ],
     [
       "build",

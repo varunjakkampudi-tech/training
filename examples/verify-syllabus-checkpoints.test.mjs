@@ -52,6 +52,19 @@ test('subtopic evidence is visible and keyboard-operable without JavaScript', as
     assert.equal(await lab.getByRole('heading',{name:'Map receipt fields before sharing them'}).count(),1);
     assert.equal(await lab.getByRole('link',{name:'field and recipient map'}).count(),1);
     assert.equal(await lab.getByRole('link',{name:'fixture checks'}).count(),1);
+    await page.goBack();
+    const tenancy = page.locator('[data-course="multitenant-saas"]');
+    if (!(await tenancy.locator('details').evaluate(el => el.open))) {
+      await tenancy.locator('summary').focus();
+      await page.keyboard.press('Enter');
+    }
+    const tenancyRecipe = tenancy.locator('li').filter({hasText:'Identify tenant context, ownership and isolation model'});
+    await tenancyRecipe.getByRole('link',{name:'Local exercise'}).click();
+    assert.match(page.url(), /multitenant-saas\.html#tenant-context-and-storage$/u);
+    const tenancyLab = page.locator('#tenant-context-and-storage');
+    assert.equal(await tenancyLab.getByRole('heading',{name:'Lab: resolve the account before choosing storage'}).count(),1);
+    assert.equal(await tenancyLab.getByRole('link',{name:'two storage layouts'}).count(),1);
+    assert.equal(await tenancyLab.getByRole('link',{name:'fixture checks'}).count(),1);
     t.diagnostic('30 plans, 30 detailed audits, keyboard no-JS interaction and same-guide evidence at 320 CSS px.');
   } finally {
     await browser.close();
