@@ -38,6 +38,8 @@ jobs:
       - name: Run dependency-free JavaScript sample tests
         run: >-
           node --test
+          examples/bounded-admission-latency.test.mjs
+          examples/bounded-service-admission.test.mjs
           examples/bounded-edit-distance.test.mjs
           examples/cancelled-typeahead.test.mjs
           examples/gcp-observability-lab.test.mjs
