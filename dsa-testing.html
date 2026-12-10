@@ -94,6 +94,33 @@ Weighted routes or urgent work? → minimum-priority heap → next smallest key,
 <p>Primary references: <a href="https://algs4.cs.princeton.edu/42digraph/">Princeton directed graphs and topological order</a>; <a href="https://nodejs.org/api/test.html">Node.js test runner</a>.</p>
 </section>
 
+<section id="dependency-cycle-isolation" aria-labelledby="dependency-cycle-title">
+  <h2 id="dependency-cycle-title">Diagnose a stuck release: find the actual dependency cycles</h2>
+  <p><strong>Prerequisites:</strong> Complete <a href="#trees-heaps-traversals">directed reachability</a> and <a href="#dependencies">topological scheduling</a>. Use Node.js 22+ to run the exercise. An edge points from a prerequisite to its dependent.</p>
+  <p><strong>Incident:</strong> A release is stuck. Build and schema generation wait for each other; deploy and smoke tests cannot start. A topological scheduler can tell you it did not schedule everything, but treating each unfinished task as a cycle sends the wrong teams to fix the wrong code.</p>
+  <figure><pre tabindex="0"><code>lint -&gt; build &lt;-&gt; schema -&gt; deploy -&gt; smoke       docs (independent)
+            [actual cycle]     [blocked]   [blocked]
+
+Collapse mutually reachable tasks:
+lint -&gt; {build, schema} -&gt; deploy -&gt; smoke         {docs}</code></pre><figcaption>In the condensed graph, each group is a node. Lint is upstream of the cycle, not blocked by it.</figcaption></figure>
+  <p>A <strong>strongly connected component (SCC)</strong> is a maximal group of mutually reachable vertices. A group is cyclic if it has two or more vertices, or if its sole vertex has a self-loop. Cross-group links form the <strong>condensation DAG</strong>: a cycle among groups would make all those groups mutually reachable, contradicting maximality.</p>
+  <h3>Work through both passes</h3>
+  <ol>
+    <li>Depth-first search over the original directed graph. Record a vertex on exit, not on discovery. The last finish in a source component is later than the last finish in any component it can reach.</li>
+    <li>Reverse every edge (the transpose) and traverse from vertices in decreasing finish order. The next unassigned component has no outgoing edge to an unassigned component in the reversed graph, so that walk assigns one entire SCC.</li>
+    <li>Deduplicate cross-component edges. Walk forwards from all cyclic groups. Reached noncyclic groups are downstream blockers' dependents; reached cyclic groups are still reported as cycles.</li>
+  </ol>
+  <figure><pre tabindex="0"><code>Declared vertices + edges -&gt; forward DFS exit order
+                          -&gt; reversed graph + reverse finish order -&gt; SCC partition
+                          -&gt; SCC edges + cycle roots -&gt; downstream blocked nonmembers</code></pre><figcaption>The implementation uses explicit stacks rather than native recursion. The graph passes use expected O(V + E) time with hash-based collections and O(V + E) storage.</figcaption></figure>
+  <p>Read the <a href="./examples/dependency-cycles.mjs">implementation</a> and <a href="./examples/dependency-cycles.test.mjs">independent oracle</a>. From the repository root:</p>
+  <pre tabindex="0"><code>node --test examples/dependency-cycles.test.mjs</code></pre>
+  <p>The oracle uses matrix reachability on all 4,096 directed graphs with four labeled vertices and no self-loops. Separate fixtures exercise self-loops, duplicate edges, blocked dependents, invalid input and a 20,000-vertex chain. Compare what changes when you remove the edge from schema back to build: build and schema stop being a cycle, so their downstream tasks are no longer blocked by that cycle.</p>
+  <details><summary>Interview: Why not just check whether Kahn's algorithm leaves a vertex unscheduled?</summary><p>An unscheduled vertex may be in a cycle or merely depend on one. In the example, deploy and smoke remain unscheduled but never lead back to themselves. Assign each SCC first, then trace downstream on the condensed graph.</p></details>
+  <details><summary>Debugging: Why might every blocked task look like a cycle?</summary><p>Check graph direction and whether you treated ordinary connectivity as mutual reachability. Confirm the reverse pass walks the transpose in decreasing <em>finish</em> order. Check a singleton for a real self-loop before reporting it as cyclic.</p></details>
+  <p>For a reference implementation of the two-pass method, see <a href="https://algs4.cs.princeton.edu/42digraph/">Princeton's directed graph notes</a>.</p>
+</section>
+
 <section id="least-cost-routing"><h2>5. Find a least-cost route</h2>
 <p><strong>Scenario:</strong> A courier estimates transfer times from a depot to a pickup point. Road legs are directed and costs are nonnegative whole minutes. One direct leg takes 8 minutes, but a route through two transfer points takes 4. Fewer hops do not mean lower cost, so ordinary BFS does not solve this example. For equal nonnegative edge costs, BFS is sufficient.</p>
 <figure><pre tabindex="0"><code>depot ──8────────────────────────→ pickup
