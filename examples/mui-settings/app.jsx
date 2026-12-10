@@ -14,12 +14,15 @@ import Typography from '@mui/material/Typography';
 import { createTheme, ThemeProvider } from '@mui/material/styles';
 
 // Explicit lab switch keeps the existing default light-mode contract.
-const dark = new URLSearchParams(location.hash.slice(1)).get('mode') === 'dark';
+const switches = new URLSearchParams(location.hash.slice(1));
+const dark = switches.get('mode') === 'dark';
+const showDisabled = switches.get('states') === 'disabled';
 const darkTokens = {
   canvas: '#10141d', surface: '#181d27', primary: '#a8c7fa',
   boundary: '#8999ad', invalid: '#ffb4ab', keyboard: '#ffde77',
 };
 const keyboardRing = { outline: '2px solid ' + darkTokens.keyboard, outlineOffset: 3 };
+const forcedFocus = { outline: '2px solid CanvasText', outlineOffset: 3 };
 const theme = createTheme({
   palette: dark ? {
     mode: 'dark',
@@ -30,24 +33,39 @@ const theme = createTheme({
   breakpoints: { values: { xs: 0, sm: 480, md: 720, lg: 1100, xl: 1500 } },
   spacing: 8,
   components: {
-    ...(dark ? {
-      MuiPaper: { styleOverrides: { root: { backgroundImage: 'none' } } },
-      MuiOutlinedInput: { styleOverrides: {
-        root: {
+    ...(dark ? { MuiPaper: { styleOverrides: { root: { backgroundImage: 'none' } } } } : {}),
+    MuiOutlinedInput: { styleOverrides: {
+      root: {
+        ...(dark ? {
           '&:has(input:focus-visible)': keyboardRing,
           '& .MuiOutlinedInput-notchedOutline': { borderColor: darkTokens.boundary },
           '&:hover .MuiOutlinedInput-notchedOutline': { borderColor: darkTokens.boundary },
           '&.Mui-focused .MuiOutlinedInput-notchedOutline': { borderColor: darkTokens.primary },
           '&.Mui-error .MuiOutlinedInput-notchedOutline': { borderColor: darkTokens.invalid },
+        } : {}),
+        '@media (forced-colors: active)': {
+          '&:has(input:focus-visible)': forcedFocus,
         },
-      } },
-    } : {}),
+      },
+    } },
+    MuiDialog: { styleOverrides: {
+      paper: { '@media (forced-colors: active)': { border: '1px solid CanvasText' } },
+    } },
     MuiButton: {
       styleOverrides: {
-        root: { minHeight: 44, '&.Mui-focusVisible': dark ? keyboardRing : {
-          outline: '2px solid currentColor', outlineOffset: 2,
-          boxShadow: '0 0 0 5px #16436f',
-        } },
+        root: {
+          minHeight: 44,
+          '&.Mui-focusVisible': dark ? keyboardRing : {
+            outline: '2px solid currentColor', outlineOffset: 2,
+            boxShadow: '0 0 0 5px #16436f',
+          },
+          '@media (forced-colors: active)': {
+            // Forced colors can make the fill equal to the surrounding surface.
+            '&.MuiButton-contained': { border: '1px solid ButtonText' },
+            '&.MuiButton-contained.Mui-disabled': { borderColor: 'GrayText', color: 'GrayText' },
+            '&.Mui-focusVisible': forcedFocus,
+          },
+        },
       },
     },
   },
@@ -89,6 +107,7 @@ function Settings() {
       <Paper component="section" variant="outlined" sx={{ p: 2 }}>
         <Typography component="h2" variant="h6">Storage note</Typography>
         <Typography>Changes exist only in this tab. No account or server is used.</Typography>
+        {showDisabled && <Button variant="contained" disabled sx={{ mt: 1 }}>Export unavailable</Button>}
       </Paper>
     </Box>
     <Dialog open={open} onClose={() => setOpen(false)} fullWidth maxWidth="sm"
