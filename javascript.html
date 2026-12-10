@@ -242,7 +242,18 @@
 }
 
 console.<span class="tok-fn">log</span>(<span class="tok-fn">greet</span>(name)); <span class="tok-com">// prints "Hello, Aria!" to the console</span></pre></div>
-      <p>Every example in this guide can be pasted into your browser's <b>DevTools Console</b> (press F12 → Console) or run with Node (<code class="inline">node file.js</code>) so you can see the output yourself.</p>
+      <h3 id="choose-js-runtime">Choose where to run an example</h3>
+      <p><strong>Start here:</strong> Open a modern browser. Install Node.js 22+ only for the Node labs; run <code>node --version</code> in your terminal before using them. No framework is needed for the greeting or closure exercise above and below.</p>
+      <dl>
+        <dt>Plain JavaScript: values, arrays and functions</dt>
+        <dd>Use a browser's DevTools Console, or save the greeting above as a file and run <code>node greeting.js</code> in a terminal. Both should print <code>Hello, Aria!</code>.</dd>
+        <dt>Browser page code: <code>document</code>, DOM events and page storage</dt>
+        <dd>Open the lesson's page or start its stated local server, then use DevTools on that page. A normal Node process has no browser DOM: trying <code>document.querySelector('h1')</code> there raises <code>ReferenceError</code>. Moving the snippet to a browser document fixes that host mismatch without a package.</dd>
+        <dt>Node tests and servers: <code>node --test</code> and <code>node:http</code></dt>
+        <dd>Run the exact command in your terminal from the repository root. Do not paste terminal commands into DevTools. A Node fixture may print a loopback URL; start it in the terminal, then open that URL in a browser.</dd>
+        <dt>ES modules: top-level <code>import</code> and <code>export</code></dt>
+        <dd>Use an existing <code>.mjs</code> fixture in Node, or load a browser entry with <code>&lt;script type="module"&gt;</code> from its HTTP page. Browser module imports still cannot use Node-only modules such as <code>node:http</code>. If a snippet rejects a static import, confirm module context and resolution, not just the file suffix.</dd>
+      </dl>
       <h3>Learning roadmap</h3>
       <div class="lesson-table-scroll" tabindex="0" role="group" aria-label="Scrollable table 1"><table>
         <tr><th>Stage</th><th>Topics</th></tr>
@@ -252,6 +263,12 @@ console.<span class="tok-fn">log</span>(<span class="tok-fn">greet</span>(name))
         <tr><td>Advanced</td><td>Generators, modules, functional patterns, memory</td></tr>
         <tr><td>Browser</td><td>DOM, BOM, storage, workers, performance</td></tr>
       </table></div>
+      <h3 id="js-training-exits">What to prove before advancing</h3>
+      <ol>
+        <li><strong>Beginner:</strong> Change the greeting, then work through <a href="#types">types</a>, <a href="#arrays">arrays</a> and <a href="#objects">objects</a>. Write a function that returns only open tickets from two small ticket objects and returns an empty array for empty input. Verify that it behaves the same in Node and the browser because it uses only language features.</li>
+        <li><strong>Builder:</strong> Read <a href="#scope">scope</a>, <a href="#closures">closures</a> and <a href="#async-await">async/await</a>, then run the <a href="#closure-ownership-lab">closure and input lab</a>. Explain why a callback can retain a value across calls and why disposing a subscription must also guard callbacks that were already scheduled.</li>
+        <li><strong>Professional:</strong> Read <a href="#event-loop">event-loop ordering</a> and <a href="#fetch">fetch</a>, then run the <a href="#typeahead-http-combobox">local HTTP combobox</a>. Show that only the newest results appear, that keyboard selection still works, and that an empty result differs from a server error. Explain why aborting a request alone is not enough to prevent a stale paint. The <a href="#ime-aware-typeahead">composition follow-up</a> separates synthetic browser events from real IME and assistive-technology proof.</li>
+      </ol>
       <div class="callout tip"><b>Interview importance:</b> JavaScript fundamentals (closures, <code class="inline">this</code>, event loop, promises, prototypes) are the single most-asked frontend topic across all companies.</div>
     </section>
 
