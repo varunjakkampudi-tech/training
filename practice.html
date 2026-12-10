@@ -191,8 +191,8 @@
         <h3>Backend System Design</h3>
         <p class="scope">Local evidence</p>
         <p><strong>Run:</strong> <a href="./backend-system-design.html#outbox-replay-lab">Outbox replay</a>: <code>python -B examples/outbox_replay_lab.py</code></p>
-        <p><strong>Check:</strong> Crash points, restart and resulting projection; <a href="./backend-system-design.html#outbox-lease-lab">relay leases</a> verify concurrent claims, fencing and one downstream effect; <a href="./backend-system-design.html#broker-recovery-lab">broker simulation</a> verifies process crash, separate effect/settlement and bounded quarantine; <a href="./backend-system-design.html#bounded-service-admission">HTTP admission</a> verifies local queue limits and disconnect policy</p>
-        <p class="limit"><strong>Still to prove:</strong> Real broker, replay-window retention, cross-host timing and field admission performance</p>
+        <p><strong>Check:</strong> Crash points, restart and resulting projection; <a href="./backend-system-design.html#outbox-lease-lab">relay leases</a> verify concurrent claims, fencing and one downstream effect; <a href="./backend-system-design.html#broker-recovery-lab">broker simulation</a> verifies process crash, separate effect/settlement and bounded quarantine; <a href="./backend-system-design.html#bounded-service-admission">HTTP admission</a> verifies local queue limits and disconnect policy; <a href="./backend-system-design.html#network-broker-retention">JetStream</a> verifies exact routing, restart reconnect and bounded retained replay</p>
+        <p class="limit"><strong>Still to prove:</strong> Replicated broker failover, time and byte sizing, cross-host timing and field admission performance</p>
       </article>
       <article id="practice-redis" data-course="redis">
         <h3>Redis</h3>

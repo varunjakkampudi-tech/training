@@ -1111,6 +1111,35 @@ DEAD -&gt; audited operator redrive (same ID, new budget, no token reset) -&gt; 
         <dt>What is missing for a production claim?</dt><dd>Real broker routing, durable publish confirmation, replicated failover, load and rebalance tests, real clocks, retention policy, authorization, external effects and operational metrics. The fixture is capped at 64 identities, three deliveries per generation and one manual redrive; its finite logical clock stops issuing new leases before the final tick, and it deliberately uses no jitter or cleanup policy.</dd>
       </dl>
       <p>Primary references: <a href="https://www.rabbitmq.com/docs/confirms">RabbitMQ delivery acknowledgements and publisher confirms</a> and <a href="https://www.rabbitmq.com/docs/dlx">RabbitMQ dead lettering</a>. The fixture models a lease explicitly; it is not a RabbitMQ protocol implementation or an assertion that every broker has the same dead-letter safety guarantees.</p>
+      <h3 id="network-broker-retention">Network broker lab: reconnect and replay a bounded history</h3>
+      <p><strong>Scenario:</strong> A ticket-notification worker loses its connection during a broker restart. What resumes: the socket, the consumer position, or every event ever published? Prove each separately against real NATS JetStream, then compare the result with the SQLite worker exercise above.</p>
+      <ul>
+        <li><strong>Subject and stream:</strong> A subject routes an event. A JetStream stream stores messages that match its configured subjects. The publish receipt identifies the persisted stream and sequence; it does not mean a worker completed any work.</li>
+        <li><strong>Durable consumer:</strong> The broker stores delivery and acknowledgement state under a stable name. Reconnecting a TCP client does not recover business state by itself; that is why the exercise also checks the persisted acknowledgement floor.</li>
+        <li><strong>Limits retention:</strong> The stream keeps three messages and discards the oldest on overflow. Acknowledging an item advances one consumer, not the entire stream. A new consumer can replay retained messages, but not ones already evicted.</li>
+      </ul>
+      <figure><pre tabindex="0"><code>Ticket producer -- lab.ticket.created --&gt; TICKETS file stream --&gt; durable worker
+                -- lab.ticket.updated --&gt; not captured         --&gt; fresh replay consumer
+
+Worker acknowledges stream 1 and 2
+Five publishes, cap three -&gt; stream stores [3, 4, 5]
+Stop broker -&gt; client observes disconnect; start broker -&gt; client reconnects
+Same durable resumes at 3 and acknowledges through 5
+Fresh consumer reads [3, 4, 5] despite the first consumer's acknowledgements</code></pre><figcaption>The connection and the broker-owned state are separate. Neither preserves messages outside the configured retention window.</figcaption></figure>
+      <h4>Run it and interpret the evidence</h4>
+      <p>Use Docker with Linux containers and a Python 3.10+ virtual environment. From the repository root, activate the environment first (PowerShell: <code>.venv/Scripts/Activate.ps1</code>; POSIX shell: <code>source .venv/bin/activate</code>), then run the <a href="./examples/nats-durable-retention.py">executable exercise</a>. The image is digest-pinned and the client version is fixed. After installation, the exercise contacts only its own loopback broker. It creates a uniquely named container and volume, limits resources, and removes both in normal and handled failure paths. Never point it at a shared broker.</p>
+      <pre tabindex="0"><code>python -m venv .venv
+# Activate this disposable environment before installing the dependency.
+python -m pip install nats-py==2.12.0
+docker pull docker.io/library/nats:2.11.8-alpine@sha256:71092f77d707a4a81b12aca5096d6b2d2e07ad16aa57c84066940a17af74f61a
+python -B examples/nats-durable-retention.py</code></pre>
+      <p>First predict the unmatched subject's effect on stream count, then the oldest sequence still available after the fifth publish. The executable checks both predictions, verifies a real disconnect and reconnect on the same client, then uses a second connection to verify exact retained payloads and sequences. If another local process takes the randomly selected port before Docker binds it, rerun the exercise; do not change a shared broker or expose the test port.</p>
+      <p><strong>Debugging:</strong> Publish receipts but no worker progress? Check the stream subject, consumer filter and pending deliveries. Reconnected with gaps? Compare the consumer acknowledgement floor with the earliest retained sequence. If the application still needs an evicted sequence, stop claiming full replay and reconcile against the source of record.</p>
+      <dl>
+        <dt>Why does the fresh worker see acknowledged messages?</dt><dd>Limits retention owns the data, while each consumer owns its progress. Work-queue retention is a different contract and should not be substituted without checking replay needs.</dd>
+        <dt>How do you size a production replay window?</dt><dd>Agree on the longest recovery or backfill window, estimate peak events and bytes over that window, leave headroom, and alert on lag relative to the oldest retained sequence. Include application idempotency receipts and a reconciliation plan when history falls off the stream.</dd>
+      </dl>
+      <p><strong>Limits:</strong> This is one file-backed broker restarted with the same volume. It does not prove crash/fsync durability, replicas or failover, authentication, throughput, cross-host timing, exactly-once effects, or a production retention policy. See <a href="https://docs.nats.io/learn/jetstream/your-first-stream">NATS stream setup</a> and the <a href="https://docs.nats.io/concepts/jetstream">official JetStream concepts</a>.</p>
       <h3>Idempotency — the glue that makes retries safe</h3>
       <p>Because async delivery is <b>at-least-once</b>, consumers WILL sometimes see a message twice. Idempotency makes processing the same message twice have the same effect as once.</p>
       <div class="lesson-table-scroll" tabindex="0" role="group" aria-label="Scrollable table 24"><table>
