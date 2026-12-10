@@ -28,15 +28,22 @@ test('subtopic evidence is visible and keyboard-operable without JavaScript', as
     assert.equal(await page.getByRole('link', {name:'executable exercise'}).getAttribute('href'),
       './examples/nats-durable-retention.py');
     await page.goBack();
-    assert.equal(await page.locator('[data-state="verified-local"]').count(), 96);
-    assert.equal(await page.locator('[data-state="environment-gated"]').count(), 6);
-    for (const [course, title, path, anchor] of [
+    assert.equal(await page.locator('[data-state="verified-local"]').count(), 98);
+    assert.equal(await page.locator('[data-state="verified-hosted"]').count(), 1);
+    assert.equal(await page.locator('[data-state="environment-gated"]').count(), 5);
+    for (const [course, title, path, anchor, status = 'verified-local'] of [
       ['backend-system-design', 'Measure timely responses through sustained admission pressure',
         'backend-system-design.html', 'sustained-admission-recovery'],
       ['docker', 'Verify physical PostgreSQL backup and reject a damaged copy',
         'docker.html', 'postgres-physical-backup'],
       ['fastapi', 'Verify a reversible mixed-version schema migration',
         'fastapi.html', 'mixed-schema-rollout'],
+      ['web-platform-foundations', 'Choose a safe native default in a two-action form',
+        'web-platform-foundations.html', 'native-form-intent'],
+      ['postgresql-booking', 'Prevent overlapping confirmed bookings with an exclusion constraint',
+        'postgresql-booking.html', 'range-exclusion'],
+      ['linux', 'Confirm native systemd user-service restart and rollback',
+        'linux.html', 'systemd-user-lifecycle', 'verified-hosted'],
     ]) {
       const details = page.locator(`[data-course="${course}"] details`);
       if (!(await details.evaluate(el => el.open))) {
@@ -44,8 +51,8 @@ test('subtopic evidence is visible and keyboard-operable without JavaScript', as
         await page.keyboard.press('Enter');
       }
       const row = details.getByText(title, {exact:true}).locator('..');
-      assert.equal(await row.getAttribute('data-state'), 'verified-local');
-      const link = row.getByRole('link', {name:'Local exercise'});
+      assert.equal(await row.getAttribute('data-state'), status);
+      const link = row.getByRole('link', {name:status === 'verified-hosted' ? 'Hosted exercise' : 'Local exercise'});
       assert.equal(await link.isVisible(), true);
       await link.focus();
       await page.keyboard.press('Enter');

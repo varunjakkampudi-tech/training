@@ -93,6 +93,14 @@
       "node examples/verify-progressive-form.mjs"
     ],
     [
+      "build",
+      "Choose a safe native default in a two-action form",
+      "verified-local",
+      "native-form-intent",
+      "Local Chromium with JavaScript disabled verifies Enter previews without a write, required validation blocks invalid confirmation, and the selected button sends its own method and intent. The synthetic server rejects invalid direct requests; persistence, device and manual accessibility checks are separate.",
+      "python -B examples/native-form-intent.py"
+    ],
+    [
       "professional",
       "Versioned offline cache migration",
       "verified-local",
@@ -419,6 +427,14 @@
       "python -B examples/postgresql-expand-contract.py"
     ],
     [
+      "build",
+      "Prevent overlapping confirmed bookings with an exclusion constraint",
+      "verified-local",
+      "range-exclusion",
+      "Disposable PostgreSQL 17.12 verifies adjacency, cancellation and real blocking sessions: commit rejects the overlapping insert with 23P01; rollback allows it. This is not load, time-zone conversion or application error-mapping evidence.",
+      "TRAINING_PG_BIN=/absolute/pg17/bin python -B examples/postgresql-overlap.py"
+    ],
+    [
       "professional",
       "Restore a disposable database before a destructive event",
       "verified-local",
@@ -706,11 +722,11 @@
     ],
     [
       "professional",
-      "Confirm actual systemd restart and rollback lifecycle",
-      "environment-gated",
-      null,
-      "Needs a disposable Linux VM with systemd; do not touch installed services.",
-      null
+      "Confirm native systemd user-service restart and rollback",
+      "verified-hosted",
+      "systemd-user-lifecycle",
+      "In a disposable Ubuntu hosted VM, the unprivileged systemd 255 user manager replaced service PIDs, distinguished an owned TCP listener from HTTP readiness, rejected an unhealthy candidate, restored known-good settings, and cleaned up its own unit. System-level units, hosted providers and production traffic are not verified.",
+      "python -B examples/linux-systemd-user-lifecycle.py"
     ]
   ],
   "docker": [

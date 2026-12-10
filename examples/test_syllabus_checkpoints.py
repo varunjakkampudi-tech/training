@@ -35,8 +35,10 @@ class SubtopicEvidenceTests(unittest.TestCase):
             with self.subTest(slug=slug), self.assertRaisesRegex(ValueError, "listed public"):
                 checkpoint_groups(self.catalog, {slug: self.data["react"]})
 
-    def test_only_local_may_use_evidence_anchor(self):
-        for status, anchor in (("verified-local", None), ("verified-local", "../a"), ("open", "reload-receipt-lab")):
+    def test_only_verified_statuses_may_use_a_valid_evidence_anchor(self):
+        for status, anchor in (("verified-local", None), ("verified-local", "../a"),
+                               ("verified-hosted", None), ("verified-hosted", "../a"),
+                               ("open", "reload-receipt-lab")):
             data = deepcopy(self.data)
             data["react"][-1][2:4] = [status, anchor]
             with self.subTest(status=status, anchor=anchor), self.assertRaises(ValueError):
@@ -47,6 +49,16 @@ class SubtopicEvidenceTests(unittest.TestCase):
         output = checkpoint_groups(self.catalog, data)["react"]
         self.assertIn("node --test examples/react-system-reload.test.mjs", output)
         data["react"][-1][5] = None
+        with self.assertRaisesRegex(ValueError, "requires a reproduction recipe"):
+            checkpoint_groups(self.catalog, data)
+
+    def test_hosted_results_are_labeled_and_require_a_recipe(self):
+        data = deepcopy(self.data)
+        output = checkpoint_groups(self.catalog, data)["linux"]
+        self.assertIn('data-state="verified-hosted"', output)
+        self.assertIn("Hosted result recorded", output)
+        self.assertIn('href="./linux.html#systemd-user-lifecycle">Hosted exercise', output)
+        data["linux"][-1][5] = None
         with self.assertRaisesRegex(ValueError, "requires a reproduction recipe"):
             checkpoint_groups(self.catalog, data)
 

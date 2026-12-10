@@ -8,7 +8,7 @@ from urllib.request import urlopen
 import re
 import sys
 
-from build_syllabus_index import document as syllabus_document
+from build_syllabus_index import VERIFIED_LINK_LABELS, document as syllabus_document
 from build_practice_index import document
 from build_interview_index import document as interview_document
 
@@ -202,8 +202,8 @@ def main(base_url=None):
         rendered_syllabus = syllabus_document(catalog, syllabus, syllabus_checkpoints)
         for slug, rows in syllabus_checkpoints.items():
             for _, _, status, anchor, _, _ in rows:
-                if status == "verified-local" and Document(ROOT / f"{slug}.html").ids[anchor] != 1:
-                    problems.append(f"{slug}: missing or duplicated local checkpoint anchor {anchor}")
+                if status in VERIFIED_LINK_LABELS and Document(ROOT / f"{slug}.html").ids[anchor] != 1:
+                    problems.append(f"{slug}: missing or duplicated verified checkpoint anchor {anchor}")
         if (ROOT / "syllabus-audit.html").read_text(encoding="utf-8") != rendered_syllabus:
             problems.append("syllabus index is stale; run python -B examples/build_syllabus_index.py")
     except (ValueError, OSError) as error:
