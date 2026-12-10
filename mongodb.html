@@ -505,6 +505,33 @@
       <div class="callout tip"><b>Tip:</b> Use <code class="inline">Decimal128</code> (not Double) for currency to avoid floating-point rounding errors.</div>
     </section>
 
+      <div id="document-shape-identity" class="callout tip">
+        <h3>Foundation lab: document shape and source-scoped identity</h3>
+        <p>A support ticket arrives with a source, an external identifier, and a Boolean open flag.
+          Preserve identifiers as strings: <code>"007"</code> is not the same identifier as <code>"7"</code>.
+          Use a separate internal <code>_id</code>. A collection validator checks BSON types and requires
+          fields; a unique compound index on <code>{source:1, externalId:1}</code> checks the pair across
+          documents. Neither check replaces the other.</p>
+        <ol>
+          <li>Predict what happens when source A sends the same ticket twice, when source B uses the same
+            external ID, and when the ID arrives as a number rather than a string.</li>
+          <li>Run <code>python examples/mongodb-document-identity.py</code> from the checkout, using a local
+            Docker Linux engine and the pinned MongoDB image in that script. It starts a disposable
+            container with no external network, host ports, or persistent mounts.</li>
+          <li>Compare both controls: validation alone accepts duplicate source/ID pairs; a unique index
+            alone accepts a malformed field value. The combined collection rejects both problems without
+            rejecting another source's ticket.</li>
+        </ol>
+        <p><strong>Interview:</strong> Why is checking before insert not enough? Two writers can make
+          the same observation; enforce the invariant in the database and handle its duplicate-key
+          response. The lab uses a synthetic standalone collection, not a concurrency benchmark,
+          replica-set test, or live database migration.</p>
+        <p><a href="./examples/mongodb-document-identity.py">Exercise source</a> ·
+          <a href="https://www.mongodb.com/docs/manual/core/schema-validation/">Schema validation</a> ·
+          <a href="https://www.mongodb.com/docs/manual/core/index-unique/">Unique indexes</a></p>
+      </div>
+
+
     <!-- DATABASES -->
     <section id="databases">
       <h2><span class="num">4</span> Databases</h2>
@@ -870,7 +897,7 @@ db.sessions.<span class="tok-fn">createIndex</span>(
         title: { bsonType: <span class="tok-str">"string"</span>, description: <span class="tok-str">"Required string"</span> },
         body:  { bsonType: <span class="tok-str">"string"</span>, description: <span class="tok-str">"Required string"</span> },
         likes: { bsonType: <span class="tok-str">"int"</span>,    description: <span class="tok-str">"Optional integer"</span> },
-        tags:  { bsonType: [<span class="tok-str">"string"</span>], description: <span class="tok-str">"Optional string array"</span> }
+        tags:  { bsonType: <span class="tok-str">"array"</span>, items: { bsonType: <span class="tok-str">"string"</span> }, description: <span class="tok-str">"Optional string array"</span> }
       }
     }
   }
