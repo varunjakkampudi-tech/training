@@ -519,10 +519,10 @@
     [
       "professional",
       "Run a controlled deployment/registry identity rehearsal",
-      "environment-gated",
-      null,
-      "Authorized disposable registry, builder identity and target are needed.",
-      null
+      "verified-local",
+      "oci-deploy-identity",
+      "A disposable Zot registry grants separate builder and deployment identities; Docker pulls the approved digest and proves its marker on an isolated non-root target after a tag move. Hosted workload identity and provenance are separate.",
+      "python -B examples/oci-deploy-identity.py"
     ]
   ],
   "observability-sre": [

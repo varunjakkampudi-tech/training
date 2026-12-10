@@ -222,8 +222,8 @@
         <h3>CI/CD and Infrastructure as Code</h3>
         <p class="scope">Local evidence</p>
         <p><strong>Run:</strong> <a href="./cicd-infrastructure.html#artifact-recovery">Artifact recovery</a>: <code>node --test examples/release-artifact-lab.test.mjs examples/release-gate.test.mjs</code></p>
-        <p><strong>Check:</strong> Digest, rejected promotion and rollback; <a href="./cicd-infrastructure.html#release-provenance-lab">signed evidence</a> verifies trusted signer, expected commit and exact bytes</p>
-        <p class="limit"><strong>Still to prove:</strong> Registry provenance, trust rotation and deployment identity</p>
+        <p><strong>Check:</strong> Digest, rejected promotion and rollback; <a href="./cicd-infrastructure.html#release-provenance-lab">signed evidence</a> verifies trusted signer, expected commit and exact bytes; <a href="./cicd-infrastructure.html#oci-deploy-identity">controlled OCI deployment</a> verifies builder/deployer ACL separation and digest-bound runtime</p>
+        <p class="limit"><strong>Still to prove:</strong> Registry-integrated provenance, hosted workload identity and distributed trust rotation</p>
       </article>
       <article id="practice-kubernetes-orchestration" data-course="kubernetes-orchestration">
         <h3>Kubernetes and Orchestration</h3>

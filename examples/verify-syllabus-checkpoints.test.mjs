@@ -28,6 +28,18 @@ test('subtopic evidence is visible and keyboard-operable without JavaScript', as
     assert.equal(await page.getByRole('link', {name:'executable exercise'}).getAttribute('href'),
       './examples/nats-durable-retention.py');
     await page.goBack();
+    const cicd = page.locator('[data-course="cicd-infrastructure"]');
+    await cicd.locator('summary').focus();
+    await page.keyboard.press('Enter');
+    const deploy = cicd.getByText('Run a controlled deployment/registry identity rehearsal', {exact:true}).locator('..');
+    assert.equal(await deploy.getAttribute('data-state'), 'verified-local');
+    await deploy.getByRole('link', {name:'Local exercise'}).focus();
+    await page.keyboard.press('Enter');
+    await page.waitForURL(/cicd-infrastructure\.html#oci-deploy-identity$/u);
+    assert.equal(await page.locator('#oci-deploy-identity').count(), 1);
+    assert.equal(await page.getByRole('link', {name:'executable rehearsal'}).getAttribute('href'),
+      './examples/oci-deploy-identity.py');
+    await page.goBack();
     const postgres = page.locator('[data-course="postgresql-booking"]');
     await postgres.locator('summary').focus();
     await page.keyboard.press('Enter');
