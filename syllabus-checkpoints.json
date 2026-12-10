@@ -203,6 +203,14 @@
       "network-broker-retention",
       "Real NATS JetStream in a disposable Docker container verifies unmatched subject exclusion, restart reconnect and independent replay of the final three retained messages. Replication and production retention remain separate.",
       "python -B examples/nats-durable-retention.py"
+    ],
+    [
+      "professional",
+      "Measure timely responses through sustained admission pressure",
+      "verified-local",
+      "sustained-admission-recovery",
+      "Real loopback HTTP compares two bounded queue policies through baseline, sustained offered pressure and recovery. Counts reconcile issued and skipped slots, overload rejection and replies within an illustrative 90 ms; timing varies. This optional local fixture does not certify production capacity, failover or retry policy.",
+      "node --test examples/sustained-admission.test.mjs"
     ]
   ],
   "gcp-observability": [
@@ -355,8 +363,16 @@
       "Bound pool checkout and return a clean connection",
       "verified-local",
       "bounded-db-pool-lab",
-      "Local PostgreSQL pool/transaction evidence; mixed schema/application version gate still open.",
+      "Local PostgreSQL pool/transaction evidence; mixed-version schema behavior is verified in a separate exercise.",
       "python -B examples/fastapi-pool-lab.py"
+    ],
+    [
+      "professional",
+      "Verify a reversible mixed-version schema migration",
+      "verified-local",
+      "mixed-schema-rollout",
+      "Real isolated PostgreSQL 17.12 and in-process ASGI verify old and bridge routes, repeatable backfill, failed contraction rolled back, then successful retry. The fixture supplies retirement and write-pause inputs; it does not verify live traffic, overlap or production migration timing.",
+      "TRAINING_PG_BIN=/absolute/pg17/bin python -B examples/fastapi-mixed-schema.py"
     ]
   ],
   "expressjs": [
@@ -721,6 +737,14 @@
       "active-writer-backup",
       "Real local PostgreSQL custom dump and fresh logical restore verified while a writer held both locks. Mixed-time samples fail the application invariant; raw volumes, multi-writer load and recovery objectives remain unverified.",
       "python -B examples/docker-postgres-active-backup.py"
+    ],
+    [
+      "professional",
+      "Verify physical PostgreSQL backup and reject a damaged copy",
+      "verified-local",
+      "postgres-physical-backup",
+      "Native isolated PostgreSQL 17.12 on Linux verifies the manifest and required WAL, rejects same-size data corruption before startup, and restores the expected rows and earlier marker. This optional local fixture does not test Docker storage, off-host recovery, PITR or production recovery objectives.",
+      "TRAINING_PG_BIN=/absolute/path/to/pg17/bin python -B examples/postgres-physical-backup.py"
     ]
   ],
   "redis": [
