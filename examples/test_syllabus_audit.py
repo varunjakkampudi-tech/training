@@ -29,6 +29,21 @@ class SyllabusAuditTests(unittest.TestCase):
         broken = self.source.replace("[typescript](./typescript.html)", "[nextjs](./nextjs.html)", 1)
         self.assertIn("nextjs: syllabus guide must be the public catalog path", self.check(broken))
 
+    def test_mongodb_cutoff_is_a_link_with_a_separate_unverified_summary(self):
+        html = (ROOT / "syllabus-audit.html").read_text(encoding="utf-8")
+        _, marker, rest = html.partition('<article data-course="mongodb">')
+        self.assertTrue(marker)
+        card, _, _ = rest.partition("</article>")
+        self.assertIn(
+            '<a href="./mongodb.html#oplog-cutoff-lab">Bounded oplog replay lab</a>',
+            card,
+        )
+        self.assertIn(
+            "Verify managed/sharded restores, retention continuity, and production RPO/RTO.",
+            card,
+        )
+        self.assertNotIn("[Bounded oplog replay lab]", card)
+
     def test_current_practice_must_have_a_real_same_course_anchor(self):
         broken = self.source.replace("./typescript.html#api-evolution", "./typescript.html#nonexistent", 1)
         self.assertIn("typescript: missing or duplicated current exercise anchor", self.check(broken))
