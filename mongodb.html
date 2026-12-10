@@ -2097,6 +2097,27 @@ New primary -&gt; majority read "before" -&gt; majority write and read "after"</
       <pre tabindex="0"><code>python -B examples/mongodb-replica-election.py</code></pre>
       <p>The verifier checks the majority acknowledgement rather than trusting an insert response with a write-concern error. It waits for a real election after the old member stops, then checks the markers with majority reads. <strong>Interview:</strong> Why do two voters matter in this three-member set, and why are a write's majority result, a later read's visibility, and driver discovery three different claims?</p>
       <p><strong>Limits:</strong> This polls direct connections to three local processes after one deliberate shutdown. It is not proof of driver automatic rerouting, multi-host availability, partitions, hard crashes, rejoin or rollback, production recovery objectives, or restoration at a timestamp. See <a href="https://www.mongodb.com/docs/manual/core/replica-set-elections/">MongoDB replica-set elections</a>, <a href="https://www.mongodb.com/docs/manual/reference/write-concern/">write concern</a> and <a href="https://www.mongodb.com/docs/manual/reference/read-concern-majority/">majority read concern</a>.</p></section>
+    <section id="oplog-cutoff-lab" aria-labelledby="oplog-cutoff-title">
+      <h2 id="oplog-cutoff-title">Point-in-time recovery lab: stop before an accidental delete</h2>
+      <p><strong>Scenario:</strong> An order exists in a base backup. Two valid writes update that order and add another; a bad delete follows. Recover to just before the delete without losing the two valid changes. An <strong>oplog</strong> is the replica set's ordered record of operations. A backup gives you a starting state; replay advances that state to a selected boundary.</p>
+      <figure>
+        <pre tabindex="0"><code>Full backup       Replay first         Replay second      Stop here       Do not replay
+keep v1     --&gt;   update keep v2  --&gt;  insert accepted  | delete keep  --&gt;  insert later
+                                                        ^ exclusive limit</code></pre>
+        <figcaption>With <code>--oplogLimit=seconds:ordinal</code>, an operation at the exact limit is excluded. The ordinal distinguishes operations in the same second.</figcaption>
+      </figure>
+      <p>Run the <a href="./examples/mongodb-oplog-cutoff.py">synthetic lab</a> from the repository root with Python 3.10+ and a local Linux Docker engine. If the pinned MongoDB image is not already cached, use the pinned image pull in the logical restore exercise first. This lab publishes no ports and uses no external container network, real data, or persistent mount.</p>
+      <pre tabindex="0"><code>python -B examples/mongodb-oplog-cutoff.py</code></pre>
+      <ol>
+        <li>Take a full <code>mongodump --oplog</code> from a single-member fixture replica set. Capture the real post-backup BSON oplog suffix, preserving the full dump's original oplog entries.</li>
+        <li>Restore the full dump into a separate disposable loopback target. Replay with the bad delete's exact BSON timestamp as the exclusive limit. Assert the complete result: <code>accepted</code> exists and <code>keep</code> is still at version 2; <code>later</code> is absent.</li>
+        <li>Clear only the synthetic target database and repeat with no cutoff. Assert the entire result matches the source tip: <code>accepted</code> and <code>later</code> exist; <code>keep</code> is gone. This control distinguishes a real cutoff from a restore that never replayed anything.</li>
+      </ol>
+      <p><strong>Interview:</strong> A backup succeeded, but your retained oplog starts after the backup's last captured point. Can you claim a usable recovery chain?</p>
+      <details class="qa"><summary>Answer and troubleshooting</summary><div class="ans"><p>No. A gap may leave operations missing even if the imported collections look plausible. Locate a newer consistent base backup, or recover from an independently verified source that spans the gap. If a lab cutoff looks wrong, check the timestamp's ordinal as well as the seconds, confirm the backup predates the bad write, and compare the complete bounded and unbounded states.</p></div></details>
+      <p class="callout warn"><strong>Boundary:</strong> This verifies cutoff semantics for a single fixture with controlled writes and matching source/target versions. Do not hand-edit or concatenate production oplogs. A real backup strategy must verify continuous log coverage, backup integrity, version compatibility, recovery drills, application invariants, recovery-point objective (maximum acceptable data loss), and recovery-time objective (maximum acceptable downtime). This lab does not validate Atlas, sharded restores, transaction or topology edge cases, or production RPO/RTO. See <a href="https://www.mongodb.com/docs/database-tools/mongorestore/#std-option-mongorestore.--oplogLimit">MongoDB's oplog limit documentation</a>.</p>
+    </section>
+
 </main>
 
 <script>
