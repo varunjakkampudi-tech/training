@@ -57,6 +57,11 @@ changes</li><li>Separately review live deployment risk</li></ol>
 <p><strong>What passes do not prove:</strong> The workshop does not call AWS. A live change set previews
 resource actions but does not guarantee execution. Drift checks compare supported live properties, not syntax.
 IAM trust, deployment authorization, quotas, actual charges and rollback need separate evidence.</p></section>
+<section id="source-build-candidate"><h2>Foundation lab: connect a Git commit to a candidate over HTTP</h2>
+<p>A source revision identifies the input snapshot. A candidate digest identifies the output bytes. A release can record both; a successful HTTP status or a claimed revision cannot replace comparing the received bytes with an independently known digest.</p>
+<ol><li>Use the shell test command to create a disposable Git repository and commit a synthetic source message and a build recipe. Read both inputs from that commit, not the editable working tree.</li><li>Build the candidate, edit both local files without committing, and build the same revision again. Compare the digests: local edits must not change the candidate for that revision.</li><li>Fetch the candidate from the loopback service. Check status, the revision header, and the payload digest separately. Replace only the response body: a 200 and the original header still fail the digest check.</li></ol>
+<p>Run from the repository root with Git and Node.js 22: <code>node --test examples/source-build-candidate.test.mjs</code>. <a href="./examples/source-build-candidate.test.mjs">Read the runnable fixture</a>. The lab creates no remote, binds only to loopback, and removes its repository afterward. It demonstrates identity verification for one deterministic local build; it does not establish publisher identity, signed provenance, AWS access, or that arbitrary builds are reproducible.</p>
+</section>
 <section id="release"><h2>Release flow: build once, verify before promotion</h2>
 <figure><pre tabindex="0"><code>Pull request -&gt; review + lint + tests + integration
     |
