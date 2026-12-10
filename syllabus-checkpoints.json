@@ -607,10 +607,10 @@
     [
       "foundation",
       "Model document shape and index-backed identity",
-      "documented",
-      null,
-      "Explain BSON, validation and the limits of application-only assumptions.",
-      null
+      "verified-local",
+      "document-shape-identity",
+      "Pinned disposable MongoDB accepted three valid writes and rejected six invalid writes. Two controls separated shape validation from identity. No production migration tested.",
+      "python examples/mongodb-document-identity.py"
     ],
     [
       "build",
