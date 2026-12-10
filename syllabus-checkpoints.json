@@ -425,10 +425,10 @@
     [
       "foundation",
       "Distinguish discovery, rendering and indexing",
-      "documented",
-      null,
-      "Separate canonical hints, crawl rules and actual indexing.",
-      null
+      "verified-local",
+      "discovery-render-index",
+      "Real loopback requests and local Chromium separate href discovery, a fixed crawl exclusion, JavaScript enhancement and canonical intent; no live indexing claim.",
+      "node --test examples/seo-discovery-foundation.test.mjs"
     ],
     [
       "build",
