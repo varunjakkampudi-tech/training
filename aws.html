@@ -2134,6 +2134,7 @@
       <a href="#module-3">3 · Serverless &amp; Containers</a>
       <a href="#module-4">4 · IaC &amp; Region Selection</a>
       <a href="#module-5">5 · Storage Services</a>
+      <a href="#region-owner-iam-lab">Lab: Region, owner and IAM</a>
       <a href="#s3-pagination-lab">Lab: bounded S3 inventory</a>
       <a href="#module-6">6 · Networking &amp; Delivery</a>
       <a href="#module-7">7 · Databases &amp; Caching</a>
@@ -8450,6 +8451,26 @@ Browser -> S3 static website</p>
                     </div>
                 </div>
             </section>
+
+    <section class="section section-anchor" id="region-owner-iam-lab" data-searchable aria-labelledby="region-owner-iam-title">
+      <h2 id="region-owner-iam-title">Lab: identify the Region, owner and access boundary</h2>
+      <p>A fictional analytics team plans a read-only request for a <em>regional</em> report resource. The change record identifies the reports account and <code>eu-west-1</code>. Two resources share a display name. Before interpreting an access result, confirm the target's Region and owning account from trusted inventory. The caller's account is a separate fact: it can differ from the owning account in an approved cross-account flow.</p>
+      <figure><pre><code>Planned read + trusted inventory
+  |
+  +-- Region and owner match? No --&gt; correct the target
+  |
+  +-- Explicit deny? Yes --&gt; stop
+  |
+  +-- Caller approval present? No --&gt; stop
+  |
+  +-- Cross-account? Yes --&gt; also require owner-side approval
+  |
+  +-- Fixture evidence complete --&gt; record as ready for review</code></pre><figcaption>The worksheet checks a fictional handoff. It never sends a request.</figcaption></figure>
+      <p><strong>Who owns what?</strong> AWS secures the underlying cloud infrastructure; the customer's responsibilities depend on the service. In this example the customer still owns the choice of Region, IAM configuration, and permission to use the reports. Identify who approves access in each account before changing policy.</p>
+      <ol><li>Predict the outcome if the same display name is in the wrong Region, or the right Region but the wrong owning account. Neither mismatch tells you how IAM would evaluate the actual request.</li><li>Predict whether caller-side approval alone is sufficient for the cross-account read in this worksheet, or whether an explicit deny can be ignored when both sides approve.</li><li>Read the <a href="./examples/aws_boundary_worksheet.py">decision worksheet</a> and run its <a href="./examples/test_aws_boundary_worksheet.py">fixture checks</a> from the repository root with Python 3.10 or later:</li></ol>
+      <pre tabindex="0"><code>python -B -m unittest discover -s examples -p test_aws_boundary_worksheet.py -v</code></pre>
+      <p><strong>Limits:</strong> This is not IAM policy evaluation or an AWS simulator. The worksheet takes review conclusions as inputs, treats a wrong target as an inventory problem, and assumes an ordinary identity-based read path. It does not parse policies, test permissions boundaries or session/organization controls, infer behavior for global services, call the network, or use an AWS account. Consult the official <a href="https://docs.aws.amazon.com/global-infrastructure/latest/regions/aws-regions.html">Regions guide</a>, <a href="https://docs.aws.amazon.com/IAM/latest/UserGuide/reference_policies_evaluation-logic-cross-account.html">cross-account policy evaluation guide</a>, and <a href="https://aws.amazon.com/compliance/shared-responsibility-model/">shared responsibility model</a>.</p>
+    </section>
 
     <section class="section section-anchor" id="s3-pagination-lab" data-searchable aria-labelledby="s3-pagination-title">
       <h2 id="s3-pagination-title">Hands-on: resume a bounded S3 inventory</h2>
