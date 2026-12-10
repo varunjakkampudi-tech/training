@@ -1,8 +1,10 @@
 """Browser smoke for the synthetic React draft lab; use a disposable context."""
+from contextlib import contextmanager
 import os
 from pathlib import Path
 from queue import Empty, Queue
 from subprocess import PIPE, Popen, TimeoutExpired
+from tempfile import TemporaryDirectory
 from threading import Thread
 
 from playwright.sync_api import expect, sync_playwright
@@ -141,9 +143,72 @@ def verify(origin):
         browser.close()
 
 
+def verify_profile_restart(origin):
+    """Use new browser processes and only disk-backed profile state, not a state export."""
+    with TemporaryDirectory(prefix="training-react-draft-") as folder, sync_playwright() as playwright:
+        root = Path(folder)
+        options = {"viewport": {"width": 320, "height": 780}}
+        if executable := os.environ.get("TRAINING_CHROMIUM"):
+            options["executable_path"] = executable
+        unexpected = []
+
+        @contextmanager
+        def editor(profile, revision=""):
+            context = playwright.chromium.launch_persistent_context(root / profile, **options)
+            try:
+                page = context.pages[0] if context.pages else context.new_page()
+                context.route("**/*", lambda route: route.continue_()
+                              if route.request.url.startswith(origin) else route.abort())
+                page.on("request", lambda request: unexpected.append(request.method)
+                        if request.method != "GET" or request.post_data else None)
+                page.goto(origin + "drafts" + revision)
+                expect(page.get_by_role("heading", name="Recovering per-ticket drafts")).to_be_visible()
+                yield page, page.get_by_role("textbox", name="Note draft")
+            finally:
+                # Closing a persistent context closes its browser process as well.
+                context.close()
+
+        sample = "Synthetic refund draft before closing Chromium."
+        with editor("writer") as (page, note):
+            expect(note).to_have_value("Waiting for receipt.")
+            note.fill(sample)
+            expect(page.get_by_role("status")).to_have_text("Draft saved in this browser, not on the server.")
+
+        # Same origin at the same port, but no shared browser storage directory.
+        with editor("independent") as (page, note):
+            expect(note).to_have_value("Waiting for receipt.")
+            expect(page.get_by_text(sample, exact=True)).to_have_count(0)
+
+        with editor("writer") as (page, note):
+            expect(note).to_have_value(sample)
+            expect(page.get_by_role("status")).to_have_text("Draft restored from this browser.")
+            page.get_by_role("button", name="Address", exact=True).press("Enter")
+            expect(note).to_have_value("Confirm delivery address.")
+
+        with editor("writer", "?revision=2") as (page, note):
+            expect(note).to_have_value("Receipt verified on the server.")
+            expect(note).to_have_attribute("readonly", "")
+            expect(page.get_by_role("complementary", name="Draft from a different revision")
+                   .locator("blockquote")).to_have_text(sample)
+            page.get_by_role("button", name="Discard local draft").press("Enter")
+            expect(note).to_be_focused()
+            expect(page.get_by_role("status")).to_have_text("Draft removed. Showing the current server text.")
+
+        with editor("writer", "?revision=2") as (page, note):
+            expect(note).to_have_value("Receipt verified on the server.")
+            expect(note).to_be_editable()
+            expect(page.get_by_text(sample, exact=True)).to_have_count(0)
+            expect(page.get_by_role("button", name="Use saved draft")).to_have_count(0)
+
+        assert unexpected == [], unexpected
+        print("Fresh Chromium processes: same-profile draft restore, independent profile isolation, "
+              "stale review and persisted discard; fixture sent no HTTP mutation.")
+
+
 if __name__ == "__main__":
     child, origin = serve()
     try:
         verify(origin)
+        verify_profile_restart(origin)
     finally:
         stop(child)
