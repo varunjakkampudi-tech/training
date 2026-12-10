@@ -45,3 +45,8 @@ jobs:
           examples/dsa-pattern-bridges.test.mjs
           examples/gcp-observability-lab.test.mjs
           examples/kruskal-forest.test.mjs
+          examples/maintenance-budget.test.mjs
+          examples/maintenance-plan-budget-choice.test.mjs
+          examples/maintenance-plan-meet.test.mjs
+          examples/maintenance-plan.test.mjs
+          examples/maintenance-sparse-plan.test.mjs

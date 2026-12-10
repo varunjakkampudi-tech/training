@@ -39,6 +39,14 @@
       "resource-budget-sparse",
       "Bounded independent oracle, safe-integer capacities, complete tie order and an explicit frontier failure. No load or latency claim.",
       "node --test examples/maintenance-sparse-plan.test.mjs"
+    ],
+    [
+      "professional",
+      "Compare exact half enumeration with dense and sparse budget bounds",
+      "verified-local",
+      "resource-budget-meet",
+      "648 independent subset comparisons plus a bounded 18-job large-budget fixture. No performance crossover or production timing claim.",
+      "node --test examples/maintenance-plan-meet.test.mjs"
     ]
   ],
   "typescript": [
