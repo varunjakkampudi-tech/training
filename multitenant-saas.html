@@ -30,6 +30,22 @@ main{max-width:66rem;margin:auto;padding:1rem 1rem 4rem}h1{font-size:clamp(2rem,
     where: { id: projectId, tenantId: ctx.tenantId }
   });
 }</code></pre><p class="good">Prefer a repository API that requires <code>tenantId</code> over dozens of ad-hoc queries where developers can forget it. Also scope object references, exports, uploads, and nested resources.</p></section>
+<section id="tenant-context-and-storage"><h2>Lab: resolve the account before choosing storage</h2>
+<p>Two customers share a workboard product. Orchard and Harbor each have a task numbered 7, and Sam works for both. Lee can read Orchard but has only a pending Harbor invitation. The authenticated actor comes from a trusted caller in this fixture. An account chosen in the route is only a candidate until active membership is checked. The task number identifies a record within that account, not who owns it.</p>
+<figure class="diagram panel"><pre><code>Authenticated actor + requested account
+  |
+  +-- Resolve active membership -- denied --&gt; stop before storage
+  |
+  +-- Approved scope + task number
+        |
+        +-- Shared table: match (account, task number)
+        +-- Separate databases: choose approved account, then match task number</code></pre><figcaption>The authorization decision is the same for both storage layouts.</figcaption></figure>
+<p><strong>Choose a layout:</strong> Shared rows make migrations simpler but require account-aware keys and queries. Separate schemas within one database add a namespace; connection and role configuration still matter. Separate databases move routing to a server-owned account-to-database map and increase provisioning and migration work. Separate databases on one server do not guarantee independent compute or residency.</p>
+<ol><li>Predict which title Sam sees for task 7 in each account. Predict whether Lee's pending invitation leads to any storage query.</li><li>Read the <a href="./examples/tenant_model_lab.py">two storage layouts</a> and run the <a href="./examples/test_tenant_model_lab.py">fixture checks</a> with Python 3.10 or later from the repository root:</li></ol>
+<pre tabindex="0"><code>python -B -m unittest discover -s examples -p test_tenant_model_lab.py -v</code></pre>
+<p>Expect three passing tests. Both layouts return different titles for the same task number, distinguish an authorized missing task from a denied scope, and issue no SQL for a pending, missing, or unknown scope. The trace sees one query for an authorized read first, so an inactive trace cannot silently pass the denied-scope check.</p>
+<p><strong>Interview:</strong> Does moving Harbor to its own database eliminate the authorization check? No. The router still needs an authorized account, and the design should state who owns the mapping, how it is updated, and which connection the caller may access.</p>
+<p><strong>Limits:</strong> This local fixture uses generated data and in-memory SQLite. It compares shared rows with separate database connections, not schema-per-tenant behavior, production authentication, resource isolation, or cloud tenancy. See the <a href="https://sqlite.org/lang_createtable.html">SQLite table and composite-key reference</a>.</p></section>
 <section id="data"><h2>4. Make data-layer mistakes harder</h2><h3>Relational constraints</h3><p>Include tenant identity in relationships and uniqueness rules. For example, a project slug is unique within a tenant, not necessarily globally. Composite foreign keys can prevent a row in one tenant from referencing a parent in another.</p><pre><code>CREATE TABLE projects (
   tenant_id UUID NOT NULL,
   id UUID NOT NULL,
