@@ -6,7 +6,7 @@ A self-contained **study & interview-prep library** of in-depth technical guides
 
 **Start here:** [Full-stack learning path](./learning-path.html). Follow a four-week plan, practice with a browser-based idempotency lab, and explain a production-oriented task board in a senior interview. The path complements the existing reference guides without changing which guides the catalog publishes.
 
-**Track your practice:** Use the [live practice index](https://varunjakkampudi-tech.github.io/training/practice.html) to find a bounded lab, then record manual or hosted verification separately in the [learner evidence checklist](./LEARNER-EVIDENCE.md). The [coverage matrix](./CURRICULUM.md) maps foundations, runnable practice and the next professional checkpoint for each catalog entry. The [scratch-to-professional syllabus audit](./syllabus-audit.html) sets explicit learning targets and remaining work for all 30 public courses.
+**Track your practice:** Use the [live practice index](https://varunjakkampudi-tech.github.io/training/practice.html) to find a bounded lab, then record manual or hosted verification separately in the [learner evidence checklist](./LEARNER-EVIDENCE.md). The [coverage matrix](./CURRICULUM.md) maps foundations, runnable practice and the next professional checkpoint for each catalog entry. The [scratch-to-professional syllabus audit](./syllabus-audit.html) sets explicit learning targets and remaining work for all 31 listed public courses. The validator checks 33 catalog routes in total, including the two unlisted entries.
 
 ---
 
@@ -71,7 +71,7 @@ From the repository root:
 
 ```sh
 python examples/check_training.py
-node --test examples/*.test.mjs
+node --test examples/dsa-pattern-bridges.test.mjs examples/kruskal-forest.test.mjs
 python -m unittest discover -s examples -p "test_*.py"
 python examples/git-team-workflow.py
 ```
@@ -86,6 +86,27 @@ The PostgreSQL lab requires local PostgreSQL binaries, and creates and stops a d
 The homepage reads [courses.json](courses.json). To add or revise a guide, edit its HTML page and catalog entry together. Use a repository-relative `href`; `live: false` hides the entry from the homepage catalog, while `status` describes the state of the material. A guide's absence from the catalog does not make its direct URL private on a static site.
 
 After changing the catalog or learner evidence, regenerate the static practice page with `python -B examples/build_practice_index.py`. The link checker rejects stale output. Before publishing, serve the repository over HTTP. Check that the JSON parses, the intended entry appears on the homepage, its relative links open, and run the [public-course reflow regression](./COURSE-DELIVERY-AUDIT.md) for the narrow viewport and keyboard checks. Changes to the learning path should also be checked from [learning-path.html](learning-path.html).
+
+## Static publishing flow
+
+```mermaid
+flowchart LR
+  C["courses.json"] --> H["Homepage catalog"]
+  C --> P["Practice index generator"]
+  E["Learner evidence"] --> P
+  C --> S["Syllabus index generator"]
+  D["Syllabus audit and checkpoints"] --> S
+  P --> PI["practice.html"]
+  S --> SI["syllabus-audit.html"]
+  C --> V["Training PR checks"]
+  PI --> V
+  SI --> V
+  L["Guide HTML and linked examples"] --> V
+  V --> M["Reviewed main branch"]
+  M --> G["GitHub Pages"]
+```
+
+The generators write the checked-in indexes; CI verifies they are current and checks guide links. GitHub Pages publishes from `main`; it does not run the lab environments.
 
 ## 📂 Structure
 
@@ -119,7 +140,7 @@ README.md
 
 ## 🛠️ Tech
 
-Plain **HTML + CSS + vanilla JavaScript** — each guide is fully self-contained (no external dependencies, no frameworks, no build). Deployed via **GitHub Pages** from the `main` branch.
+The guides use **HTML, CSS and vanilla JavaScript**, with shared reading, navigation and practice tools. GitHub Pages serves the static source from `main` without an app build. Executable exercises have their own requirements: follow the linked guide for optional browser tooling, language runtimes, containers or provider access.
 
 ---
 
