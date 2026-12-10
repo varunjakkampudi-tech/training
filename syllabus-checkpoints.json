@@ -581,10 +581,10 @@
     [
       "foundation",
       "Identify trust boundaries and minimize private data",
-      "documented",
-      null,
-      "Map synthetic fields by purpose and expected access only.",
-      null
+      "verified-local",
+      "receipt-data-boundaries",
+      "Synthetic field projections show expected recipients; no real access, retention, or compliance claim.",
+      "python -B -m unittest discover -s examples -p test_privacy_boundary_map.py -v"
     ],
     [
       "build",
