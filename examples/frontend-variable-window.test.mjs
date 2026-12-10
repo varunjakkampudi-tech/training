@@ -140,3 +140,139 @@ test('real wheel, variable heights, corrected anchor and stable keyboard focus',
     await browser.close();
   }
 });
+
+test('one scroll write per resize batch, including a clipped anchor that shrinks',
+    { timeout: 60_000 }, async t => {
+  const browser = await chromium.launch({
+    chromiumSandbox: true,
+    ...(process.env.TRAINING_CHROMIUM ? { executablePath: process.env.TRAINING_CHROMIUM } : { channel: 'chrome' }),
+  });
+  try {
+    const context = await browser.newContext({ viewport: { width: 320, height: 640 } });
+    await context.route(/^https?:/u, route => route.abort());
+    const page = await context.newPage();
+    page.setDefaultTimeout(5000);
+    const errors = [];
+    page.on('pageerror', error => errors.push(error.message));
+    const container = page.locator('#queue');
+    async function prepare(markup) {
+      if (markup === undefined) await page.goto(fixture.href);
+      else await page.setContent(markup);
+      await page.keyboard.press('Tab');
+      await page.keyboard.press('Tab');
+      await page.keyboard.press('ArrowDown');
+      const focus = await container.elementHandle();
+      const active = await page.locator('#ticket-2').elementHandle();
+      const box = await container.boundingBox();
+      assert.ok(box);
+      await page.mouse.move(box.x + box.width / 2, box.y + box.height / 2);
+      await page.mouse.wheel(0, 3999);
+      await page.waitForFunction(() => document.querySelector('#queue').scrollTop > 3000 &&
+        [...document.querySelectorAll('[role=option]')].some(row => Number(row.dataset.index) > 50));
+      await container.evaluate(el => {
+        const descriptor = Object.getOwnPropertyDescriptor(Element.prototype, 'scrollTop');
+        el.trainingScrollWrites = [];
+        Object.defineProperty(el, 'scrollTop', {
+          configurable: true,
+          get: () => descriptor.get.call(el),
+          set(value) {
+            el.trainingScrollWrites.push(value);
+            descriptor.set.call(el, value);
+          },
+        });
+      });
+      return { focus, active };
+    }
+    function snapshot(anchorId = null) {
+      return container.evaluate((el, expected) => {
+        const top = el.getBoundingClientRect().top + el.clientTop;
+        const first = [...el.querySelectorAll('[role=option]')].find(row =>
+          row.getBoundingClientRect().bottom > top && row.getBoundingClientRect().top < top + el.clientHeight);
+        const anchor = expected ? document.getElementById(expected) : first;
+        const before = [2, 1].map(distance =>
+          document.getElementById('ticket-' + (Number(anchor.dataset.index) + 1 - distance)));
+        return {
+          first: first.id, id: anchor.id, y: anchor.getBoundingClientRect().top - top,
+          anchorHeight: anchor.offsetHeight, predecessors: before.map(row => row.offsetHeight),
+          scroll: el.scrollTop, writes: [...el.trainingScrollWrites],
+          batches: Number(el.dataset.batches || '0'),
+        };
+      }, anchorId);
+    }
+    async function toggleAndWait(before, delta) {
+      await container.evaluate(el => { el.trainingScrollWrites.length = 0; });
+      await page.keyboard.press('b');
+      await page.waitForFunction(({ batch, id, height }) =>
+        Number(document.getElementById('queue').dataset.batches) > batch &&
+        document.getElementById(id)?.offsetHeight === height,
+      { batch: before.batches, id: before.id, height: before.anchorHeight + delta });
+      // Allow any observer or scroll follow-up delivery before counting writes.
+      await page.evaluate(() => new Promise(resolve =>
+        requestAnimationFrame(() => requestAnimationFrame(resolve))));
+      return snapshot(before.id);
+    }
+    async function assertIdentity(handles) {
+      assert.ok(await handles.focus.evaluate(el => el === document.activeElement));
+      assert.ok(await handles.active.evaluate(row => {
+        const queue = document.getElementById('queue');
+        return row.isConnected && queue.contains(row) && row.id === 'ticket-2' &&
+          row.id === queue.getAttribute('aria-activedescendant') &&
+          row.getAttribute('aria-selected') === 'true' &&
+          row.getBoundingClientRect().bottom <= queue.getBoundingClientRect().top;
+      }));
+    }
+    async function exercise(markup) {
+      const handles = await prepare(markup);
+      try {
+        const before = await snapshot();
+        const expanded = await toggleAndWait(before, 37);
+        assert.deepEqual(expanded.predecessors, before.predecessors.map(height => height + 37));
+        assert.equal(expanded.scroll, before.scroll + 74);
+        assert.deepEqual(expanded.writes, [expanded.scroll]);
+        assert.equal(expanded.batches, before.batches + 1);
+        assert.equal(expanded.first, before.first);
+        assert.equal(expanded.y, before.y);
+        await assertIdentity(handles);
+
+        const deepOffset = before.anchorHeight + 12;
+        await container.evaluate((el, destination) => { el.scrollTop = destination; },
+          expanded.scroll + expanded.y + deepOffset);
+        await page.waitForFunction(({ id, offset }) => {
+          const queue = document.getElementById('queue');
+          return document.getElementById(id)?.getBoundingClientRect().top ===
+            queue.getBoundingClientRect().top + queue.clientTop - offset;
+        }, { id: expanded.id, offset: deepOffset });
+        const clipped = await snapshot();
+        assert.equal(clipped.id, expanded.id);
+        assert.equal(clipped.y, -deepOffset);
+        const shrunk = await toggleAndWait(clipped, -37);
+        assert.deepEqual(shrunk.predecessors, before.predecessors);
+        assert.equal(shrunk.batches, clipped.batches + 1);
+        assert.deepEqual(shrunk.writes, [shrunk.scroll]);
+        await assertIdentity(handles);
+        return { before, clipped, shrunk, deepOffset };
+      } finally {
+        await handles.focus.dispose();
+        await handles.active.dispose();
+      }
+    }
+    for (const width of [320, 900]) {
+      await page.setViewportSize({ width, height: 640 });
+      const { before, clipped, shrunk, deepOffset } = await exercise();
+      assert.equal(shrunk.first, before.first);
+      assert.equal(shrunk.y, 1 - before.anchorHeight, 'leave one pixel of the same anchor visible');
+      assert.equal(shrunk.scroll, clipped.scroll - 74 + before.anchorHeight - 1 - deepOffset);
+      t.diagnostic(width + ' CSS px: +74 once; shrink clamped the offset to ' + (-shrunk.y) + ' px.');
+    }
+    const noClamp = html.replace('Math.min(offset, heights[anchor] - 1)', 'offset');
+    assert.notEqual(noClamp, html);
+    const control = await exercise(noClamp);
+    assert.notEqual(control.shrunk.first, control.before.first,
+      'without a clamp the original anchor leaves the visible window');
+    assert.deepEqual(errors, []);
+    t.diagnostic('Chrome ' + browser.version() + ': unbounded offset lost the anchor.');
+    await context.close();
+  } finally {
+    await browser.close();
+  }
+});
