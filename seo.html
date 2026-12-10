@@ -153,6 +153,7 @@
     <a href="#structured">Structured Data</a>
     <a class="section-title">Technical</a>
     <a href="#cwv">Core Web Vitals</a>
+    <a href="#discovery-render-index">Lab: Discovery, crawl, render and index</a>
     <a href="#source-rendered-lab">Lab: Source vs rendered SEO signals</a>
     <a href="#migration-consistency-lab">Lab: URL migrations</a>
     <a href="#rendering">JS SEO &amp; Rendering</a>
@@ -388,6 +389,33 @@ Sitemap: https://site.com/sitemap.xml
       </table></div>
       <div class="callout warn"><b>CSR pitfalls:</b> content behind JS may be delayed/missed; use SSR/SSG (Next.js/Nuxt) or dynamic rendering/prerendering for bots. Ensure links are real <code class="inline">&lt;a href&gt;</code> (not JS-only onClick).</div>
       <div class="realworld"><h4>🌍 React/Next SEO</h4><p>Use Next.js with <code class="inline">generateMetadata</code>/<code class="inline">next/head</code> for per-page titles/canonicals, SSR/SSG for content pages, <code class="inline">next/image</code> for LCP/CLS, and route-level sitemaps.</p></div>
+    </section>
+
+    <section id="discovery-render-index">
+      <h2><span class="num"></span> Foundation lab: Discovery, crawling, rendering and indexing</h2>
+      <p>A catalog link with an actual <code class="inline">href</code> gives a crawler a URL to discover. Crawl policy then determines whether a compliant crawler may request the URL. Rendering builds a document from the response, optionally running scripts. Indexing is a separate decision made by a search engine; neither seeing a URL nor fetching or rendering it guarantees inclusion.</p>
+      <figure><pre tabindex="0"><code>Catalog HTML -&gt; discover product and preview URLs
+        |
+        v
+Check the one-rule crawl policy -&gt; preview excluded
+        |
+        v
+Fetch product -&gt; compare browser with JavaScript off and on
+        |
+        v
+Observe canonical hint -&gt; actual search index state remains unknown</code></pre><figcaption>High-level boundary: the browser and HTTP lab provide observations, not a search-engine result.</figcaption></figure>
+      <figure><pre tabindex="0"><code>GET /            -&gt; inspect the rendered anchors with scripts off
+GET /robots.txt  -&gt; validate the declared /preview/ prefix exclusion
+GET product      -&gt; title visible without scripts; stock text enhances with scripts
+GET duplicate    -&gt; canonical points to product; duplicate still responds with 200
+Manual GET preview -&gt; 200 and noindex; separate from compliant crawl policy</code></pre><figcaption>Low-level trace: compare requests, DOM, and metadata, and record how each was observed.</figcaption></figure>
+      <p><strong>Try it:</strong> with Node.js 22 or later, install the pinned Playwright dependency and Chromium with the commands below, or set <code class="inline">TRAINING_CHROMIUM</code> to an existing Chrome executable and omit the browser download. The <a href="./examples/seo-discovery-foundation.test.mjs" download>loopback lab</a> uses synthetic content. It must detect a missing <code class="inline">href</code>, an accidentally opened crawl path, and a canonical pointing at the wrong page.</p>
+      <pre tabindex="0"><code>npm ci --prefix examples/mui-settings
+npm exec --prefix examples/mui-settings -- playwright-core install chromium
+node --test examples/seo-discovery-foundation.test.mjs</code></pre>
+      <p><strong>Debugging and interview:</strong> &ldquo;We blocked the preview in robots.txt and added noindex, but it still appears in search. What should we check?&rdquo; Blocking the crawl can prevent the crawler from reading noindex. If a public URL should be excluded from indexing, let the crawler see the directive and verify it in an authorized search console. If the content is private, require authentication; neither directive provides privacy.</p>
+      <div class="callout warn"><b>Evidence boundary:</b> this checks one fixed robots.txt rule, loopback HTTP and local Chromium, not a general robots parser, a real crawler, its chosen canonical or an indexing outcome.</div>
+      <p>References: <a href="https://developers.google.com/search/docs/crawling-indexing/links-crawlable">crawlable links</a>, <a href="https://developers.google.com/search/docs/crawling-indexing/block-indexing">noindex</a>, and <a href="https://developers.google.com/search/docs/crawling-indexing/consolidate-duplicate-urls">canonical signals</a>.</p>
     </section>
 
     <!-- MOBILE -->
