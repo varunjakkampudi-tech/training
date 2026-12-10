@@ -82,8 +82,9 @@ function Read-LabReconciliation([object[]]$Endpoints, [object]$Candidate) {
     $readyIds = @($readyPods | ForEach-Object { $_.metadata.uid })
     Assert-Lab ($deployment.spec.replicas -eq 2 -and
         $deployment.status.observedGeneration -eq $deployment.metadata.generation) 'Expected a controller observation of the current two-replica spec.'
-    Assert-Lab ($readyIds.Count -eq 2 -and $Endpoints.Count -eq 2 -and
-        @($Endpoints | Where-Object { $_.targetRef.uid -notin $readyIds }).Count -eq 0) 'Ready Pod UIDs and ready Service endpoints disagree.'
+    $endpointIds = @($Endpoints | ForEach-Object { $_.targetRef.uid })
+    Assert-Lab ($readyIds.Count -eq 2 -and $endpointIds.Count -eq 2 -and
+        @(Compare-Object -ReferenceObject $readyIds -DifferenceObject $endpointIds -CaseSensitive).Count -eq 0) 'Ready Pod UIDs and ready Service endpoint target UIDs disagree.'
     $setDesired = ($ownedSets | ForEach-Object { $_.spec.replicas } | Measure-Object -Sum).Sum
     if ($null -eq $Candidate) {
         Assert-Lab ($ownedSets.Count -eq 1 -and $setDesired -eq 2 -and @($pods.items).Count -eq 2) 'Stable Deployment did not reconcile to one owned ReplicaSet and two Pods.'
