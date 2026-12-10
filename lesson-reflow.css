@@ -171,6 +171,40 @@ main :where(details summary, .code button):focus-visible {
   }
 }
 
+/* Keep course and library links usable when scripting is disabled. */
+@media screen and (scripting: none) {
+  #sidebar .search { display: none; }
+}
+
+@media screen and (max-width: 900px) and (scripting: none) {
+  #menuBtn { display: none; }
+
+  #sidebar:not(.open) {
+    position: static;
+    visibility: visible;
+    transform: none;
+    box-sizing: border-box;
+    inline-size: 100%;
+    block-size: auto;
+    max-block-size: clamp(7rem, 38dvh, 20rem);
+    padding-block: .85rem 1rem;
+    border-inline-end: 0;
+    border-block-end: 1px solid var(--border, GrayText);
+    box-shadow: none;
+  }
+
+  /* The hero names the guide; show actual links in the space above it. */
+  #sidebar .brand { display: none; }
+  #sidebar .home-link { margin-block-end: .3rem; }
+
+  #sidebar ~ main > header.hero { padding-block-start: 2.2rem; }
+
+  #sidebar ~ main :where(h2[id], h3[id], h4[id], section[id], article[id],
+    pre, .diagram, .lesson-table-scroll, figure) {
+    scroll-margin-block-start: 1rem;
+  }
+}
+
 @media (prefers-reduced-motion: reduce) {
   html { scroll-behavior: auto; }
   #sidebar, #sidebar nav a, #menuBtn, .card, main .code button, main .toc a {

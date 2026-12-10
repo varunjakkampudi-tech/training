@@ -192,3 +192,69 @@ test('AI course skip link, diagrams and interview answers are keyboard usable',
       await browser.close();
     }
   });
+
+test('script-disabled lessons retain their original topic links on compact screens',
+  { timeout: 60_000 }, async (t) => {
+    const browser = await launch();
+    try {
+      const context = await browser.newContext({
+        javaScriptEnabled: false,
+        viewport: { width: 320, height: 420 },
+        reducedMotion: 'reduce',
+      });
+      await context.route(/^https?:/u, (route) => route.abort());
+      const page = await context.newPage();
+      const failures = [];
+      let guides = 0;
+
+      for (const { id, href } of courses) {
+        await page.goto(lesson(href));
+        const drawer = page.locator('#sidebar');
+        if (await drawer.count() === 0) continue;
+        guides++;
+        const result = await page.evaluate(() => {
+          const aside = document.getElementById('sidebar');
+          const handle = document.getElementById('menuBtn');
+          const filter = aside.querySelector('.search');
+          const topics = aside.querySelectorAll('a[href^="#"]');
+          const first = topics[0]?.getBoundingClientRect();
+          const last = topics[topics.length - 1];
+          const bounds = aside.getBoundingClientRect();
+          return {
+            scriptOff: matchMedia('(scripting: none)').matches,
+            visible: getComputedStyle(aside).visibility === 'visible',
+            nonOverlay: getComputedStyle(aside).position === 'static',
+            noDrawerButton: getComputedStyle(handle).display === 'none',
+            noFilter: !filter || getComputedStyle(filter).display === 'none',
+            bounded: bounds.height <= innerHeight * .4,
+            firstTopicVisible: !!first && first.height > 0 && first.bottom <= bounds.bottom,
+            noHorizontalOverflow: document.documentElement.scrollWidth <= innerWidth + 1,
+            topic: last?.getAttribute('href'),
+          };
+        });
+        const { topic, ...conditions } = result;
+        if (!topic || !Object.values(conditions).every(Boolean)) {
+          failures.push({ id, ...result });
+          continue;
+        }
+
+        const link = drawer.locator('a[href^="#"]').last();
+        await link.focus();
+        await page.keyboard.press('Enter');
+        if (new URL(page.url()).hash !== topic || !(await page.evaluate((fragment) => {
+          const target = document.getElementById(fragment.slice(1));
+          const bounds = target?.getBoundingClientRect();
+          return !!bounds && bounds.top < innerHeight && bounds.bottom > 0;
+        }, topic))) {
+          failures.push({ id, topic, reached: page.url() });
+        }
+      }
+
+      assert.equal(guides, 17, 'Reassess the affected sidebar cohort when guides change');
+      assert.deepEqual(failures, []);
+      t.diagnostic(browser.version() + ': native fragment navigation on all 17 listed sidebar guides at 320 × 420.');
+      await context.close();
+    } finally {
+      await browser.close();
+    }
+  });
