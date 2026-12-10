@@ -13,6 +13,7 @@ h1 { font-size:clamp(1.8rem,5vw,3rem); line-height:1.15; } h2 { margin-top:2.2re
 pre { background:#142940; border:1px solid #527a9a; border-radius:.5rem; padding:1rem; overflow:auto; overflow-wrap:normal; } summary { cursor:pointer; }
 </style>
 <link rel="stylesheet" href="./lesson-reflow.css">
+<script defer src="./lesson-reading.js"></script>
 </head>
 <body>
 <header><a href="./">← Learning Library</a><p>Foundations → interview practice · 50 minutes</p>
@@ -291,11 +292,11 @@ Validate input &rarr; Sort edges by (weight, input index)
   need to support large numeric budgets? -&gt; try a bounded sparse frontier
     exact result returned? -&gt; return the witness
     frontier exceeds cap? -&gt; use another admitted exact solver or refuse</code></pre><figcaption>Validate and budget before selecting. A frontier cap limits retained states, not wall time or all allocations.</figcaption></figure>
-<table><caption>Deterministic maintenance fixtures: work and storage signals, not wall time</caption><thead><tr><th scope="col">Shape and budget</th><th scope="col">Dense states / typed-array bytes</th><th scope="col">Sparse peak candidates / retained</th><th scope="col">Sparse cap 128</th></tr></thead><tbody>
+<div class="lesson-table-scroll" tabindex="0" role="region" aria-label="Deterministic maintenance fixtures table, horizontally scrollable"><table><caption>Deterministic maintenance fixtures: work and storage signals, not wall time</caption><thead><tr><th scope="col">Shape and budget</th><th scope="col">Dense states / typed-array bytes</th><th scope="col">Sparse peak candidates / retained</th><th scope="col">Sparse cap 128</th></tr></thead><tbody>
 <tr><th scope="row">12 equal cost/score jobs, budget 4,096</th><td>49,164 / 266,305</td><td>13 / 13</td><td>Exact</td></tr>
 <tr><th scope="row">9 jobs costing and scoring 1, 2, 4, …, 256; budget 511</th><td>4,608 / 25,600</td><td>512 / 512</td><td>Refuses</td></tr>
 <tr><th scope="row">4 jobs, budget 100 billion</th><td>Outside contract; not allocated</td><td>6 / 6</td><td>Exact; indices 0 and 2</td></tr>
-</tbody></table>
+</tbody></table></div>
 <p>Why does this happen? In the overlap case, every plan with the same number of jobs has the same cost, so at most one witness per job count remains. In the powers-of-two case, each attainable cost is distinct, and a cheaper plan earns a strictly smaller score, so it cannot dominate a more expensive one. For huge capacity, few jobs still produce few reachable costs. The harness uses the default sparse cap for the counted run and repeats with the smaller cap to demonstrate refusal.</p>
 <p>Dense computed states are <code>n × (B + 1)</code>. Its score and count buffers hold <code>5 × (n + 1) × (B + 1)</code> bytes under these typed arrays, excluding object overhead and the result. Sparse figures count distinct-cost candidates after merging equivalent costs, and retained states after pruning. They omit transition attempts, sort comparisons, witness storage and temporary JS objects. Do not infer a universal break-even point, heap bound, or latency from these fixtures.</p>
 <pre tabindex="0"><code>node examples/maintenance-plan-budget-choice.mjs

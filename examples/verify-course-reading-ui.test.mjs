@@ -1,0 +1,194 @@
+import assert from 'node:assert/strict';
+import { readFile } from 'node:fs/promises';
+import { pathToFileURL } from 'node:url';
+import { test } from 'node:test';
+
+const root = new URL('../', import.meta.url);
+const browserModule = process.env.TRAINING_PLAYWRIGHT_MODULE
+  ? pathToFileURL(process.env.TRAINING_PLAYWRIGHT_MODULE)
+  : new URL('./mui-settings/node_modules/playwright-core/index.mjs', import.meta.url);
+const { chromium } = await import(browserModule.href);
+const catalog = JSON.parse(await readFile(new URL('courses.json', root), 'utf8'));
+const courses = catalog.sections.flatMap(({ courses }) => courses).filter(({ live }) => live);
+assert.equal(courses.length, 31, 'Reassess the tested cohort when the public course set changes');
+
+function launch() {
+  return chromium.launch(process.env.TRAINING_CHROMIUM
+    ? { executablePath: process.env.TRAINING_CHROMIUM } : {});
+}
+const lesson = (path) => new URL(path, root).href;
+
+test('all listed courses retain their reading layout in six viewport and color-mode pairs',
+  { timeout: 150_000 }, async (t) => {
+    const browser = await launch();
+    try {
+      for (const [forcedColors, widths] of [['none', [320, 390, 768, 1280]], ['active', [390, 1280]]]) {
+        const context = await browser.newContext({ reducedMotion: 'reduce', forcedColors });
+        await context.route(/^https?:/u, (route) => route.abort());
+        const page = await context.newPage();
+        const failures = [];
+        for (const { id, href } of courses) {
+          const errors = [];
+          const onError = (error) => errors.push(error.message);
+          page.on('pageerror', onError);
+          for (const width of widths) {
+            errors.length = 0;
+            await page.setViewportSize({ width, height: 850 });
+            await page.goto(lesson(href), { waitUntil: 'load' });
+            const result = await page.evaluate(() => {
+              const viewport = document.documentElement;
+              const main = document.querySelector('main');
+              const toggle = document.getElementById('menuBtn');
+              const drawer = document.getElementById('sidebar');
+              const active = toggle && getComputedStyle(toggle).display !== 'none';
+              const drawerHandle = active ? toggle.getBoundingClientRect() : null;
+              return {
+                headings: document.querySelectorAll('h1').length,
+                landmarks: document.querySelectorAll('main').length,
+                viewportOverflow: viewport.scrollWidth - viewport.clientWidth,
+                clipping: [viewport, document.body, main].some(el =>
+                  el && ['hidden', 'clip'].includes(getComputedStyle(el).overflowX)),
+                motion: getComputedStyle(viewport).scrollBehavior,
+                forced: matchMedia('(forced-colors: active)').matches,
+                brokenDrawer: !!active && (getComputedStyle(drawer).visibility !== 'hidden' ||
+                  toggle.getAttribute('aria-expanded') !== 'false' || drawerHandle.height < 44),
+              };
+            });
+            if (result.headings !== 1 || result.landmarks !== 1 || result.viewportOverflow > 1 ||
+              result.clipping || result.motion !== 'auto' || result.brokenDrawer ||
+              result.forced !== (forcedColors === 'active') || errors.length) {
+              failures.push({ id, width, forcedColors, result, errors });
+            }
+          }
+          page.off('pageerror', onError);
+        }
+        assert.deepEqual(failures, []);
+        await context.close();
+      }
+      t.diagnostic(browser.version() + `: ${courses.length} courses × six viewport/color-mode pairs, ${courses.length * 6} loads.`);
+    } finally {
+      await browser.close();
+    }
+  });
+
+test('mobile keyboard navigation, scroll areas and quiz disclosure stay usable',
+  { timeout: 45_000 }, async () => {
+    const browser = await launch();
+    try {
+      const context = await browser.newContext({ viewport: { width: 320, height: 840 }, reducedMotion: 'reduce' });
+      await context.route(/^https?:/u, (route) => route.abort());
+      const page = await context.newPage();
+
+      await page.goto(lesson('javascript.html'));
+      const toggle = page.locator('#menuBtn');
+      await page.emulateMedia({ forcedColors: 'active' });
+      await toggle.focus();
+      assert.ok(await toggle.evaluate(el => {
+        const style = getComputedStyle(el);
+        return style.outlineStyle === 'solid' && parseFloat(style.outlineWidth) >= 2;
+      }));
+      await page.emulateMedia({ forcedColors: 'none' });
+      await toggle.focus();
+      await page.keyboard.press('Tab');
+      assert.equal(await page.evaluate(() => !!document.activeElement.closest('#sidebar')), false);
+      await toggle.focus();
+      await page.keyboard.press('Enter');
+      await page.waitForFunction(() => document.getElementById('menuBtn').getAttribute('aria-expanded') === 'true');
+      const scope = page.locator('#sidebar a[href="#scope"]');
+      await scope.focus();
+      await page.keyboard.press('Escape');
+      assert.equal(await page.evaluate(() => document.activeElement.id), 'menuBtn');
+      await page.waitForFunction(() => document.getElementById('menuBtn').getAttribute('aria-expanded') === 'false');
+      await page.keyboard.press('Enter');
+      await page.waitForFunction(() => document.getElementById('menuBtn').getAttribute('aria-expanded') === 'true');
+      await scope.focus();
+      assert.equal(await scope.evaluate(el => document.activeElement === el), true);
+      await page.keyboard.press('Enter');
+      await page.waitForFunction(() => document.activeElement.id === 'scope');
+      assert.match(page.url(), /#scope$/);
+      assert.ok(await page.locator('#scope').evaluate((el) => el.getBoundingClientRect().top >= 65));
+      await page.setViewportSize({ width: 1280, height: 840 });
+      await scope.focus();
+      assert.ok(await scope.evaluate(el => el === document.activeElement));
+      await page.setViewportSize({ width: 320, height: 840 });
+      await page.waitForFunction(() => document.activeElement.id === 'menuBtn');
+      assert.equal(await toggle.getAttribute('aria-expanded'), 'false');
+
+      async function checkScroll(selector) {
+        const region = page.locator(selector);
+        const i = await region.evaluateAll((nodes) =>
+          nodes.findIndex(el => el.scrollWidth > el.clientWidth + 3 &&
+            ['auto', 'scroll'].includes(getComputedStyle(el).overflowX) && el.tabIndex === 0));
+        assert.ok(i >= 0, 'expected a keyboard-focusable scroll area: ' + selector);
+        const box = region.nth(i);
+        await box.scrollIntoViewIfNeeded();
+        await box.focus();
+        assert.ok(await box.evaluate(el => el === document.activeElement));
+        await page.keyboard.press('ArrowRight');
+        await page.waitForFunction(() => document.activeElement.scrollLeft > 0);
+        assert.equal(await page.evaluate(() => scrollX), 0);
+        assert.ok(await box.evaluate((el) => getComputedStyle(el).outlineStyle === 'solid'));
+      }
+
+      await page.goto(lesson('frontend-system-design.html'));
+      await checkScroll('main .lesson-table-scroll');
+      await page.goto(lesson('observability-sre.html'));
+      await page.waitForFunction(() => [...document.querySelectorAll('main pre')].some((el) =>
+        el.scrollWidth > el.clientWidth + 3 && el.tabIndex === 0));
+      await checkScroll('main pre');
+      await page.goto(lesson('backend-system-design.html'));
+      await page.waitForFunction(() => [...document.querySelectorAll('main .diagram')].some((el) =>
+        el.scrollWidth > el.clientWidth + 3 && el.tabIndex === 0));
+      await checkScroll('main .diagram');
+
+      await page.setViewportSize({ width: 1280, height: 840 });
+      await page.goto(lesson('javascript.html'));
+      assert.ok(await page.evaluate(() => {
+        const paragraph = document.querySelector('#intro p');
+        const parent = paragraph.closest('section');
+        return paragraph.getBoundingClientRect().width < parent.getBoundingClientRect().width &&
+          parseFloat(getComputedStyle(paragraph).maxInlineSize) > 0;
+      }));
+      await page.goto(lesson('interview-practice.html'));
+      const quiz = page.locator('main details').first();
+      const summary = quiz.locator('summary');
+      await summary.focus();
+      await page.keyboard.press('Enter');
+      assert.equal(await quiz.evaluate((el) => el.open), true);
+      await page.keyboard.press('Enter');
+      assert.equal(await quiz.evaluate((el) => el.open), false);
+      await context.close();
+    } finally {
+      await browser.close();
+    }
+  });
+
+test('AI course skip link, diagrams and interview answers are keyboard usable',
+  { timeout: 20_000 }, async () => {
+    const browser = await launch();
+    try {
+      const context = await browser.newContext({ viewport: { width: 320, height: 850 }, reducedMotion: 'reduce' });
+      await context.route(/^https?:/u, (route) => route.abort());
+      const page = await context.newPage();
+      await page.goto(lesson('./ai-engineering.html'), { waitUntil: 'load' });
+      await page.keyboard.press('Tab');
+      assert.equal(await page.locator(':focus').textContent(), 'Skip to content');
+      await page.keyboard.press('Enter');
+      assert.equal(await page.locator(':focus').getAttribute('id'), 'main');
+      const diagram = page.locator('figure pre').first();
+      assert.equal(await diagram.getAttribute('tabindex'), '0');
+      assert.ok(await diagram.evaluate((el) => el.scrollWidth > el.clientWidth));
+      await diagram.focus();
+      await page.keyboard.press('ArrowRight');
+      await page.waitForFunction(() => document.activeElement.scrollLeft > 0);
+      assert.equal(await page.evaluate(() => window.scrollX), 0);
+      const question = page.locator('details summary').first();
+      await question.focus();
+      await page.keyboard.press('Space');
+      assert.equal(await question.evaluate((el) => el.parentElement.open), true);
+      await page.keyboard.press('Space');
+      assert.equal(await question.evaluate((el) => el.parentElement.open), false);
+    } finally {
+      await browser.close();
+    }
+  });

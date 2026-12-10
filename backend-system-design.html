@@ -120,6 +120,7 @@
   ::-webkit-scrollbar-thumb:hover { background: var(--blue-mid); }
 </style>
 <link rel="stylesheet" href="./lesson-reflow.css">
+<script defer src="./lesson-reading.js"></script>
 </head>
 <body>
 
@@ -835,8 +836,8 @@ Worker finishes -&gt; select oldest remaining waiter</code></pre><figcaption>Adm
 <p>Run the <a href="./examples/bounded-admission-latency.mjs">fixed workload</a> and its <a href="./examples/bounded-admission-latency.test.mjs">regression</a> from the repository root:</p>
 <pre tabindex="0"><code>node examples/bounded-admission-latency.mjs
 node --test examples/bounded-admission-latency.test.mjs examples/bounded-service-admission.test.mjs</code></pre>
-<table><thead><tr><th scope="col">Waiting slots</th><th scope="col">Burst HTTP 200</th><th scope="col">Burst HTTP 503</th><th scope="col">Peak active / waiting</th></tr></thead>
-<tbody><tr><th scope="row">0</th><td>0</td><td>10</td><td>2 / 0</td></tr><tr><th scope="row">4</th><td>4</td><td>6</td><td>2 / 4</td></tr></tbody></table>
+<div class="lesson-table-scroll" tabindex="0" role="region" aria-label="Waiting-slot burst results table, horizontally scrollable"><table><thead><tr><th scope="col">Waiting slots</th><th scope="col">Burst HTTP 200</th><th scope="col">Burst HTTP 503</th><th scope="col">Peak active / waiting</th></tr></thead>
+<tbody><tr><th scope="row">0</th><td>0</td><td>10</td><td>2 / 0</td></tr><tr><th scope="row">4</th><td>4</td><td>6</td><td>2 / 4</td></tr></tbody></table></div>
 <ul>
   <li><strong>Client-to-work start:</strong> from client issue to handler entry. It includes local ingress and scheduling as well as any queueing, so it is not a pure server queue timer.</li>
   <li><strong>Handler time:</strong> from handler entry to synthetic work completion. The seed requests deliberately held by the gate are not part of the burst distribution.</li>
