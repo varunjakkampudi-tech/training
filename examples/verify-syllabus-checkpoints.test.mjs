@@ -8,12 +8,12 @@ test('subtopic evidence is visible and keyboard-operable without JavaScript', as
     chromiumSandbox:true,
   });
   try {
-    const context = await browser.newContext({javaScriptEnabled:false,viewport:{width:320,height:720}});
+    const context = await browser.newContext({javaScriptEnabled:false,reducedMotion:"reduce",viewport:{width:320,height:720}});
     await context.route(/^https?:/u, route => route.abort());
     const page = await context.newPage();
     await page.goto(new URL('../syllabus-audit.html',import.meta.url).href);
-    assert.equal(await page.locator('main > ol > li').count(),30);
-    assert.equal(await page.locator('details').count(),30);
+    assert.equal(await page.locator('main > ol > li').count(),31);
+    assert.equal(await page.locator('details').count(),31);
     assert.equal(await page.locator('[data-course="nextjs"]').count(),0);
     const backend = page.locator('[data-course="backend-system-design"]');
     await backend.locator('summary').focus();
@@ -28,6 +28,36 @@ test('subtopic evidence is visible and keyboard-operable without JavaScript', as
     assert.equal(await page.getByRole('link', {name:'executable exercise'}).getAttribute('href'),
       './examples/nats-durable-retention.py');
     await page.goBack();
+    assert.equal(await page.locator('[data-state="verified-local"]').count(), 96);
+    assert.equal(await page.locator('[data-state="environment-gated"]').count(), 6);
+    for (const [course, title, path, anchor] of [
+      ['backend-system-design', 'Measure timely responses through sustained admission pressure',
+        'backend-system-design.html', 'sustained-admission-recovery'],
+      ['docker', 'Verify physical PostgreSQL backup and reject a damaged copy',
+        'docker.html', 'postgres-physical-backup'],
+      ['fastapi', 'Verify a reversible mixed-version schema migration',
+        'fastapi.html', 'mixed-schema-rollout'],
+    ]) {
+      const details = page.locator(`[data-course="${course}"] details`);
+      if (!(await details.evaluate(el => el.open))) {
+        await details.locator('summary').focus();
+        await page.keyboard.press('Enter');
+      }
+      const row = details.getByText(title, {exact:true}).locator('..');
+      assert.equal(await row.getAttribute('data-state'), 'verified-local');
+      const link = row.getByRole('link', {name:'Local exercise'});
+      assert.equal(await link.isVisible(), true);
+      await link.focus();
+      await page.keyboard.press('Enter');
+      await page.waitForURL(url => url.pathname.endsWith(path) && url.hash === '#' + anchor);
+      const heading = page.locator('#' + anchor);
+      assert.equal(await heading.isVisible(), true);
+      assert.equal(await heading.evaluate(el => {
+        const bounds = el.getBoundingClientRect();
+        return bounds.top < innerHeight && bounds.bottom > 0;
+      }), true);
+      await page.goBack();
+    }
     const cicd = page.locator('[data-course="cicd-infrastructure"]');
     await cicd.locator('summary').focus();
     await page.keyboard.press('Enter');
@@ -117,7 +147,7 @@ test('subtopic evidence is visible and keyboard-operable without JavaScript', as
     const kubeLab = page.locator('#disruption-capacity');
     assert.ok(await kubeLab.getByRole('heading',{name:'Measure scheduling capacity and voluntary disruption'}).isVisible());
     assert.equal(await kubeLab.getByRole('link',{name:'runner'}).count(),1);
-    t.diagnostic('30 plans, 30 detailed audits, keyboard no-JS interaction and same-guide evidence at 320 CSS px.');
+    t.diagnostic('31 plans, 31 detailed audits, keyboard no-JS interaction and same-guide evidence at 320 CSS px.');
   } finally {
     await browser.close();
   }
