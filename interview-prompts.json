@@ -208,5 +208,12 @@
     "practice": "Run both capstone modes and collect artifact identity, client retry decision and readiness evidence.",
     "question": "What distinguishes a locally verified runbook from an operationally approved cloud procedure?",
     "answer": "Cloud role trust, deployment permissions, actual traffic and user recovery are separate gates. Log concrete evidence and validate in authorized staging before claiming production response or MTTR."
+  },
+  "ai-engineering": {
+    "scenario": "A library assistant answers a schedule question from the wrong policy version.",
+    "foundation": "Keep retrieval relevance, user permission and model grounding separate.",
+    "practice": "Run the local synthetic attention and retrieval tests and add an answerable and an abstention evaluation case.",
+    "question": "What should you inspect first when retrieval appears accurate but answers are unsupported?",
+    "answer": "Compare the versioned evidence that actually reached the prompt with each claim and citation. Measure retrieval and generation separately."
   }
 }

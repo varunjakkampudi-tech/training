@@ -130,6 +130,7 @@
   <a class="home-link" href="./index.html">← Learning Library</a>
   <div class="search"><input type="text" id="navSearch" placeholder="Filter topics…" /></div>
   <nav id="nav">
+    <a href="#concept-roadmap">Twenty-concept design route</a>
     <a class="section-title">Foundations</a>
     <a href="#intro">1 · Architecture Fundamentals</a>
     <a href="#estimation">2 · Back-of-Envelope Estimation</a>
@@ -209,6 +210,8 @@
   </header>
 
   <div class="content">
+
+    <p><a href="#concept-roadmap">Twenty-concept design route</a></p>
 
     <!-- 1 -->
     <section id="intro">
@@ -1452,6 +1455,41 @@ Data: posts (KV/Cassandra), feed cache (Redis), media (S3+CDN); rank + paginate 
       <div class="callout tip"><b>Next in this series:</b> Redis → Apache Kafka.</div>
     </section>
 
+<section id="concept-roadmap"><h2>Twenty-concept design route</h2>
+<p>Use one booking system to connect the existing chapters. For each concept, name a decision and a failure probe; no need to redo the deep labs already linked.</p><ol>
+<li><strong>Client–server.</strong> Trace one booking through browser, edge, service and database. Which hop owns authentication and where does the deadline start? <a href="#client-server">Read or run the lesson.</a></li>
+<li><strong>Vertical vs horizontal scaling.</strong> Measure CPU and queue wait first. A larger node is simpler; replicas improve parallel capacity only for the work that can separate cleanly. <a href="#scalability">Read or run the lesson.</a></li>
+<li><strong>Load balancing.</strong> Compare round robin and least-connections for long-lived requests. Distinguish losing a failing instance from having enough healthy capacity after that loss. <a href="#load-balancing">Read or run the lesson.</a></li>
+<li><strong>CDN and Redis caching.</strong> CDN handles cacheable HTTP responses and Redis stores application values. Test freshness and cache keys separately; never share one account’s data with another account. <a href="#caching">Read or run the lesson.</a></li>
+<li><strong>Database sharding.</strong> Compare organization ID and time as shard keys. Test a hot tenant, cross-shard reads, and correctness during a shard move. <a href="#sharding">Read or run the lesson.</a></li>
+<li><strong>Database replication.</strong> Delay the read replica immediately after a confirmed update. Decide where reads go when correctness depends on seeing the preceding write. <a href="#replication">Read or run the lesson.</a></li>
+<li><strong>SQL vs NoSQL.</strong> List invariants, access paths and transaction boundaries before selecting a database. Recheck what a proposed secondary index or cross-document constraint requires. <a href="#sql-nosql">Read or run the lesson.</a></li>
+<li><strong>CAP theorem.</strong> During a partition, specify which operations fail, wait, or return older data. Consistency here means linearizability, not general application correctness. <a href="#cap">Read or run the lesson.</a></li>
+<li><strong>Consistency models.</strong> Specify freshness per operation and client; read-your-writes does not automatically give all clients the same order. <a href="#consistency-contracts">Read or run the lesson.</a></li>
+<li><strong>Indexing.</strong> Use a representative query plan to check composite column order; keep write cost and memory separate from read latency. <a href="#indexing">Read or run the lesson.</a></li>
+<li><strong>Kafka and RabbitMQ.</strong> Test committed replay in Kafka and the gap between a RabbitMQ publisher confirm and consumer acknowledgement. Make external side effects idempotent. <a href="#queues">Read or run the lesson.</a></li>
+<li><strong>Monolith vs services.</strong> Use one deployable with clear module contracts first unless independent scaling, releases or ownership repay distributed failure modes. <a href="#monolith">Read or run the lesson.</a></li>
+<li><strong>REST, GraphQL and gRPC.</strong> Compare resource HTTP semantics, caller-selected graph shape and contract-first RPC. List retries, error reporting and compatibility for each, not just transport. <a href="#rest">Read or run the lesson.</a></li>
+<li><strong>API gateway.</strong> Centralize edge routing and coarse limits, but keep record ownership checks in the service. Try the policy with an alternate internal caller. <a href="#api-gateway">Read or run the lesson.</a></li>
+<li><strong>Rate limiting.</strong> Choose an accounting key, burst/rate policy and overload response. A limit is admission control, not a cure for expensive queries. <a href="#rate-limiting">Read or run the lesson.</a></li>
+<li><strong>Consistent hashing.</strong> With a new node, compare key movement with modulo sharding. Virtual nodes help distribution but cannot make one popular key evenly shared. <a href="#consistent-hashing">Read or run the lesson.</a></li>
+<li><strong>Forward and reverse proxies.</strong> Name the party each proxy represents and capture the actual trust boundary before using forwarded metadata. <a href="#proxy-direction">Read or run the lesson.</a></li>
+<li><strong>Fault tolerance.</strong> Decide which component failure should be absorbed, what fallback is allowed, and how retries are prevented from multiplying load. <a href="#resilience">Read or run the lesson.</a></li>
+<li><strong>High availability.</strong> Set an SLO, identify failure domains and test failover under representative load. Redundancy without convergent routing and sufficient standby capacity proves little. <a href="#ha">Read or run the lesson.</a></li>
+<li><strong>Logs, metrics and traces.</strong> Use a latency histogram for population shape, a trace for one request path, and privacy-safe structured logs for the relevant decision. Check sampling and cardinality. <a href="./observability-sre.html">Read or run the lesson.</a></li>
+</ol>
+<p>Companion deep dives: <a href="#redis">Redis</a>, <a href="#microservices">service boundaries</a>, <a href="#graphql">GraphQL</a>, <a href="#grpc">gRPC</a>, <a href="./kafka.html#kafka-vs">broker comparison</a>, and <a href="./observability-sre.html">the reliability course</a>.</p>
+<h3 id="consistency-contracts">One booking, different consistency contracts</h3>
+<p>Availability search may return a labelled stale view. Confirming an appointment must atomically claim the slot or return a conflict; a stale read is not confirmation. After success, route the confirming client’s immediate read to the writer or wait until a replica reaches a known commit position. Pinning that client alone is a read-your-writes technique, not a linearizability proof. <em>Monotonic reads</em> mean a client should not move backwards across its reads; <em>eventual consistency</em> allows convergence when writes stop but does not specify an upper bound on staleness unless one is separately enforced.</p>
+<figure><pre tabindex="0"><code>Available search → cache or replica → advisory result
+Confirm slot     → writer transaction → committed receipt OR conflict
+Read my booking  → reached commit position? → replica if yes; writer/wait otherwise</code></pre><figcaption>Separate the read policy from the write invariant. Unknown outcomes require lookup/reconciliation, not a second blind booking.</figcaption></figure>
+<p><strong>Exercise and acceptance:</strong> walk two customer timelines through a lagging replica and two simultaneous confirms. A correct answer has at most one successful claim, no success before commit, no silent stale post-confirm view, and an explicit timeout behavior. Explain what happens if the writer link disappears before the response is received.</p>
+<h3 id="proxy-direction">Two directions, two trust boundaries</h3>
+<p>A forward proxy represents outbound clients; it can apply egress policy for a private network. A reverse proxy represents origin servers; it routes inbound requests, often terminating TLS. Neither substitutes for application authorization. A reverse proxy may add forwarding metadata; trust it only from known ingress and define how untrusted client-supplied copies are removed.</p>
+<p><strong>Interview drill:</strong> sketch Browser → CDN/reverse proxy → Booking API and Booking API → outbound/forward proxy → mail provider. Mark which path measures user latency, where address metadata comes from, and how mail-provider failures avoid rolling back a committed booking. Success: distinguish attempt from outcome and preserve a retry-safe notification contract.</p>
+<p><strong>Primary references:</strong> <a href="https://www.rfc-editor.org/rfc/rfc9110.html#section-3.7">HTTP intermediaries (RFC 9110)</a>, <a href="https://www.postgresql.org/docs/current/warm-standby.html">PostgreSQL standby behavior</a>, <a href="https://www.rabbitmq.com/docs/confirms">RabbitMQ confirmation boundaries</a>, and <a href="https://opentelemetry.io/docs/concepts/signals/">OpenTelemetry signals</a>.</p>
+</section>
   </div>
 
   <footer>

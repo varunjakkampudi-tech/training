@@ -810,5 +810,10 @@
       "Synthetic capstone with local response and deterministic verification; authorized cloud drill remains separate.",
       "node --test examples/release-incident-capstone.test.mjs"
     ]
+  ],
+  "ai-engineering": [
+    ["foundation", "Compare prediction loss and masked attention", "verified-local", "lab", "Python computes expected known scores; no model training or inference.", "python -B -m unittest discover -s examples -p test_ai_foundations.py -v"],
+    ["build", "Authorize retrieval and abstain before proposing a response", "verified-local", "lab", "A synthetic exact cosine baseline admits only scoped evidence; no embeddings model or vector database.", "python -B -m unittest discover -s examples -p test_ai_foundations.py -v"],
+    ["professional", "Define release evidence and a responsible failure policy", "documented", null, "A rubric and case design are documented; real model and connector integration are not verified.", null]
   ]
 }

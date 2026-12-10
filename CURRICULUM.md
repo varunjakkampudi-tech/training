@@ -34,7 +34,7 @@ Start with the [four-week full-stack path](./learning-path.html) for a guided re
 | seo | Crawl, canonical, index and metadata | Compare source and rendered markup across two routes | Local | External crawler and indexing evidence |
 | accessibility | Semantics, keyboard, accessible names | Reservation form focus, validation, narrow reflow and real 400% Chrome zoom | Local | Manual screen-reader speech, native Safari/device coverage and site-wide audit |
 | crossbrowser | Feature detection and graceful fallbacks | Narrow dialog and focus across three browser engines | Local | Native Safari, mobile devices and assistive technology |
-| aws | Identity, networks, compute and storage | S3 service continuation versus CLI resume in a loopback fixture | Local | Hosted IAM, target health, costs and authorized rollback |
+| aws | [Fifteen AWS core services](./aws.html#aws-core-services) | S3 service continuation versus CLI resume in a loopback fixture; offline capacity, recovery point, TTL, alarm and replay models | Local | Hosted IAM, target health, costs and authorized rollback |
 | linux | Processes, sockets, permissions and logs | No listener versus HTTP readiness in Linux | Local | Real systemd unit behavior in a suitable disposable VM |
 | docker | Images, volumes, networks and processes | Non-root replacement, archive restore/checksum rejection, and [logical restore with an active writer](./docker.html#active-writer-backup) | Local | Physical backup, offsite recovery, multi-writer load and recovery objectives |
 | frontend-system-design | Rendering, data flow and state ownership | [Semantic rendering boundaries](./frontend-system-design.html#semantic-rendering-boundary), bounded feed, SQLite cursor retention after restart, [focus-safe virtual list](./frontend-system-design.html#focus-window-lab) and [stock cache/browser timing lab](./frontend-system-design.html#stock-performance-lab) and [variable-height scroll anchor](./frontend-system-design.html#variable-height-anchor-lab) | Local | Batched resize, native devices and manual assistive technology, storage scaling and field interaction latency |
@@ -52,6 +52,7 @@ Start with the [four-week full-stack path](./learning-path.html) for a guided re
 | postgresql-booking | Relational constraints, queries and transactions | Conflict, schema expansion/contraction, [queued DDL lock budget](./postgresql-booking.html#migration-lock-budget) and named WAL recovery | Local | Managed backups, live-load lock/replication behavior and recovery goals |
 | python-backend-foundations | Types, iterators, packaging and errors | Deterministic incident-event CLI and bounded TaskGroup collector | Local | Long-running hosted transport, retry strategy and telemetry |
 | aws-devops-track | Linux, delivery, infrastructure and incident response | Rollout incident with exact artifact and rollback or schema block | Local | Authorized hosted recovery and real user-impact evidence |
+| ai-engineering | Generalization, neural networks, tokens and attention | Masked attention, scoped cosine retrieval and read-only proposal validation | Local | Versioned labeled eval, hosted model and provider integration evidence |
 
 
 ## Build order
