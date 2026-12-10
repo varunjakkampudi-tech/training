@@ -6,7 +6,7 @@ A self-contained **study & interview-prep library** of in-depth technical guides
 
 **Start here:** [Full-stack learning path](./learning-path.html). Follow a four-week plan, practice with a browser-based idempotency lab, and explain a production-oriented task board in a senior interview. The path complements the existing reference guides without changing which guides the catalog publishes.
 
-**Track your practice:** Use the [live practice index](https://varunjakkampudi-tech.github.io/training/practice.html) to find a bounded lab, then record manual or hosted verification separately in the [learner evidence checklist](./LEARNER-EVIDENCE.md). The [coverage matrix](./CURRICULUM.md) maps foundations, runnable practice and the next professional checkpoint for each catalog entry. The [scratch-to-professional syllabus audit](./syllabus-audit.html) sets explicit learning targets and remaining work for all 30 public courses.
+**Track your practice:** Use the [live practice index](https://varunjakkampudi-tech.github.io/training/practice.html) to find a bounded lab, then record manual or hosted verification separately in the [learner evidence checklist](./LEARNER-EVIDENCE.md). The [coverage matrix](./CURRICULUM.md) maps foundations, runnable practice and the next professional checkpoint for each catalog entry. The [scratch-to-professional syllabus audit](./syllabus-audit.html) sets explicit learning targets and remaining work for all 31 listed public courses. The validator checks 33 catalog routes in total, including the two unlisted entries.
 
 ---
 
@@ -71,7 +71,7 @@ From the repository root:
 
 ```sh
 python examples/check_training.py
-node --test examples/*.test.mjs
+node --test examples/dsa-pattern-bridges.test.mjs examples/kruskal-forest.test.mjs
 python -m unittest discover -s examples -p "test_*.py"
 python examples/git-team-workflow.py
 ```
@@ -119,7 +119,7 @@ README.md
 
 ## 🛠️ Tech
 
-Plain **HTML + CSS + vanilla JavaScript** — each guide is fully self-contained (no external dependencies, no frameworks, no build). Deployed via **GitHub Pages** from the `main` branch.
+The guides use **HTML, CSS and vanilla JavaScript**, with shared reading, navigation and practice tools. GitHub Pages serves the static source from `main` without an app build. Executable exercises have their own requirements: follow the linked guide for optional browser tooling, language runtimes, containers or provider access.
 
 ---
 

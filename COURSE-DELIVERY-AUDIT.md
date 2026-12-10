@@ -24,7 +24,11 @@ The default run selects Chromium. Set `TRAINING_ENGINE` to `firefox` or `webkit`
 
 Before the GCP incident course was added, the same 29 public source guides passed at 320 and 1,280 CSS pixels with JavaScript disabled and at 320 pixels with JavaScript enabled in three installed desktop engines (87 route-engine pairs). Each run also passed the focused sample table, long-code scroll, and stylesheet-removal control. This is evidence for those combinations, not all responsive states, all tables by keyboard, native Safari, or installed consumer Firefox. [Playwright documents its patched browser builds and operating-system differences](https://playwright.dev/docs/browsers).
 
-The later GCP course addition raised the current check to 30 public guides. The same width/script scenario matrix passed on Windows with Chrome 158, Playwright Firefox 155 and Playwright WebKit 26.6 (90 route-engine pairs). The original baseline and reduction numbers above remain historical.
+The later GCP course addition raised that Windows check to 30 public guides. The same width/script scenario matrix passed on Windows with Chrome 158, Playwright Firefox 155 and Playwright WebKit 26.6 (90 route-engine pairs). The original baseline and reduction numbers above remain historical.
+
+## Current Chromium result
+
+The public source tree at [Training #150](https://github.com/varunjakkampudi-tech/training/pull/150) lists 31 guides, excluding two unlisted catalog entries. Chromium 131.0.6778.0 on Linux passed all 93 guide/scenario checks: 320 and 1,280 CSS px with JavaScript disabled, and 320 CSS px with JavaScript enabled. The focused sample table keyboard-scroll, long code block and stylesheet-removal checks also passed. This run used local source files with external requests blocked. It does not extend the earlier Windows Firefox or WebKit results to the new 31-guide cohort.
 
 ## Evidence still needed
 
