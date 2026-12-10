@@ -21,7 +21,8 @@
 <h1>Variable-height work queue</h1>
 <p id="guide">Use Arrow keys, Home or End to change the selected ticket. Scroll without moving
 selection or click a visible ticket to select it. With the queue focused, press E to expand or collapse the mounted ticket immediately
-above the visible anchor. Ticket heights vary; no text entry is expected.</p>
+above the visible anchor. Press B to toggle the visible anchor and its two mounted predecessors
+as one batch. Ticket heights vary; no text entry is expected.</p>
 <div id="queue" role="listbox" tabindex="0" aria-label="Work queue" aria-describedby="guide">
   <div id="content" role="presentation"></div>
 </div>
@@ -128,12 +129,16 @@ queue.addEventListener('keydown', event => {
   else if (event.key === 'ArrowUp') target -= 1;
   else if (event.key === 'Home') target = 0;
   else if (event.key === 'End') target = COUNT - 1;
-  else if (event.key.toLowerCase() === 'e') {
+  else if (['e', 'b'].includes(event.key.toLowerCase())) {
     event.preventDefault();
-    const predecessor = rowAt(queue.scrollTop) - 1;
-    if (!mounted.has(predecessor)) return;
-    if (expanded.has(predecessor)) expanded.delete(predecessor);
-    else expanded.add(predecessor);
+    const anchor = rowAt(queue.scrollTop);
+    const indices = event.key.toLowerCase() === 'e'
+      ? [anchor - 1] : [anchor - 2, anchor - 1, anchor];
+    if (!indices.every(index => mounted.has(index))) return;
+    for (const index of indices) {
+      if (expanded.has(index)) expanded.delete(index);
+      else expanded.add(index);
+    }
     reconcile();
     return;
   } else return;
