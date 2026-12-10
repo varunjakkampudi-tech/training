@@ -35,6 +35,17 @@ jobs:
         run: python -B examples/check_training.py
       - name: Run Python example and validator tests
         run: python -B -m unittest discover -s examples -p "test_*.py"
+      - name: Probe optional native systemd user-service lifecycle
+        if: matrix.os == 'ubuntu-24.04'
+        shell: bash
+        run: |
+          status=0
+          python -B examples/linux-systemd-user-lifecycle.py || status=$?
+          if [[ "$status" == 77 ]]; then
+            echo "::warning title=Native systemd not verified::The hosted runner lacks the required native user manager."
+            exit 0
+          fi
+          exit "$status"
       - name: Run dependency-free JavaScript sample tests
         run: >-
           node --test
