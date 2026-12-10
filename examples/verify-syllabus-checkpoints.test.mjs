@@ -28,7 +28,7 @@ test('subtopic evidence is visible and keyboard-operable without JavaScript', as
     assert.equal(await page.getByRole('link', {name:'executable exercise'}).getAttribute('href'),
       './examples/nats-durable-retention.py');
     await page.goBack();
-    assert.equal(await page.locator('[data-state="verified-local"]').count(), 98);
+    assert.equal(await page.locator('[data-state="verified-local"]').count(), 100);
     assert.equal(await page.locator('[data-state="verified-hosted"]').count(), 1);
     assert.equal(await page.locator('[data-state="environment-gated"]').count(), 5);
     for (const [course, title, path, anchor, status = 'verified-local'] of [
@@ -42,6 +42,10 @@ test('subtopic evidence is visible and keyboard-operable without JavaScript', as
         'web-platform-foundations.html', 'native-form-intent'],
       ['postgresql-booking', 'Prevent overlapping confirmed bookings with an exclusion constraint',
         'postgresql-booking.html', 'range-exclusion'],
+      ['materialui', 'Keep settings controls visible and keyboard-operable in forced colors',
+        'materialui.html', 'settings-forced-colors-lab'],
+      ['redis', 'Rediscover a writable Redis node after automatic Sentinel failover',
+        'redis.html', 'redis-sentinel-rediscovery'],
       ['linux', 'Confirm native systemd user-service restart and rollback',
         'linux.html', 'systemd-user-lifecycle', 'verified-hosted'],
     ]) {

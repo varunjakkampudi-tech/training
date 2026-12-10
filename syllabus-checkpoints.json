@@ -157,8 +157,16 @@
       "Correct scheme on first paint after SSR and hydration",
       "verified-local",
       "settings-ssr-theme-lab",
-      "Local Chrome observes pre-hydration FCP with the request-selected style, matched hydration, and mismatched mode recovery. Streaming, forced colors and manual assistive technology are separate.",
+      "Local Chrome observes pre-hydration FCP with the request-selected style, matched hydration, and mismatched mode recovery. Streaming and manual assistive technology are separate; selected forced-color behavior has its own checkpoint.",
       "node --test examples/mui-settings/ssr-scheme.test.mjs"
+    ],
+    [
+      "professional",
+      "Keep settings controls visible and keyboard-operable in forced colors",
+      "verified-local",
+      "settings-forced-colors-lab",
+      "Chromium forced-colors emulation verifies sampled button borders, keyboard rings, labels and validation errors at 320 px light and 900 px dark; Tab skips a native disabled control. No native Windows palette, screen reader or conformance evidence.",
+      "cd examples/mui-settings && npm ci && node verify-forced-colors.mjs"
     ]
   ],
   "frontend-system-design": [
@@ -787,6 +795,14 @@
       "redis-promotion-lab",
       "Local controlled promotion and role/link checks; does not prove network partition fencing or automatic client recovery.",
       "python -B examples/verify-redis-promotion.py"
+    ],
+    [
+      "professional",
+      "Rediscover a writable Redis node after automatic Sentinel failover",
+      "verified-local",
+      "redis-sentinel-rediscovery",
+      "Disposable Redis 8.0.2 loopback processes verify an unreachable cached primary, automatic Sentinel promotion, client rediscovery, an earlier replicated marker and one fresh write. No partition, fencing, managed-service or durability guarantee.",
+      "TRAINING_REDIS_BIN=/absolute/redis8/bin python -B examples/verify-redis-sentinel.py"
     ]
   ],
   "multitenant-saas": [
