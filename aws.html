@@ -8536,7 +8536,7 @@ IAM scopes workload identities; CloudWatch records telemetry; VPC routes private
         <h3 id="core-aws-elb">Elastic Load Balancing</h3>
         <p><strong>Earlier guide:</strong> <a href="#module-2">ELB types, health checks, routing and Auto Scaling relationship</a>.</p>
         <p><strong>Concept:</strong> Listeners accept traffic, rules select a target group, and health checks report routing eligibility. Use ALB for HTTP host/path routing, NLB for transport-layer use cases, and GWLB for compatible network appliances.</p>
-        <p><strong>Work it offline:</strong> Given /api → API target group and / → web target group, mark one API target unready. Route requests by matching rule before choosing a compatible healthy target; reason separately about all targets becoming unhealthy.</p>
+        <p><strong>Work it offline:</strong> Given /api → API target group and / → web target group, mark one API target unready. Route requests by matching rule before choosing a compatible healthy target; reason separately about all targets becoming unhealthy. Then try the <a href="#alb-target-startup">target startup and readiness lab</a>.</p>
         <p><strong>Troubleshoot:</strong> A target answers a manual request but stays unready: compare health path, protocol, port, timeout and success codes. Confirm separately how the selected balancer behaves with no healthy targets.</p>
         <details><summary>Interview check</summary><p>Does a health check replace an instance? Not by itself. Routing and instance replacement are separate control loops; configure the group to consume the intended health signal.</p></details>
         <p><a href="https://docs.aws.amazon.com/elasticloadbalancing/latest/application/target-group-health-checks.html">Official Elastic Load Balancing documentation</a></p>
@@ -9827,29 +9827,11 @@ Without both routes, traffic is one-way or completely blocked.</pre>
                     <h3 style="color: #4f46e5;">🔁 VPC Request Flow — End-to-End Step-by-Step</h3>
                     <p><strong>Definition:</strong> A complete walkthrough of every networking component a user request passes through from the moment the user types a URL to the moment the application server sends a response — showing every routing decision, security check, and AWS component involved.</p>
                     <h4>Architecture</h4>
-                    <pre class="text-diagram">User
- ↓
-Route 53 (DNS Resolution)
- ↓
-Internet Gateway (VPC entry)
- ↓
-Public Route Table (routing decision)
- ↓
-NACL — Inbound Check (subnet firewall)
- ↓
-Load Balancer (traffic distribution)
- ↓
-Security Group — Inbound Check (instance firewall)
- ↓
-EC2 Application Server
- ↓
-Security Group — Outbound
- ↓
-NACL — Outbound Check
- ↓
-Private Subnet (Database Tier)
- ↓
-Response returns via same path</pre>
+                    <pre class="text-diagram">DNS lookup (separate from request): client → resolver → Route 53 alias → ALB addresses
+Client connection: browser :ephemeral ↔ public ALB listener :443
+Target connection: ALB :ephemeral ↔ private application :8080 via VPC routing
+Health probe: ALB → registered application target /ready on configured check port
+Optional dependency: app → database on its own connection</pre>
                     <h4>Step-by-Step Explanation</h4>
                     <div class="table-wrap" style="margin-top:8px;">
                         <div class="lesson-table-scroll" tabindex="0" role="group" aria-label="Scrollable table 54"><table>
@@ -9858,26 +9840,26 @@ Response returns via same path</pre>
                             </thead>
                             <tbody>
                                 <tr><td>1</td><td><strong>User browser</strong></td><td>Types www.myapp.com; browser queries DNS resolver</td><td>Client-side DNS misconfiguration</td></tr>
-                                <tr><td>2</td><td><strong>Route 53</strong></td><td>Resolves www.myapp.com to ALB DNS name (or IP via Alias record); returns IP to browser</td><td>Wrong DNS record, expired TTL, health check failure</td></tr>
+                                <tr><td>2</td><td><strong>Route 53</strong></td><td>An alias A record targeting an internet-facing ALB returns its public IPv4 addresses through DNS; it does not forward HTTP traffic</td><td>Wrong DNS record, expired TTL, health check failure</td></tr>
                                 <tr><td>3</td><td><strong>Internet</strong></td><td>Browser sends HTTPS request to the ALB's public IP</td><td>ISP routing issues, DDoS attacks (mitigated by Shield)</td></tr>
-                                <tr><td>4</td><td><strong>Internet Gateway (IGW)</strong></td><td>Receives packet destined for the ALB's EIP; translates public IP to private ALB IP; routes packet into VPC</td><td>IGW not attached to VPC; missing route 0.0.0.0/0 → IGW</td></tr>
-                                <tr><td>5</td><td><strong>Public Route Table</strong></td><td>Checks routes — 0.0.0.0/0 → IGW confirms packet should proceed to public subnet; local route handles VPC-internal traffic</td><td>Missing route entries; wrong target in route</td></tr>
+                                <tr><td>4</td><td><strong>Internet Gateway (IGW)</strong></td><td>Provides the public VPC edge for reaching the internet-facing ALB; the example does not assign a customer Elastic IP to the ALB</td><td>IGW not attached to VPC; missing route 0.0.0.0/0 → IGW</td></tr>
+                                <tr><td>5</td><td><strong>Public Route Table</strong></td><td>The public subnet's 0.0.0.0/0 → IGW provides internet routing; the VPC local route serves the separate private target leg</td><td>Missing route entries; wrong target in route</td></tr>
                                 <tr><td>6</td><td><strong>NACL — Inbound</strong></td><td>Stateless check against subnet-level rules in number order; evaluates source IP, destination port (443), protocol — must find an ALLOW rule</td><td>NACL rule missing or in wrong order; deny rule before allow rule</td></tr>
-                                <tr><td>7</td><td><strong>ALB Security Group — Inbound</strong></td><td>Stateful check — allows TCP 443 from 0.0.0.0/0 per rule; ALB accepts the TLS connection, terminates SSL, reads HTTP headers</td><td>Port 443 not in SG inbound rules; wrong protocol</td></tr>
-                                <tr><td>8</td><td><strong>ALB</strong></td><td>Routes request to the healthiest EC2 target in the target group based on path, host header, or round-robin; forwards to EC2 on configured backend port (e.g., 8080)</td><td>All targets unhealthy; health check misconfigured; target group empty</td></tr>
-                                <tr><td>9</td><td><strong>Private Route Table</strong></td><td>Packet from ALB (10.0.1.x) to EC2 (10.0.2.x) — matches local VPC route; routed within VPC internally</td><td>Missing local route (should never happen in correctly configured VPC)</td></tr>
+                                <tr><td>7</td><td><strong>ALB Security Group — Inbound</strong></td><td>Stateful check — allows TCP 443 from 0.0.0.0/0 per rule; ALB accepts the TLS connection, terminates TLS, reads HTTP headers</td><td>Port 443 not in SG inbound rules; wrong protocol</td></tr>
+                                <tr><td>8</td><td><strong>ALB</strong></td><td>Evaluates listener rules (for example by host and path), selects a target group, then uses its routing algorithm to forward to a target on its registered port</td><td>All targets unhealthy; health check misconfigured; target group empty</td></tr>
+                                <tr><td>9</td><td><strong>Private Route Table</strong></td><td>Packet from ALB (10.0.1.x) to EC2 (10.0.2.x) — matches local VPC route; routed within VPC internally</td><td>An intervening route or network control may make the target unreachable</td></tr>
                                 <tr><td>10</td><td><strong>NACL — Private Subnet Inbound</strong></td><td>Stateless check on private subnet NACL; allows traffic from ALB subnet CIDR on backend port</td><td>Private subnet NACL blocks ALB traffic; ephemeral ports not allowed</td></tr>
                                 <tr><td>11</td><td><strong>EC2 Security Group — Inbound</strong></td><td>Stateful check — allows traffic on port 8080 from the ALB's Security Group ID; accepts the connection</td><td>EC2 SG does not reference ALB SG; wrong port in inbound rule</td></tr>
                                 <tr><td>12</td><td><strong>EC2 Application</strong></td><td>Application processes the request; queries database or cache if needed</td><td>Application error (500); DB connection timeout; missing environment variables</td></tr>
-                                <tr><td>13</td><td><strong>Response travels back</strong></td><td>EC2 SG (stateful — return allowed automatically) → NACL outbound check → ALB → NACL outbound (public) → IGW → Internet → User</td><td>NACL outbound missing ephemeral port range; IGW routing reversed correctly</td></tr>
+                                <tr><td>13</td><td><strong>Response travels back</strong></td><td>The application replies to the ALB on the target connection; the ALB sends the response to the client on the separate TLS connection</td><td>Custom NACL lacks the return rule for the corresponding leg</td></tr>
                             </tbody>
                         </table></div>
                     </div>
                     <h4>Key Insight: Where Most Connectivity Issues Occur</h4>
                     <ul>
-                        <li><strong>Stateless NACL ephemeral ports:</strong> When custom NACLs are used, forgetting to allow outbound ephemeral ports (1024-65535) blocks response traffic — the most common NACL mistake.</li>
-                        <li><strong>Security Group source:</strong> EC2 SG should reference the ALB Security Group ID as the source, not a CIDR range — this is more secure and auto-updates when ALB IPs change.</li>
-                        <li><strong>Route table missing entry:</strong> Forgetting to add 0.0.0.0/0 → IGW in the public route table, or 0.0.0.0/0 → NAT in the private route table.</li>
+                        <li><strong>Stateless NACL ephemeral ports:</strong> Custom NACLs must permit both directions on each leg; match the ephemeral destination ranges of the initiating side. That means different flows for client-to-ALB and ALB-to-target.</li>
+                        <li><strong>Security Group source:</strong> In this topology, allow the application and health-check ports from the ALB's security group, not from the public internet. Check the ALB group's outbound rules as well.</li>
+                        <li><strong>Route table missing entry:</strong> The public ALB and the internal target legs use different routes. A NAT gateway may serve the application's independent outbound internet traffic but is not needed for the same-VPC ALB-to-target leg.</li>
                     </ul>
                     <h4>Interview Questions</h4>
                     <ul>
@@ -9887,11 +9869,26 @@ Response returns via same path</pre>
                         <li>What is the difference between Route Table routing and Security Group filtering?</li>
                         <li>If traffic reaches the ALB but not the EC2, what would you check first?</li>
                     </ul>
-                    <h4>Memory Trick</h4>
-                    <p><strong>"RINCSE" — Route53, IGW, NACL, (route table), SG, EC2</strong> — the order traffic passes through in a standard VPC request.</p>
-                    <h4>One-Line Revision</h4>
-                    <p>VPC request flow: User → Route53 (DNS) → IGW (enter VPC) → Route Table (direction) → NACL (subnet check) → ALB → Security Group (instance check) → EC2 → response reverses same path.</p>
                 </div>
+
+                <section class="card" id="alb-target-startup" data-searchable>
+                    <h3>ALB target triage: routing, registration, or startup?</h3>
+                    <p><strong>Scenario:</strong> After a rollout, the public web page loads but the API request fails. One working route does not prove the API rule or its targets are healthy. Locate the failing layer before making a change.</p>
+                    <ol>
+                        <li><strong>Rule:</strong> Verify the actual request host and path against listener rule conditions and priority. A healthy web target is irrelevant if the API should use a different group. A health probe goes straight to the target, not through the public listener rule; make the health handler respond to the probe itself.</li>
+                        <li><strong>Registration:</strong> Verify target ID, Availability Zone, registered port and health-check port. For <code>Target.NotInUse</code>, inspect listener association and enabled zones. For <code>Elb.InitialHealthChecking</code>, check initialization and startup timing rather than assuming failure.</li>
+                        <li><strong>Connection:</strong> For a timeout, check whether the process is listening on the expected interface and port, then inspect security groups, subnet NACLs and relevant routes. A timeout is a symptom, not proof of a specific rule.</li>
+                        <li><strong>Response:</strong> For <code>Target.ResponseCodeMismatch</code>, compare observed probe status to the configured matcher. A <code>404</code> can indicate a wrong path; <code>503</code> may indicate startup or intentionally unavailable dependencies. Do not accept the error code merely to turn the indicator green.</li>
+                    </ol>
+                    <h4>Hands-on: a listening server is not a ready server</h4>
+                    <p>From the course checkout, run the <a href="examples/aws_alb_startup.py">loopback source</a> and its <a href="examples/test_aws_alb_startup.py">tests</a> with Python 3; no packages, AWS account, credentials or cloud calls are needed.</p>
+                    <pre><code>python examples/aws_alb_startup.py
+python -m unittest discover -s examples -p "test_aws_alb_startup.py"</code></pre>
+                    <p>Predict the outcome first: <code>/live</code> returns <code>200</code> while <code>/ready</code> returns <code>503</code>. After setting readiness, <code>/ready</code> returns <code>200</code>. The mistaken <code>/readyz</code> returns <code>404</code> before and after. Extend the test with a second nonexistent path to see why waiting for startup cannot fix a path error.</p>
+                    <h4>Interview checkpoint</h4>
+                    <details><summary>Why not use the liveness URL for the ALB probe?</summary><p>It would admit traffic as soon as the process answers, even when the app cannot serve requests. Prefer a bounded, inexpensive readiness check for requirements necessary to serve traffic. Keep liveness separate so a temporary downstream fault does not falsely look like a dead process.</p></details>
+                    <p><strong>Verification boundary:</strong> The lab observes real HTTP statuses on a local socket, not AWS routing, registration, thresholds or target reason codes. An ALB can route to unhealthy targets in the documented all-unhealthy fail-open condition. See AWS documentation for the <a href="https://docs.aws.amazon.com/elasticloadbalancing/latest/userguide/how-elastic-load-balancing-works.html">load balancer connection model</a>, <a href="https://docs.aws.amazon.com/elasticloadbalancing/latest/application/listener-rules.html">listener rules</a>, <a href="https://docs.aws.amazon.com/elasticloadbalancing/latest/application/check-target-health.html">target state and reason codes</a>, and <a href="https://docs.aws.amazon.com/elasticloadbalancing/latest/application/target-group-health-checks.html">health checks and fail-open behavior</a>.</p>
+                </section>
 
                 <!-- ── NETWORKING MEMORY MAP ──────────────────────────────────── -->
                 <div class="card" data-searchable style="margin-top:16px; background: linear-gradient(135deg, #f6f3ff 0%, #faf9ff 100%); border: 2px solid #7c3aed;">
