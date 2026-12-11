@@ -82,7 +82,10 @@ test('all listed course headings reflow at a 200% root font size',
       for (const { id, href } of courses) {
         for (const width of [320, 1280]) {
           await page.setViewportSize({ width, height: 850 });
-          await page.goto(lesson(href), { waitUntil: 'load' });
+          const url = new URL(lesson(href));
+          // A distinct query forces navigation even when a guide has set a fragment.
+          url.searchParams.set('text-size-case', String(width));
+          await page.goto(url.href, { waitUntil: 'load' });
           // Deliberate CSS font-size stress, not a native browser zoom or AT claim.
           const fontBefore = await page.locator('html').evaluate(el => {
             const size = parseFloat(getComputedStyle(el).fontSize);
