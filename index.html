@@ -28,9 +28,30 @@
   header.hero .stats div { text-align: center; }
   header.hero .stats b { display: block; font-size: 1.8rem; color: #64b5f6; }
   header.hero .stats span { color: var(--muted); font-size: 0.85rem; }
-  .path-entry { margin-top: 22px !important; }
-  .path-entry a { display: inline-block; padding: 9px 17px; color: #071521; background: #9cdef4; border-radius: 8px; font-weight: 700; }
-  .catalog-note { margin-top: 1.15rem !important; }
+  .catalog-actions {
+    display: grid; justify-items: center; gap: .75rem; margin-block-start: 1.5rem;
+  }
+  .catalog-secondary {
+    display: flex; flex-wrap: wrap; justify-content: center; gap: .625rem;
+  }
+  .catalog-action {
+    display: grid; align-items: center; min-block-size: 44px; max-inline-size: 100%;
+    padding: .55rem 1rem; border: 1px solid #4f7897; border-radius: 8px;
+    color: var(--text); background: var(--card); font-weight: 600; line-height: 1.4;
+    overflow-wrap: anywhere; text-wrap: balance;
+  }
+  .catalog-action--primary { color: #071521; background: #9cdef4; border-color: #9cdef4; font-weight: 700; }
+  .catalog-action:hover { text-decoration: underline; text-underline-offset: .18em; }
+  header.hero .catalog-note { margin-block-start: 1.5rem; }
+  @media (max-width: 600px) {
+    .catalog-actions { max-inline-size: 26rem; margin-inline: auto; justify-items: stretch; }
+    .catalog-secondary { display: grid; grid-template-columns: minmax(0, 1fr); }
+  }
+  @media (forced-colors: active) {
+    .catalog-action { color: LinkText; background: Canvas; border-color: LinkText; }
+    .catalog-action--primary { color: HighlightText; background: Highlight; border-color: Highlight; forced-color-adjust: none; }
+    .catalog-action:focus-visible { outline-color: CanvasText; }
+  }
   a:focus-visible { outline: 3px solid #fff; outline-offset: 4px; }
   .wrap { max-width: 1120px; margin: 0 auto; padding: 56px 24px 90px; }
   h2.section { font-size: 1.4rem; margin: 10px 0 22px; color: #cfe4fa; display: flex; align-items: center; gap: 10px; }
@@ -67,14 +88,19 @@
   <header class="hero">
     <h1>Tech <span class="g">Learning Library</span></h1>
     <p>Study practical engineering with focused labs, interview questions, and reference guides. Start with the full-stack learning path or choose a topic below.</p>
-    <p class="path-entry"><a href="./learning-path.html">Start the full-stack learning path →</a></p>
-    <p class="path-entry"><a href="./practice.html">Find a hands-on exercise</a> · <a href="./interview-practice.html">Prepare for interviews</a></p>
+    <nav class="catalog-actions" aria-label="Study resources">
+      <a class="catalog-action catalog-action--primary" href="./learning-path.html">Start the full-stack learning path</a>
+      <div class="catalog-secondary">
+        <a class="catalog-action" href="./practice.html">Find a hands-on exercise</a>
+        <a class="catalog-action" href="./interview-practice.html">Prepare for interviews</a>
+      </div>
+    </nav>
     <p class="catalog-note">Guide labels describe the material, not a verification or completion score.</p>
     <div class="stats">
       <div><b id="doneCount">–</b><span>Guides Live</span></div>
       <div><b id="totalCount">–</b><span>Catalog Entries</span></div>
       <div><b>Labs</b><span>Hands-on Practice</span></div>
-      <div><b>Free</b><span>Open Source</span></div>
+      <div><b>Free</b><span>To Read</span></div>
     </div>
   </header>
 
