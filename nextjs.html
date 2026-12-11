@@ -16,14 +16,15 @@
   }
   * { box-sizing: border-box; margin: 0; padding: 0; }
   html { scroll-behavior: smooth; }
-  body { font-family: "Segoe UI", system-ui, -apple-system, sans-serif; background: var(--bg); color: var(--text); line-height: 1.65; display: flex; }
+  body { font-family: "Segoe UI", system-ui, -apple-system, sans-serif; background: var(--bg); color: var(--text); line-height: 1.65; display: flex; overflow-wrap: anywhere; }
   a { color: var(--blue-mid); text-decoration: none; }
   a:hover { text-decoration: underline; }
   #sidebar { width: 310px; background: linear-gradient(180deg, #ffffff, var(--light-blue-2)); border-right: 1px solid var(--border); height: 100vh; position: sticky; top: 0; overflow-y: auto; padding: 24px 0 40px; flex-shrink: 0; }
   #sidebar .brand { display: flex; align-items: center; gap: 10px; padding: 0 22px 12px; font-weight: 800; font-size: 1.15rem; color: var(--blue-dark); }
   #sidebar .home-link { display: block; margin: 0 18px 14px; padding: 8px 12px; background: var(--light-blue); border: 1px solid var(--border); border-radius: 8px; font-size: 0.82rem; font-weight: 600; color: var(--blue-mid); text-align: center; }
   #sidebar .home-link:hover { text-decoration: none; background: var(--sky); color: #fff; }
-  #sidebar .search { margin: 0 18px 16px; }
+  #sidebar .search { display: none; margin: 0 18px 16px; }
+  body.has-topic-menu #sidebar .search { display: block; }
   #sidebar .search input { width: 100%; padding: 9px 12px; border-radius: 8px; border: 1px solid var(--border); background: #fff; color: var(--text); font-size: 0.85rem; outline: none; }
   #sidebar .search input:focus { border-color: var(--blue-mid); box-shadow: 0 0 0 3px var(--light-blue); }
   #sidebar nav a { display: block; padding: 6px 22px; color: var(--muted); font-size: 0.88rem; border-left: 3px solid transparent; transition: all 0.15s ease; }
@@ -52,9 +53,10 @@
   b, strong { color: var(--blue-dark); }
   code.inline { background: var(--light-blue); color: var(--blue-mid); padding: 2px 7px; border-radius: 5px; font-family: "Cascadia Code", Consolas, monospace; font-size: 0.88em; border: 1px solid var(--border); }
   .code { position: relative; background: var(--code-bg); border: 1px solid #23294a; border-radius: 10px; margin: 14px 0; overflow: hidden; box-shadow: var(--shadow); }
-  .code .code-head { display: flex; justify-content: space-between; align-items: center; padding: 8px 14px; background: #070a16; border-bottom: 1px solid #23294a; font-size: 0.75rem; color: #a5b4fc; text-transform: uppercase; letter-spacing: 0.06em; }
+  .code .code-head { display: flex; flex-wrap: wrap; gap: 6px; justify-content: space-between; align-items: center; padding: 8px 14px; background: #070a16; border-bottom: 1px solid #23294a; font-size: 0.75rem; color: #a5b4fc; text-transform: uppercase; letter-spacing: 0.06em; }
   .code pre { margin: 0; padding: 16px 18px; overflow-x: auto; font-family: "Cascadia Code", Consolas, "Courier New", monospace; font-size: 0.86rem; line-height: 1.6; color: #e5e9f7; white-space: pre; }
-  .code .copy { cursor: pointer; background: transparent; border: 1px solid #3a4270; color: #a5b4fc; border-radius: 6px; padding: 3px 10px; font-size: 0.72rem; transition: all 0.15s; }
+  .code .copy { display: none; cursor: pointer; background: transparent; border: 1px solid #3a4270; color: #a5b4fc; border-radius: 6px; padding: 3px 10px; font-size: 0.72rem; transition: all 0.15s; }
+  body.has-topic-menu .code .copy { display: inline-block; }
   .code .copy:hover { color: #fff; border-color: var(--sky); background: rgba(129,140,248,0.15); }
   .code .copy.copied { color: #fff; background: var(--green); border-color: var(--green); }
   .tok-key { color: #ff9ecb; }
@@ -82,13 +84,17 @@
   details.qa[open] summary { border-bottom: 1px solid var(--border); }
   details.qa .ans { padding: 14px 18px; color: #2c3550; }
   details.qa .ans p:first-child { margin-top: 0; }
-  table { width: 100%; border-collapse: collapse; margin: 14px 0; font-size: 0.9rem; background: #fff; border-radius: 10px; overflow: hidden; box-shadow: var(--shadow); }
+  .table-scroll { max-width: 100%; overflow-x: auto; margin: 14px 0; border-radius: 10px; box-shadow: var(--shadow); }
+  .content :is(pre, .diagram, .table-scroll):focus-visible { outline: 2px solid var(--blue-mid); outline-offset: 2px; }
+  .content .code pre:focus-visible { outline-offset: -2px; }
+  .content pre:not(.code pre) { max-width: 100%; overflow-x: auto; }
+  table { width: 100%; border-collapse: collapse; margin: 0; overflow-wrap: normal; font-size: 0.9rem; background: #fff; border-radius: 10px; overflow: hidden; }
   th, td { padding: 10px 14px; text-align: left; border-bottom: 1px solid var(--border); vertical-align: top; }
   th { background: var(--light-blue); color: var(--blue-dark); text-transform: uppercase; font-size: 0.75rem; letter-spacing: 0.05em; }
   tr:last-child td { border-bottom: none; }
   tr:nth-child(even) td { background: var(--bg-soft); }
   td code { color: var(--blue-mid); background: var(--light-blue); padding: 1px 6px; border-radius: 4px; font-family: "Cascadia Code", monospace; font-size: 0.86em; }
-  .vs-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 18px; margin: 18px 0; }
+  .vs-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 18px; margin: 18px 0; }
   .vs-card { border: 1px solid var(--border); border-radius: 12px; padding: 20px; background: #fff; box-shadow: var(--shadow); }
   .vs-card.a { border-top: 4px solid var(--green); }
   .vs-card.b { border-top: 4px solid #f29111; }
@@ -106,13 +112,19 @@
   .menu-btn { display: none; }
   @media (max-width: 900px) {
     body { flex-direction: column; }
-    #sidebar { position: fixed; z-index: 50; transform: translateX(-100%); transition: transform 0.25s; box-shadow: var(--shadow-lg); }
-    #sidebar.open { transform: translateX(0); }
-    .menu-btn { display: inline-flex; position: fixed; top: 14px; left: 14px; z-index: 60; background: var(--blue-mid); color: #fff; border: none; border-radius: 8px; padding: 10px 13px; font-size: 1.1rem; cursor: pointer; font-weight: 700; box-shadow: var(--shadow); }
+    #sidebar { position: static; width: 100%; height: auto; padding-bottom: 20px; }
+    body.has-topic-menu #sidebar { position: fixed; inset-block-start: 0; inset-inline-start: 0; width: min(310px, 100%); height: 100vh; height: 100dvh; z-index: 50; transform: translateX(-100%); visibility: hidden; transition: transform 0.25s, visibility 0.25s; padding-top: 74px; box-shadow: var(--shadow-lg); }
+    body.has-topic-menu #sidebar.open { transform: translateX(0); visibility: visible; }
+    body.has-topic-menu .menu-btn { display: inline-flex; position: fixed; top: 14px; left: 14px; z-index: 60; background: var(--blue-mid); color: #fff; border: none; border-radius: 8px; padding: 10px 13px; font-size: 1.1rem; cursor: pointer; font-weight: 700; box-shadow: var(--shadow); }
     header.hero { padding: 70px 22px 40px; }
     header.hero h1 { font-size: 2rem; }
     .content { padding: 20px 22px 80px; }
-    .vs-grid { grid-template-columns: 1fr; }
+    .vs-grid { grid-template-columns: minmax(0, 1fr); }
+    footer { padding-inline: 22px; }
+  }
+  @media (prefers-reduced-motion: reduce) {
+    html { scroll-behavior: auto; }
+    body.has-topic-menu #sidebar { transition: none; }
   }
   ::-webkit-scrollbar { width: 10px; height: 10px; }
   ::-webkit-scrollbar-track { background: var(--bg-soft); }
@@ -122,13 +134,13 @@
 </head>
 <body>
 
-<button class="menu-btn" id="menuBtn" aria-label="Toggle menu">☰</button>
+<button class="menu-btn" id="menuBtn" type="button" aria-label="Course topics" aria-controls="sidebar" aria-expanded="false">☰</button>
 
 <aside id="sidebar">
   <div class="brand">▲ Next.js Guide</div>
   <a class="home-link" href="./index.html">← Learning Library</a>
-  <div class="search"><input type="text" id="navSearch" placeholder="Filter topics…" /></div>
-  <nav id="nav">
+  <div class="search"><input type="text" id="navSearch" aria-label="Filter course topics" placeholder="Filter topics…" /></div>
+  <nav id="nav" aria-label="Course topics">
     <a class="section-title">Foundations</a>
     <a href="#intro">1 · Introduction</a>
     <a href="#why">2 · Why Next.js</a>
@@ -215,6 +227,7 @@
 
       <h3>Why it exists — the problem it solves</h3>
       <p>A plain React app (e.g. Create-React-App / Vite SPA) has real gaps in production:</p>
+      <div class="table-scroll" tabindex="0" role="region" aria-label="Introduction: table">
       <table>
         <tr><th>Plain React SPA problem</th><th>How Next.js solves it</th></tr>
         <tr><td>Blank HTML until JS loads → bad SEO &amp; slow first paint</td><td>Server-renders HTML so crawlers &amp; users see content immediately</td></tr>
@@ -224,9 +237,10 @@
         <tr><td>Need a separate backend for APIs</td><td>Route Handlers &amp; Server Actions run backend code in the same project</td></tr>
         <tr><td>No caching strategy</td><td>A multi-layer caching system with revalidation</td></tr>
       </table>
+      </div>
 
       <h3>Mental model</h3>
-      <div class="diagram">Request  ─▶  Next.js server (Node / Edge)
+      <div class="diagram" tabindex="0">Request  ─▶  Next.js server (Node / Edge)
                  │
                  ├─ match URL to a file in app/       (routing)
                  ├─ run Server Components on server    (fetch data, no JS shipped)
@@ -237,7 +251,7 @@
       <div class="callout"><b>One-line definition:</b> Next.js = React + a server + a router + a data/caching layer + a build system, wrapped in file-based conventions so you ship a fast, SEO-friendly, full-stack app with far less boilerplate.</div>
 
       <h3>Setup (your first app)</h3>
-      <div class="code"><div class="code-head"><span>Create &amp; run</span><button class="copy">Copy</button></div><pre><span class="tok-cmd">npx</span> create-next-app@latest my-app   <span class="tok-com"># choose: TypeScript, App Router, ESLint, Tailwind (optional)</span>
+      <div class="code"><div class="code-head"><span>Create &amp; run</span><button class="copy">Copy</button></div><pre tabindex="0"><span class="tok-cmd">npx</span> create-next-app@latest my-app   <span class="tok-com"># choose: TypeScript, App Router, ESLint, Tailwind (optional)</span>
 <span class="tok-cmd">cd</span> my-app
 <span class="tok-cmd">npm</span> run dev                          <span class="tok-com"># http://localhost:3000</span>
 <span class="tok-cmd">npm</span> run build &amp;&amp; <span class="tok-cmd">npm</span> start          <span class="tok-com"># production build + serve</span></pre></div>
@@ -254,6 +268,7 @@
     <section id="why">
       <h2><span class="num"></span> Why Next.js (vs the alternatives)</h2>
       <p class="lead">Choosing a framework is a design decision. Here's when Next.js is the right call and when it isn't.</p>
+      <div class="table-scroll" tabindex="0" role="region" aria-label="Why Next.js (vs the alternatives): table">
       <table>
         <tr><th>Option</th><th>Best for</th><th>Trade-off</th></tr>
         <tr><td><b>Next.js</b></td><td>SEO-critical apps, full-stack apps, content + dashboards, teams wanting one framework</td><td>Opinionated; server infra to run (or use Vercel)</td></tr>
@@ -262,6 +277,7 @@
         <tr><td>Astro</td><td>Mostly-static content sites, minimal JS</td><td>Less suited to highly interactive apps</td></tr>
         <tr><td>Plain Node/Express + React</td><td>Full control</td><td>You build everything Next gives free</td></tr>
       </table>
+      </div>
       <h3>Advantages</h3>
       <ul>
         <li><b>Performance by default</b> — server rendering, automatic code splitting, image/font optimization, streaming.</li>
@@ -277,7 +293,7 @@
       </ul>
       <div class="callout tip"><b>Interview framing:</b> "Next.js trades some flexibility for production-ready defaults (rendering, routing, caching, images). Choose it when SEO/performance/full-stack matter; choose a Vite SPA when you only need a client-rendered app behind auth."</div>
       <h3>Version evolution (why the framework changed)</h3>
-      <div class="diagram">Pages Router  (getServerSideProps / getStaticProps, client-first)
+      <div class="diagram" tabindex="0">Pages Router  (getServerSideProps / getStaticProps, client-first)
    ↓  React 18 (Suspense, streaming SSR, concurrent features)
 App Router    (React Server Components, nested layouts, caching)
    ↓  React 19 (async components, use(), Server Actions, useOptimistic)
@@ -293,7 +309,7 @@ Today         (App Router + opt-in Cache Components + Turbopack)</div>
     <section id="structure">
       <h2><span class="num"></span> Project Structure</h2>
       <p class="lead">Everything routable lives under <code class="inline">app/</code>. Folders become URL segments; special files give each segment behavior.</p>
-      <div class="diagram">my-app/
+      <div class="diagram" tabindex="0">my-app/
 ├─ app/                      # the App Router (routes live here)
 │  ├─ layout.tsx             # ROOT layout (required) — wraps every page, has &lt;html&gt;&lt;body&gt;
 │  ├─ page.tsx               # the "/" route
@@ -312,6 +328,7 @@ Today         (App Router + opt-in Cache Components + Turbopack)</div>
 ├─ next.config.js
 ├─ proxy.ts                  # request-time rules (Next.js 16, Node.js)
 └─ tsconfig.json</div>
+      <div class="table-scroll" tabindex="0" role="region" aria-label="Project Structure: table">
       <table>
         <tr><th>Folder</th><th>Purpose</th></tr>
         <tr><td><code>app/</code></td><td>Routes + route-scoped UI (layouts, loading, error).</td></tr>
@@ -319,6 +336,7 @@ Today         (App Router + opt-in Cache Components + Turbopack)</div>
         <tr><td><code>components/</code>, <code>lib/</code></td><td>Non-routable code you import. Convention, not enforced.</td></tr>
         <tr><td><code>next.config.js</code></td><td>Framework config (images, redirects, experimental flags).</td></tr>
       </table>
+      </div>
       <div class="callout warn"><b>Common mistake:</b> putting a <code class="inline">page.tsx</code> in a folder you only meant as a helper — any folder with <code class="inline">page</code> becomes a public URL. Keep non-route code out of <code class="inline">app/</code> (or in a <code class="inline">_folder</code> which is private).</div>
     </section>
 
@@ -342,7 +360,7 @@ Today         (App Router + opt-in Cache Components + Turbopack)</div>
         </ul></div>
       </div>
       <h3>How a request flows</h3>
-      <div class="diagram">URL "/dashboard/settings"
+      <div class="diagram" tabindex="0">URL "/dashboard/settings"
    │
    ▼ match nested segments
 app/layout.tsx  ──▶  app/dashboard/layout.tsx  ──▶  app/dashboard/settings/page.tsx
@@ -360,6 +378,7 @@ app/layout.tsx  ──▶  app/dashboard/layout.tsx  ──▶  app/dashboard/se
     <section id="conventions">
       <h2><span class="num"></span> File Conventions</h2>
       <p class="lead">Special filenames inside a route folder give it behavior. Memorize these — they are the vocabulary of the App Router.</p>
+      <div class="table-scroll" tabindex="0" role="region" aria-label="File Conventions: table">
       <table>
         <tr><th>File</th><th>Role</th></tr>
         <tr><td><code>page.tsx</code></td><td>The UI for a route (makes the segment publicly reachable).</td></tr>
@@ -373,6 +392,7 @@ app/layout.tsx  ──▶  app/dashboard/layout.tsx  ──▶  app/dashboard/se
         <tr><td><code>(group)</code></td><td>Route group — organizes files without adding a URL segment.</td></tr>
         <tr><td><code>@slot</code></td><td>Named slot for parallel routes.</td></tr>
       </table>
+      </div>
       <div class="callout tip"><b>Design tip:</b> a folder with only a <code class="inline">layout.tsx</code> and no <code class="inline">page.tsx</code> is not itself reachable — it just wraps its children. That's how you add a shell (e.g. a dashboard sidebar) to a group of routes.</div>
     </section>
 
@@ -380,11 +400,11 @@ app/layout.tsx  ──▶  app/dashboard/layout.tsx  ──▶  app/dashboard/se
     <section id="routing">
       <h2><span class="num"></span> Routing</h2>
       <p class="lead">Folders map to URL paths; a <code class="inline">page.tsx</code> makes a path public. There is no route config file — the file tree <em>is</em> the config.</p>
-      <div class="code"><div class="code-head"><span>app/dashboard/page.tsx → /dashboard</span><button class="copy">Copy</button></div><pre><span class="tok-key">export</span> <span class="tok-key">default</span> <span class="tok-key">function</span> <span class="tok-fn">DashboardPage</span>() {
+      <div class="code"><div class="code-head"><span>app/dashboard/page.tsx → /dashboard</span><button class="copy">Copy</button></div><pre tabindex="0"><span class="tok-key">export</span> <span class="tok-key">default</span> <span class="tok-key">function</span> <span class="tok-fn">DashboardPage</span>() {
   <span class="tok-key">return</span> <span class="tok-tag">&lt;h1&gt;</span>Dashboard<span class="tok-tag">&lt;/h1&gt;</span>;
 }</pre></div>
       <h3>Route groups &amp; private folders</h3>
-      <div class="code"><div class="code-head"><span>Organize without changing URLs</span><button class="copy">Copy</button></div><pre>app/
+      <div class="code"><div class="code-head"><span>Organize without changing URLs</span><button class="copy">Copy</button></div><pre tabindex="0">app/
   (marketing)/       <span class="tok-com"># group: NOT in the URL</span>
     about/page.tsx    <span class="tok-com"># → /about   (not /marketing/about)</span>
     layout.tsx        <span class="tok-com"># a marketing-only shell</span>
@@ -402,19 +422,21 @@ app/layout.tsx  ──▶  app/dashboard/layout.tsx  ──▶  app/dashboard/se
     <section id="dynamic">
       <h2><span class="num"></span> Dynamic Routes &amp; Params</h2>
       <p class="lead">Square-bracket folders capture URL segments. In the App Router, <code class="inline">params</code> and <code class="inline">searchParams</code> are async (await them).</p>
-      <div class="code"><div class="code-head"><span>app/blog/[slug]/page.tsx → /blog/hello</span><button class="copy">Copy</button></div><pre><span class="tok-key">export</span> <span class="tok-key">default</span> <span class="tok-key">async</span> <span class="tok-key">function</span> <span class="tok-fn">Post</span>({ params }: { params: <span class="tok-key">Promise</span>&lt;{ slug: <span class="tok-key">string</span> }&gt; }) {
+      <div class="code"><div class="code-head"><span>app/blog/[slug]/page.tsx → /blog/hello</span><button class="copy">Copy</button></div><pre tabindex="0"><span class="tok-key">export</span> <span class="tok-key">default</span> <span class="tok-key">async</span> <span class="tok-key">function</span> <span class="tok-fn">Post</span>({ params }: { params: <span class="tok-key">Promise</span>&lt;{ slug: <span class="tok-key">string</span> }&gt; }) {
   <span class="tok-key">const</span> { slug } = <span class="tok-key">await</span> params;          <span class="tok-com">// e.g. "hello"</span>
   <span class="tok-key">const</span> post = <span class="tok-key">await</span> <span class="tok-fn">getPost</span>(slug);
   <span class="tok-key">return</span> <span class="tok-tag">&lt;article&gt;</span>{post.title}<span class="tok-tag">&lt;/article&gt;</span>;
 }</pre></div>
+      <div class="table-scroll" tabindex="0" role="region" aria-label="Dynamic Routes &amp; Params: table">
       <table>
         <tr><th>Pattern</th><th>Matches</th><th>params</th></tr>
         <tr><td><code>[slug]</code></td><td>/blog/hello</td><td><code>{ slug: "hello" }</code></td></tr>
         <tr><td><code>[...slug]</code></td><td>/docs/a/b/c</td><td><code>{ slug: ["a","b","c"] }</code></td></tr>
         <tr><td><code>[[...slug]]</code></td><td>/docs and /docs/a/b</td><td>optional (may be undefined)</td></tr>
       </table>
+      </div>
       <h3>Pre-generating dynamic pages</h3>
-      <div class="code"><div class="code-head"><span>generateStaticParams — build a static page per slug (SSG)</span><button class="copy">Copy</button></div><pre><span class="tok-key">export</span> <span class="tok-key">async</span> <span class="tok-key">function</span> <span class="tok-fn">generateStaticParams</span>() {
+      <div class="code"><div class="code-head"><span>generateStaticParams — build a static page per slug (SSG)</span><button class="copy">Copy</button></div><pre tabindex="0"><span class="tok-key">export</span> <span class="tok-key">async</span> <span class="tok-key">function</span> <span class="tok-fn">generateStaticParams</span>() {
   <span class="tok-key">const</span> posts = <span class="tok-key">await</span> <span class="tok-fn">getAllPosts</span>();
   <span class="tok-key">return</span> posts.<span class="tok-fn">map</span>((p) =&gt; ({ slug: p.slug })); <span class="tok-com">// each becomes a static route at build</span>
 }</pre></div>
@@ -426,7 +448,7 @@ app/layout.tsx  ──▶  app/dashboard/layout.tsx  ──▶  app/dashboard/se
     <section id="layouts">
       <h2><span class="num"></span> Layouts &amp; Templates</h2>
       <p class="lead">Layouts are persistent shells shared by a segment and its children. The <b>root layout is required</b> and must render <code class="inline">&lt;html&gt;</code> and <code class="inline">&lt;body&gt;</code>.</p>
-      <div class="code"><div class="code-head"><span>app/layout.tsx (root)</span><button class="copy">Copy</button></div><pre><span class="tok-key">export</span> <span class="tok-key">default</span> <span class="tok-key">function</span> <span class="tok-fn">RootLayout</span>({ children }: { children: <span class="tok-key">React</span>.ReactNode }) {
+      <div class="code"><div class="code-head"><span>app/layout.tsx (root)</span><button class="copy">Copy</button></div><pre tabindex="0"><span class="tok-key">export</span> <span class="tok-key">default</span> <span class="tok-key">function</span> <span class="tok-fn">RootLayout</span>({ children }: { children: <span class="tok-key">React</span>.ReactNode }) {
   <span class="tok-key">return</span> (
     <span class="tok-tag">&lt;html</span> lang=<span class="tok-str">"en"</span><span class="tok-tag">&gt;</span>
       <span class="tok-tag">&lt;body&gt;</span>
@@ -437,12 +459,14 @@ app/layout.tsx  ──▶  app/dashboard/layout.tsx  ──▶  app/dashboard/se
   );
 }</pre></div>
       <h3>Layout vs Template</h3>
+      <div class="table-scroll" tabindex="0" role="region" aria-label="Layouts &amp; Templates: table">
       <table>
         <tr><th></th><th>layout.tsx</th><th>template.tsx</th></tr>
         <tr><td>State across navigation</td><td><b>Preserved</b> (not remounted)</td><td><b>Reset</b> (new instance each nav)</td></tr>
         <tr><td>Effects re-run on nav</td><td>No</td><td>Yes</td></tr>
         <tr><td>Use for</td><td>Persistent nav, sidebars</td><td>Per-page enter animations, resetting logs</td></tr>
       </table>
+      </div>
       <div class="callout"><b>Nesting:</b> layouts compose down the tree. <code class="inline">app/layout</code> wraps everything; <code class="inline">app/dashboard/layout</code> wraps only <code class="inline">/dashboard/*</code>. Navigating <em>within</em> a shared layout only re-renders the changing part — this is why the App Router feels instant.</div>
       <div class="keytk"><h4>✅ Key takeaways</h4><ul>
         <li>Root layout is required and owns <code class="inline">&lt;html&gt;/&lt;body&gt;</code>.</li>
@@ -454,10 +478,10 @@ app/layout.tsx  ──▶  app/dashboard/layout.tsx  ──▶  app/dashboard/se
     <section id="loading-error">
       <h2><span class="num"></span> Loading, Error &amp; Not-Found UI</h2>
       <p class="lead">Drop a special file into any segment to get built-in loading skeletons and error boundaries — no manual Suspense/try-catch wiring.</p>
-      <div class="code"><div class="code-head"><span>loading.tsx — shown instantly while the page's data loads</span><button class="copy">Copy</button></div><pre><span class="tok-key">export</span> <span class="tok-key">default</span> <span class="tok-key">function</span> <span class="tok-fn">Loading</span>() {
+      <div class="code"><div class="code-head"><span>loading.tsx — shown instantly while the page's data loads</span><button class="copy">Copy</button></div><pre tabindex="0"><span class="tok-key">export</span> <span class="tok-key">default</span> <span class="tok-key">function</span> <span class="tok-fn">Loading</span>() {
   <span class="tok-key">return</span> <span class="tok-tag">&lt;div</span> className=<span class="tok-str">"skeleton"</span><span class="tok-tag">&gt;</span>Loading…<span class="tok-tag">&lt;/div&gt;</span>;   <span class="tok-com">/* Next wraps page in &lt;Suspense fallback={this}&gt; */</span>
 }</pre></div>
-      <div class="code"><div class="code-head"><span>error.tsx — must be a Client Component</span><button class="copy">Copy</button></div><pre><span class="tok-str">"use client"</span>;
+      <div class="code"><div class="code-head"><span>error.tsx — must be a Client Component</span><button class="copy">Copy</button></div><pre tabindex="0"><span class="tok-str">"use client"</span>;
 <span class="tok-key">export</span> <span class="tok-key">default</span> <span class="tok-key">function</span> <span class="tok-fn">Error</span>({ error, reset }: { error: <span class="tok-key">Error</span>; reset: () =&gt; <span class="tok-key">void</span> }) {
   <span class="tok-key">return</span> (
     <span class="tok-tag">&lt;div&gt;</span>
@@ -473,7 +497,7 @@ app/layout.tsx  ──▶  app/dashboard/layout.tsx  ──▶  app/dashboard/se
     <section id="navigation">
       <h2><span class="num"></span> Links &amp; Navigation</h2>
       <p class="lead"><code class="inline">&lt;Link&gt;</code> does client-side navigation with automatic <b>prefetching</b> — the linked route is fetched in the background so clicks feel instant.</p>
-      <div class="code"><div class="code-head"><span>Link + programmatic navigation</span><button class="copy">Copy</button></div><pre><span class="tok-key">import</span> Link <span class="tok-key">from</span> <span class="tok-str">"next/link"</span>;
+      <div class="code"><div class="code-head"><span>Link + programmatic navigation</span><button class="copy">Copy</button></div><pre tabindex="0"><span class="tok-key">import</span> Link <span class="tok-key">from</span> <span class="tok-str">"next/link"</span>;
 <span class="tok-tag">&lt;Link</span> href=<span class="tok-str">"/dashboard"</span> prefetch<span class="tok-tag">&gt;</span>Dashboard<span class="tok-tag">&lt;/Link&gt;</span>
 
 <span class="tok-com">// Programmatic (Client Component only)</span>
@@ -481,6 +505,7 @@ app/layout.tsx  ──▶  app/dashboard/layout.tsx  ──▶  app/dashboard/se
 <span class="tok-key">import</span> { useRouter } <span class="tok-key">from</span> <span class="tok-str">"next/navigation"</span>;   <span class="tok-com">// NOT next/router (that's Pages Router)</span>
 <span class="tok-key">const</span> router = <span class="tok-fn">useRouter</span>();
 router.<span class="tok-fn">push</span>(<span class="tok-str">"/login"</span>);        router.<span class="tok-fn">refresh</span>();  <span class="tok-com">// refetch server data, keep client state</span></pre></div>
+      <div class="table-scroll" tabindex="0" role="region" aria-label="Links &amp; Navigation: table">
       <table>
         <tr><th>Hook (from <code>next/navigation</code>)</th><th>Gives you</th></tr>
         <tr><td><code>useRouter()</code></td><td><code>push/replace/back/refresh/prefetch</code></td></tr>
@@ -488,6 +513,7 @@ router.<span class="tok-fn">push</span>(<span class="tok-str">"/login"</span>); 
         <tr><td><code>useSearchParams()</code></td><td>Read <code>?query</code> params (Client Component)</td></tr>
         <tr><td><code>useParams()</code></td><td>Dynamic route params on the client</td></tr>
       </table>
+      </div>
       <div class="callout warn"><b>Common mistake:</b> importing <code class="inline">useRouter</code> from <code class="inline">next/router</code> (Pages Router) in the App Router — it must be <code class="inline">next/navigation</code>. Also, navigation hooks only work in Client Components.</div>
     </section>
 
@@ -496,7 +522,7 @@ router.<span class="tok-fn">push</span>(<span class="tok-str">"/login"</span>); 
       <h2><span class="num"></span> Metadata, Fonts &amp; Images</h2>
       <p class="lead">Next.js gives first-class, SEO-friendly primitives for the head tags, web fonts, and images — three things you'd otherwise hand-optimize.</p>
       <h3>Metadata API (SEO)</h3>
-      <div class="code"><div class="code-head"><span>Static &amp; dynamic metadata</span><button class="copy">Copy</button></div><pre><span class="tok-com">// static — export a metadata object from a layout or page</span>
+      <div class="code"><div class="code-head"><span>Static &amp; dynamic metadata</span><button class="copy">Copy</button></div><pre tabindex="0"><span class="tok-com">// static — export a metadata object from a layout or page</span>
 <span class="tok-key">export</span> <span class="tok-key">const</span> metadata = { title: <span class="tok-str">"Blog"</span>, description: <span class="tok-str">"Latest posts"</span> };
 
 <span class="tok-com">// dynamic — compute per-request (e.g. per blog post)</span>
@@ -506,7 +532,7 @@ router.<span class="tok-fn">push</span>(<span class="tok-str">"/login"</span>); 
   <span class="tok-key">return</span> { title: post.title, openGraph: { images: [post.cover] } };
 }</pre></div>
       <h3>Images &amp; Fonts</h3>
-      <div class="code"><div class="code-head"><span>next/image &amp; next/font</span><button class="copy">Copy</button></div><pre><span class="tok-key">import</span> Image <span class="tok-key">from</span> <span class="tok-str">"next/image"</span>;
+      <div class="code"><div class="code-head"><span>next/image &amp; next/font</span><button class="copy">Copy</button></div><pre tabindex="0"><span class="tok-key">import</span> Image <span class="tok-key">from</span> <span class="tok-str">"next/image"</span>;
 <span class="tok-tag">&lt;Image</span> src={cover} alt=<span class="tok-str">"Cover"</span> width={800} height={400} priority<span class="tok-tag">/&gt;</span>
 <span class="tok-com">// auto: resizing, modern formats (WebP/AVIF), lazy-load, no layout shift (CLS)</span>
 
@@ -557,7 +583,7 @@ router.<span class="tok-fn">push</span>(<span class="tok-str">"/login"</span>); 
         <li><b>Why:</b> smaller bundles (their code never ships), direct data access (no API round-trip), keep secrets server-side.</li>
         <li><b>Internal working:</b> the server renders the RSC tree → produces HTML + a compact "RSC payload" describing the component tree → the browser paints HTML instantly and reconciles; only Client Components hydrate.</li>
       </ul>
-      <div class="code"><div class="code-head"><span>An async Server Component fetching data</span><button class="copy">Copy</button></div><pre><span class="tok-com">// app/users/page.tsx — no "use client", so it's a Server Component</span>
+      <div class="code"><div class="code-head"><span>An async Server Component fetching data</span><button class="copy">Copy</button></div><pre tabindex="0"><span class="tok-com">// app/users/page.tsx — no "use client", so it's a Server Component</span>
 <span class="tok-key">import</span> { db } <span class="tok-key">from</span> <span class="tok-str">"@/lib/db"</span>;
 <span class="tok-key">export</span> <span class="tok-key">default</span> <span class="tok-key">async</span> <span class="tok-key">function</span> <span class="tok-fn">Users</span>() {
   <span class="tok-key">const</span> users = <span class="tok-key">await</span> db.user.<span class="tok-fn">findMany</span>();   <span class="tok-com">// direct DB access — runs on server only</span>
@@ -572,7 +598,7 @@ router.<span class="tok-fn">push</span>(<span class="tok-str">"/login"</span>); 
     <section id="client-components">
       <h2><span class="num"></span> Client Components</h2>
       <p class="lead">Add <code class="inline">"use client"</code> at the top of a file to opt a component (and its imports) into the browser: state, effects, event handlers, browser APIs.</p>
-      <div class="code"><div class="code-head"><span>A Client Component</span><button class="copy">Copy</button></div><pre><span class="tok-str">"use client"</span>;
+      <div class="code"><div class="code-head"><span>A Client Component</span><button class="copy">Copy</button></div><pre tabindex="0"><span class="tok-str">"use client"</span>;
 <span class="tok-key">import</span> { useState } <span class="tok-key">from</span> <span class="tok-str">"react"</span>;
 <span class="tok-key">export</span> <span class="tok-key">default</span> <span class="tok-key">function</span> <span class="tok-fn">Counter</span>() {
   <span class="tok-key">const</span> [n, setN] = <span class="tok-fn">useState</span>(0);
@@ -580,10 +606,11 @@ router.<span class="tok-fn">push</span>(<span class="tok-str">"/login"</span>); 
 }</pre></div>
       <h3>The golden rule: composition</h3>
       <p>A Server Component can <b>import and render</b> a Client Component. A Client Component can't import a Server Component, but it can receive one as <code class="inline">children</code> (or a prop). This "server wraps client, passes server content as children" pattern keeps most of the tree on the server.</p>
-      <div class="code"><div class="code-head"><span>Pass a Server Component as children into a Client Component</span><button class="copy">Copy</button></div><pre><span class="tok-com">// ClientShell is "use client"; ServerData is a Server Component</span>
+      <div class="code"><div class="code-head"><span>Pass a Server Component as children into a Client Component</span><button class="copy">Copy</button></div><pre tabindex="0"><span class="tok-com">// ClientShell is "use client"; ServerData is a Server Component</span>
 <span class="tok-tag">&lt;ClientShell&gt;</span>
   <span class="tok-tag">&lt;ServerData /&gt;</span>   <span class="tok-com">/* still rendered on the server, just slotted in */</span>
 <span class="tok-tag">&lt;/ClientShell&gt;</span></pre></div>
+      <div class="table-scroll" tabindex="0" role="region" aria-label="Client Components: table">
       <table>
         <tr><th></th><th>Server Component</th><th>Client Component</th></tr>
         <tr><td>Default in <code>app/</code></td><td>Yes</td><td>No (opt in with "use client")</td></tr>
@@ -592,6 +619,7 @@ router.<span class="tok-fn">push</span>(<span class="tok-str">"/login"</span>); 
         <tr><td>Ships JS to browser</td><td>No</td><td>Yes (hydrates)</td></tr>
         <tr><td>Access secrets/env</td><td>Yes</td><td>No (only <code>NEXT_PUBLIC_*</code>)</td></tr>
       </table>
+      </div>
       <div class="keytk"><h4>✅ Key takeaways</h4><ul>
         <li>Server = default, no JS, data + secrets. Client = interactivity, ships JS.</li>
         <li>Push <code class="inline">"use client"</code> to the leaves; pass server content as <code class="inline">children</code> into client wrappers.</li>
@@ -603,6 +631,7 @@ router.<span class="tok-fn">push</span>(<span class="tok-str">"/login"</span>); 
     <section id="rendering">
       <h2><span class="num"></span> Rendering: SSR · SSG · ISR · CSR · PPR</h2>
       <p class="lead">"Rendering strategy" = <b>when and where</b> a page's HTML is produced. Next.js supports all of them, chosen per-route by how you fetch data.</p>
+      <div class="table-scroll" tabindex="0" role="region" aria-label="Rendering: SSR · SSG · ISR · CSR · PPR: table">
       <table>
         <tr><th>Strategy</th><th>When HTML is built</th><th>Best for</th><th>How to get it</th></tr>
         <tr><td><b>SSG</b> (Static)</td><td>At <b>build time</b>, once</td><td>Blogs, docs, marketing — same for everyone</td><td>Default when no dynamic data / <code>generateStaticParams</code></td></tr>
@@ -611,8 +640,9 @@ router.<span class="tok-fn">push</span>(<span class="tok-str">"/login"</span>); 
         <tr><td><b>CSR</b> (Client)</td><td>In the <b>browser</b> after load</td><td>Highly interactive widgets behind auth</td><td>Client Component + client fetch</td></tr>
         <tr><td><b>PPR</b> (Partial Prerender)</td><td>Static shell instantly + dynamic holes streamed</td><td>Pages mixing static + personalized parts</td><td>Next.js 16: enable <code>cacheComponents</code>; use Suspense boundaries for request-time parts</td></tr>
       </table>
+      </div>
       <div class="callout"><b>Key idea:</b> Choose route rendering and data freshness separately. With Cache Components off, request APIs like <code class="inline">cookies()</code> generally make the route render per request, but explicitly cached public fetches can still be reused. Static output can be rebuilt periodically with ISR. With Cache Components on, a prerendered shell and Suspense boundaries let one route combine cached and request-time content.</div>
-      <div class="diagram">SSG:  build ──▶ [HTML on CDN] ──▶ user (fastest, but stale until rebuild)
+      <div class="diagram" tabindex="0">SSG:  build ──▶ [HTML on CDN] ──▶ user (fastest, but stale until rebuild)
 ISR:  build ──▶ [HTML on CDN] ──(after N s)──▶ regenerate in background
 SSR:  request ──▶ server renders HTML ──▶ user (some data can still be cached)
 CSR:  load JS ──▶ browser fetches + renders (no SEO for that data)
@@ -628,7 +658,7 @@ PPR:  static shell now  +  dynamic parts streamed in  (best of both)</div>
     <section id="data-fetching">
       <h2><span class="num"></span> Data Fetching</h2>
       <p class="lead">Fetch data directly in Server Components with <code class="inline">async/await</code>. No <code class="inline">getServerSideProps</code>, no client loading spinners for initial data.</p>
-      <div class="code"><div class="code-head"><span>Fetch in a Server Component + parallelize</span><button class="copy">Copy</button></div><pre><span class="tok-key">export</span> <span class="tok-key">default</span> <span class="tok-key">async</span> <span class="tok-key">function</span> <span class="tok-fn">Page</span>() {
+      <div class="code"><div class="code-head"><span>Fetch in a Server Component + parallelize</span><button class="copy">Copy</button></div><pre tabindex="0"><span class="tok-key">export</span> <span class="tok-key">default</span> <span class="tok-key">async</span> <span class="tok-key">function</span> <span class="tok-fn">Page</span>() {
   <span class="tok-com">// ❌ sequential (waterfall): each await blocks the next</span>
   <span class="tok-com">// const user = await getUser(); const posts = await getPosts();</span>
 
@@ -636,12 +666,14 @@ PPR:  static shell now  +  dynamic parts streamed in  (best of both)</div>
   <span class="tok-key">const</span> [user, posts] = <span class="tok-key">await</span> <span class="tok-key">Promise</span>.<span class="tok-fn">all</span>([<span class="tok-fn">getUser</span>(), <span class="tok-fn">getPosts</span>()]);
   <span class="tok-key">return</span> <span class="tok-tag">&lt;Profile</span> user={user} posts={posts} <span class="tok-tag">/&gt;</span>;
 }</pre></div>
+      <div class="table-scroll" tabindex="0" role="region" aria-label="Data Fetching: table">
       <table>
         <tr><th>Where</th><th>How to fetch</th></tr>
         <tr><td>Server Component (preferred)</td><td><code>await fetch(...)</code> or a DB client directly</td></tr>
         <tr><td>Client Component</td><td>React Query / SWR, or call a Route Handler / Server Action</td></tr>
         <tr><td>Mutations</td><td>Server Actions (next section) or POST to a Route Handler</td></tr>
       </table>
+      </div>
       <div class="callout warn"><b>Avoid request waterfalls:</b> independent requests should run with <code class="inline">Promise.all</code>. Dependent requests (need result A to fetch B) are unavoidable — isolate them behind a <code class="inline">&lt;Suspense&gt;</code> so the rest of the page streams.</div>
     </section>
 
@@ -649,6 +681,7 @@ PPR:  static shell now  +  dynamic parts streamed in  (best of both)</div>
     <section id="caching">
       <h2><span class="num"></span> Caching &amp; Revalidation</h2>
       <p class="lead">These four mechanisms apply to the App Router with Cache Components disabled (the mode used by the targeted invalidation lab). They cache different things, so clearing one is not the same as clearing the others.</p>
+      <div class="table-scroll" tabindex="0" role="region" aria-label="Caching &amp; Revalidation: table">
       <table>
         <tr><th>Cache</th><th>What it stores</th><th>Reuse / refresh</th></tr>
         <tr><td><b>Request Memoization</b></td><td>Duplicate <code>fetch</code>es in one render</td><td>Automatic (per request)</td></tr>
@@ -656,11 +689,12 @@ PPR:  static shell now  +  dynamic parts streamed in  (best of both)</div>
         <tr><td><b>Full Route Cache</b></td><td>Rendered HTML/RSC of static routes</td><td>Redeploy, <code>revalidatePath</code></td></tr>
         <tr><td><b>Router Cache</b> (client)</td><td>Visited routes in the browser</td><td><code>router.refresh()</code>, time</td></tr>
       </table>
-      <div class="code"><div class="code-head"><span>Control caching per fetch</span><button class="copy">Copy</button></div><pre><span class="tok-fn">fetch</span>(url, { cache: <span class="tok-str">"force-cache"</span> });                 <span class="tok-com">// opt into the Data Cache; the route can still render dynamically</span>
+      </div>
+      <div class="code"><div class="code-head"><span>Control caching per fetch</span><button class="copy">Copy</button></div><pre tabindex="0"><span class="tok-fn">fetch</span>(url, { cache: <span class="tok-str">"force-cache"</span> });                 <span class="tok-com">// opt into the Data Cache; the route can still render dynamically</span>
 <span class="tok-fn">fetch</span>(url, { next: { revalidate: 60 } });              <span class="tok-com">// data can become stale after 60s and be revalidated</span>
 <span class="tok-fn">fetch</span>(url, { cache: <span class="tok-str">"no-store"</span> });                    <span class="tok-com">// bypass Next.js Data Cache; upstream behavior is separate</span>
 <span class="tok-fn">fetch</span>(url, { cache: <span class="tok-str">"force-cache"</span>, next: { tags: [<span class="tok-str">"posts"</span>] } });            <span class="tok-com">// tag it for on-demand invalidation</span></pre></div>
-      <div class="code"><div class="code-head"><span>On-demand revalidation (e.g. after a mutation / CMS webhook)</span><button class="copy">Copy</button></div><pre><span class="tok-key">import</span> { revalidateTag, revalidatePath } <span class="tok-key">from</span> <span class="tok-str">"next/cache"</span>;
+      <div class="code"><div class="code-head"><span>On-demand revalidation (e.g. after a mutation / CMS webhook)</span><button class="copy">Copy</button></div><pre tabindex="0"><span class="tok-key">import</span> { revalidateTag, revalidatePath } <span class="tok-key">from</span> <span class="tok-str">"next/cache"</span>;
 <span class="tok-fn">revalidateTag</span>(<span class="tok-str">"posts"</span>, <span class="tok-str">"max"</span>);   <span class="tok-com">// mark stale; the next read can serve stale and refresh in the background</span>
 <span class="tok-fn">revalidatePath</span>(<span class="tok-str">"/blog"</span>);         <span class="tok-com">// invalidate the specified path; from a Route Handler, refresh on next visit</span></pre></div>
       <div class="callout warn"><b>Common mistake:</b> expecting fresh data but a cached <code class="inline">fetch</code> silently serves stale results. When data must be live (dashboards, cart), use <code class="inline">no-store</code>; when it changes on an event, use tags + <code class="inline">revalidateTag</code>.</div>
@@ -696,7 +730,7 @@ npm run verify</code></pre>
     <section id="route-handlers">
       <h2><span class="num"></span> Route Handlers (API endpoints)</h2>
       <p class="lead">A <code class="inline">route.ts</code> file is a backend endpoint built on the Web <code class="inline">Request</code>/<code class="inline">Response</code> APIs — your REST/webhook layer inside the same project.</p>
-      <div class="code"><div class="code-head"><span>app/api/users/route.ts → /api/users</span><button class="copy">Copy</button></div><pre><span class="tok-key">import</span> { NextResponse } <span class="tok-key">from</span> <span class="tok-str">"next/server"</span>;
+      <div class="code"><div class="code-head"><span>app/api/users/route.ts → /api/users</span><button class="copy">Copy</button></div><pre tabindex="0"><span class="tok-key">import</span> { NextResponse } <span class="tok-key">from</span> <span class="tok-str">"next/server"</span>;
 
 <span class="tok-key">export</span> <span class="tok-key">async</span> <span class="tok-key">function</span> <span class="tok-fn">GET</span>(req: <span class="tok-key">Request</span>) {
   <span class="tok-key">const</span> users = <span class="tok-key">await</span> db.user.<span class="tok-fn">findMany</span>();
@@ -716,7 +750,7 @@ npm run verify</code></pre>
     <section id="server-actions">
       <h2><span class="num"></span> Server Actions &amp; Forms</h2>
       <p class="lead">A <b>Server Action</b> is a function marked <code class="inline">"use server"</code> that runs on the server but is called directly from your components/forms — no manual API route, no <code class="inline">fetch</code>. It's the modern way to do mutations.</p>
-      <div class="code"><div class="code-head"><span>A form powered by a Server Action</span><button class="copy">Copy</button></div><pre><span class="tok-com">// app/todos/actions.ts</span>
+      <div class="code"><div class="code-head"><span>A form powered by a Server Action</span><button class="copy">Copy</button></div><pre tabindex="0"><span class="tok-com">// app/todos/actions.ts</span>
 <span class="tok-str">"use server"</span>;
 <span class="tok-key">import</span> { revalidatePath } <span class="tok-key">from</span> <span class="tok-str">"next/cache"</span>;
 <span class="tok-key">export</span> <span class="tok-key">async</span> <span class="tok-key">function</span> <span class="tok-fn">addTodo</span>(formData: <span class="tok-key">FormData</span>) {
@@ -746,7 +780,7 @@ npm run verify</code></pre>
     <section id="streaming">
       <h2><span class="num"></span> Streaming &amp; Suspense</h2>
       <p class="lead">Streaming sends HTML to the browser in chunks as it becomes ready, so a slow data fetch doesn't block the whole page. <code class="inline">&lt;Suspense&gt;</code> marks the boundaries.</p>
-      <div class="code"><div class="code-head"><span>Stream a slow section while the shell renders instantly</span><button class="copy">Copy</button></div><pre><span class="tok-key">import</span> { Suspense } <span class="tok-key">from</span> <span class="tok-str">"react"</span>;
+      <div class="code"><div class="code-head"><span>Stream a slow section while the shell renders instantly</span><button class="copy">Copy</button></div><pre tabindex="0"><span class="tok-key">import</span> { Suspense } <span class="tok-key">from</span> <span class="tok-str">"react"</span>;
 <span class="tok-key">export</span> <span class="tok-key">default</span> <span class="tok-key">function</span> <span class="tok-fn">Page</span>() {
   <span class="tok-key">return</span> (
     <span class="tok-tag">&lt;&gt;</span>
@@ -792,7 +826,7 @@ node verify-streaming.mjs</code></pre>
     <section id="middleware">
       <h2><span class="num"></span> Proxy (formerly Middleware)</h2>
       <p class="lead">In Next.js 16, the recommended file convention is <code class="inline">proxy.ts</code> beside <code class="inline">app/</code> (or alongside it inside <code class="inline">src/</code>). Proxy runs in Node.js before route matching completes and can redirect, rewrite, or modify headers. Existing projects may still use the deprecated <code class="inline">middleware.ts</code> convention, including projects that still need the Edge runtime. Do not set a <code class="inline">runtime</code> export in <code class="inline">proxy.ts</code>.</p>
-      <div class="code"><div class="code-head"><span>proxy.ts — redirect an old help URL</span><button class="copy">Copy</button></div><pre><span class="tok-key">import</span> { NextResponse } <span class="tok-key">from</span> <span class="tok-str">"next/server"</span>;
+      <div class="code"><div class="code-head"><span>proxy.ts — redirect an old help URL</span><button class="copy">Copy</button></div><pre tabindex="0"><span class="tok-key">import</span> { NextResponse } <span class="tok-key">from</span> <span class="tok-str">"next/server"</span>;
 <span class="tok-key">import</span> <span class="tok-key">type</span> { NextRequest } <span class="tok-key">from</span> <span class="tok-str">"next/server"</span>;
 
 <span class="tok-key">export</span> <span class="tok-key">function</span> <span class="tok-fn">proxy</span>(req: NextRequest) {
@@ -811,7 +845,7 @@ node verify-streaming.mjs</code></pre>
       <p class="lead">Two advanced patterns that unlock dashboard-style and modal UX.</p>
       <h3>Parallel routes (<code class="inline">@slot</code>)</h3>
       <p>Render multiple independent pages in the same layout at once (e.g. a dashboard with <code class="inline">@team</code> and <code class="inline">@analytics</code> slots that load and error independently).</p>
-      <div class="code"><div class="code-head"><span>app/dashboard/layout.tsx</span><button class="copy">Copy</button></div><pre><span class="tok-key">export</span> <span class="tok-key">default</span> <span class="tok-key">function</span> <span class="tok-fn">Layout</span>({ children, team, analytics }) {
+      <div class="code"><div class="code-head"><span>app/dashboard/layout.tsx</span><button class="copy">Copy</button></div><pre tabindex="0"><span class="tok-key">export</span> <span class="tok-key">default</span> <span class="tok-key">function</span> <span class="tok-fn">Layout</span>({ children, team, analytics }) {
   <span class="tok-key">return</span> <span class="tok-tag">&lt;&gt;</span>{children}{team}{analytics}<span class="tok-tag">&lt;/&gt;</span>;  <span class="tok-com">/* @team, @analytics folders */</span>
 }</pre></div>
       <h3>Intercepting routes (<code class="inline">(.)</code>)</h3>
@@ -823,7 +857,7 @@ node verify-streaming.mjs</code></pre>
     <section id="cookies-headers">
       <h2><span class="num"></span> Cookies &amp; Headers</h2>
       <p class="lead">Read/write cookies and read headers on the server. Note: using these makes a route <b>dynamic</b> (per-request SSR).</p>
-      <div class="code"><div class="code-head"><span>cookies() &amp; headers() (async in Next 15)</span><button class="copy">Copy</button></div><pre><span class="tok-key">import</span> { cookies, headers } <span class="tok-key">from</span> <span class="tok-str">"next/headers"</span>;
+      <div class="code"><div class="code-head"><span>cookies() &amp; headers() (async in Next 15)</span><button class="copy">Copy</button></div><pre tabindex="0"><span class="tok-key">import</span> { cookies, headers } <span class="tok-key">from</span> <span class="tok-str">"next/headers"</span>;
 <span class="tok-key">const</span> cookieStore = <span class="tok-key">await</span> <span class="tok-fn">cookies</span>();
 <span class="tok-key">const</span> session = cookieStore.<span class="tok-fn">get</span>(<span class="tok-str">"session"</span>)?.value;
 cookieStore.<span class="tok-fn">set</span>(<span class="tok-str">"theme"</span>, <span class="tok-str">"dark"</span>, { httpOnly: <span class="tok-key">true</span>, secure: <span class="tok-key">true</span>, sameSite: <span class="tok-str">"lax"</span> });
@@ -837,10 +871,11 @@ cookieStore.<span class="tok-fn">set</span>(<span class="tok-str">"theme"</span>
     <section id="auth">
       <h2><span class="num"></span> Authentication &amp; Authorization</h2>
       <p class="lead">Auth in Next.js spans optional Proxy (early redirect), Server Components (read session), Server Actions/Route Handlers (verify on mutation). A library like <b>Auth.js (NextAuth)</b> or <b>Clerk</b> wires the flow.</p>
-      <div class="diagram">Login  ──▶  set httpOnly session cookie (server)
+      <div class="diagram" tabindex="0">Login  ──▶  set httpOnly session cookie (server)
 Request ──▶ optional Proxy: cookie present? no → /login
          ──▶ Server Component: read session, load user data
 Mutation ──▶ Server Action: re-verify session + role  (never trust the client)</div>
+      <div class="table-scroll" tabindex="0" role="region" aria-label="Authentication &amp; Authorization: table">
       <table>
         <tr><th>Concern</th><th>Where</th></tr>
         <tr><td>Coarse gate (is there a session?)</td><td><code>proxy.ts</code> (optional)</td></tr>
@@ -848,6 +883,7 @@ Mutation ──▶ Server Action: re-verify session + role  (never trust the cli
         <tr><td>Fine authorization (role/ownership)</td><td>Inside the Server Action / Route Handler</td></tr>
         <tr><td>Session storage</td><td><b>httpOnly, Secure, SameSite</b> cookie (not localStorage)</td></tr>
       </table>
+      </div>
       <div class="callout warn"><b>Golden rule:</b> Proxy is an optional convenience layer. Verify session, permissions and resource ownership as close to the data as possible, and independently authorize each protected Route Handler or Server Action.</div>
       <div class="keytk"><h4>✅ Key takeaways</h4><ul>
         <li>Store sessions in httpOnly cookies; use Proxy only for early redirects; enforce for real on the server.</li>
@@ -859,7 +895,7 @@ Mutation ──▶ Server Action: re-verify session + role  (never trust the cli
     <section id="env">
       <h2><span class="num"></span> Environment Variables</h2>
       <p class="lead">Server env vars stay secret; only <code class="inline">NEXT_PUBLIC_*</code> variables are exposed to the browser bundle.</p>
-      <div class="code"><div class="code-head"><span>.env.local</span><button class="copy">Copy</button></div><pre>DATABASE_URL=postgres://...        <span class="tok-com"># server only — never shipped to client</span>
+      <div class="code"><div class="code-head"><span>.env.local</span><button class="copy">Copy</button></div><pre tabindex="0">DATABASE_URL=postgres://...        <span class="tok-com"># server only — never shipped to client</span>
 STRIPE_SECRET=sk_live_...          <span class="tok-com"># server only</span>
 NEXT_PUBLIC_API_URL=https://api... <span class="tok-com"># exposed to the browser (build-time inlined)</span></pre></div>
       <div class="callout warn"><b>Critical mistake:</b> putting a secret in a <code class="inline">NEXT_PUBLIC_</code> variable or reading a server secret inside a Client Component — it gets inlined into the JS bundle and is public. Secrets must only be read in server code.</div>
@@ -885,6 +921,7 @@ NEXT_PUBLIC_API_URL=https://api... <span class="tok-com"># exposed to the browse
     <section id="performance">
       <h2><span class="num"></span> Performance</h2>
       <p class="lead">Next.js is fast by default; these levers make it faster and keep Core Web Vitals green.</p>
+      <div class="table-scroll" tabindex="0" role="region" aria-label="Performance: table">
       <table>
         <tr><th>Lever</th><th>Effect</th></tr>
         <tr><td>Keep components on the server</td><td>Less JS shipped → faster hydration (TBT/INP)</td></tr>
@@ -895,6 +932,7 @@ NEXT_PUBLIC_API_URL=https://api... <span class="tok-com"># exposed to the browse
         <tr><td><code>next/dynamic</code> lazy import</td><td>Split heavy client components out of the initial bundle</td></tr>
         <tr><td>Analyze bundle</td><td><code>@next/bundle-analyzer</code> to find bloat</td></tr>
       </table>
+      </div>
       <div class="callout"><b>Core Web Vitals mapping:</b> LCP → images/fonts + server render; CLS → <code class="inline">next/image</code> dimensions + font strategy; INP/TBT → ship less client JS (Server Components, code-split).</div>
     </section>
 
@@ -902,12 +940,14 @@ NEXT_PUBLIC_API_URL=https://api... <span class="tok-com"># exposed to the browse
     <section id="testing">
       <h2><span class="num"></span> Testing</h2>
       <p class="lead">Test the pyramid: unit (Vitest/Jest), component (React Testing Library), and end-to-end (Playwright/Cypress).</p>
+      <div class="table-scroll" tabindex="0" role="region" aria-label="Testing: table">
       <table>
         <tr><th>Level</th><th>Tool</th><th>What</th></tr>
         <tr><td>Unit</td><td>Vitest / Jest</td><td>Pure functions, utils, Server Action logic</td></tr>
         <tr><td>Component</td><td>React Testing Library</td><td>Client Components (render, interact, assert)</td></tr>
         <tr><td>E2E</td><td>Playwright</td><td>Full flows (login → dashboard → mutate) in a real browser</td></tr>
       </table>
+      </div>
       <div class="callout tip"><b>Note:</b> async Server Components are still stabilizing in unit runners — many teams cover them with E2E tests (Playwright) plus unit tests on the data/logic they call.</div>
     </section>
 
@@ -915,7 +955,7 @@ NEXT_PUBLIC_API_URL=https://api... <span class="tok-com"># exposed to the browse
     <section id="deployment">
       <h2><span class="num"></span> Deployment &amp; Monitoring</h2>
       <p class="lead">Next.js runs anywhere Node/edge runs. Vercel is zero-config; Docker/Node self-hosting is fully supported.</p>
-      <div class="code"><div class="code-head"><span>Self-host with a standalone build (Docker-friendly)</span><button class="copy">Copy</button></div><pre><span class="tok-com">// next.config.js</span>
+      <div class="code"><div class="code-head"><span>Self-host with a standalone build (Docker-friendly)</span><button class="copy">Copy</button></div><pre tabindex="0"><span class="tok-com">// next.config.js</span>
 module.exports = { output: <span class="tok-str">"standalone"</span> };  <span class="tok-com">// emits a minimal server bundle</span>
 
 <span class="tok-com"># then: node .next/standalone/server.js  (or build a small Docker image)</span></pre></div>
@@ -934,7 +974,7 @@ module.exports = { output: <span class="tok-str">"standalone"</span> };  <span c
     <section id="folder">
       <h2><span class="num"></span> Production Folder Structure</h2>
       <p class="lead">A scalable layout separates routes from domain logic, keeps server-only code out of the client, and colocates by feature.</p>
-      <div class="diagram">src/
+      <div class="diagram" tabindex="0">src/
 ├─ app/                     # routes only (thin: fetch + compose)
 │  ├─ (marketing)/ (app)/   # route groups per audience
 │  └─ api/                  # route handlers
@@ -972,7 +1012,7 @@ module.exports = { output: <span class="tok-str">"standalone"</span> };  <span c
         <li><b>Caching tiers:</b> CDN (full-route) → Data Cache → Redis (app cache) → DB.</li>
         <li><b>Observability:</b> distributed tracing across Next → services; feature flags; canary deploys.</li>
       </ul>
-      <div class="diagram">Browser
+      <div class="diagram" tabindex="0">Browser
    ↓ CDN                (static assets, Full Route Cache)
    ↓ Proxy (optional)   (redirects, rewrites, headers)
    ↓ App Router         (route matching)
@@ -988,7 +1028,7 @@ module.exports = { output: <span class="tok-str">"standalone"</span> };  <span c
     <section id="lifecycle">
       <h2><span class="num"></span> Rendering Lifecycle &amp; Timeline</h2>
       <p class="lead">The single most valuable mental model: exactly what happens, in order, from a URL to an interactive page. Memorize this timeline — most Next.js questions are "where in this pipeline does X happen?"</p>
-      <div class="diagram">Request (URL)
+      <div class="diagram" tabindex="0">Request (URL)
    ↓
 Proxy (if matched)    (Node.js: redirects, rewrites, headers)
    ↓
@@ -1018,7 +1058,7 @@ Interactive</div>
       <p class="lead">Beyond "Server Components render on the server" — how they actually reach the browser, and how React 19 powers Next.js.</p>
       <h3>The Flight protocol &amp; RSC payload</h3>
       <p>The server doesn't send Server Components as HTML only. It serializes the rendered tree into a compact streaming format called the <b>RSC Payload</b> (the "React Flight" protocol) — a description of the component tree, their props, and placeholders (references) for Client Components. The browser uses it to reconcile with the HTML and to know <em>where</em> Client Components go.</p>
-      <div class="diagram">Browser
+      <div class="diagram" tabindex="0">Browser
    ↓ (navigates / requests)
 Client Component (reference only)
    ↓ Flight request
@@ -1034,6 +1074,7 @@ Reconcile with HTML → Hydration of Client Components only</div>
         <li><b>Serialization boundary:</b> props passed from a Server to a Client Component must be serializable (no functions, class instances, etc.) — they cross the network.</li>
       </ul>
       <h3>React 19 features that make this work</h3>
+      <div class="table-scroll" tabindex="0" role="region" aria-label="RSC &amp; React 19 Internals: table">
       <table>
         <tr><th>React 19 API</th><th>Role in Next.js</th></tr>
         <tr><td><code>async</code> components</td><td>Server Components can be async and <code>await</code> data directly.</td></tr>
@@ -1041,6 +1082,7 @@ Reconcile with HTML → Hydration of Client Components only</div>
         <tr><td>Server Actions (<code>"use server"</code>)</td><td>Functions callable from the client that execute on the server.</td></tr>
         <tr><td><code>useOptimistic</code>, <code>useFormStatus</code></td><td>Optimistic UI &amp; pending state around Actions.</td></tr>
       </table>
+      </div>
       <div class="callout tip"><b>Interview gold:</b> "A Server Component is serialized to an RSC/Flight payload — a tree description with references to Client Components — streamed to the browser, which hydrates only those client leaves. Hooks/handlers are impossible in Server Components because there's no persistent client instance and functions can't be serialized."</div>
     </section>
 
@@ -1048,6 +1090,7 @@ Reconcile with HTML → Hydration of Client Components only</div>
     <section id="hydration">
       <h2><span class="num"></span> Hydration &amp; Navigation Internals</h2>
       <p class="lead"><b>Hydration</b> is React attaching event listeners and state to the already-rendered server HTML so it becomes interactive without re-rendering it from scratch.</p>
+      <div class="table-scroll" tabindex="0" role="region" aria-label="Hydration &amp; Navigation Internals: table">
       <table>
         <tr><th>Term</th><th>Meaning</th></tr>
         <tr><td>Hydration</td><td>Attach JS behavior to server HTML (reuse the DOM).</td></tr>
@@ -1055,15 +1098,16 @@ Reconcile with HTML → Hydration of Client Components only</div>
         <tr><td>Progressive hydration</td><td>Hydrate pieces as they stream in / as needed, not all at once.</td></tr>
         <tr><td>Hydration mismatch</td><td>Server HTML ≠ first client render → React warns and may re-render.</td></tr>
       </table>
+      </div>
       <h3>Why hydration mismatches happen (and how to fix)</h3>
       <p>Any value that differs between server and client on first render causes a mismatch:</p>
-      <div class="code"><div class="code-head"><span>Mismatch sources</span><button class="copy">Copy</button></div><pre><span class="tok-fn">Date</span>.<span class="tok-fn">now</span>()      <span class="tok-com">// time differs server vs client</span>
+      <div class="code"><div class="code-head"><span>Mismatch sources</span><button class="copy">Copy</button></div><pre tabindex="0"><span class="tok-fn">Date</span>.<span class="tok-fn">now</span>()      <span class="tok-com">// time differs server vs client</span>
 <span class="tok-fn">Math</span>.<span class="tok-fn">random</span>()  <span class="tok-com">// different value each render</span>
 window / navigator / localStorage  <span class="tok-com">// don't exist on the server</span>
 <span class="tok-com">// Fix: render such values in useEffect (client-only), or guard with a mounted flag,</span>
 <span class="tok-com">// or use suppressHydrationWarning for intentionally-different content (e.g. a timestamp).</span></pre></div>
       <h3>Navigation internals — why it feels instant</h3>
-      <div class="diagram">&lt;Link&gt; enters viewport
+      <div class="diagram" tabindex="0">&lt;Link&gt; enters viewport
    ↓ Prefetch  (fetch the route's RSC payload in the background)
    ↓ Router Cache  (store it client-side)
 click ↓ Navigation  (no full page load)
@@ -1104,13 +1148,14 @@ click ↓ Navigation  (no full page load)
         </svg>
         <figcaption>These are separate cache scopes, not guaranteed steps: on browser cache miss, the server may serve static output or render. During rendering, memoization deduplicates compatible fetches while the Data Cache can reuse explicitly cached data across requests.</figcaption>
       </figure>
-      <div class="diagram">Request Memoization   (per-render, dedupe identical fetches)
+      <div class="diagram" tabindex="0">Request Memoization   (per-render, dedupe identical fetches)
 
 Data Cache            (persistent, across requests/users, on the server)
 
 Full Route Cache      (rendered HTML+RSC of static routes)
 
 Router Cache          (client-side, visited routes in the browser)</div>
+      <div class="table-scroll" tabindex="0" role="region" aria-label="Caching Internals &amp; Route Segment Config: table">
       <table>
         <tr><th>Cache</th><th>Scope</th><th>Lifetime</th><th>Invalidate</th></tr>
         <tr><td>Request Memoization</td><td>One render pass</td><td>Duration of that request</td><td>Automatic</td></tr>
@@ -1118,9 +1163,10 @@ Router Cache          (client-side, visited routes in the browser)</div>
         <tr><td>Full Route Cache</td><td>All users, server/CDN</td><td>Until redeploy/revalidate</td><td><code>revalidatePath</code>, redeploy</td></tr>
         <tr><td>Router Cache</td><td>Single user, browser</td><td>Session or configured/default staleness</td><td><code>router.refresh()</code>, time</td></tr>
       </table>
+      </div>
       <h3>Route Segment Config — per-route overrides without Cache Components</h3>
       <p>With Cache Components disabled, export supported segment options from a <code class="inline">layout.tsx</code>/<code class="inline">page.tsx</code>/<code class="inline">route.ts</code> to control rendering &amp; caching for that segment:</p>
-      <div class="code"><div class="code-head"><span>Segment config options</span><button class="copy">Copy</button></div><pre><span class="tok-key">export</span> <span class="tok-key">const</span> dynamic = <span class="tok-str">"force-dynamic"</span>;   <span class="tok-com">// "auto"|"force-dynamic"|"error"|"force-static"</span>
+      <div class="code"><div class="code-head"><span>Segment config options</span><button class="copy">Copy</button></div><pre tabindex="0"><span class="tok-key">export</span> <span class="tok-key">const</span> dynamic = <span class="tok-str">"force-dynamic"</span>;   <span class="tok-com">// "auto"|"force-dynamic"|"error"|"force-static"</span>
 <span class="tok-key">export</span> <span class="tok-key">const</span> dynamicParams = <span class="tok-key">true</span>;         <span class="tok-com">// allow params not in generateStaticParams</span>
 <span class="tok-key">export</span> <span class="tok-key">const</span> revalidate = 60;               <span class="tok-com">// ISR window (seconds) | false | 0</span>
 <span class="tok-key">export</span> <span class="tok-key">const</span> fetchCache = <span class="tok-str">"default-cache"</span>;   <span class="tok-com">// override fetch caching for the segment</span>
@@ -1129,7 +1175,7 @@ Router Cache          (client-side, visited routes in the browser)</div>
 <span class="tok-key">export</span> <span class="tok-key">const</span> maxDuration = 10;               <span class="tok-com">// max seconds the function may run</span></pre></div>
       <div class="callout warn"><b>Do not mix scopes:</b> treat the Data Cache as shared. Use <code class="inline">no-store</code> for sensitive or personalized fetches, enforce authorization independently, and do not assume reading <code class="inline">cookies()</code> disables an explicit public <code class="inline">force-cache</code> read.</div>
       <h3>Fetch caching decision tree</h3>
-      <div class="diagram">fetch(url, options)
+      <div class="diagram" tabindex="0">fetch(url, options)
    ↓ cache / next.revalidate ?
    ├─ "force-cache"        → Data Cache (can be used by static or dynamic routes)
    ├─ next:{revalidate:N}  → time-based Data Cache revalidation; can affect eligible static output
@@ -1144,20 +1190,22 @@ Static route output → Full Route Cache (CDN behavior depends on hosting)   |  
     <section id="build">
       <h2><span class="num"></span> Runtimes, Compiler &amp; Bundling</h2>
       <h3>Edge Runtime vs Node Runtime</h3>
-      <div class="diagram">Node Runtime                     Edge Runtime
+      <div class="diagram" tabindex="0">Node Runtime                     Edge Runtime
 ─────────────                    ─────────────
 full Node APIs                   V8 isolate (Web APIs only)
 filesystem, crypto, TCP          fast cold start, runs globally
 DB drivers (pg, mongodb)         limited Node APIs (no fs/native drivers)
 higher cold start                great for auth/redirects/personalization</div>
+      <div class="table-scroll" tabindex="0" role="region" aria-label="Runtimes, Compiler &amp; Bundling: table">
       <table>
         <tr><th>Choose</th><th>When</th></tr>
         <tr><td><b>Node</b> (default)</td><td>DB access, native libs, heavy compute, most pages/route handlers</td></tr>
         <tr><td><b>Edge</b></td><td>Compatible lightweight routes; legacy Edge Middleware is distinct from v16 Proxy</td></tr>
       </table>
+      </div>
       <h3>The compiler (SWC) &amp; bundling</h3>
       <p>Next.js compiles with <b>SWC</b> (a Rust-based compiler, ~20× faster than Babel) and bundles with webpack (or <b>Turbopack</b>, the Rust successor).</p>
-      <div class="diagram">Your code
+      <div class="diagram" tabindex="0">Your code
    ↓ SWC: Transpilation (TS/JSX → JS)
    ↓ Minification
    ↓ Tree Shaking (drop unused exports)
@@ -1167,7 +1215,7 @@ higher cold start                great for auth/redirects/personalization</div>
         <li><b>Turbopack:</b> Rust-based, incremental compilation (only recompiles what changed) → very fast dev refresh; gradually replacing webpack.</li>
         <li><b>Code splitting:</b> automatic per route; <code class="inline">next/dynamic</code> / <code class="inline">import()</code> splits heavy client components into separate chunks loaded on demand (lazy loading).</li>
       </ul>
-      <div class="code"><div class="code-head"><span>Lazy-load a heavy client component</span><button class="copy">Copy</button></div><pre><span class="tok-key">import</span> dynamic <span class="tok-key">from</span> <span class="tok-str">"next/dynamic"</span>;
+      <div class="code"><div class="code-head"><span>Lazy-load a heavy client component</span><button class="copy">Copy</button></div><pre tabindex="0"><span class="tok-key">import</span> dynamic <span class="tok-key">from</span> <span class="tok-str">"next/dynamic"</span>;
 <span class="tok-key">const</span> Chart = <span class="tok-fn">dynamic</span>(() =&gt; <span class="tok-fn">import</span>(<span class="tok-str">"./Chart"</span>), { ssr: <span class="tok-key">false</span>, loading: () =&gt; <span class="tok-tag">&lt;Spinner /&gt;</span> });</pre></div>
     </section>
 
@@ -1175,7 +1223,7 @@ higher cold start                great for auth/redirects/personalization</div>
     <section id="action-mw-internals">
       <h2><span class="num"></span> Server Action &amp; Proxy Internals</h2>
       <h3>How a Server Action executes</h3>
-      <div class="diagram">&lt;form action={fn}&gt;
+      <div class="diagram" tabindex="0">&lt;form action={fn}&gt;
    ↓ POST  (to a generated, encrypted action ID — not a URL you write)
 Server Action runs on the server
    ↓ Mutation (DB write)
@@ -1187,7 +1235,7 @@ Server Action runs on the server
         <li><b>Security:</b> it's a public endpoint — always authenticate + validate (Zod) inside the action. Bind sensitive args on the server, don't trust client-passed IDs.</li>
       </ul>
       <h3>Proxy execution order</h3>
-      <div class="diagram">Incoming request
+      <div class="diagram" tabindex="0">Incoming request
    ↓ headers (config)
    ↓ redirects (config)
    ↓ proxy.ts             (matched requests, Node.js)
@@ -1211,7 +1259,7 @@ Server Action runs on the server
     <section id="asset-internals">
       <h2><span class="num"></span> Image &amp; Font Internals</h2>
       <h3>How <code class="inline">next/image</code> optimizes</h3>
-      <div class="diagram">Browser requests image
+      <div class="diagram" tabindex="0">Browser requests image
    ↓ /_next/image?url=...&amp;w=...&amp;q=...
    ↓ Image Optimizer (on-demand resize)
    ↓ AVIF / WebP (modern format by Accept header)
@@ -1222,12 +1270,14 @@ Server Action runs on the server
         <li><code class="inline">priority</code> preloads the LCP image; others lazy-load by default.</li>
       </ul>
       <h3>Fonts &amp; layout stability</h3>
+      <div class="table-scroll" tabindex="0" role="region" aria-label="Image &amp; Font Internals: table">
       <table>
         <tr><th>Term</th><th>Meaning</th></tr>
         <tr><td>FOIT</td><td>Flash of Invisible Text (text hidden until font loads)</td></tr>
         <tr><td>FOUT</td><td>Flash of Unstyled Text (fallback shown, then swaps)</td></tr>
         <tr><td>CLS</td><td>Layout shift when the swap changes metrics</td></tr>
       </table>
+      </div>
       <p><code class="inline">next/font</code> self-hosts the font (no external request), <b>subsets</b> it (ship only needed glyphs), preloads it, and matches fallback metrics to eliminate CLS. Prefer <b>variable fonts</b> (one file, many weights).</p>
     </section>
 
@@ -1235,6 +1285,7 @@ Server Action runs on the server
     <section id="prod-auth">
       <h2><span class="num"></span> Production Authentication</h2>
       <p class="lead">"Use NextAuth" isn't an architecture. Here's the full picture you should be able to design and defend.</p>
+      <div class="table-scroll" tabindex="0" role="region" aria-label="Production Authentication: table">
       <table>
         <tr><th>Piece</th><th>Detail</th></tr>
         <tr><td><b>Sessions vs JWT</b></td><td>Server sessions (opaque id → server store, easy revoke) vs stateless JWT (self-contained, scales, harder to revoke).</td></tr>
@@ -1245,7 +1296,8 @@ Server Action runs on the server
         <tr><td><b>RBAC</b></td><td>Roles/permissions checked in Server Actions/Route Handlers where the data lives.</td></tr>
         <tr><td><b>Early redirect</b></td><td>Optional Proxy redirect; real session and permission checks happen at the protected operation.</td></tr>
       </table>
-      <div class="diagram">Login → issue access(15m) + refresh(7d) tokens → httpOnly cookies
+      </div>
+      <div class="diagram" tabindex="0">Login → issue access(15m) + refresh(7d) tokens → httpOnly cookies
 Request → optional Proxy: cookie present? → Server Component: verify + load user
 Access expired → silently exchange refresh → new access token
 Mutation → Server Action: re-verify session + RBAC (never trust the client)</div>
@@ -1256,7 +1308,7 @@ Mutation → Server Action: re-verify session + RBAC (never trust the client)</d
     <section id="deploy-observe">
       <h2><span class="num"></span> Deployment Architecture, Monitoring &amp; Profiling</h2>
       <h3>Every hop from browser to database</h3>
-      <div class="diagram">Browser
+      <div class="diagram" tabindex="0">Browser
    ↓ CDN            (static assets, Full Route Cache, images)
    ↓ Proxy          (optional early redirects or rewrites)
    ↓ Server         (Node functions: Server Components, Route Handlers, Actions)
@@ -1282,7 +1334,7 @@ Mutation → Server Action: re-verify session + RBAC (never trust the client)</d
     <section id="structure-migration">
       <h2><span class="num"></span> Enterprise Structure, API Design &amp; Migration</h2>
       <h3>Layered enterprise structure</h3>
-      <div class="diagram">src/
+      <div class="diagram" tabindex="0">src/
 ├─ app/           # routes only (thin)
 ├─ components/    # shared presentational UI
 ├─ features/      # feature modules (ui + logic per domain)
@@ -1292,6 +1344,7 @@ Mutation → Server Action: re-verify session + RBAC (never trust the client)</d
 ├─ hooks/ types/ constants/ utils/</div>
       <p>Flow: <code class="inline">app/</code> page → <code class="inline">service</code> (business rules) → <code class="inline">repository</code> (DB). This keeps routes thin, logic testable, and data access swappable.</p>
       <h3>API design — which tool for which job</h3>
+      <div class="table-scroll" tabindex="0" role="region" aria-label="Enterprise Structure, API Design &amp; Migration: table">
       <table>
         <tr><th>Need</th><th>Use</th></tr>
         <tr><td>Your own app's form mutation</td><td><b>Server Action</b></td></tr>
@@ -1299,8 +1352,9 @@ Mutation → Server Action: re-verify session + RBAC (never trust the client)</d
         <tr><td>Read data for a page</td><td>Fetch directly in a <b>Server Component</b></td></tr>
         <tr><td>Client-side revalidating reads</td><td>React Query/SWR → Route Handler</td></tr>
       </table>
+      </div>
       <h3>Migration: React SPA → Next.js</h3>
-      <div class="diagram">React SPA (Vite/CRA)
+      <div class="diagram" tabindex="0">React SPA (Vite/CRA)
    ↓ move to Next.js (Pages or App Router)
    ↓ adopt App Router: pages → app/, data → Server Components
    ↓ replace client fetches with server fetches + caching
@@ -1315,6 +1369,7 @@ Mutation → Server Action: re-verify session + RBAC (never trust the client)</d
     <section id="decision-matrix">
       <h2><span class="num"></span> Decision Matrix</h2>
       <p class="lead">The cheat sheet interviewers love: given a problem, which Next.js tool/strategy?</p>
+      <div class="table-scroll" tabindex="0" role="region" aria-label="Decision Matrix: table">
       <table>
         <tr><th>Problem</th><th>Use</th><th>Why</th></tr>
         <tr><td>SEO landing/product page</td><td><b>SSR</b> or <b>ISR</b></td><td>Crawlable HTML; ISR if it changes occasionally</td></tr>
@@ -1328,8 +1383,9 @@ Mutation → Server Action: re-verify session + RBAC (never trust the client)</d
         <tr><td>Large images</td><td><b>next/image</b></td><td>Resizing, modern formats, no CLS</td></tr>
         <tr><td>Mix of static + personalized</td><td><b>PPR</b> + Suspense</td><td>Static shell instant, dynamic streamed</td></tr>
       </table>
+      </div>
       <h3>Decision tree (flowchart form)</h3>
-      <div class="diagram">Need SEO / shareable HTML?
+      <div class="diagram" tabindex="0">Need SEO / shareable HTML?
    ├─ No  → CSR / Client Component (dashboard behind auth)
    └─ Yes
         ↓ Content same for everyone?
@@ -1346,6 +1402,7 @@ Request-aware redirect? → Proxy</div>
     <section id="mistakes">
       <h2><span class="num"></span> Common Production Mistakes</h2>
       <p class="lead">The failures that show up in real Next.js codebases — and how to avoid each.</p>
+      <div class="table-scroll" tabindex="0" role="region" aria-label="Common Production Mistakes: table 1">
       <table>
         <tr><th>Mistake</th><th>Fix</th></tr>
         <tr><td>Putting <code>"use client"</code> everywhere</td><td>Default to server; push the client boundary to interactive leaves</td></tr>
@@ -1359,7 +1416,9 @@ Request-aware redirect? → Proxy</div>
         <tr><td><code>next/router</code> in App Router</td><td>Use <code>next/navigation</code></td></tr>
         <tr><td>Hydration mismatches</td><td>Move <code>Date.now()</code>/<code>random</code>/<code>window</code> to <code>useEffect</code></td></tr>
       </table>
+      </div>
       <h3>Production debugging walkthroughs</h3>
+      <div class="table-scroll" tabindex="0" role="region" aria-label="Common Production Mistakes: table 2">
       <table>
         <tr><th>Symptom</th><th>Likely cause → fix</th></tr>
         <tr><td>Hydration mismatch warning</td><td>Server/client render differ (time, random, <code>window</code>) → move to <code>useEffect</code> / <code>suppressHydrationWarning</code></td></tr>
@@ -1370,6 +1429,7 @@ Request-aware redirect? → Proxy</div>
         <tr><td>Edge runtime error</td><td>Used a Node API/DB driver on the edge → set <code>runtime = "nodejs"</code> for that route</td></tr>
         <tr><td>Secret shows in browser</td><td><code>NEXT_PUBLIC_</code> or read in client → move to server-only code</td></tr>
       </table>
+      </div>
     </section>
 
     <!-- 44. INTERVIEW -->
@@ -1378,7 +1438,7 @@ Request-aware redirect? → Proxy</div>
 
       <h3>🏢 Enterprise case study — an Amazon-style app</h3>
       <p>Walk through which Next.js feature powers each part of a large e-commerce app and <em>why</em> — the end-to-end design question senior/staff interviews ask.</p>
-      <div class="diagram">Landing page      → SSG / ISR        (same for all, fast, SEO)
+      <div class="diagram" tabindex="0">Landing page      → SSG / ISR        (same for all, fast, SEO)
 Product page      → ISR + dynamic price via Suspense / PPR
 Search            → Route Handler + debounced client fetch, or Server Component w/ searchParams
 Cart              → Client Component + optimistic UI (useOptimistic); server persists
@@ -1389,6 +1449,7 @@ Streaming         → Suspense for slow recommendations without blocking the pag
 Caching           → CDN (static) + Data Cache (catalog) + no-store (cart/orders)
 Deployment        → CDN → Edge (auth) → Node functions → DB, multi-region</div>
       <div class="callout tip"><b>How to answer:</b> for each surface, state the data's shape (shared vs per-user, how often it changes) → derive the rendering strategy and cache policy. That reasoning <em>is</em> the senior-level answer.</div>
+      <div class="table-scroll" tabindex="0" role="region" aria-label="Interview Questions: table">
       <table>
         <tr><th>Surface</th><th>Choice</th><th>Rejected alternative &amp; trade-off</th></tr>
         <tr><td>Product page</td><td>ISR + PPR</td><td>Pure SSR (slower TTFB, higher cost at scale); pure SSG (stale prices)</td></tr>
@@ -1397,6 +1458,7 @@ Deployment        → CDN → Edge (auth) → Node functions → DB, multi-regio
         <tr><td>Search</td><td>Route Handler + debounce</td><td>Server Component per keystroke (too many full renders)</td></tr>
         <tr><td>Auth</td><td>Server-side permissions; optional early Proxy redirect</td><td>Client-only guard (trivially bypassed)</td></tr>
       </table>
+      </div>
       <p><b>Scaling &amp; ops:</b> catalog reads scale via CDN + Data Cache; checkout scales by keeping actions stateless and pushing writes to the DB/queue; multi-region edge for auth/latency; observability (traces + Web Vitals) to catch regressions.</p>
 
       <h3>🟢 Beginner</h3>
@@ -1435,6 +1497,7 @@ Deployment        → CDN → Edge (auth) → Node functions → DB, multi-regio
     <section id="checklist">
       <h2><span class="num"></span> Mastery Checklist</h2>
       <p class="lead">You can call Next.js "done to 100%" when you can confidently explain and build each of these.</p>
+      <div class="table-scroll" tabindex="0" role="region" aria-label="Mastery Checklist: table">
       <table>
         <tr><th>Area</th><th>Covered</th></tr>
         <tr><td>Fundamentals &amp; terminology</td><td>✅ Intro, Why, Structure</td></tr>
@@ -1451,6 +1514,7 @@ Deployment        → CDN → Edge (auth) → Node functions → DB, multi-regio
         <tr><td>Folder structure &amp; enterprise design</td><td>✅ §29, §31</td></tr>
         <tr><td>Real project &amp; interview questions</td><td>✅ §30, §32</td></tr>
       </table>
+      </div>
       <div class="callout tip"><b>Next steps in this series:</b> Frontend System Design → Backend System Design → Redis → Kafka.</div>
     </section>
 
@@ -1487,8 +1551,34 @@ Deployment        → CDN → Edge (auth) → Node functions → DB, multi-regio
       l.style.display = l.textContent.toLowerCase().includes(q) ? "" : "none"; });
   });
   const sidebar = document.getElementById("sidebar");
-  document.getElementById("menuBtn").addEventListener("click", () => sidebar.classList.toggle("open"));
-  document.querySelectorAll("#nav a[href^='#']").forEach(a => a.addEventListener("click", () => sidebar.classList.remove("open")));
+  const menuBtn = document.getElementById("menuBtn");
+  const mobileMenu = matchMedia("(max-width: 900px)");
+  const setMenu = open => {
+    sidebar.classList.toggle("open", open);
+    menuBtn.setAttribute("aria-expanded", String(open));
+  };
+  menuBtn.addEventListener("click", () => {
+    const open = !sidebar.classList.contains("open");
+    setMenu(open);
+    if (open) sidebar.querySelector(".home-link").focus();
+  });
+  document.addEventListener("keydown", event => {
+    if (event.key === "Escape" && mobileMenu.matches && sidebar.classList.contains("open")) {
+      setMenu(false);
+      menuBtn.focus();
+    }
+  });
+  mobileMenu.addEventListener("change", () => setMenu(false));
+  links.forEach(link => link.addEventListener("click", event => {
+    if (!mobileMenu.matches || event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return;
+    setMenu(false);
+    const target = document.getElementById(link.hash.slice(1));
+    if (target) {
+      target.setAttribute("tabindex", "-1");
+      target.focus({ preventScroll: true });
+    }
+  }));
+  document.body.classList.add("has-topic-menu");
 </script>
 </body>
 </html>
