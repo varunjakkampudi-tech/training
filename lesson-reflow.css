@@ -4,7 +4,10 @@ main :where(section, article, figure, .vs-card, .code, .diagram, .lesson-table-s
   min-inline-size: 0;
 }
 
-main { overflow-wrap: anywhere; }
+/* Standalone guide titles live outside main. Keep a long title word readable
+   when learners enlarge their browser's default font size. */
+main,
+body > header { overflow-wrap: anywhere; }
 
 main :where(pre, .diagram, .lesson-table-scroll) {
   box-sizing: border-box;

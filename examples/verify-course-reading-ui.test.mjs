@@ -71,6 +71,45 @@ test('all listed courses retain their reading layout in six viewport and color-m
     }
   });
 
+test('all listed course headings reflow at a 200% root font size',
+  { timeout: 90_000 }, async (t) => {
+    const browser = await launch();
+    try {
+      const context = await browser.newContext({ reducedMotion: 'reduce' });
+      await context.route(/^https?:/u, (route) => route.abort());
+      const page = await context.newPage();
+      const failures = [];
+      for (const { id, href } of courses) {
+        for (const width of [320, 1280]) {
+          await page.setViewportSize({ width, height: 850 });
+          await page.goto(lesson(href), { waitUntil: 'load' });
+          // Deliberate CSS font-size stress, not a native browser zoom or AT claim.
+          const fontBefore = await page.locator('html').evaluate(el => {
+            const size = parseFloat(getComputedStyle(el).fontSize);
+            el.style.setProperty('font-size', `${size * 2}px`, 'important');
+            return size;
+          });
+          const result = await page.evaluate(() => {
+            const root = document.documentElement;
+            const heading = document.querySelector('h1');
+            return {
+              font: parseFloat(getComputedStyle(root).fontSize),
+              pageOverflow: root.scrollWidth - root.clientWidth,
+              headingOverflow: heading.scrollWidth - heading.clientWidth,
+            };
+          });
+          if (result.font !== fontBefore * 2 || result.pageOverflow > 1 || result.headingOverflow > 1) {
+            failures.push({ id, width, ...result });
+          }
+        }
+      }
+      assert.deepEqual(failures, []);
+      t.diagnostic(browser.version() + `: ${courses.length * 2} root-font/viewport cases.`);
+    } finally {
+      await browser.close();
+    }
+  });
+
 test('mobile keyboard navigation, scroll areas and quiz disclosure stay usable',
   { timeout: 45_000 }, async () => {
     const browser = await launch();
