@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8" />
 <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-<meta name="description" content="The complete Next.js (App Router) guide — from zero to production: routing, layouts, Server & Client Components, SSR/SSG/ISR/PPR rendering, data fetching & caching, Server Actions, streaming, middleware, auth, security, performance, testing, deployment, and interview questions." />
+<meta name="description" content="The complete Next.js (App Router) guide — from zero to production: routing, layouts, Server & Client Components, SSR/SSG/ISR/PPR rendering, data fetching & caching, Server Actions, streaming, Proxy (formerly Middleware), auth, security, performance, testing, deployment, and interview questions." />
 <title>Next.js — The Complete Zero-to-Production Guide</title>
 <style>
   :root {
@@ -155,7 +155,7 @@
     <a href="#streaming">19 · Streaming &amp; Suspense</a>
     <a href="#dispatch-streaming-lab">Streaming and recovery lab</a>
     <a class="section-title">Advanced Routing</a>
-    <a href="#middleware">20 · Middleware</a>
+    <a href="#middleware">20 · Proxy (formerly Middleware)</a>
     <a href="#advanced-routing">21 · Parallel &amp; Intercepting Routes</a>
     <a href="#cookies-headers">22 · Cookies &amp; Headers</a>
     <a class="section-title">Production</a>
@@ -175,7 +175,7 @@
     <a href="#hydration">34 · Hydration &amp; Navigation</a>
     <a href="#caching-internals">35 · Caching Internals &amp; Segment Config</a>
     <a href="#build">36 · Runtimes, Compiler &amp; Bundling</a>
-    <a href="#action-mw-internals">37 · Action &amp; Middleware Internals</a>
+    <a href="#action-mw-internals">37 · Action &amp; Proxy Internals</a>
     <a href="#asset-internals">38 · Image &amp; Font Internals</a>
     <a href="#prod-auth">39 · Production Authentication</a>
     <a href="#deploy-observe">40 · Deploy, Monitor &amp; Profile</a>
@@ -191,7 +191,7 @@
 <main>
   <header class="hero">
     <h1>The Complete <span class="g">Next.js</span> Guide</h1>
-    <p>Zero to production with the App Router — routing, layouts, Server &amp; Client Components, the SSR/SSG/ISR/PPR rendering models, data fetching &amp; the caching system, Server Actions, streaming, middleware, auth, security, performance, testing, deployment, and interview prep. Assumes you know HTML, CSS, JS/TS, React, Node, Express, and REST.</p>
+    <p>Zero to production with the App Router — routing, layouts, Server &amp; Client Components, the SSR/SSG/ISR/PPR rendering models, data fetching &amp; the caching system, Server Actions, streaming, Proxy (formerly Middleware), auth, security, performance, testing, deployment, and interview prep. Assumes you know HTML, CSS, JS/TS, React, Node, Express, and REST.</p>
     <div class="badges">
       <span class="badge">App Router</span>
       <span class="badge">Server Components</span>
@@ -208,7 +208,7 @@
     <!-- 1. INTRODUCTION -->
     <section id="intro">
       <h2><span class="num"></span> Introduction</h2>
-      <p class="lead">Next.js is a <b>full-stack React framework</b>. React by itself only renders UI in the browser; Next.js adds the missing production pieces — a router, server rendering, data fetching, caching, bundling, an API layer, and deployment conventions — so you can build a complete app, not just a component tree.</p>
+      <p class="lead">Next.js is a <b>full-stack React framework</b>. React is a UI library with server and client rendering APIs; Next.js adds the missing production pieces — a router, server rendering, data fetching, caching, bundling, an API layer, and deployment conventions — so you can build a complete app, not just a component tree.</p>
 
       <h3>What it is</h3>
       <p>Next.js is built and maintained by <b>Vercel</b>. It runs your React components on a <b>Node.js (or edge) server</b> as well as in the browser, and it ships an opinionated project layout where the <b>file system is your router</b>. The current, recommended model is the <b>App Router</b> (the <code class="inline">app/</code> directory, stable since Next 13.4); the older <b>Pages Router</b> (<code class="inline">pages/</code>) still works but new projects should use the App Router — this guide focuses on it.</p>
@@ -281,7 +281,7 @@
    ↓  React 18 (Suspense, streaming SSR, concurrent features)
 App Router    (React Server Components, nested layouts, caching)
    ↓  React 19 (async components, use(), Server Actions, useOptimistic)
-Today         (App Router + PPR + Turbopack)</div>
+Today         (App Router + opt-in Cache Components + Turbopack)</div>
       <p>Understanding this arc explains the API: the App Router exists because React 18/19 added the primitives (streaming, RSC, Actions) that make server-first rendering practical. Migrating from Pages → App is incremental (they coexist in one app).</p>
       <div class="keytk"><h4>✅ Key takeaways</h4><ul>
         <li>Pick Next.js for SEO/performance/full-stack; pick a SPA for simple internal tools.</li>
@@ -310,7 +310,7 @@ Today         (App Router + PPR + Turbopack)</div>
 ├─ lib/                      # data access, helpers (server-only code)
 ├─ public/                   # static assets served at "/"
 ├─ next.config.js
-├─ middleware.ts             # runs before requests (edge)
+├─ proxy.ts                  # request-time rules (Next.js 16, Node.js)
 └─ tsconfig.json</div>
       <table>
         <tr><th>Folder</th><th>Purpose</th></tr>
@@ -332,7 +332,7 @@ Today         (App Router + PPR + Turbopack)</div>
           <li>Server Components by default (less JS)</li>
           <li>Nested layouts, streaming, Suspense</li>
           <li><code>fetch</code>-based data + caching</li>
-          <li>Server Actions, PPR — the future</li>
+          <li>Server Actions and opt-in partial prerendering with Cache Components</li>
         </ul></div>
         <div class="vs-card b"><h4>Pages Router (<code>pages/</code>)</h4><ul>
           <li>Traditional React model (no Server Components)</li>
@@ -609,19 +609,19 @@ router.<span class="tok-fn">push</span>(<span class="tok-str">"/login"</span>); 
         <tr><td><b>ISR</b> (Incremental)</td><td>Build time, then <b>re-generated</b> on a timer/on-demand</td><td>Content that changes occasionally (product pages)</td><td><code>fetch(url,{next:{revalidate:60}})</code></td></tr>
         <tr><td><b>SSR</b> (Dynamic)</td><td>On <b>every request</b></td><td>Personalized/real-time (dashboards, auth'd data)</td><td><code>cache:"no-store"</code> or reading cookies/headers</td></tr>
         <tr><td><b>CSR</b> (Client)</td><td>In the <b>browser</b> after load</td><td>Highly interactive widgets behind auth</td><td>Client Component + client fetch</td></tr>
-        <tr><td><b>PPR</b> (Partial Prerender)</td><td>Static shell instantly + dynamic holes streamed</td><td>Pages mixing static + personalized parts</td><td>Experimental (available on supported Next.js releases/targets): static page with Suspense'd dynamic parts</td></tr>
+        <tr><td><b>PPR</b> (Partial Prerender)</td><td>Static shell instantly + dynamic holes streamed</td><td>Pages mixing static + personalized parts</td><td>Next.js 16: enable <code>cacheComponents</code>; use Suspense boundaries for request-time parts</td></tr>
       </table>
-      <div class="callout"><b>Key idea:</b> in the App Router you don't pick a strategy with a special export — you pick it by <b>how you fetch</b>. Cached fetch → static; <code class="inline">no-store</code> or dynamic APIs (cookies/headers) → per-request SSR; a revalidate time → ISR. This is the single most-asked Next.js interview concept.</div>
+      <div class="callout"><b>Key idea:</b> Choose route rendering and data freshness separately. With Cache Components off, request APIs like <code class="inline">cookies()</code> generally make the route render per request, but explicitly cached public fetches can still be reused. Static output can be rebuilt periodically with ISR. With Cache Components on, a prerendered shell and Suspense boundaries let one route combine cached and request-time content.</div>
       <div class="diagram">SSG:  build ──▶ [HTML on CDN] ──▶ user (fastest, but stale until rebuild)
 ISR:  build ──▶ [HTML on CDN] ──(after N s)──▶ regenerate in background
-SSR:  request ──▶ server renders fresh HTML ──▶ user (always current, slower)
+SSR:  request ──▶ server renders HTML ──▶ user (some data can still be cached)
 CSR:  load JS ──▶ browser fetches + renders (no SEO for that data)
 PPR:  static shell now  +  dynamic parts streamed in  (best of both)</div>
       <div class="keytk"><h4>✅ Key takeaways</h4><ul>
-        <li>Strategy is chosen by data-fetching options, not a mode flag.</li>
-        <li>Static/ISR for shareable content; SSR for per-user/real-time; PPR blends them.</li>
+        <li>Choose when to render the route separately from when to refresh each data read.</li>
+        <li>Static/ISR for shareable output; request-time rendering for per-request output; Cache Components can combine a static shell with streamed content.</li>
       </ul></div>
-      <details class="qa"><summary>Explain SSR vs SSG vs ISR and how you choose in Next.js.</summary><div class="ans"><p>SSG builds HTML once at build time (fast, cacheable, but static). ISR is SSG plus background regeneration after a revalidate window (fresh-ish without rebuilds). SSR renders on every request (always current, needed for personalized/auth'd data, but higher latency). In the App Router you select these implicitly: a cached <code class="inline">fetch</code> → static; <code class="inline">revalidate: N</code> → ISR; <code class="inline">no-store</code> or using cookies/headers → SSR.</p></div></details>
+      <details class="qa"><summary>Explain SSR vs SSG vs ISR and how you choose in Next.js.</summary><div class="ans"><p>SSG prerenders common output at build time; ISR revisits that output after an invalidation or revalidation interval. SSR generates output per request when it depends on the incoming request. A dynamically rendered route may still reuse cached public data; SSR is not a freshness guarantee.</p></div></details>
     </section>
 
     <!-- 15. DATA FETCHING -->
@@ -648,26 +648,26 @@ PPR:  static shell now  +  dynamic parts streamed in  (best of both)</div>
     <!-- 16. CACHING -->
     <section id="caching">
       <h2><span class="num"></span> Caching &amp; Revalidation</h2>
-      <p class="lead">Caching is Next.js's most powerful — and most confusing — feature. There are four caches; know what each does and how to bust it.</p>
+      <p class="lead">These four mechanisms apply to the App Router with Cache Components disabled (the mode used by the targeted invalidation lab). They cache different things, so clearing one is not the same as clearing the others.</p>
       <table>
-        <tr><th>Cache</th><th>What it stores</th><th>Invalidate with</th></tr>
+        <tr><th>Cache</th><th>What it stores</th><th>Reuse / refresh</th></tr>
         <tr><td><b>Request Memoization</b></td><td>Duplicate <code>fetch</code>es in one render</td><td>Automatic (per request)</td></tr>
-        <tr><td><b>Data Cache</b></td><td><code>fetch</code> results across requests/users</td><td><code>revalidate</code> time, <code>revalidateTag</code>, <code>no-store</code></td></tr>
+        <tr><td><b>Data Cache</b></td><td><code>fetch</code> results across requests/users</td><td><code>revalidate</code> time, <code>revalidateTag</code></td></tr>
         <tr><td><b>Full Route Cache</b></td><td>Rendered HTML/RSC of static routes</td><td>Redeploy, <code>revalidatePath</code></td></tr>
         <tr><td><b>Router Cache</b> (client)</td><td>Visited routes in the browser</td><td><code>router.refresh()</code>, time</td></tr>
       </table>
       <div class="code"><div class="code-head"><span>Control caching per fetch</span><button class="copy">Copy</button></div><pre><span class="tok-fn">fetch</span>(url, { cache: <span class="tok-str">"force-cache"</span> });                 <span class="tok-com">// opt into the Data Cache; the route can still render dynamically</span>
 <span class="tok-fn">fetch</span>(url, { next: { revalidate: 60 } });              <span class="tok-com">// data can become stale after 60s and be revalidated</span>
-<span class="tok-fn">fetch</span>(url, { cache: <span class="tok-str">"no-store"</span> });                    <span class="tok-com">// SSR: always fresh, never cache</span>
-<span class="tok-fn">fetch</span>(url, { next: { tags: [<span class="tok-str">"posts"</span>] } });            <span class="tok-com">// tag it for on-demand invalidation</span></pre></div>
+<span class="tok-fn">fetch</span>(url, { cache: <span class="tok-str">"no-store"</span> });                    <span class="tok-com">// bypass Next.js Data Cache; upstream behavior is separate</span>
+<span class="tok-fn">fetch</span>(url, { cache: <span class="tok-str">"force-cache"</span>, next: { tags: [<span class="tok-str">"posts"</span>] } });            <span class="tok-com">// tag it for on-demand invalidation</span></pre></div>
       <div class="code"><div class="code-head"><span>On-demand revalidation (e.g. after a mutation / CMS webhook)</span><button class="copy">Copy</button></div><pre><span class="tok-key">import</span> { revalidateTag, revalidatePath } <span class="tok-key">from</span> <span class="tok-str">"next/cache"</span>;
-<span class="tok-fn">revalidateTag</span>(<span class="tok-str">"posts"</span>, <span class="tok-str">"max"</span>);   <span class="tok-com">// refresh tagged data in the background</span>
-<span class="tok-fn">revalidatePath</span>(<span class="tok-str">"/blog"</span>);         <span class="tok-com">// rebuild a specific route's cache</span></pre></div>
+<span class="tok-fn">revalidateTag</span>(<span class="tok-str">"posts"</span>, <span class="tok-str">"max"</span>);   <span class="tok-com">// mark stale; the next read can serve stale and refresh in the background</span>
+<span class="tok-fn">revalidatePath</span>(<span class="tok-str">"/blog"</span>);         <span class="tok-com">// invalidate the specified path; from a Route Handler, refresh on next visit</span></pre></div>
       <div class="callout warn"><b>Common mistake:</b> expecting fresh data but a cached <code class="inline">fetch</code> silently serves stale results. When data must be live (dashboards, cart), use <code class="inline">no-store</code>; when it changes on an event, use tags + <code class="inline">revalidateTag</code>.</div>
-      <div class="callout tip"><b>Next 15 note:</b> defaults shifted toward <em>less</em> aggressive caching (uncached <code class="inline">fetch</code> and Route Handlers are dynamic by default). Always be explicit about caching intent rather than relying on defaults.</div>
+      <div class="callout tip"><b>Version and mode:</b> Since Next.js 15, fetches and GET Route Handlers do not opt into persistent caching by default. This does not mean every page must render per request. With <code class="inline">cacheComponents: true</code> in Next.js 16, use <code class="inline">'use cache'</code>, <code class="inline">cacheLife</code> and <code class="inline">cacheTag</code> for reusable work, and Suspense for request-time work. See <a href="https://nextjs.org/docs/app/guides/caching-without-cache-components">caching without Cache Components</a> and <a href="https://nextjs.org/docs/app/getting-started/caching">caching with Cache Components</a>.</div>
       <div class="keytk"><h4>✅ Key takeaways</h4><ul>
         <li>Four caches: request-memo, data, full-route, router. Learn what busts each.</li>
-        <li>Choose per fetch: <code class="inline">force-cache</code> (cached data), <code class="inline">revalidate</code> (time-based), <code class="inline">no-store</code> (bypass the Data Cache), <code class="inline">tags</code> (on-demand).</li>
+        <li>Choose per fetch: <code class="inline">force-cache</code> (cached data), <code class="inline">revalidate</code> (time-based), <code class="inline">no-store</code> (bypass the Data Cache), <code class="inline">tags</code> (label cached entries for on-demand revalidation; not a cache opt-in).</li>
       </ul></div>
     </section>
 
@@ -790,18 +790,19 @@ node verify-streaming.mjs</code></pre>
 
     <!-- 20. MIDDLEWARE -->
     <section id="middleware">
-      <h2><span class="num"></span> Middleware</h2>
-      <p class="lead"><code class="inline">middleware.ts</code> runs on the <b>edge, before a request reaches a route</b> — perfect for auth gating, redirects, rewrites, i18n, and headers.</p>
-      <div class="code"><div class="code-head"><span>middleware.ts — protect /dashboard</span><button class="copy">Copy</button></div><pre><span class="tok-key">import</span> { NextResponse } <span class="tok-key">from</span> <span class="tok-str">"next/server"</span>;
+      <h2><span class="num"></span> Proxy (formerly Middleware)</h2>
+      <p class="lead">In Next.js 16, the recommended file convention is <code class="inline">proxy.ts</code> beside <code class="inline">app/</code> (or alongside it inside <code class="inline">src/</code>). Proxy runs in Node.js before route matching completes and can redirect, rewrite, or modify headers. Existing projects may still use the deprecated <code class="inline">middleware.ts</code> convention, including projects that still need the Edge runtime. Do not set a <code class="inline">runtime</code> export in <code class="inline">proxy.ts</code>.</p>
+      <div class="code"><div class="code-head"><span>proxy.ts — redirect an old help URL</span><button class="copy">Copy</button></div><pre><span class="tok-key">import</span> { NextResponse } <span class="tok-key">from</span> <span class="tok-str">"next/server"</span>;
 <span class="tok-key">import</span> <span class="tok-key">type</span> { NextRequest } <span class="tok-key">from</span> <span class="tok-str">"next/server"</span>;
 
-<span class="tok-key">export</span> <span class="tok-key">function</span> <span class="tok-fn">middleware</span>(req: NextRequest) {
-  <span class="tok-key">const</span> token = req.cookies.<span class="tok-fn">get</span>(<span class="tok-str">"session"</span>)?.value;
-  <span class="tok-key">if</span> (!token) <span class="tok-key">return</span> NextResponse.<span class="tok-fn">redirect</span>(<span class="tok-key">new</span> <span class="tok-fn">URL</span>(<span class="tok-str">"/login"</span>, req.url));
-  <span class="tok-key">return</span> NextResponse.<span class="tok-fn">next</span>();
+<span class="tok-key">export</span> <span class="tok-key">function</span> <span class="tok-fn">proxy</span>(req: NextRequest) {
+  <span class="tok-com">// Example: preserve the query string while moving a URL.</span>
+  <span class="tok-key">const</span> target = req.nextUrl.<span class="tok-fn">clone</span>();
+  target.pathname = <span class="tok-str">"/help"</span>;
+  <span class="tok-key">return</span> NextResponse.<span class="tok-fn">redirect</span>(target);
 }
-<span class="tok-key">export</span> <span class="tok-key">const</span> config = { matcher: [<span class="tok-str">"/dashboard/:path*"</span>] }; <span class="tok-com">// only run on these paths</span></pre></div>
-      <div class="callout warn"><b>Edge constraints:</b> middleware runs on the Edge runtime — no Node APIs, no heavy DB drivers, keep it fast. Do a <em>cheap</em> check (cookie present, JWT verify); do full auth/data in the route/Server Component.</div>
+<span class="tok-key">export</span> <span class="tok-key">const</span> config = { matcher: [<span class="tok-str">"/old-help"</span>] }; <span class="tok-com">// only run on these paths</span></pre></div>
+      <div class="callout warn"><b>Keep it lightweight:</b> Prefer <code class="inline">redirects()</code> in <code class="inline">next.config.ts</code> for simple redirects. Proxy can make an optimistic UX decision, but checking for a cookie is not authentication. Verify the session and authorization at the protected data or operation boundary. See the <a href="https://nextjs.org/docs/app/guides/upgrading/version-16#middleware-to-proxy">v16 migration guide</a> and the <a href="https://nextjs.org/docs/app/api-reference/file-conventions/proxy">Proxy reference</a>.</div>
     </section>
 
     <!-- 21. ADVANCED ROUTING -->
@@ -835,21 +836,21 @@ cookieStore.<span class="tok-fn">set</span>(<span class="tok-str">"theme"</span>
     <!-- 23. AUTH -->
     <section id="auth">
       <h2><span class="num"></span> Authentication &amp; Authorization</h2>
-      <p class="lead">Auth in Next.js spans middleware (gate), Server Components (read session), Server Actions/Route Handlers (verify on mutation). A library like <b>Auth.js (NextAuth)</b> or <b>Clerk</b> wires the flow.</p>
+      <p class="lead">Auth in Next.js spans optional Proxy (early redirect), Server Components (read session), Server Actions/Route Handlers (verify on mutation). A library like <b>Auth.js (NextAuth)</b> or <b>Clerk</b> wires the flow.</p>
       <div class="diagram">Login  ──▶  set httpOnly session cookie (server)
-Request ──▶ middleware: cookie present? no → /login
+Request ──▶ optional Proxy: cookie present? no → /login
          ──▶ Server Component: read session, load user data
 Mutation ──▶ Server Action: re-verify session + role  (never trust the client)</div>
       <table>
         <tr><th>Concern</th><th>Where</th></tr>
-        <tr><td>Coarse gate (is there a session?)</td><td>middleware.ts</td></tr>
+        <tr><td>Coarse gate (is there a session?)</td><td><code>proxy.ts</code> (optional)</td></tr>
         <tr><td>Load current user</td><td>Server Component / a <code>getSession()</code> helper</td></tr>
         <tr><td>Fine authorization (role/ownership)</td><td>Inside the Server Action / Route Handler</td></tr>
         <tr><td>Session storage</td><td><b>httpOnly, Secure, SameSite</b> cookie (not localStorage)</td></tr>
       </table>
-      <div class="callout warn"><b>Golden rule:</b> middleware is a convenience gate, not real security. Middleware should perform only <b>coarse-grained authentication</b> (is there a valid session?); <b>authorization and data-ownership checks must happen in the Route Handler, Server Action, or Server Component</b> where the data lives — a user can hit those directly, bypassing middleware.</div>
+      <div class="callout warn"><b>Golden rule:</b> Proxy is an optional convenience layer. Verify session, permissions and resource ownership as close to the data as possible, and independently authorize each protected Route Handler or Server Action.</div>
       <div class="keytk"><h4>✅ Key takeaways</h4><ul>
-        <li>Store sessions in httpOnly cookies; gate cheaply in middleware; enforce for real on the server.</li>
+        <li>Store sessions in httpOnly cookies; use Proxy only for early redirects; enforce for real on the server.</li>
         <li>Authentication = who you are; authorization = what you're allowed to do (check both).</li>
       </ul></div>
     </section>
@@ -873,8 +874,8 @@ NEXT_PUBLIC_API_URL=https://api... <span class="tok-com"># exposed to the browse
         <li><b>Server Action / Route Handler abuse:</b> validate (Zod) + authenticate + authorize every one.</li>
         <li><b>Secrets:</b> server-only env; never in <code class="inline">NEXT_PUBLIC_</code> or client components.</li>
         <li><b>Cookies:</b> <code class="inline">httpOnly</code>, <code class="inline">Secure</code>, <code class="inline">SameSite</code>; CSRF protection for cookie-based mutations.</li>
-        <li><b>Headers/CSP:</b> set security headers in <code class="inline">next.config.js</code> or middleware (CSP, HSTS, X-Frame-Options).</li>
-        <li><b>Rate limiting:</b> protect auth + mutation endpoints (edge middleware + a store like Redis).</li>
+        <li><b>Headers/CSP:</b> set security headers in <code class="inline">next.config.js</code> or Proxy (CSP, HSTS, X-Frame-Options).</li>
+        <li><b>Rate limiting:</b> protect auth + mutation endpoints (enforce at the relevant application or infrastructure boundary).</li>
         <li><b>Open redirect / SSRF:</b> validate user-supplied URLs before redirecting or fetching.</li>
       </ul>
       <div class="callout tip"><b>OWASP mindset:</b> treat every Server Action and Route Handler as a public, untrusted entry point — the same discipline you'd apply to an Express route.</div>
@@ -949,12 +950,12 @@ module.exports = { output: <span class="tok-str">"standalone"</span> };  <span c
     <!-- 30. PROJECT -->
     <section id="project">
       <h2><span class="num"></span> Mini Project — a full CRUD app</h2>
-      <p class="lead">Tie it together: a "Notes" app using Server Components (list), Server Actions (create/delete), caching (revalidatePath), and auth (middleware).</p>
+      <p class="lead">Tie it together: a "Notes" app using Server Components (list), Server Actions (create/delete), caching (revalidatePath), and server-side session and ownership checks.</p>
       <ol>
         <li><b>Route:</b> <code class="inline">app/notes/page.tsx</code> — Server Component fetches notes from the DB directly.</li>
         <li><b>Create/Delete:</b> <code class="inline">actions.ts</code> Server Actions insert/delete + <code class="inline">revalidatePath("/notes")</code>.</li>
         <li><b>Form:</b> <code class="inline">&lt;form action={addNote}&gt;</code> (works without JS); <code class="inline">useFormStatus</code> for a pending state.</li>
-        <li><b>Auth:</b> <code class="inline">middleware.ts</code> redirects unauthenticated users; each action re-checks the session.</li>
+        <li><b>Auth:</b> Proxy may redirect early; each action independently verifies the session and the operation’s permission.</li>
         <li><b>Detail:</b> <code class="inline">app/notes/[id]/page.tsx</code> dynamic route + <code class="inline">generateMetadata</code> for SEO.</li>
       </ol>
       <div class="callout"><b>Why this project:</b> it exercises every core pillar (routing, RSC, actions, caching, auth) — exactly what an interviewer or a real feature ticket asks for.</div>
@@ -973,7 +974,7 @@ module.exports = { output: <span class="tok-str">"standalone"</span> };  <span c
       </ul>
       <div class="diagram">Browser
    ↓ CDN                (static assets, Full Route Cache)
-   ↓ Edge Middleware    (auth gate, redirects, geo)
+   ↓ Proxy (optional)   (redirects, rewrites, headers)
    ↓ App Router         (route matching)
    ↓ Server Components  (render + data)
    ↓ Database
@@ -989,7 +990,7 @@ module.exports = { output: <span class="tok-str">"standalone"</span> };  <span c
       <p class="lead">The single most valuable mental model: exactly what happens, in order, from a URL to an interactive page. Memorize this timeline — most Next.js questions are "where in this pipeline does X happen?"</p>
       <div class="diagram">Request (URL)
    ↓
-Middleware            (edge: auth gate, redirects, rewrites, headers)
+Proxy (if matched)    (Node.js: redirects, rewrites, headers)
    ↓
 Route Matching        (map URL → app/ segments; layouts nest)
    ↓
@@ -1004,9 +1005,9 @@ Stream to Browser     (chunked; Suspense boundaries flush as they resolve)
 Hydration             (Client Components attach state + event handlers)
    ↓
 Interactive</div>
-      <div class="callout"><b>Read it as two halves:</b> the <b>server half</b> (middleware → render → data → HTML/RSC) produces content fast and SEO-friendly; the <b>client half</b> (stream → hydrate) makes it interactive. Static routes skip the per-request server work (served from cache/CDN); dynamic routes run it every request.</div>
+      <div class="callout"><b>Read it as two halves:</b> the <b>server half</b> (optional Proxy → render → data → HTML/RSC) produces content fast and SEO-friendly; the <b>client half</b> (stream → hydrate) makes it interactive. Prerendered output can skip request-time rendering; a dynamic route renders per request, but still may reuse public cached data.</div>
       <div class="keytk"><h4>✅ Key takeaways</h4><ul>
-        <li>Order: middleware → routing → server render → data/cache → HTML+RSC → stream → hydrate → interactive.</li>
+        <li>Order: optional Proxy → routing → server render → data/cache → HTML+RSC → stream → hydrate → interactive.</li>
         <li>Static = precomputed; dynamic = per-request; PPR = static shell + streamed dynamic holes.</li>
       </ul></div>
     </section>
@@ -1073,9 +1074,9 @@ click ↓ Navigation  (no full page load)
     <!-- 35. CACHING INTERNALS -->
     <section id="caching-internals">
       <h2><span class="num"></span> Caching Internals &amp; Route Segment Config</h2>
-      <p class="lead">The four caches, in the order a request hits them — with lifetime, scope, and how each is invalidated. This is the #1 confusion in Next.js.</p>
+      <p class="lead">With Cache Components off, the four mechanisms below cover different layers and lifetimes. This is not a fixed sequence: a cached static response can skip rendering entirely, and dynamic output can reuse cached data.</p>
       <figure class="fig">
-        <svg viewBox="0 0 720 320" role="img" aria-label="The four Next.js caches a request passes through, from client to server">
+        <svg viewBox="0 0 720 320" role="img" aria-label="Next.js cache scopes: browser navigation, one render, shared data and static output">
           <defs>
             <marker id="nc" markerWidth="9" markerHeight="9" refX="7" refY="3" orient="auto"><path d="M0,0 L7,3 L0,6 Z" fill="#4f46e5"/></marker>
           </defs>
@@ -1083,44 +1084,42 @@ click ↓ Navigation  (no full page load)
           <rect x="16" y="20" width="688" height="120" rx="14" fill="#f8fafc" stroke="#64748b" stroke-width="1.2"/>
           <text x="34" y="42" class="s-lbl" font-size="11.5" fill="#334155">CLIENT (browser)</text>
           <rect x="200" y="58" width="320" height="60" rx="11" fill="#eef2ff" stroke="#6366f1" stroke-width="1.5"/>
-          <text x="360" y="82" text-anchor="middle" class="s-lbl" font-size="12.5" fill="#0f172a">① Router Cache</text>
-          <text x="360" y="100" text-anchor="middle" class="s-sub" font-size="9.5" fill="#4338ca">visited routes' RSC payload · per-session · soft-refresh on nav</text>
+          <text x="360" y="82" text-anchor="middle" class="s-lbl" font-size="12.5" fill="#0f172a">Router Cache</text>
+          <text x="360" y="100" text-anchor="middle" class="s-sub" font-size="9.5" fill="#4338ca">cached RSC route segments · browser memory</text>
           <!-- server zone -->
           <rect x="16" y="156" width="688" height="150" rx="14" fill="#eef2ff" stroke="#4f46e5" stroke-width="1.3" stroke-dasharray="6 4"/>
           <text x="34" y="178" class="s-lbl" font-size="11.5" fill="#4338ca">SERVER</text>
           <rect x="60" y="192" width="180" height="92" rx="11" fill="#fff" stroke="#4f46e5"/>
-          <text x="150" y="216" text-anchor="middle" class="s-lbl" font-size="12" fill="#0f172a">② Request</text><text x="150" y="232" text-anchor="middle" class="s-lbl" font-size="12" fill="#0f172a">Memoization</text>
+          <text x="150" y="216" text-anchor="middle" class="s-lbl" font-size="12" fill="#0f172a">Request</text><text x="150" y="232" text-anchor="middle" class="s-lbl" font-size="12" fill="#0f172a">Memoization</text>
           <text x="150" y="252" text-anchor="middle" class="s-sub" font-size="9" fill="#475569">dedupe identical</text><text x="150" y="266" text-anchor="middle" class="s-sub" font-size="9" fill="#475569">fetches · one render</text>
           <rect x="266" y="192" width="180" height="92" rx="11" fill="#fff" stroke="#4f46e5"/>
-          <text x="356" y="222" text-anchor="middle" class="s-lbl" font-size="12" fill="#0f172a">③ Data Cache</text>
+          <text x="356" y="222" text-anchor="middle" class="s-lbl" font-size="12" fill="#0f172a">Data Cache</text>
           <text x="356" y="246" text-anchor="middle" class="s-sub" font-size="9" fill="#475569">persistent · across</text><text x="356" y="260" text-anchor="middle" class="s-sub" font-size="9" fill="#475569">users · revalidate/tag</text>
           <rect x="472" y="192" width="188" height="92" rx="11" fill="#fff" stroke="#4f46e5"/>
-          <text x="566" y="216" text-anchor="middle" class="s-lbl" font-size="12" fill="#0f172a">④ Full Route</text><text x="566" y="232" text-anchor="middle" class="s-lbl" font-size="12" fill="#0f172a">Cache</text>
+          <text x="566" y="216" text-anchor="middle" class="s-lbl" font-size="12" fill="#0f172a">Full Route</text><text x="566" y="232" text-anchor="middle" class="s-lbl" font-size="12" fill="#0f172a">Cache</text>
           <text x="566" y="252" text-anchor="middle" class="s-sub" font-size="9" fill="#475569">static HTML+RSC</text><text x="566" y="266" text-anchor="middle" class="s-sub" font-size="9" fill="#475569">revalidatePath/Tag</text>
           <!-- arrows -->
           <path d="M360,118 L360,150" fill="none" stroke="#4f46e5" stroke-width="1.8" marker-end="url(#nc)"/>
           <text x="374" y="140" class="s-sub" font-size="9" fill="#4338ca">miss → server</text>
-          <path d="M240,238 L262,238" fill="none" stroke="#4f46e5" stroke-width="1.6" marker-end="url(#nc)"/>
-          <path d="M446,238 L468,238" fill="none" stroke="#4f46e5" stroke-width="1.6" marker-end="url(#nc)"/>
         </svg>
-        <figcaption>A request checks the client Router Cache first; on a miss it hits the server, where Request Memoization dedupes fetches within one render, the Data Cache persists results across users, and the Full Route Cache stores rendered static routes. Each has its own invalidation.</figcaption>
+        <figcaption>These are separate cache scopes, not guaranteed steps: on browser cache miss, the server may serve static output or render. During rendering, memoization deduplicates compatible fetches while the Data Cache can reuse explicitly cached data across requests.</figcaption>
       </figure>
       <div class="diagram">Request Memoization   (per-render, dedupe identical fetches)
-   ↓
+
 Data Cache            (persistent, across requests/users, on the server)
-   ↓
+
 Full Route Cache      (rendered HTML+RSC of static routes)
-   ↓
+
 Router Cache          (client-side, visited routes in the browser)</div>
       <table>
         <tr><th>Cache</th><th>Scope</th><th>Lifetime</th><th>Invalidate</th></tr>
         <tr><td>Request Memoization</td><td>One render pass</td><td>Duration of that request</td><td>Automatic</td></tr>
-        <tr><td>Data Cache</td><td>All users, server</td><td>Until revalidated</td><td><code>revalidate</code>, <code>revalidateTag</code>, <code>no-store</code></td></tr>
+        <tr><td>Data Cache</td><td>All users, server</td><td>Until revalidated</td><td><code>revalidate</code>, <code>revalidateTag</code></td></tr>
         <tr><td>Full Route Cache</td><td>All users, server/CDN</td><td>Until redeploy/revalidate</td><td><code>revalidatePath</code>, redeploy</td></tr>
-        <tr><td>Router Cache</td><td>Single user, browser</td><td>Session / time</td><td><code>router.refresh()</code>, time</td></tr>
+        <tr><td>Router Cache</td><td>Single user, browser</td><td>Session or configured/default staleness</td><td><code>router.refresh()</code>, time</td></tr>
       </table>
-      <h3>Route Segment Config — per-route overrides</h3>
-      <p>Export these consts from a <code class="inline">layout.tsx</code>/<code class="inline">page.tsx</code>/<code class="inline">route.ts</code> to control rendering &amp; caching for that segment:</p>
+      <h3>Route Segment Config — per-route overrides without Cache Components</h3>
+      <p>With Cache Components disabled, export supported segment options from a <code class="inline">layout.tsx</code>/<code class="inline">page.tsx</code>/<code class="inline">route.ts</code> to control rendering &amp; caching for that segment:</p>
       <div class="code"><div class="code-head"><span>Segment config options</span><button class="copy">Copy</button></div><pre><span class="tok-key">export</span> <span class="tok-key">const</span> dynamic = <span class="tok-str">"force-dynamic"</span>;   <span class="tok-com">// "auto"|"force-dynamic"|"error"|"force-static"</span>
 <span class="tok-key">export</span> <span class="tok-key">const</span> dynamicParams = <span class="tok-key">true</span>;         <span class="tok-com">// allow params not in generateStaticParams</span>
 <span class="tok-key">export</span> <span class="tok-key">const</span> revalidate = 60;               <span class="tok-com">// ISR window (seconds) | false | 0</span>
@@ -1128,17 +1127,17 @@ Router Cache          (client-side, visited routes in the browser)</div>
 <span class="tok-key">export</span> <span class="tok-key">const</span> runtime = <span class="tok-str">"nodejs"</span>;             <span class="tok-com">// "nodejs" | "edge"</span>
 <span class="tok-key">export</span> <span class="tok-key">const</span> preferredRegion = <span class="tok-str">"iad1"</span>;        <span class="tok-com">// deploy edge fn close to your DB</span>
 <span class="tok-key">export</span> <span class="tok-key">const</span> maxDuration = 10;               <span class="tok-com">// max seconds the function may run</span></pre></div>
-      <div class="callout warn"><b>Most-confused point:</b> the Data Cache is shared across <em>all users</em> — never cache per-user/private data with it. Use <code class="inline">no-store</code> (or dynamic APIs like <code class="inline">cookies()</code>) for anything personalized.</div>
+      <div class="callout warn"><b>Do not mix scopes:</b> treat the Data Cache as shared. Use <code class="inline">no-store</code> for sensitive or personalized fetches, enforce authorization independently, and do not assume reading <code class="inline">cookies()</code> disables an explicit public <code class="inline">force-cache</code> read.</div>
       <h3>Fetch caching decision tree</h3>
       <div class="diagram">fetch(url, options)
    ↓ cache / next.revalidate ?
-   ├─ "force-cache"        → Data Cache (static / SSG)
-   ├─ next:{revalidate:N}  → Data Cache + rebuild after N s (ISR)
-   ├─ next:{tags:[...]}    → Data Cache, bust via revalidateTag (on-demand)
-   └─ "no-store"          → no Data Cache (dynamic / SSR, per request)
+   ├─ "force-cache"        → Data Cache (can be used by static or dynamic routes)
+   ├─ next:{revalidate:N}  → time-based Data Cache revalidation; can affect eligible static output
+   ├─ next:{tags:[...]}    → tag a separately cached fetch for on-demand revalidation
+   └─ "no-store"          → no Data Cache for this fetch
 
-Reads cookies()/headers()/searchParams ?  → route becomes dynamic (SSR)
-Static route output → Full Route Cache (CDN)   |   client visits → Router Cache</div>
+Reads cookies()/headers()/searchParams ?  → request-time route rendering; explicitly cached public reads can still be reused
+Static route output → Full Route Cache (CDN behavior depends on hosting)   |   client visits → Router Cache</div>
     </section>
 
     <!-- 36. BUILD -->
@@ -1154,7 +1153,7 @@ higher cold start                great for auth/redirects/personalization</div>
       <table>
         <tr><th>Choose</th><th>When</th></tr>
         <tr><td><b>Node</b> (default)</td><td>DB access, native libs, heavy compute, most pages/route handlers</td></tr>
-        <tr><td><b>Edge</b></td><td>Middleware, geo/personalization, tiny fast handlers close to users</td></tr>
+        <tr><td><b>Edge</b></td><td>Compatible lightweight routes; legacy Edge Middleware is distinct from v16 Proxy</td></tr>
       </table>
       <h3>The compiler (SWC) &amp; bundling</h3>
       <p>Next.js compiles with <b>SWC</b> (a Rust-based compiler, ~20× faster than Babel) and bundles with webpack (or <b>Turbopack</b>, the Rust successor).</p>
@@ -1174,7 +1173,7 @@ higher cold start                great for auth/redirects/personalization</div>
 
     <!-- 37. ACTION/MIDDLEWARE INTERNALS -->
     <section id="action-mw-internals">
-      <h2><span class="num"></span> Server Action &amp; Middleware Internals</h2>
+      <h2><span class="num"></span> Server Action &amp; Proxy Internals</h2>
       <h3>How a Server Action executes</h3>
       <div class="diagram">&lt;form action={fn}&gt;
    ↓ POST  (to a generated, encrypted action ID — not a URL you write)
@@ -1187,15 +1186,18 @@ Server Action runs on the server
         <li><b>Serialization:</b> arguments and return values cross the wire, so they must be serializable.</li>
         <li><b>Security:</b> it's a public endpoint — always authenticate + validate (Zod) inside the action. Bind sensitive args on the server, don't trust client-passed IDs.</li>
       </ul>
-      <h3>Middleware execution order</h3>
+      <h3>Proxy execution order</h3>
       <div class="diagram">Incoming request
-   ↓ headers / rewrites (config)
+   ↓ headers (config)
    ↓ redirects (config)
-   ↓ middleware.ts        (your code — runs on the edge, before routing)
+   ↓ proxy.ts             (matched requests, Node.js)
+   ↓ beforeFiles rewrites (config)
    ↓ filesystem routes    (static files, public/)
+   ↓ afterFiles rewrites  (config)
    ↓ dynamic routes       (app/ pages, route handlers)
+   ↓ fallback rewrites    (config)
    ↓ Response</div>
-      <div class="callout warn"><b>Keep middleware tiny:</b> it runs on <em>every</em> matched request on the edge. Do cheap work (read a cookie, verify a JWT signature); never hit a database or do heavy compute there.</div>
+      <div class="callout warn"><b>Keep Proxy lightweight:</b> it runs on matched requests, including applicable prefetches. Prefer inexpensive routing decisions; verify sessions and enforce access at the protected operation, not just in Proxy.</div>
       <h3>Server Action security internals</h3>
       <ul>
         <li><b>Encrypted action references:</b> Next generates an encrypted ID/closure for each action; the client can only invoke it by ID and can't read or forge the server code.</li>
@@ -1241,13 +1243,13 @@ Server Action runs on the server
         <tr><td><b>CSRF</b></td><td>Cookie-based auth needs CSRF protection (SameSite + token) for state-changing requests.</td></tr>
         <tr><td><b>OAuth / OIDC</b></td><td>Social/enterprise login (Google, GitHub, Okta) via Auth.js/Clerk.</td></tr>
         <tr><td><b>RBAC</b></td><td>Roles/permissions checked in Server Actions/Route Handlers where the data lives.</td></tr>
-        <tr><td><b>Middleware protection</b></td><td>Cheap edge gate (session cookie present) → real check on the server.</td></tr>
+        <tr><td><b>Early redirect</b></td><td>Optional Proxy redirect; real session and permission checks happen at the protected operation.</td></tr>
       </table>
       <div class="diagram">Login → issue access(15m) + refresh(7d) tokens → httpOnly cookies
-Request → middleware: cookie present? → Server Component: verify + load user
+Request → optional Proxy: cookie present? → Server Component: verify + load user
 Access expired → silently exchange refresh → new access token
 Mutation → Server Action: re-verify session + RBAC (never trust the client)</div>
-      <div class="callout warn"><b>Golden rule (again):</b> authentication AND authorization must be enforced server-side at the data/mutation point. Middleware is a convenience gate that can be bypassed.</div>
+      <div class="callout warn"><b>Golden rule (again):</b> authentication AND authorization must be enforced server-side at the data/mutation point. Proxy is an optional routing layer, not the authorization boundary.</div>
     </section>
 
     <!-- 40. DEPLOY/OBSERVE -->
@@ -1256,7 +1258,7 @@ Mutation → Server Action: re-verify session + RBAC (never trust the client)</d
       <h3>Every hop from browser to database</h3>
       <div class="diagram">Browser
    ↓ CDN            (static assets, Full Route Cache, images)
-   ↓ Edge           (middleware: auth/redirects/geo)
+   ↓ Proxy          (optional early redirects or rewrites)
    ↓ Server         (Node functions: Server Components, Route Handlers, Actions)
    ↓ Database / external APIs</div>
       <p>On Vercel these map to the CDN, Edge Functions, and Serverless/Node Functions automatically. Self-hosting: a CDN in front of a Node server (from <code class="inline">output: "standalone"</code>) behind a reverse proxy.</p>
@@ -1287,7 +1289,7 @@ Mutation → Server Action: re-verify session + RBAC (never trust the client)</d
 ├─ services/      # business logic (framework-agnostic)
 ├─ repositories/  # data access (DB queries)
 ├─ lib/           # db.ts, auth.ts, env.ts (server-only)
-├─ hooks/ types/ constants/ utils/ middleware/</div>
+├─ hooks/ types/ constants/ utils/</div>
       <p>Flow: <code class="inline">app/</code> page → <code class="inline">service</code> (business rules) → <code class="inline">repository</code> (DB). This keeps routes thin, logic testable, and data access swappable.</p>
       <h3>API design — which tool for which job</h3>
       <table>
@@ -1322,7 +1324,7 @@ Mutation → Server Action: re-verify session + RBAC (never trust the client)</d
         <tr><td>Highly interactive widget</td><td><b>Client Component</b> / CSR</td><td>Needs state, events, browser APIs</td></tr>
         <tr><td>Form mutation</td><td><b>Server Action</b></td><td>No API boilerplate, progressive enhancement</td></tr>
         <tr><td>Public API / webhook</td><td><b>Route Handler</b></td><td>REST endpoint for external clients</td></tr>
-        <tr><td>Global auth gate / redirect</td><td><b>Middleware</b></td><td>Runs at the edge before routing</td></tr>
+        <tr><td>Request-aware redirect or rewrite</td><td><b>Proxy</b></td><td>Runs in Node.js before the route is served in Next.js 16</td></tr>
         <tr><td>Large images</td><td><b>next/image</b></td><td>Resizing, modern formats, no CLS</td></tr>
         <tr><td>Mix of static + personalized</td><td><b>PPR</b> + Suspense</td><td>Static shell instant, dynamic streamed</td></tr>
       </table>
@@ -1337,7 +1339,7 @@ Mutation → Server Action: re-verify session + RBAC (never trust the client)</d
         └─ No (per-user) → SSR (dynamic)
 
 Mutation?  → Server Action (own app)  |  Route Handler (public API)
-Global gate?  → Middleware</div>
+Request-aware redirect? → Proxy</div>
     </section>
 
     <!-- 43. COMMON MISTAKES -->
@@ -1381,7 +1383,7 @@ Product page      → ISR + dynamic price via Suspense / PPR
 Search            → Route Handler + debounced client fetch, or Server Component w/ searchParams
 Cart              → Client Component + optimistic UI (useOptimistic); server persists
 Checkout          → Server Actions (mutations) + strict validation
-Authentication    → Middleware gate + httpOnly session + RBAC in actions
+Authentication    → HTTP-only session cookie; enforce permissions at server-side reads and actions
 Orders            → SSR (per-user, private, no shared cache)
 Streaming         → Suspense for slow recommendations without blocking the page
 Caching           → CDN (static) + Data Cache (catalog) + no-store (cart/orders)
@@ -1393,7 +1395,7 @@ Deployment        → CDN → Edge (auth) → Node functions → DB, multi-regio
         <tr><td>Cart</td><td>Client + optimistic, server-persisted</td><td>SSR every change (janky UX); localStorage-only (lost across devices)</td></tr>
         <tr><td>Orders</td><td>SSR, <code>no-store</code></td><td>Cached (would leak another user's orders — privacy bug)</td></tr>
         <tr><td>Search</td><td>Route Handler + debounce</td><td>Server Component per keystroke (too many full renders)</td></tr>
-        <tr><td>Auth</td><td>Middleware gate + server RBAC</td><td>Client-only guard (trivially bypassed)</td></tr>
+        <tr><td>Auth</td><td>Server-side permissions; optional early Proxy redirect</td><td>Client-only guard (trivially bypassed)</td></tr>
       </table>
       <p><b>Scaling &amp; ops:</b> catalog reads scale via CDN + Data Cache; checkout scales by keeping actions stateless and pushing writes to the DB/queue; multi-region edge for auth/latency; observability (traces + Web Vitals) to catch regressions.</p>
 
@@ -1403,15 +1405,15 @@ Deployment        → CDN → Edge (auth) → Node functions → DB, multi-regio
       <details class="qa"><summary>How does file-based routing work?</summary><div class="ans"><p>Folders under <code class="inline">app/</code> are URL segments; a <code class="inline">page.tsx</code> makes a segment public. <code class="inline">[param]</code> is dynamic, <code class="inline">(group)</code> organizes without affecting the URL.</p></div></details>
 
       <h3>🟡 Intermediate</h3>
-      <details class="qa"><summary>SSR vs SSG vs ISR — how do you choose in the App Router?</summary><div class="ans"><p>By how you fetch: cached fetch → SSG; <code class="inline">revalidate:N</code> → ISR; <code class="inline">no-store</code> or cookies/headers → SSR. Static/ISR for shareable content, SSR for personalized/real-time.</p></div></details>
+      <details class="qa"><summary>SSR vs SSG vs ISR — how do you choose in the App Router?</summary><div class="ans"><p>SSG prerenders common output at build time; ISR revisits that output after an invalidation or revalidation interval. SSR generates output per request when it depends on the incoming request. A dynamically rendered route may still reuse cached public data; SSR is not a freshness guarantee.</p></div></details>
       <details class="qa"><summary>What is streaming and how does Suspense enable it?</summary><div class="ans"><p>The server flushes HTML in chunks as data resolves; wrapping a slow subtree in <code class="inline">&lt;Suspense fallback&gt;</code> lets the shell paint immediately and the slow part stream in — improving TTFB/FCP.</p></div></details>
       <details class="qa"><summary>What is PPR (Partial Prerendering)?</summary><div class="ans"><p>Serves a static shell instantly and streams the dynamic/personalized holes (wrapped in Suspense) — combining SSG speed with SSR freshness on the same page.</p></div></details>
 
       <h3>🔵 Senior / Architecture</h3>
       <details class="qa"><summary>Explain the four Next.js caches and how to invalidate each.</summary><div class="ans"><p>Request Memoization (per-render fetch dedupe), Data Cache (fetch results across users → <code class="inline">revalidate</code>/<code class="inline">revalidateTag</code>/<code class="inline">no-store</code>), Full Route Cache (rendered static routes → <code class="inline">revalidatePath</code>/redeploy), Router Cache (client, visited routes → <code class="inline">router.refresh()</code>/time).</p></div></details>
       <details class="qa"><summary>What is the RSC / Flight payload?</summary><div class="ans"><p>A serialized streaming description of the Server Component tree (props + references to Client Components). The browser reconciles it with the HTML and hydrates only the client leaves. Functions/handlers can't be serialized — that's why they're client-only.</p></div></details>
-      <details class="qa"><summary>Edge vs Node runtime — trade-offs?</summary><div class="ans"><p>Edge = V8 isolate, Web APIs only, fast global cold starts — great for middleware/personalization but no native Node APIs/DB drivers. Node = full APIs + DB access, heavier cold start — the default for most pages/handlers.</p></div></details>
-      <details class="qa"><summary>Design authentication for a Next.js app.</summary><div class="ans"><p>httpOnly Secure SameSite session cookie; short access + rotating refresh tokens; cheap middleware gate at the edge; verify session + enforce RBAC inside Server Actions/Route Handlers where the data lives (middleware can be bypassed); CSRF for cookie-based mutations.</p></div></details>
+      <details class="qa"><summary>Edge vs Node runtime — trade-offs?</summary><div class="ans"><p>Node supports native libraries and common database drivers; Edge is a more limited Web API runtime with host-dependent placement and compatibility. The Next.js 16 Proxy convention runs in Node.js, not Edge.</p></div></details>
+      <details class="qa"><summary>Design authentication for a Next.js app.</summary><div class="ans"><p>Use an appropriate session mechanism and secure cookie settings. Proxy can redirect early for UX; verify the session and authorize every protected read and mutation at its server-side boundary.</p></div></details>
 
       <h3>🟣 Debugging / Performance / Production</h3>
       <details class="qa"><summary>What causes a hydration mismatch and how do you fix it?</summary><div class="ans"><p>Server HTML differing from the first client render — usually <code class="inline">Date.now()</code>, <code class="inline">Math.random()</code>, or <code class="inline">window</code>/<code class="inline">localStorage</code>. Move such values to <code class="inline">useEffect</code>, guard with a mounted flag, or use <code class="inline">suppressHydrationWarning</code>.</p></div></details>
@@ -1420,10 +1422,10 @@ Deployment        → CDN → Edge (auth) → Node functions → DB, multi-regio
 
       <h3>📚 More core questions</h3>
       <details class="qa"><summary>What are React Server Components and what problem do they solve?</summary><div class="ans"><p>Components that render only on the server and ship no JavaScript to the client. They reduce bundle size, allow direct data/DB access without an API, and keep secrets server-side. Only interactive Client Components hydrate in the browser.</p></div></details>
-      <details class="qa"><summary>How do you choose between SSR, SSG, and ISR in the App Router?</summary><div class="ans"><p>By how you fetch: cached fetch → static (SSG); <code class="inline">revalidate: N</code> → ISR; <code class="inline">no-store</code> or reading cookies/headers → per-request SSR. Static/ISR for shareable content, SSR for personalized/real-time data.</p></div></details>
+      <details class="qa"><summary>How do you choose between SSR, SSG, and ISR in the App Router?</summary><div class="ans"><p>SSG prerenders common output at build time; ISR revisits that output after an invalidation or revalidation interval. SSR generates output per request when it depends on the incoming request. A dynamically rendered route may still reuse cached public data; SSR is not a freshness guarantee.</p></div></details>
       <details class="qa"><summary>Explain the Next.js caching layers.</summary><div class="ans"><p>Request Memoization (dedupes fetches in one render), Data Cache (fetch results across requests, revalidate/tags), Full Route Cache (rendered static routes), and the client Router Cache (visited routes). You invalidate with <code class="inline">revalidateTag</code>/<code class="inline">revalidatePath</code>, <code class="inline">no-store</code>, or <code class="inline">router.refresh()</code>.</p></div></details>
       <details class="qa"><summary>Server Actions vs Route Handlers — when do you use each?</summary><div class="ans"><p>Server Actions for your own app's form mutations (less boilerplate, progressive enhancement). Route Handlers for public APIs, webhooks, and non-form clients (mobile, third-party). Both must validate + authenticate on the server.</p></div></details>
-      <details class="qa"><summary>How does authentication work and why isn't middleware enough?</summary><div class="ans"><p>Store sessions in httpOnly cookies; middleware does a cheap gate (cookie present) at the edge. But middleware can be bypassed by hitting a Server Action/Route Handler directly, so you must re-verify authentication and authorization on the server where the data or mutation actually happens.</p></div></details>
+      <details class="qa"><summary>How does authentication work and why isn't Proxy enough?</summary><div class="ans"><p>Proxy performs routing decisions, not proof of authorization. Always verify the session and authorize the specific protected action or resource where it is accessed.</p></div></details>
       <details class="qa"><summary>How do you keep the client bundle small?</summary><div class="ans"><p>Default to Server Components; push <code class="inline">"use client"</code> to the smallest interactive leaves; pass server content into client components via <code class="inline">children</code>; lazy-load heavy client components with <code class="inline">next/dynamic</code>; analyze the bundle.</p></div></details>
       <details class="qa"><summary>What is streaming and how does Suspense enable it?</summary><div class="ans"><p>The server sends HTML in chunks as data resolves. Wrapping a slow subtree in <code class="inline">&lt;Suspense fallback&gt;</code> lets the shell render immediately and the slow part stream in later, improving TTFB/FCP. <code class="inline">loading.tsx</code> is a Suspense boundary around the whole page.</p></div></details>
       <details class="qa"><summary>Common Next.js production mistakes?</summary><div class="ans"><p>Leaking secrets via <code class="inline">NEXT_PUBLIC_</code>/client components; over-fetching in waterfalls instead of <code class="inline">Promise.all</code>; relying on stale cached fetches when data must be live; trusting Server Action input; making everything a Client Component (huge bundles); using <code class="inline">next/router</code> instead of <code class="inline">next/navigation</code>.</p></div></details>
@@ -1442,7 +1444,7 @@ Deployment        → CDN → Edge (auth) → Node functions → DB, multi-regio
         <tr><td>Data fetching &amp; the 4 caches</td><td>✅ §15, §16</td></tr>
         <tr><td>Route Handlers &amp; Server Actions</td><td>✅ §17, §18</td></tr>
         <tr><td>Streaming &amp; Suspense</td><td>✅ §19</td></tr>
-        <tr><td>Middleware, cookies, headers</td><td>✅ §20, §22</td></tr>
+        <tr><td>Proxy (formerly Middleware), cookies, headers</td><td>✅ §20, §22</td></tr>
         <tr><td>Auth &amp; authorization</td><td>✅ §23</td></tr>
         <tr><td>Env, security, performance</td><td>✅ §24, §25, §26</td></tr>
         <tr><td>Testing, deployment, monitoring</td><td>✅ §27, §28</td></tr>
