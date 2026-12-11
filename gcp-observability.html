@@ -18,7 +18,7 @@ figure{margin:1rem 0}figcaption{color:#365276}.note{background:#e8f4fb;border-le
   <h1>GCP Cloud Logging, monitoring and incident debugging</h1>
   <p>Build from first principles to an evidence-backed Cloud Run incident investigation. You can run the capstone on your own computer without Google credentials, cloud services, billing, or employer data.</p>
   <p><b>Prerequisites:</b> <a href="./web-platform-foundations.html">HTTP and browser basics</a>, a terminal and Node 22+. Know requests, status codes and UTC times before using the lab. A Google Cloud project is optional and remains unverified in this course.</p>
-  <nav aria-label="On this page"><a href="#orient">Foundations</a><a href="#log-entry">Log entry</a><a href="#queries">Queries</a><a href="#metrics">Metrics</a><a href="#gcp-latency-distribution-lab">Latency debugging lab</a><a href="#alerts">Alerts and SLOs</a><a href="#alert-signal-gaps">Missing-signal lab</a><a href="#triage">Incident triage</a><a href="#governance">Access and retention</a><a href="#gcp-incident-lab">Hands-on lab</a><a href="#interview">Interview checks</a><a href="#references">References</a></nav>
+  <nav aria-label="On this page"><a href="#orient">Foundations</a><a href="#log-entry">Log entry</a><a href="#queries">Queries</a><a href="#trace-pivot-lab">Trace pivot lab</a><a href="#metrics">Metrics</a><a href="#gcp-latency-distribution-lab">Latency debugging lab</a><a href="#alerts">Alerts and SLOs</a><a href="#alert-signal-gaps">Missing-signal lab</a><a href="#triage">Incident triage</a><a href="#governance">Access and retention</a><a href="#gcp-incident-lab">Hands-on lab</a><a href="#interview">Interview checks</a><a href="#references">References</a></nav>
 </header>
 
 <section id="orient"><h2>1. Orient yourself: service, project, region, revision and signal</h2>
@@ -63,6 +63,23 @@ jsonPayload.event="dependency_timeout"
 jsonPayload.dependency:*</code></pre>
   <p>Copy a trace from an affected request and search its exact trace value within the same authorized scope. If a matching app event suggests a dependency timeout, compare timestamps and revision before linking it. A trace is correlation evidence, not proof by itself that the dependency caused the failure. Use the <a href="https://docs.cloud.google.com/logging/docs/view/logging-query-language">official query language</a> for supported operators.</p>
   <p class="note"><b>Optional hosted step, not run:</b> Use only an authorized personal training sandbox. In the console select a specific project explicitly, use Logs Explorer, and save a filter or use a bounded read such as <code>gcloud logging read 'resource.type="cloud_run_revision" AND severity&gt;=ERROR' --project=YOUR_AUTHORIZED_SANDBOX --freshness=15m --limit=30 --format=json</code>. Do not use company logs for this exercise. This read is not a deployment or a requirement for the local capstone.</p>
+</section>
+
+<section id="trace-pivot-lab"><h2>Pivot from a failed request to related logs</h2>
+  <p><b>Scenario:</b> The checkout API returned 504. Finding an inventory error in the same minute is not enough to connect it to that request. First locate the failed request using the scoped query above. Next copy its stored <code>trace</code> value, keep the authorized project or log view and narrow UTC interval, and remove the request-log, service, and HTTP-status filters. Those filters would hide related container logs and calls to a different Cloud Run service.</p>
+  <figure><pre tabindex="0" aria-label="Trace pivot queries and diagnosis"><code>Request log → copy its stored trace
+  → same authorized log view + narrow UTC window
+    → trace-matched request and container records
+      → service, revision, span and event clues
+        → check dependency evidence before assigning cause</code></pre><figcaption>The trace groups a request path; a span identifies an operation within it. Event time orders this worksheet, not necessarily causality across machines.</figcaption></figure>
+  <pre tabindex="0" aria-label="Example Cloud Logging trace filter"><code>resource.type="cloud_run_revision"
+timestamp&gt;="2026-01-02T04:04:00.000Z"
+timestamp&lt;"2026-01-02T04:05:00.000Z"
+trace="projects/training-observe-demo/traces/00000000000000000000000000000006"</code></pre>
+  <p>This example uses a project-qualified trace because that is what the synthetic export stores. The <a href="https://docs.cloud.google.com/trace/docs/trace-log-integration">Cloud Trace integration guide</a> recommends a bare trace ID for new LogEntry writes and also documents the legacy project-qualified format. Copy the value you actually see instead of guessing the prefix. Cloud Run documents mapping <code>logging.googleapis.com/trace</code> in JSON stdout to the trace used for request correlation. Exported entries identify a particular traced operation with a separate <code>spanId</code> (16 hexadecimal digits). An entry with <code>traceSampled: false</code> may still correlate with other logs, even if there is no stored Trace waterfall to inspect.</p>
+  <p><b>Run locally (Node 22+):</b> <code>node --test examples/gcp-trace-pivot.test.mjs</code>. Start with the <a href="./examples/gcp-trace-pivot.test.mjs">synthetic log packet and checks</a>. Expect one checkout request and one inventory stdout record with the same trace and different span IDs. A nearby event from another trace, a missing trace, an event at the exclusive window end, and a different resource type do not match. The negative control keeps the checkout-service or request-log filter and sees only the first event.</p>
+  <p class="note"><b>Evidence limits:</b> The offline helper performs literal trace equality on this fixed export, not Cloud Logging's full comparison rules, ingestion, or cross-project trace discovery. Neither trace grouping nor timestamp order proves that inventory caused the 504. Check the recorded dependency outcome and timing, verify relevant instrumentation and visibility, and repeat across more than one affected request. No Cloud calls or real user records are involved.</p>
+  <details><summary>Interview check: The trace view is empty. Can you still diagnose?</summary><p>Yes. Compare the stored trace on request and container entries and check the time range, view access, resource filters, and sampling first. Show which events are linked and what is still unknown; confirm the likely dependency failure separately.</p></details>
 </section>
 
 <section id="metrics"><h2>4. Build a diagnostic Cloud Monitoring dashboard</h2>
