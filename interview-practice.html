@@ -14,6 +14,8 @@ h1,h2,h3 { line-height:1.25 } h1 { font-size:clamp(2rem,6vw,3.2rem); margin:.45e
 h3 { margin:0 0 .6rem } article { margin:1rem 0; scroll-margin-top:1rem }
 a { color:#064d91; text-underline-offset:.18em } a:focus-visible, summary:focus-visible { outline:3px solid #9a3100; outline-offset:4px }
 nav { display:flex; flex-wrap:wrap; gap:.8rem; margin-top:1rem } summary { cursor:pointer; font-weight:700 }
+.mock-flow { margin:1rem 0; padding:.8rem; border-inline-start:3px solid #064d91; background:#f2f5f9 }
+.mock-flow ol { padding-inline-start:1.4rem } .mock-flow li + li { margin-block-start:.4rem }
 details { background:#e7effb; padding:.65rem .9rem; border-radius:.4rem } details p { margin-bottom:0 }
 footer { padding-block:1rem } .skip { position:absolute; left:1rem; top:0; transform:translateY(-200%); background:#fff; padding:.5rem }
 .skip:focus { transform:none }
@@ -24,6 +26,7 @@ footer { padding-block:1rem } .skip { position:absolute; left:1rem; top:0; trans
 <p>Start with the scenario, explain the beginner concept aloud, run or adapt its original local exercise, then answer before revealing the comparison.</p>
 <p>Review your answer in three parts: mechanism, evidence, remaining risk. One exercise does not establish full-course mastery or interview readiness.</p></header>
 <nav aria-label="Course groups">
+<a href="#cross-stack-incident">Timed incident mock</a>
 <a href="#practice">Algorithms and Testing</a>
 <a href="#frontend">Frontend</a>
 <a href="#backend">Backend</a>
@@ -32,6 +35,77 @@ footer { padding-block:1rem } .skip { position:absolute; left:1rem; top:0; trans
 <a href="#system-design">System Design &amp; Data Infrastructure</a>
 <a href="#workshops">Hands-on Workshops and Cloud Operations</a>
 <a href="#artificial-intelligence">AI Engineering</a></nav><main id="content">
+<section id="cross-stack-incident" aria-labelledby="cross-stack-incident-title">
+  <h2 id="cross-stack-incident-title">40-minute mock: the booking was saved, but the UI still says pending</h2>
+  <article>
+    <p><strong>Scenario:</strong> A fictional workshop booking app accepts reservations. Minutes after a rollout, some browsers show “Pending” after a successful create response. An independent read-only health probe passes, while the failure-count series is blank. Keep this exercise separate from any employer or real customer example.</p>
+    <p><strong>Goal:</strong> Locate the failing hop, preserve accepted work, and explain how you would verify recovery. The data below are invented interview clues, not production results.</p>
+
+    <h3>Run the interview</h3>
+    <ol>
+      <li><strong>0–5 min · Clarify:</strong> Is a reservation accepted when the write commits, or when it appears in the activity feed? What does a 201 actually promise? What is the expected delay?</li>
+      <li><strong>5–13 min · Draw:</strong> Show the system boundary and the request/relay sequence. Mark the atomic write, asynchronous work, read model, and at-least-once boundary.</li>
+      <li><strong>13–25 min · Diagnose:</strong> Reveal the packet below. Rank hypotheses and give one confirming and one disconfirming observation for the most likely cause. Where do you start if traffic continues?</li>
+      <li><strong>25–34 min · Recover and test:</strong> Choose the smallest safe mitigation and define acceptance evidence for retries, backlog catch-up, and the browser experience.</li>
+      <li><strong>34–40 min · Trade-offs:</strong> When would you remove the async read model? What do you lose? Name a dashboard signal and a failure it cannot rule out.</li>
+    </ol>
+
+    <details>
+      <summary>Reveal the incident packet after proposing initial hypotheses</summary>
+      <ul>
+        <li><strong>Browser:</strong> One captured attempt returned <code>201</code> in 180 ms with synthetic reservation ID <code>r-17</code>. The subsequent activity GET response does not contain <code>r-17</code>. A hard refresh changes neither result; the browser is rendering what it received.</li>
+        <li><strong>Database:</strong> A read-only investigation on the primary finds both the reservation and outbox event <code>e-17</code>. The event is not acknowledged, and its projection receipt and row are absent. Check freshness and authorization separately before comparing production data.</li>
+        <li><strong>Relay:</strong> Oldest unacknowledged event rose from 8 s to 96 s in five minutes. The relay’s last successful projection write predates the rollout. No cause for that gap has been established.</li>
+        <li><strong>Monitoring:</strong> A closed one-minute window shows 200 HTTP requests, no failure-count point and a passing read-only probe. The web probe does not reserve a seat or test projection lag.</li>
+      </ul>
+    </details>
+
+    <details>
+      <summary>Compare the architecture and model answer</summary>
+      <figure class="mock-flow">
+        <figcaption><strong>High-level flow:</strong> Conceptual handoffs, not observed timings.</figcaption>
+        <ol>
+          <li><strong>Browser</strong> → sends a booking command to the API, then reads an activity view.</li>
+          <li><strong>API</strong> → owns the reservation contract and records accepted work in the authoritative database.</li>
+          <li><strong>Database</strong> → stores reservation and outbox record together; feeds an independent relay.</li>
+          <li><strong>Relay</strong> → delivers events at least once to the projector, which owns the derived activity view.</li>
+          <li><strong>Operations</strong> ← observes API status, outbox age and projection lag separately.</li>
+        </ol>
+      </figure>
+      <figure class="mock-flow">
+        <figcaption><strong>Low-level flow:</strong> Two commit points, one independent acknowledgement.</figcaption>
+        <ol>
+          <li>Browser sends <code>POST /reservations</code> with a stable retry token. The API binds the token to the authenticated actor and canonical request; reusing it for different input is a conflict.</li>
+          <li>In one transaction, write the reservation, record the matching retry outcome, and insert the outbox row. After commit, return the authoritative reservation ID; explicitly represent the activity view as pending.</li>
+          <li>Relay claims the outbox event; projection transaction writes the unique receipt and effect together. Acknowledge only after durable projector commit. A lost acknowledgement can replay, but cannot apply the effect twice.</li>
+          <li>Browser reads the activity projection using bounded refresh or displays confirmed booking status from the write-side lookup. Do not ask the user to resubmit because an eventually consistent list is stale.</li>
+        </ol>
+      </figure>
+      <p><strong>Diagnose:</strong> A confirmed primary row and outbox event refute “the booking never committed” for this sample. An unchanged GET payload places the observed loss below rendering, not necessarily below every frontend path. The absent projection and rising age point toward the relay/projector boundary. Confirm by correlating <code>e-17</code> with safe relay and projector logs, checking per-revision progress, queue/lease state and DB waits. A current receipt and projected row with an old GET result would instead shift suspicion toward read-side caching, a replica, or a filter. Missing 5xx data means the error ratio is unknown, and the passing probe only verifies its own read path.</p>
+      <p><strong>Mitigate:</strong> Preserve committed data, pause or roll back the faulty relay rollout only after compatibility checks, then drain its owned backlog at a controlled rate with idempotent consumers. Avoid mass replay, blind resubmission, or changing the API if the fault is elsewhere. Add authoritative confirmation to the UI while the list catches up. Resume only after backlog age trends down, synthetic accepted bookings appear once in the view, and observed metrics return under the agreed threshold.</p>
+      <p><strong>Simplify:</strong> At small scale, query the authoritative DB with an appropriate index if the same transaction can serve the view predictably. That removes lag and relay operations, but adds contention risk and couples read scaling to the write store. Introduce an independently derived view only for a workload that justifies those costs.</p>
+    </details>
+
+    <h3>Replay the pieces locally</h3>
+    <ol>
+      <li><a href="./backend-system-design.html#outbox-replay-lab">Outbox replay lab</a>: <code>python -B -m unittest discover -s examples -p test_outbox_replay_lab.py</code>. Compare crash-before-commit and crash-after-commit outcomes; verify the latter replays without an extra projected effect.</li>
+      <li><a href="./gcp-observability.html#alert-signal-gaps">Missing-signal worksheet</a>: <code>node --test examples/gcp-alert-triage.test.mjs</code>. Explain why a positive request count plus a missing failure point cannot produce a zero error rate.</li>
+      <li><a href="./frontend-system-design.html#durable-activity-cursor-lab">Durable activity feed lab</a>: <code>node --test examples/durable-activity-cursor.test.mjs</code>. Observe reconnect behavior across restart; this checks feed cursors, not end-to-end reservation consistency.</li>
+    </ol>
+    <p>These independent offline fixtures are not one deployed application, do not call Google Cloud, and do not verify a production recovery.</p>
+
+    <h3>Score out of 10</h3>
+    <p>For each dimension: <strong>0</strong> absent or misleading; <strong>1</strong> plausible but unverified; <strong>2</strong> correct with a discriminating observation or test. A score of 8 is a rehearsal target, not a job-readiness guarantee.</p>
+    <ul>
+      <li><strong>Contract:</strong> distinguishes accepted write from observable projection and preserves stable retry semantics.</li>
+      <li><strong>Architecture:</strong> marks both commit boundaries and shows duplicate handling after a lost acknowledgement.</li>
+      <li><strong>Diagnosis:</strong> ranks hypotheses and names evidence that changes the ranking.</li>
+      <li><strong>Observability:</strong> distinguishes missing samples, actual zero errors, and a probe that covers a different path.</li>
+      <li><strong>Recovery:</strong> selects bounded, compatible remediation and tests visible once-only effects and backlog recovery.</li>
+    </ul>
+    <p><strong>Follow-up:</strong> The projection writer now reports success, but new bookings still do not appear. What single read-side observation would you collect before touching the relay again?</p>
+  </article>
+</section>
 <section id="practice" aria-labelledby="practice-title"><h2 id="practice-title">Algorithms and Testing</h2>
 <article id="interview-dsa-testing">
 <h3>DSA and Testing</h3>
