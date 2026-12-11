@@ -73,6 +73,14 @@
       "bundled-compiler-compat",
       "Two pinned TypeScript versions and selected browser/Node execution; CommonJS support is not implied.",
       "python -B examples/verify-typescript-browser-package.py"
+    ],
+    [
+      "professional",
+      "Verify an unchanged CommonJS consumer across package releases",
+      "verified-local",
+      "commonjs-release-policy",
+      "Offline tarballs at the declared floor Node 24.22.3 and TypeScript 5.9.3 preserve an unchanged CommonJS consumer; a manifest-only negative passes types and ESM but fails CommonJS. No older Node, full range or registry proof.",
+      "python -B examples/verify-typescript-cjs-policy.py (Node 24.22.3 and a cached TypeScript 5.9.3 compiler)"
     ]
   ],
   "web-platform-foundations": [
@@ -133,6 +141,14 @@
       "reload-receipt-lab",
       "Same-tab expiry and GET-only reconciliation; session restart and real auth changes are open.",
       "node --test examples/react-system-reload.test.mjs"
+    ],
+    [
+      "professional",
+      "Restore scoped React drafts after a browser restart",
+      "verified-local",
+      "draft-profile-restart-lab",
+      "Chromium at 320 CSS px closes and reopens a disposable profile: matching revision restores, changed revision needs review, a different profile is isolated, and discard persists. No crash, eviction, real sign-in or assistive-technology proof.",
+      "From examples/react-optimistic: python -B verify-drafts.py"
     ]
   ],
   "materialui": [
@@ -193,6 +209,14 @@
       "variable-height-anchor-lab",
       "Real Windows Chrome checks a measured predecessor resize, a stable anchor and active identity. Batch resize, native mobile, manual assistive technology and field latency remain separate.",
       "node --test examples/frontend-variable-window.test.mjs"
+    ],
+    [
+      "professional",
+      "Separate trusted click processing from completion of deferred work",
+      "verified-local",
+      "event-timing-click-lab",
+      "Synthetic on-disk Chromium fixture compares six trusted click entries and separate work completion. Split handling lowers measured processing while all eight work slices still run. No touch, native devices, deployed performance or field INP proof.",
+      "python -B examples/frontend-event-timing/verify.py"
     ]
   ],
   "backend-system-design": [
@@ -287,6 +311,14 @@
       "http-retry-budget-lab",
       "Actual loopback I/O, deadline and cancellation; no maintained pool or hosted dependency.",
       "python -B examples/python-backend-retry-test.py"
+    ],
+    [
+      "professional",
+      "Replay a committed SQLite incident batch without double counting",
+      "verified-local",
+      "durable-incident-ledger",
+      "Disposable SQLite and actual Python CLI subprocesses verify duplicate replay after restart, concurrent submissions, rollback on conflict and retry after lock release. No power-loss, network filesystem or distributed delivery proof.",
+      "python -B -m unittest discover -s examples -p test_python_incident_ledger.py"
     ]
   ],
   "restapi": [
@@ -321,6 +353,14 @@
       "durable-conditional-replay-lab",
       "Real local child processes and SQLite transaction; a historical receipt is not current resource state. Production auth and distributed storage are unverified.",
       "node --test examples/http-durable-conditional-replay.test.mjs"
+    ],
+    [
+      "professional",
+      "Reconcile bounded webhook delivery with a durable acceptance receipt",
+      "verified-local",
+      "webhook-receipt-lab",
+      "Real loopback HTTP and disposable SQLite verify a transient failure, a lost reply after commit, stable ID replay after listener restart, and one local queued-to-processed transition. Planned waits are simulated; no public endpoint, authentication, provider or exactly-once side-effect proof.",
+      "python3 -B examples/test_http_webhook_receipt.py -v"
     ]
   ],
   "nodejs": [

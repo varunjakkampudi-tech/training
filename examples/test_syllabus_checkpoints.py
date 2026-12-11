@@ -64,7 +64,7 @@ class SubtopicEvidenceTests(unittest.TestCase):
 
     def test_duplicate_missing_and_invented_states_are_rejected(self):
         candidates = []
-        data = deepcopy(self.data); data["react"].pop(); candidates.append(data)
+        data = deepcopy(self.data); data["react"].pop(0); candidates.append(data)
         data = deepcopy(self.data); data["react"][1][1] = data["react"][0][1]; candidates.append(data)
         data = deepcopy(self.data); data["react"][0][2] = "mastered"; candidates.append(data)
         for data in candidates:
