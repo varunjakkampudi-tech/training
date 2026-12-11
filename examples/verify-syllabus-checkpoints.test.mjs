@@ -28,7 +28,7 @@ test('subtopic evidence is visible and keyboard-operable without JavaScript', as
     assert.equal(await page.getByRole('link', {name:'executable exercise'}).getAttribute('href'),
       './examples/nats-durable-retention.py');
     await page.goBack();
-    assert.equal(await page.locator('[data-state="verified-local"]').count(), 105);
+    assert.equal(await page.locator('[data-state="verified-local"]').count(), 109);
     assert.equal(await page.locator('[data-state="verified-hosted"]').count(), 1);
     assert.equal(await page.locator('[data-state="environment-gated"]').count(), 5);
     for (const [course, title, path, anchor, status = 'verified-local'] of [
@@ -56,6 +56,14 @@ test('subtopic evidence is visible and keyboard-operable without JavaScript', as
         'frontend-system-design.html', 'event-timing-click-lab'],
       ['restapi', 'Reconcile bounded webhook delivery with a durable acceptance receipt',
         'restapi.html', 'webhook-receipt-lab'],
+      ['seo', 'Expose standalone pagination URLs with matching canonical signals',
+        'seo.html', 'pagination-canonical-lab'],
+      ['gcp-observability', 'Distinguish missing telemetry, zero traffic and a failed probe',
+        'gcp-observability.html', 'alert-signal-gaps'],
+      ['python-backend-foundations', 'Reuse and retire HTTP/1.1 sockets according to response lifecycle',
+        'python-backend-foundations.html', 'http-connection-lifecycle'],
+      ['ai-engineering', 'Select an abstention threshold before measuring held-out results',
+        'ai-engineering.html', 'abstention-threshold-lab'],
       ['linux', 'Confirm native systemd user-service restart and rollback',
         'linux.html', 'systemd-user-lifecycle', 'verified-hosted'],
     ]) {
