@@ -499,6 +499,14 @@
       "TRAINING_PG_BIN=/absolute/pg17/bin python -B examples/postgresql-overlap.py"
     ],
     [
+      "build",
+      "Prevent reporting joins from multiplying independent facts",
+      "verified-local",
+      "reporting-grain",
+      "Disposable PostgreSQL 17.12 reproduces doubled payment and credit totals, proves one rollup row per reservation with the expected totals, and rejects SUM(DISTINCT amount) as a fix for equal-valued events. Synthetic INR fixture only; no production report, query plan or performance claim.",
+      "python -B examples/postgresql-booking.py"
+    ],
+    [
       "professional",
       "Restore a disposable database before a destructive event",
       "verified-local",
@@ -637,6 +645,14 @@
       "node --test examples/release-provenance-lab.test.mjs"
     ],
     [
+      "build",
+      "Reject a saved Terraform plan after intervening state changes",
+      "verified-local",
+      "terraform-stale-plan",
+      "Real local Terraform 1.13.5 rejects a stale staging plan after an intervening apply; the prior environment stays development until an explicitly fresh plan is applied. No remote backend, concurrency, live cloud or deployment approvals were tested.",
+      "python examples/terraform_stale_plan_lab.py"
+    ],
+    [
       "professional",
       "Run a controlled deployment/registry identity rehearsal",
       "verified-local",
@@ -765,6 +781,14 @@
       "s3-pagination-lab",
       "Local S3-compatible fixture and SDK pagination, not AWS service validation.",
       "python -B examples/aws-s3-pagination/verify.py"
+    ],
+    [
+      "build",
+      "Distinguish service startup from a misdirected health probe",
+      "verified-local",
+      "alb-target-startup",
+      "Local HTTP observes liveness 200 during startup, readiness 503 then 200, and 404 for a wrong path. This does not test ALB routing, registration, reason codes or AWS health thresholds.",
+      "python examples/aws_alb_startup.py"
     ],
     [
       "professional",
