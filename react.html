@@ -1039,10 +1039,26 @@ axios.interceptors.request.<span class="tok-fn">use</span>(cfg =&gt; {
         <p class="prompt"><b>Report:</b> Page freezes; "Maximum update depth exceeded".</p>
         <details class="solution"><summary>Show fix</summary><p><b>Cause:</b> calling <code class="inline">setState</code> during render, or an object/array in effect deps recreated each render. <b>Fix:</b> move updates into effects/handlers, memoize deps, and correct the dependency array.</p></details>
       </div></div>
-      <div class="problem"><div class="p-head">Memory leak: setState after unmount <span class="tag">Bug</span></div><div class="p-body">
-        <p class="prompt"><b>Report:</b> Warning about updating state on an unmounted component.</p>
-        <details class="solution"><summary>Show fix</summary><p><b>Cause:</b> async resolves after unmount. <b>Fix:</b> abort fetches with <code class="inline">AbortController</code> and clean up subscriptions/timers in the effect return.</p></details>
+      <div class="problem"><div class="p-head">Resources outlive the component <span class="tag">Bug</span></div><div class="p-body">
+        <p class="prompt"><b>Report:</b> Duplicate subscriptions or timer callbacks continue after navigation.</p>
+        <details class="solution"><summary>Show fix</summary><p>A state update after an unmount does not by itself establish a memory leak. Trace which resource is still retained. Unsubscribe or clear the timer in the effect cleanup. Abort a cancellable fetch when its result is no longer required, and prevent obsolete responses from replacing current state.</p></details>
       </div></div>
+      <h3 id="react-error-scope">Incident drill: a broken widget is not a failed action</h3>
+      <p>Suppose a reporting screen becomes blank after a rollout. Separate a component that throws while rendering from a refresh action whose asynchronous work rejects. Both are failures, but they require different recovery and tests.</p>
+      <ol>
+        <li><strong>Render:</strong> reproduce with a sanitized fixture and look for the component stack and the release version. An error boundary around the widget can replace its subtree with a fallback while keeping the surrounding controls usable. After resolving the fault, reset only the failed boundary. Retrying unchanged data can fail again.</li>
+        <li><strong>Action:</strong> inspect the network response and compare a safe request correlation ID with backend logs when one is available. For an ordinary async click handler, catch the failure at the action, keep the last good view, and announce retry status. A render boundary does not catch that promise rejection for you.</li>
+        <li><strong>Verify:</strong> prove the fallback stays local, the action failure leaves the view intact, and recovery works. Avoid putting raw response bodies, tokens or personal data into logs or fallback screens.</li>
+      </ol>
+      <h4>Run the synthetic fixture</h4>
+      <p>With Node.js 22 or newer, install the pinned React and browser-test dependencies. Run the loopback server for manual practice, or run the verifier with the browser. It uses a production React bundle and synthetic failures; it does not use Next.js, a live backend, or monitoring exports.</p>
+      <div class="code"><pre><code>npm ci --prefix examples/react-optimistic
+npm ci --prefix examples/mui-settings
+node examples/mui-settings/node_modules/playwright-core/cli.js install chromium
+node --test examples/react-error-scope.test.mjs
+node examples/react-error-scope-server.mjs</code></pre></div>
+      <p><a href="./examples/react-error-scope-app.jsx">Fixture component</a> · <a href="./examples/react-error-scope-server.mjs">Loopback server</a> · <a href="./examples/react-error-scope.test.mjs">Browser test</a> · <a href="https://react.dev/reference/react/Component#catching-rendering-errors-with-an-error-boundary">React error boundary reference</a>.</p>
+      <details class="qa"><summary>Mock interview: why didn't the boundary catch the failed refresh?</summary><div class="ans"><p>The failed refresh rejected during an event-driven operation, outside descendant rendering. Handle it where the action runs. A render boundary still protects the widget from a render exception. Describe what remains usable, what signal distinguishes the two failures, and how you prove the fix with a regression for each path.</p></div></details>
     </section>
 
     <!-- INTERVIEW -->
