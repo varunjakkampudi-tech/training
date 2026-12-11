@@ -45,9 +45,9 @@ class SyllabusAuditTests(unittest.TestCase):
         self.assertNotIn("[Bounded oplog replay lab]", card)
 
     def test_current_practice_must_have_a_real_same_course_anchor(self):
-        broken = self.source.replace("./typescript.html#api-evolution", "./typescript.html#nonexistent", 1)
+        broken = self.source.replace("./typescript.html#commonjs-release-policy", "./typescript.html#nonexistent", 1)
         self.assertIn("typescript: missing or duplicated current exercise anchor", self.check(broken))
-        misplaced = self.source.replace("./typescript.html#api-evolution", "./dsa-testing.html#lab", 1)
+        misplaced = self.source.replace("./typescript.html#commonjs-release-policy", "./dsa-testing.html#lab", 1)
         self.assertIn("typescript: current exercise must be on its public guide", self.check(misplaced))
 
     def test_reference_requires_a_clean_https_link(self):

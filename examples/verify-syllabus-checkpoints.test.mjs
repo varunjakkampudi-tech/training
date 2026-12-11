@@ -28,7 +28,7 @@ test('subtopic evidence is visible and keyboard-operable without JavaScript', as
     assert.equal(await page.getByRole('link', {name:'executable exercise'}).getAttribute('href'),
       './examples/nats-durable-retention.py');
     await page.goBack();
-    assert.equal(await page.locator('[data-state="verified-local"]').count(), 100);
+    assert.equal(await page.locator('[data-state="verified-local"]').count(), 105);
     assert.equal(await page.locator('[data-state="verified-hosted"]').count(), 1);
     assert.equal(await page.locator('[data-state="environment-gated"]').count(), 5);
     for (const [course, title, path, anchor, status = 'verified-local'] of [
@@ -46,6 +46,16 @@ test('subtopic evidence is visible and keyboard-operable without JavaScript', as
         'materialui.html', 'settings-forced-colors-lab'],
       ['redis', 'Rediscover a writable Redis node after automatic Sentinel failover',
         'redis.html', 'redis-sentinel-rediscovery'],
+      ['react', 'Restore scoped React drafts after a browser restart',
+        'react.html', 'draft-profile-restart-lab'],
+      ['python-backend-foundations', 'Replay a committed SQLite incident batch without double counting',
+        'python-backend-foundations.html', 'durable-incident-ledger'],
+      ['typescript', 'Verify an unchanged CommonJS consumer across package releases',
+        'typescript.html', 'commonjs-release-policy'],
+      ['frontend-system-design', 'Separate trusted click processing from completion of deferred work',
+        'frontend-system-design.html', 'event-timing-click-lab'],
+      ['restapi', 'Reconcile bounded webhook delivery with a durable acceptance receipt',
+        'restapi.html', 'webhook-receipt-lab'],
       ['linux', 'Confirm native systemd user-service restart and rollback',
         'linux.html', 'systemd-user-lifecycle', 'verified-hosted'],
     ]) {
