@@ -52,6 +52,7 @@ jobs:
           examples/bounded-admission-latency.test.mjs
           examples/bounded-service-admission.test.mjs
           examples/bounded-edit-distance.test.mjs
+          examples/cache-refill-race.test.mjs
           examples/cancelled-typeahead.test.mjs
           examples/dsa-pattern-bridges.test.mjs
           examples/gcp-observability-lab.test.mjs

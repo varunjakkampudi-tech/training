@@ -486,15 +486,26 @@ each layer: hit = fast return; miss = go deeper, then populate the cache</div>
         <tr><th>Strategy</th><th>How</th><th>Trade-off</th></tr>
         <tr><td><b>Cache-aside</b> (lazy)</td><td>App checks cache; on miss, load DB + populate</td><td>Most common; first read is slow; possible stale</td></tr>
         <tr><td><b>Read-through</b></td><td>Cache loads from DB on miss itself</td><td>Simpler app code; needs cache support</td></tr>
-        <tr><td><b>Write-through</b></td><td>Write to cache + DB together</td><td>Consistent; slower writes</td></tr>
+        <tr><td><b>Write-through</b></td><td>Coordinate backing-store writes through the cache policy</td><td>More write work; consistency depends on atomicity and failure handling</td></tr>
         <tr><td><b>Write-back</b></td><td>Write to cache, async flush to DB</td><td>Fast writes; risk of loss on crash</td></tr>
       </table></div>
       <h3>Eviction &amp; invalidation</h3>
       <ul>
-        <li><b>Eviction:</b> LRU (least recently used) is the default; also LFU, TTL expiry.</li>
+        <li><b>Eviction:</b> LRU and LFU are eviction strategies; TTL is expiration. Check the cache engine and its configured policy.</li>
         <li><b>Invalidation:</b> TTL (simple), or explicit delete/update on write (fresh but more code).</li>
       </ul>
       <div class="callout warn"><b>Three classic failures:</b> <b>Cache stampede</b> (many misses hit the DB at once when a hot key expires → lock/singleflight or stagger TTLs), <b>hot key</b> (one key overwhelms a node → replicate/shard it), <b>thundering herd</b> on cold start (warm the cache).</div>
+      <h3 id="cache-refill-race">Lab: stop a late cache miss from restoring an old price</h3>
+      <p>A cache hit answers without a source read. On a miss, cache-aside loads from the source and may publish that snapshot into the cache. Deleting an entry after committing a write does not cancel reads that already captured the old version. A price shown in a catalog can be advisory; placing an order must still validate the current price at the writer.</p>
+      <figure><pre tabindex="0"><code>Reader A: miss → capture revision 1 → pause
+Writer:              commit revision 2, then 3 → invalidate
+Reader A:                                      resume → try to refill revision 1
+Reader B:                         delete only → cache hit revision 1 (wrong)
+                                  guarded     → reject old refill → load revision 3</code></pre><figcaption>The two versions differ at publication. The older in-flight request can still return its original snapshot.</figcaption></figure>
+      <p>Run <code>node examples/cache-refill-race.mjs</code> from the training checkout (<a href="./examples/cache-refill-race.mjs" download>lab source</a>). Both paths use the same event order, controlled by promises rather than sleeps. In the guarded path, a miss captures the current generation and publishes only if that generation is unchanged. The writer increments the generation and clears the entry in one synchronous step. Confirm that the second later read is a cache hit and does not cause a third source read. Replay <code>node --test examples/cache-refill-race.test.mjs</code> (<a href="./examples/cache-refill-race.test.mjs" download>assertions</a>) to test one, two, and zero intervening writes.</p>
+      <p><strong>Production boundary:</strong> This exercise models one coordinator and one key; it does not run Redis, use a replica, or prove strict freshness. Across processes, an atomic compare-and-set must use shared monotonically ordered metadata, and a lagging source cannot be trusted to satisfy it. A durable invalidation signal can address lost writes to the cache but does not remove an asynchronous freshness window. TTL can cap one stale entry's residence time after the refill; it does not make the refill correct. When the requirement is read-your-writes, validate a known minimum version or read directly from the authoritative writer.</p>
+      <details class="qa"><summary>Interview: why not add a second delayed delete?</summary><div class="ans"><p>No delay is guaranteed to outlast every in-flight read. Show the exact interleaving, then state who atomically compares the refill version, how invalidation loss is handled, and what the caller should see on a cache or writer outage. Track stale-refill rejections and source-read rate, not just hit ratio.</p></div></details>
+      <p><strong>Further reading:</strong> <a href="https://redis.io/docs/latest/develop/use-cases/cache-aside/">Redis cache-aside patterns</a>.</p>
       <div class="keytk"><h4>✅ Key takeaways</h4><ul>
         <li>Cache-aside is the default; pick write policy by consistency vs write-latency needs.</li>
         <li>Design invalidation up front; defend against stampede, hot keys, and cold starts.</li>
