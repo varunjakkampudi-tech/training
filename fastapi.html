@@ -162,6 +162,7 @@
     <a href="#observability">Observability</a>
     <a href="#testing">Testing</a>
     <a href="#validation-dependency-lab">Lab: Route and dependency boundaries</a>
+    <a href="#stream-cleanup-scope">Lab: Stream resource ownership</a>
     <a href="#openapi-rollback-lab">Lab: OpenAPI and PostgreSQL rollback</a>
     <a href="#bounded-db-pool-lab">Lab: Bounded database checkout</a>
     <a href="#deploy">Deployment</a>
@@ -313,9 +314,10 @@ app = <span class="tok-fn">FastAPI</span>(title=<span class="tok-str">"Shop API"
         <li><b>Caching</b> — the same dependency is resolved once per request.</li>
         <li><b>Overrides</b> — <code class="inline">app.dependency_overrides</code> makes testing trivial.</li>
         <li><b>Class dependencies</b> — a callable class works as a dependency too.</li>
+        <li><b>Cleanup timing</b> — the diagram shows the default request scope. See <a href="#stream-cleanup-scope">resource ownership in a streaming response</a> for function scope.</li>
       </ul>
       <figure class="fig">
-        <svg viewBox="0 0 640 170" role="img" aria-label="FastAPI resolves each Depends() before calling the route, sharing one instance per request, then runs cleanup after the response">
+        <svg viewBox="0 0 640 170" role="img" aria-label="FastAPI resolves dependencies before calling the route. A request-scoped yield dependency runs cleanup after the response.">
           <defs><marker id="amDi" markerWidth="9" markerHeight="9" refX="7" refY="3" orient="auto"><path class="arh" d="M0,0 L7,3 L0,6 Z"/></marker></defs>
           <rect x="10" y="20" width="150" height="46" rx="9" class="bx"/><text x="85" y="42" text-anchor="middle" class="s-lbl" font-size="10.5">Depends(get_db)</text><text x="85" y="57" text-anchor="middle" class="s-sub" font-size="9">yields session</text>
           <rect x="10" y="80" width="150" height="46" rx="9" class="bx"/><text x="85" y="102" text-anchor="middle" class="s-lbl" font-size="10.5">Depends(pagination)</text><text x="85" y="117" text-anchor="middle" class="s-sub" font-size="9">skip/limit</text>
@@ -563,6 +565,24 @@ client = <span class="tok-fn">TestClient</span>(app)
       <p>Send a synthetic reservation with a known workspace header and a strict quantity from 1 to 5. A valid request reaches the handler and returns 201. Holding the header valid, strings, booleans and out-of-range numbers produce a body-field 422 without calling the handler. Holding the body valid, a missing workspace returns 403. Replacing the dependency with an in-process test override lets the same valid body through; cleanup removes the override.</p>
       <p><strong>Limits:</strong> This is a pinned ASGI fixture with no network service, credentials or database. The allowlisted header demonstrates dependency injection, not authentication or tenant isolation. Error precedence for combined invalid inputs and other versions are not verified.</p>
     </section>
+    <section id="stream-cleanup-scope">
+      <h2>FastAPI streaming lab: release resources at the right boundary</h2>
+      <p>A route that returns a <code class="inline">StreamingResponse</code> hands back an iterator, not a complete body. FastAPI can start iterating after the route function returns. If the iterator uses a session, closing that session when the route returns can break the stream even though the handler itself succeeded.</p>
+      <p>For a dependency that yields a resource, the default <code class="inline">scope="request"</code> keeps it available until after the response is sent. Use <code class="inline">scope="function"</code> when all resource-backed work is finished before the route returns. For example, copy a bounded report to plain values first, not ORM objects that could lazy-load later. FastAPI added explicit function scope in version 0.121.0.</p>
+      <figure class="fig">
+        <pre tabindex="0"><code>Function: borrow → build bounded snapshot → release → headers → chunks → end
+Request:  borrow → return live iterator    → headers → chunks → end   → release</code></pre>
+        <figcaption>Both responses produce the same bytes; the resource owner and release point differ.</figcaption>
+      </figure>
+      <p>Run the <a href="./examples/fastapi-stream-cleanup-scope.py" download>stream ownership verifier</a> using a disposable Python environment. The pinned versions below are the tested combination:</p>
+      <pre tabindex="0"><code>python -m pip install fastapi==0.141.1 starlette==1.6.0
+python -B examples/fastapi-stream-cleanup-scope.py</code></pre>
+      <p><strong>Expected:</strong> two tests pass. Both paths return HTTP 200 and the same two CSV chunks. At the first chunk, a deliberately paused ASGI send records that the snapshot lease is already closed but the streaming lease is still held. The latter closes after the final body event. This checks message order without inferring it from response time or client buffering.</p>
+      <p><strong>Production debugging:</strong> A successful status does not prove a complete body. If reports start occupying the pool for much longer than their handlers run, compare session acquisition and release with response duration and incomplete-stream errors. For small results, prefetch with a hard size limit. For large results, weigh request scope and a bounded streaming concurrency budget against pagination or an offline export. Once response headers are sent, a later iterator failure cannot reliably turn that response into a fresh JSON error.</p>
+      <details class="qa"><summary>Interview: would you switch every report to function scope to reduce pool usage?</summary><div class="ans"><p>No. It is safe when all output data is detached before return and can fit in a bounded snapshot. For a streamed cursor, early cleanup breaks iteration. Keep lifetimes aligned, then weigh memory cost, how long a connection stays borrowed, and whether a background export better matches the expected volume.</p></div></details>
+      <p><strong>Limits:</strong> Real FastAPI dispatch and ASGI message order, synthetic lease and sink. No live database, socket, proxy, disconnect behaviour or cross-version claim. The application reaching the final ASGI body event is not proof that a client finished receiving it.</p>
+      <p>Sources: <a href="https://fastapi.tiangolo.com/tutorial/dependencies/dependencies-with-yield/">FastAPI dependencies with yield</a> and <a href="https://asgi.readthedocs.io/en/stable/specs/www.html#response-body-send-event">ASGI response body events</a>.</p>
+    </section>
     <section id="openapi-rollback-lab">
       <h2><span class="num"></span> Workshop: Prove the OpenAPI contract and transaction rollback</h2>
       <p>Build one synthetic packing-slot endpoint. It writes the reservation first and a receipt record second. Reuse a receipt with a new reservation reference to make PostgreSQL reject the second write. Both writes belong to one transaction, so the new reservation must also disappear. A retry with a new receipt can then commit both records.</p>
@@ -635,7 +655,7 @@ CMD [<span class="tok-str">"gunicorn"</span>, <span class="tok-str">"main:app"</
       <details class="qa"><summary>What is ASGI vs WSGI?</summary><div class="ans"><p>WSGI is synchronous (Flask/Django classic); ASGI is asynchronous, supporting async views, WebSockets, and long-lived connections — FastAPI is ASGI.</p></div></details>
       <details class="qa"><summary>How do you secure a FastAPI app?</summary><div class="ans"><p>OAuth2 password flow + JWT via <code class="inline">OAuth2PasswordBearer</code>, scopes for authorization, HTTPS, CORS allow-list, input validation, secrets in env.</p></div></details>
       <details class="qa"><summary>BackgroundTasks vs Celery?</summary><div class="ans"><p>BackgroundTasks run in-process after the response (quick, non-durable). Celery/ARQ + Redis provide durable, retryable, distributed job processing.</p></div></details>
-      <details class="qa"><summary>How do you handle DB sessions?</summary><div class="ans"><p>A dependency with <code class="inline">yield</code> opens a session and closes it after the response — one session per request, cleaned up reliably.</p></div></details>
+      <details class="qa"><summary>How do you handle DB sessions?</summary><div class="ans"><p>A default request-scoped dependency with <code class="inline">yield</code> opens a session and closes it after the response — one session per request, cleaned up reliably.</p></div></details>
       <details class="qa"><summary>Pydantic v1 vs v2 differences?</summary><div class="ans"><p>v2 is much faster (Rust core), uses <code class="inline">model_config</code>/<code class="inline">from_attributes</code>, <code class="inline">field_validator</code>/<code class="inline">model_validator</code>, and <code class="inline">model_dump()</code> instead of <code class="inline">.dict()</code>.</p></div></details>
       <details class="qa"><summary>How do you run FastAPI in production?</summary><div class="ans"><p>Gunicorn with Uvicorn workers (multiple processes for cores) behind nginx/traefik for TLS and load balancing, in Docker/Kubernetes with health probes.</p></div></details>
       <details class="qa"><summary>What is a lifespan event?</summary><div class="ans"><p>An async context manager that runs startup (open DB pool) and shutdown (close resources) logic around the app's lifetime.</p></div></details>
