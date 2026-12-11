@@ -285,6 +285,14 @@
       "gcp-latency-distribution-lab",
       "Synthetic Node arithmetic verifies aligned merges, percentile bucket bounds and exact boundary SLI. No Cloud Monitoring interpolation, alerting or hosted access.",
       "node --test examples/gcp-latency-distribution.test.mjs"
+    ],
+    [
+      "professional",
+      "Distinguish missing telemetry, zero traffic and a failed probe",
+      "verified-local",
+      "alert-signal-gaps",
+      "An offline worksheet separates measured zero failures, no requests, missing points and independent probe status. No hosted Monitoring policy, interpolation or notification delivery evidence.",
+      "node --test examples/gcp-alert-triage.test.mjs"
     ]
   ],
   "python-backend-foundations": [
@@ -319,6 +327,14 @@
       "durable-incident-ledger",
       "Disposable SQLite and actual Python CLI subprocesses verify duplicate replay after restart, concurrent submissions, rollback on conflict and retry after lock release. No power-loss, network filesystem or distributed delivery proof.",
       "python -B -m unittest discover -s examples -p test_python_incident_ledger.py"
+    ],
+    [
+      "professional",
+      "Reuse and retire HTTP/1.1 sockets according to response lifecycle",
+      "verified-local",
+      "http-connection-lifecycle",
+      "A real loopback server counts socket accepts for complete bodies, server-requested closure and explicit retirement after abandoning a body. No TLS, shared pooling, load or retries.",
+      "python -B examples/test_python_http_connection.py"
     ]
   ],
   "restapi": [
@@ -541,6 +557,14 @@
       "migration-consistency-lab",
       "Loopback HTTP two migrations and retirement; live index not verified.",
       "python -B examples/seo-migration-test.py"
+    ],
+    [
+      "build",
+      "Expose standalone pagination URLs with matching canonical signals",
+      "verified-local",
+      "pagination-canonical-lab",
+      "Loopback HTTP and parsed source verify separate page content and a real next-page link; wrong canonical, button-only and fragment-only controls fail. No crawling, canonical selection or indexing proof.",
+      "python3 -B examples/test_seo_pagination.py -v"
     ]
   ],
   "accessibility": [
@@ -926,6 +950,7 @@
   "ai-engineering": [
     ["foundation", "Compare prediction loss and masked attention", "verified-local", "lab", "Python computes expected known scores; no model training or inference.", "python -B -m unittest discover -s examples -p test_ai_foundations.py -v"],
     ["build", "Authorize retrieval and abstain before proposing a response", "verified-local", "lab", "A synthetic exact cosine baseline admits only scoped evidence; no embeddings model or vector database.", "python -B -m unittest discover -s examples -p test_ai_foundations.py -v"],
-    ["professional", "Define release evidence and a responsible failure policy", "verified-local", "release-evidence-lab", "Fixed synthetic paired cases verify evidence holds and reviewer eligibility; production monitoring and rollback remain untested.", "python -B -m unittest discover -s examples -p test_ai_release_policy.py -v"]
+    ["professional", "Define release evidence and a responsible failure policy", "verified-local", "release-evidence-lab", "Fixed synthetic paired cases verify evidence holds and reviewer eligibility; production monitoring and rollback remain untested.", "python -B -m unittest discover -s examples -p test_ai_release_policy.py -v"],
+    ["professional", "Select an abstention threshold before measuring held-out results", "verified-local", "abstention-threshold-lab", "Fixed fictional labels and scores separate threshold selection from held-out evaluation and compare coverage, false-supported answers and missed answerable cases. No real model, safety, calibration or release proof.", "python -B -m unittest discover -s examples -p test_ai_thresholds.py -v"]
   ]
 }
