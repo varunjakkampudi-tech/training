@@ -616,6 +616,22 @@ Wait, then try again using the same idempotency key when applicable.</pre></div>
 GET  /reports/7/status   -&gt; 200 { state: <span class="tok-str">"processing"</span> }
 GET  /reports/7/status   -&gt; 303 See Other  Location: /reports/7</pre></div>
       <div class="callout tip"><b>Webhook best practices:</b> verify signatures, respond 2xx quickly (process async), retry with backoff, and make handlers idempotent (dedupe by event ID).</div>
+      <div class="problem" id="webhook-receipt-lab">
+        <div class="p-head">Lab: An accepted webhook is not a processed event <span class="tag">Reliability</span></div>
+        <div class="p-body">
+          <p>Suppose a receipt webhook reaches the consumer, the consumer commits its inbox row, and the connection closes before the producer gets a reply. The producer cannot tell whether the event was persisted. Retrying with a new ID would turn the same logical event into a second inbox entry.</p>
+          <p>In this synthetic contract, every attempt sends the same <code class="inline">Event-ID</code> and body bytes. The consumer keys a SQLite inbox by that ID and compares the body digest. A duplicate with the same digest gets <code class="inline">202</code> again; reuse of the ID with different bytes returns <code class="inline">409</code>, which the producer does not retry. A digest comparison is not authentication.</p>
+          <div class="code"><div class="code-head"><span>Delivery and processing are separate</span><button class="copy">Copy</button></div><pre>Producer   POST event #1 -&gt; consumer overloaded: 503
+           wait 100 ms, POST #1 -&gt; commit queued, lose reply
+           wait 200 ms, POST #1 -&gt; same receipt: 202
+Processor  queued -&gt; processed (one local transaction)</pre></div>
+          <p><b>Bound the retries:</b> at most three attempts; the test records planned waits of 100 ms and 200 ms without sleeping. If there is not enough remaining wait budget for the next delay, return <code class="inline">unconfirmed</code>, not “discarded.” The socket timeout is separate; the wait budget is not an end-to-end deadline. A real sender should follow its provider contract and define a wall-clock deadline, jitter, replay retention, and how operators reconcile unconfirmed events.</p>
+          <div class="code"><div class="code-head"><span>Run from the repository root with Python 3</span><button class="copy">Copy</button></div><pre>python3 examples/test_http_webhook_receipt.py -v</pre></div>
+          <p>The <a href="examples/test_http_webhook_receipt.py">runnable fixture</a> uses real loopback HTTP and a temporary SQLite file. It checks that an unconfirmed sender can leave a queued receipt, restarting the listener preserves deduplication, a permanent conflict does not retry, and a second processing attempt changes zero rows. It models one local state transition, not crash recovery, provider compatibility, or exactly-once external work. No public endpoint is created; do not expose the fixture.</p>
+          <details class="qa"><summary>Interview: When should the receiver answer 2xx?</summary><div class="ans"><p>After it durably accepts valid work, not merely after it reads the bytes. Process asynchronously, and track delivery acceptance separately from the result. A separate downstream side effect still needs its own idempotency and reconciliation strategy.</p></div></details>
+          <p>References: <a href="https://www.rfc-editor.org/rfc/rfc9110.html#section-15.3.3">RFC 9110 §15.3.3: 202 Accepted</a> and <a href="https://docs.github.com/en/webhooks/using-webhooks/best-practices-for-using-webhooks">GitHub's webhook queue and redelivery guidance</a>. The specific status and retry schedule above are the lab's contract, not GitHub's.</p>
+        </div>
+      </div>
     </section>
 
     <!-- SCENARIO -->
