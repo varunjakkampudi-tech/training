@@ -9,6 +9,14 @@ main :where(section, article, figure, .vs-card, .code, .diagram, .lesson-table-s
 main,
 body > header { overflow-wrap: anywhere; }
 
+/* AWS section badges must wrap when the unchanged no-script guide is read
+   with larger default text. Let the flex item shrink before its text wraps. */
+main .section-header > div:has(> .module-tag) { min-inline-size: 0; }
+main .section-header .module-tag {
+  max-inline-size: 100%;
+  white-space: normal;
+}
+
 main :where(pre, .diagram, .lesson-table-scroll) {
   box-sizing: border-box;
   max-inline-size: 100%;

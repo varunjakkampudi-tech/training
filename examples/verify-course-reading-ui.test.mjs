@@ -12,9 +12,11 @@ const catalog = JSON.parse(await readFile(new URL('courses.json', root), 'utf8')
 const courses = catalog.sections.flatMap(({ courses }) => courses).filter(({ live }) => live);
 assert.equal(courses.length, 31, 'Reassess the tested cohort when the public course set changes');
 
-function launch() {
-  return chromium.launch(process.env.TRAINING_CHROMIUM
-    ? { executablePath: process.env.TRAINING_CHROMIUM } : {});
+function launch(options = {}) {
+  return chromium.launch({
+    ...(process.env.TRAINING_CHROMIUM ? { executablePath: process.env.TRAINING_CHROMIUM } : {}),
+    ...options,
+  });
 }
 const lesson = (path) => new URL(path, root).href;
 
@@ -71,11 +73,14 @@ test('all listed courses retain their reading layout in six viewport and color-m
     }
   });
 
-test('all listed course headings reflow at a 200% root font size',
+test('all listed course headings reflow with Chromium’s doubled default text',
   { timeout: 90_000 }, async (t) => {
-    const browser = await launch();
+    // Chromium defaults to 16px. Test a larger browser font preference, not page zoom.
+    const browser = await launch({ args: ['--blink-settings=defaultFontSize=32'] });
     try {
-      const context = await browser.newContext({ reducedMotion: 'reduce' });
+      const context = await browser.newContext({
+        javaScriptEnabled: false, reducedMotion: 'reduce', offline: true,
+      });
       await context.route(/^https?:/u, (route) => route.abort());
       const page = await context.newPage();
       const failures = [];
@@ -85,13 +90,9 @@ test('all listed course headings reflow at a 200% root font size',
           const url = new URL(lesson(href));
           // A distinct query forces navigation even when a guide has set a fragment.
           url.searchParams.set('text-size-case', String(width));
-          await page.goto(url.href, { waitUntil: 'load' });
-          // Deliberate CSS font-size stress, not a native browser zoom or AT claim.
-          const fontBefore = await page.locator('html').evaluate(el => {
-            const size = parseFloat(getComputedStyle(el).fontSize);
-            el.style.setProperty('font-size', `${size * 2}px`, 'important');
-            return size;
-          });
+          await page.goto(url.href, { waitUntil: 'domcontentloaded' });
+          await page.waitForFunction(() => [...document.styleSheets].some(sheet =>
+            sheet.href?.endsWith('/lesson-reflow.css')), null, { timeout: 5_000 });
           const result = await page.evaluate(() => {
             const root = document.documentElement;
             const heading = document.querySelector('h1');
@@ -101,7 +102,7 @@ test('all listed course headings reflow at a 200% root font size',
               headingOverflow: heading.scrollWidth - heading.clientWidth,
             };
           });
-          if (result.font !== fontBefore * 2 || result.pageOverflow > 1 || result.headingOverflow > 1) {
+          if (result.font !== 32 || result.pageOverflow > 1 || result.headingOverflow > 1) {
             failures.push({ id, width, ...result });
           }
         }
