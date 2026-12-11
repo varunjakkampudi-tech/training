@@ -70,6 +70,52 @@ BEGIN
   END;
 END $$;
 
+-- A reservation is the reporting grain. Equal amounts can belong to distinct events.
+DO $$
+DECLARE report bigint[][];
+        raw_report bigint[][];
+BEGIN
+  WITH targets AS (
+    SELECT reservation_id FROM reservation WHERE status = 'confirmed'
+  ),
+  payment(event_id, reservation_id, amount_paise) AS (VALUES (1, 1::bigint, 1500), (2, 1, 1500)),
+  credit(event_id, reservation_id, amount_paise) AS (VALUES (1, 1::bigint, 200), (2, 1, 300)),
+  payments AS (
+    SELECT reservation_id, sum(amount_paise) AS paid FROM payment GROUP BY reservation_id
+  ),
+  credits AS (
+    SELECT reservation_id, sum(amount_paise) AS credited FROM credit GROUP BY reservation_id
+  ),
+  at_grain AS (
+    SELECT t.reservation_id, coalesce(p.paid, 0) AS paid, coalesce(c.credited, 0) AS credited
+    FROM targets t
+    LEFT JOIN payments p USING (reservation_id)
+    LEFT JOIN credits c USING (reservation_id)
+  ),
+  raw_join AS (
+    SELECT t.reservation_id, count(*) AS joined_rows,
+           coalesce(sum(p.amount_paise), 0) AS paid,
+           coalesce(sum(c.amount_paise), 0) AS credited,
+           coalesce(sum(DISTINCT p.amount_paise), 0) AS distinct_amount
+    FROM targets t
+    LEFT JOIN payment p USING (reservation_id)
+    LEFT JOIN credit c USING (reservation_id)
+    GROUP BY t.reservation_id
+  )
+  SELECT
+    (SELECT array_agg(ARRAY[reservation_id, paid, credited] ORDER BY reservation_id) FROM at_grain),
+    (SELECT array_agg(ARRAY[reservation_id, joined_rows, paid, credited, distinct_amount]
+                      ORDER BY reservation_id) FROM raw_join)
+  INTO report, raw_report;
+  IF report IS DISTINCT FROM ARRAY[[1,3000,500], [2,0,0], [4,0,0]]::bigint[][] THEN
+    RAISE EXCEPTION 'Preaggregated report is wrong: %', report;
+  END IF;
+  IF raw_report IS DISTINCT FROM ARRAY[[1,4,6000,1000,1500], [2,1,0,0,0], [4,1,0,0,0]]::bigint[][] THEN
+    RAISE EXCEPTION 'Expected the raw join to multiply independent facts: %', raw_report;
+  END IF;
+END $$;
+SELECT 'PASS: reporting grain preserves 3000 paid and 500 credited across a 2 x 2 join';
+
 -- Foundation: catch the expected constraint class, then prove failed changes
 -- did not persist. The EXCEPTION block rolls back its own database writes.
 DO $$
