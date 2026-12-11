@@ -422,10 +422,13 @@ python -B examples/verify-reservation-zoom.py</pre></div>
   * { animation: none !important; transition: none !important; }
 }</pre></div>
       <ul>
-        <li>Support 200% zoom / 320px reflow without loss of content.</li>
-        <li>Touch targets ≥ 24×24px (44px recommended) with spacing.</li>
+        <li><b>Resize Text (1.4.4, AA):</b> enlarge text to 200% without assistive technology and check that content and controls still work without clipping or loss. Captions and images of text are excluded from this criterion.</li>
+        <li><b>Reflow (1.4.10, AA):</b> for vertically scrolling content, check a width equivalent to 320 CSS pixels without loss or two-directional scrolling. A table or map that needs two dimensions can scroll within its own region; that does not exempt the surrounding page. For horizontally scrolling content, the corresponding height is 256 CSS pixels.</li>
+        <li><b>Target Size (2.5.8, AA):</b> pointer targets are at least 24 × 24 CSS pixels unless an exception applies. For example, an undersized target can use the spacing exception if a 24 CSS-pixel-diameter circle centered on its bounding box does not intersect another target or the corresponding circle of another undersized target. Inline, equivalent, user-agent-controlled and essential targets have separate exceptions. The 44 × 44 CSS-pixel target criterion is the separate enhanced criterion (2.5.5, AAA).</li>
         <li>Avoid content that flashes more than 3×/second (seizure risk).</li>
       </ul>
+      <p><b>Practice:</b> use the <a href="#reservation-audit">reservation filter</a>. At 200% text size check that labels and validation messages remain readable and usable. Separately, exercise the <a href="#reservation-native-zoom">native 400% page-zoom verifier</a>: it uses a starting width of 1280 CSS pixels to reach 320 CSS pixels. Passing that single fixture does not establish text-only resize, target-size compliance, native Safari, or screen-reader behavior.</p>
+      <p>References: <a href="https://www.w3.org/WAI/WCAG22/Understanding/resize-text.html">Resize Text</a>, <a href="https://www.w3.org/WAI/WCAG22/Understanding/reflow.html">Reflow</a>, <a href="https://www.w3.org/WAI/WCAG22/Understanding/target-size-minimum.html">Target Size (Minimum)</a>, and <a href="https://www.w3.org/WAI/WCAG22/Understanding/target-size-enhanced.html">Target Size (Enhanced)</a>.</p>
     </section>
 
     <!-- REACT -->
@@ -457,9 +460,9 @@ python -B examples/verify-reservation-zoom.py</pre></div>
         <tr><td>Unit tests</td><td>jest-axe, Testing Library (roles)</td></tr>
         <tr><td>Manual keyboard</td><td>Tab through everything</td></tr>
         <tr><td>Manual SR</td><td>NVDA / VoiceOver</td></tr>
-        <tr><td>Zoom / contrast</td><td>200% zoom, contrast checkers</td></tr>
+        <tr><td>Text resize / reflow / contrast</td><td>200% text resize, 320 CSS-pixel reflow for vertical layouts, and contrast checks</td></tr>
       </table></div>
-      <div class="callout warn"><b>Reality:</b> Automated tools catch only ~30–40% of issues. Manual keyboard + screen-reader testing is essential.</div>
+      <div class="callout warn"><b>Reality:</b> Use automation for checks it can verify. No single tool establishes conformance; use <a href="https://www.w3.org/WAI/test-evaluate/">manual and assistive-technology evaluation</a> on the relevant journeys.</div>
     </section>
 
     <!-- BEST PRACTICES -->
@@ -508,7 +511,7 @@ python -B examples/verify-reservation-zoom.py</pre></div>
       <details class="qa"><summary>How do you handle focus in a SPA?</summary><div class="ans"><p>On route change, move focus to the new page's heading (and/or announce via a live region) so SR/keyboard users aren't stranded.</p></div></details>
       <details class="qa"><summary>Placeholder vs label?</summary><div class="ans"><p>A placeholder is not a label — it disappears on input and isn't reliably announced. Always use a real associated <code class="inline">&lt;label&gt;</code>.</p></div></details>
       <details class="qa"><summary>What is the accessibility tree?</summary><div class="ans"><p>A representation the browser builds from the DOM + ARIA that assistive tech consumes — exposing roles, names, states, and relationships.</p></div></details>
-      <details class="qa"><summary>How do you test accessibility?</summary><div class="ans"><p>Automated (axe/Lighthouse/jest-axe) for coverage, plus manual keyboard walkthrough and a screen reader — automation catches only ~30–40%.</p></div></details>
+      <details class="qa"><summary>How do you test accessibility?</summary><div class="ans"><p>Combine automated checks with keyboard walkthroughs, actual screen-reader sessions, and separate resize/reflow checks. Record the browser, assistive technology where relevant, and task outcome. An accessibility-tree snapshot does not verify speech.</p></div></details>
       <details class="qa"><summary>How do you support reduced motion?</summary><div class="ans"><p>Honor <code class="inline">prefers-reduced-motion</code> to disable/limit animations for users prone to motion sickness/vestibular issues.</p></div></details>
       <details class="qa"><summary>What is a skip link?</summary><div class="ans"><p>A "Skip to main content" link that's the first focusable element, letting keyboard users bypass repeated navigation.</p></div></details>
     </section>
