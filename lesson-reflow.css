@@ -4,7 +4,18 @@ main :where(section, article, figure, .vs-card, .code, .diagram, .lesson-table-s
   min-inline-size: 0;
 }
 
-main { overflow-wrap: anywhere; }
+/* Standalone guide titles live outside main. Keep a long title word readable
+   when learners enlarge their browser's default font size. */
+main,
+body > header { overflow-wrap: anywhere; }
+
+/* AWS section badges must wrap when the unchanged no-script guide is read
+   with larger default text. Let the flex item shrink before its text wraps. */
+main .section-header > div:has(> .module-tag) { min-inline-size: 0; }
+main .section-header .module-tag {
+  max-inline-size: 100%;
+  white-space: normal;
+}
 
 main :where(pre, .diagram, .lesson-table-scroll) {
   box-sizing: border-box;
