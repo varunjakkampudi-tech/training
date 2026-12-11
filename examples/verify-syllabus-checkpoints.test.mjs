@@ -28,7 +28,7 @@ test('subtopic evidence is visible and keyboard-operable without JavaScript', as
     assert.equal(await page.getByRole('link', {name:'executable exercise'}).getAttribute('href'),
       './examples/nats-durable-retention.py');
     await page.goBack();
-    assert.equal(await page.locator('[data-state="verified-local"]').count(), 109);
+    assert.equal(await page.locator('[data-state="verified-local"]').count(), 112);
     assert.equal(await page.locator('[data-state="verified-hosted"]').count(), 1);
     assert.equal(await page.locator('[data-state="environment-gated"]').count(), 5);
     for (const [course, title, path, anchor, status = 'verified-local'] of [
@@ -64,6 +64,12 @@ test('subtopic evidence is visible and keyboard-operable without JavaScript', as
         'python-backend-foundations.html', 'http-connection-lifecycle'],
       ['ai-engineering', 'Select an abstention threshold before measuring held-out results',
         'ai-engineering.html', 'abstention-threshold-lab'],
+      ['postgresql-booking', 'Prevent reporting joins from multiplying independent facts',
+        'postgresql-booking.html', 'reporting-grain'],
+      ['aws', 'Distinguish service startup from a misdirected health probe',
+        'aws.html', 'alb-target-startup'],
+      ['cicd-infrastructure', 'Reject a saved Terraform plan after intervening state changes',
+        'cicd-infrastructure.html', 'terraform-stale-plan'],
       ['linux', 'Confirm native systemd user-service restart and rollback',
         'linux.html', 'systemd-user-lifecycle', 'verified-hosted'],
     ]) {
@@ -88,8 +94,10 @@ test('subtopic evidence is visible and keyboard-operable without JavaScript', as
       await page.goBack();
     }
     const cicd = page.locator('[data-course="cicd-infrastructure"]');
-    await cicd.locator('summary').focus();
-    await page.keyboard.press('Enter');
+    if (!(await cicd.locator('details').evaluate(el => el.open))) {
+      await cicd.locator('summary').focus();
+      await page.keyboard.press('Enter');
+    }
     const deploy = cicd.getByText('Run a controlled deployment/registry identity rehearsal', {exact:true}).locator('..');
     assert.equal(await deploy.getAttribute('data-state'), 'verified-local');
     await deploy.getByRole('link', {name:'Local exercise'}).focus();
