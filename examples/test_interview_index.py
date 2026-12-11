@@ -39,11 +39,19 @@ class InterviewIndexTests(unittest.TestCase):
         listed = [course for course in all_courses if course["live"]]
         expected = [f'interview-{course["id"]}' for course in listed]
         self.assertEqual([x for x in markup.ids if x.startswith("interview-")], expected)
-        self.assertEqual(markup.details, len(listed))
+        self.assertEqual(markup.details, len(listed) + 2)  # incident packet and model answer
         for course in all_courses:
             with self.subTest(course=course["id"]):
                 self.assertEqual(course["href"] in markup.links, course["live"])
                 self.assertEqual("./practice.html#practice-" + course["id"] in markup.links, course["live"])
+
+    def test_incident_mock_is_reachable_and_links_to_existing_labs(self):
+        markup = Markup(document(self.catalog, self.prompts))
+        self.assertEqual(markup.ids.count("cross-stack-incident"), 1)
+        self.assertEqual(markup.links.count("#cross-stack-incident"), 1)
+        self.assertIn("./backend-system-design.html#outbox-replay-lab", markup.links)
+        self.assertIn("./gcp-observability.html#alert-signal-gaps", markup.links)
+        self.assertIn("./frontend-system-design.html#durable-activity-cursor-lab", markup.links)
 
     def test_missing_extra_or_blank_case_fails(self):
         key = next(iter(self.prompts))
