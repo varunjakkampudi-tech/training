@@ -285,10 +285,21 @@ Sitemap: https://site.com/sitemap.xml
     <!-- CANONICAL -->
     <section id="canonical">
       <h2><span class="num"></span> Canonical &amp; Duplicate Content</h2>
-      <p class="lead">A <code class="inline">canonical</code> tag tells search engines the preferred URL when the same content is reachable via multiple URLs (params, http/https, trailing slash, pagination).</p>
+      <p class="lead">A <code class="inline">rel="canonical"</code> link declares the preferred URL for duplicate or very similar content. It is a signal, not a directive.</p>
       <div class="code"><div class="code-head"><span>Self-referencing canonical</span><button class="copy">Copy</button></div><pre><span class="tok-tag">&lt;link</span> rel=<span class="tok-str">"canonical"</span> href=<span class="tok-str">"https://site.com/product?id=1"</span><span class="tok-tag">&gt;</span>
-<span class="tok-com">&lt;!-- consolidates ranking signals to one URL --&gt;</span></pre></div>
-      <div class="callout tip"><b>Handle:</b> tracking params (<code class="inline">?utm=</code>), www vs non-www, http vs https, and pagination with canonicals + 301 redirects to avoid diluting authority.</div>
+<span class="tok-com">&lt;!-- declares the preferred URL for this product --&gt;</span></pre></div>
+      <div class="callout tip"><b>Compare content first:</b> a tracking parameter often shares the same content, so point the duplicate at the clean URL. Use a permanent redirect when retiring an equivalent URL. Page two contains a different slice of results, so it should have its own canonical URL, not point to page one.</div>
+      <h3 id="pagination-canonical-lab">Lab: Give page two its own address</h3>
+      <p>A catalog adds a <b>Load more</b> button, but products beyond page one are invisible in the initial links. Keep a real next-page link in the server response even if JavaScript enhances the experience. Give every slice a persistent URL that serves its own results directly.</p>
+      <div class="code"><div class="code-head"><span>Compare the sequence with a true duplicate</span><button class="copy">Copy</button></div><pre>/boots                     → Rain boot  · canonical /boots
+  visible next-page link   → /boots?page=2
+/boots?page=2              → Trail boot · canonical /boots?page=2
+/boots?utm_source=example  → same Rain boot content: prefer /boots</pre></div>
+      <p>The tracking URL illustrates the duplicate rule; only the two numbered slices and the out-of-range page are served by the <a href="examples/test_seo_pagination.py">local pagination fixture</a>.</p>
+      <div class="code"><div class="code-head"><span>Run the source-HTML release check</span><button class="copy">Copy</button></div><pre>python3 examples/test_seo_pagination.py -v</pre></div>
+      <p>Request page two directly, then inspect page one's source for an <code class="inline">&lt;a href&gt;</code> pointing to it. The test catches a page-two canonical targeting page one, a fragment-only link, and a button without a link. It checks synthetic HTTP and source HTML, not whether a real crawler follows the link, picks that canonical, or indexes anything.</p>
+      <details class="qa"><summary>Interview: Can we keep “Load more” without losing direct links?</summary><div class="ans"><p>Yes. Keep directly addressable page URLs and real links as the baseline. Enhance the display with JavaScript without making it the only way to reach later items; verify standalone URLs before testing the enhanced view.</p></div></details>
+      <p>References: <a href="https://developers.google.com/search/docs/specialty/ecommerce/pagination-and-incremental-page-loading">Google's pagination guidance</a> and <a href="https://developers.google.com/search/docs/crawling-indexing/consolidate-duplicate-urls">canonical signals for duplicate content</a>.</p>
     </section>
 
     <!-- HEADINGS -->
@@ -546,7 +557,7 @@ python examples/seo-migration-test.py</code></pre>
       <details class="qa"><summary>What are the three pillars of SEO?</summary><div class="ans"><p>Technical (crawl/index/speed), on-page (content/meta/structure), and off-page (backlinks/authority).</p></div></details>
       <details class="qa"><summary>Crawling vs indexing vs ranking?</summary><div class="ans"><p>Crawling discovers URLs; indexing stores/understands content; ranking orders results for a query by relevance and authority signals.</p></div></details>
       <details class="qa"><summary>robots.txt vs noindex?</summary><div class="ans"><p><code class="inline">robots.txt</code> blocks crawling (page can still be indexed if linked); <code class="inline">noindex</code> keeps it out of the index but the page must be crawlable to see the tag.</p></div></details>
-      <details class="qa"><summary>What is a canonical tag?</summary><div class="ans"><p>It declares the preferred URL among duplicates, consolidating ranking signals to one page.</p></div></details>
+      <details class="qa"><summary>What is a canonical tag?</summary><div class="ans"><p>It signals the preferred URL among duplicates; the search engine may choose another canonical.</p></div></details>
       <details class="qa"><summary>What are Core Web Vitals?</summary><div class="ans"><p>LCP (loading, &lt;2.5s), INP (responsiveness, &lt;200ms), CLS (visual stability, &lt;0.1) — real-user UX metrics that affect ranking.</p></div></details>
       <details class="qa"><summary>How do you improve LCP / CLS / INP?</summary><div class="ans"><p>LCP: optimize/preload hero, CDN, cut render-blocking. CLS: size media, reserve space, font-display. INP: break long tasks, defer JS, use workers.</p></div></details>
       <details class="qa"><summary>CSR vs SSR vs SSG for SEO?</summary><div class="ans"><p>SSG is best (static HTML, fastest), SSR strong (HTML per request), CSR weakest (content needs JS). Use SSR/SSG for pages that must rank.</p></div></details>
