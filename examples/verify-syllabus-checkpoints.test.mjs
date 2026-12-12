@@ -86,6 +86,8 @@ test('subtopic evidence is visible and keyboard-operable without JavaScript', as
         'seo.html', 'pagination-canonical-lab'],
       ['gcp-observability', 'Distinguish missing telemetry, zero traffic and a failed probe',
         'gcp-observability.html', 'alert-signal-gaps'],
+      ['gcp-observability', 'Explain why stored logs and log-based counters disagree',
+        'gcp-observability.html', 'log-metric-scope-lab'],
       ['python-backend-foundations', 'Reuse and retire HTTP/1.1 sockets according to response lifecycle',
         'python-backend-foundations.html', 'http-connection-lifecycle'],
       ['ai-engineering', 'Select an abstention threshold before measuring held-out results',
@@ -244,6 +246,17 @@ test('subtopic evidence is visible and keyboard-operable without JavaScript', as
     const staleReleaseDownload = staleReleaseLab.getByRole('link', {name:'release generation verifier'});
     assert.equal(await staleReleaseDownload.getAttribute('href'), './examples/verify-release-generation.py');
     assert.notEqual(await staleReleaseDownload.getAttribute('download'), null);
+    await page.goto(new URL('../practice.html#practice-gcp-observability', import.meta.url).href);
+    const metricScopeLink = page.locator('#practice-gcp-observability')
+      .getByRole('link', {name:'log metric scope',exact:true});
+    assert.equal(await metricScopeLink.count(), 1);
+    await metricScopeLink.focus();
+    await page.keyboard.press('Enter');
+    await page.waitForURL(/gcp-observability\.html#log-metric-scope-lab$/u);
+    const metricScope = page.locator('#log-metric-scope-lab');
+    assert.equal(await metricScope.count(), 1);
+    const metricFixture = metricScope.getByRole('link', {name:'synthetic packet and tests',exact:true});
+    assert.equal(await metricFixture.getAttribute('href'), './examples/gcp-log-metric-scope.test.mjs');
     t.diagnostic('31 plans, 31 detailed audits, keyboard no-JS interaction and same-guide evidence at 320 CSS px.');
   } finally {
     await browser.close();
