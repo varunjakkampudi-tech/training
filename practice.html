@@ -105,8 +105,8 @@
       <article id="practice-nodejs" data-course="nodejs">
         <h3>Node.js</h3>
         <p class="scope">Local evidence</p>
-        <p><strong>Run:</strong> <a href="./nodejs.html#stream-backpressure-lab">Backpressure</a>: <code>node --test examples/stream-backpressure.test.mjs</code>; <a href="./nodejs.html#staged-file-export-lab">staged file export</a>: <code>node --test examples/file-export.test.mjs</code>; <a href="./nodejs.html#http-drain-lab">HTTP drain</a>: <code>node --test examples/http-drain.test.mjs</code></p>
-        <p><strong>Check:</strong> Queue bounds, staged file cleanup and preserved output, accepted HTTP response before dependency close, and forced socket deadline</p>
+        <p><strong>Run:</strong> <a href="./nodejs.html#stream-backpressure-lab">Backpressure</a>: <code>node --test examples/stream-backpressure.test.mjs</code>; <a href="./nodejs.html#staged-file-export-lab">staged file export</a>: <code>node --test examples/file-export.test.mjs</code>; <a href="./nodejs.html#http-drain-lab">HTTP drain</a>: <code>node --test examples/http-drain.test.mjs</code>; <a href="./nodejs.html#async-request-context">request context</a>: <code>node --test examples/async-request-context.test.mjs</code></p>
+        <p><strong>Check:</strong> Queue bounds, staged file cleanup and preserved output, accepted HTTP response before dependency close, forced socket deadline, and two request IDs recovered across a detached callback drain</p>
         <p class="limit"><strong>Still to prove:</strong> Process signals, production ingress/data, power-loss durability, competing writers, or heap use</p>
       </article>
       <article id="practice-expressjs" data-course="expressjs">

@@ -443,6 +443,14 @@
       "postgres-bounded-export",
       "In an isolated PostgreSQL 17.12 lab on Linux, a real HTTP drain wait held the next fetch, resuming delivered the same 6,001 rows byte-for-byte, and disconnect rolled back without leaving a cursor. This optional fixture is not part of hosted CI and does not measure whole-process memory or production throughput.",
       "TRAINING_PG_BIN=/absolute/path/to/pg17/bin node --test examples/node-pg-cursor/verify-bounded-export.test.mjs"
+    ],
+    [
+      "professional",
+      "Recover request correlation at a detached callback boundary",
+      "verified-local",
+      "async-request-context",
+      "Two synthetic request IDs disappear in an unrelated drain; per-job AsyncResource restores each in reverse order and leaves the scheduler context empty. Exact published examples were replayed without production telemetry.",
+      "node --test examples/async-request-context.test.mjs"
     ]
   ],
   "fastapi": [
