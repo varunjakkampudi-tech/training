@@ -162,6 +162,7 @@
     <a href="#reverse-proxy">23 · Reverse Proxy</a>
     <a href="#api-gateway">24 · API Gateway</a>
     <a href="#rate-limiting">25 · Rate Limiting</a>
+    <a href="#fixed-window-quota-lab">Lab: Fixed-window quota</a>
     <a class="section-title">Security</a>
     <a href="#authentication">26 · Authentication</a>
     <a href="#authorization">27 · Authorization</a>
@@ -688,11 +689,24 @@ Reads: from leader (fresh) or followers (scale, but replication lag = stale)</di
         <tr><td><b>Fixed window</b></td><td>N per minute window; simple; boundary bursts</td></tr>
         <tr><td><b>Sliding window log/counter</b></td><td>Accurate rolling window; more memory</td></tr>
       </table></div>
-      <div class="code"><div class="code-head"><span>Distributed rate limit with Redis (fixed window)</span><button class="copy">Copy</button></div><pre><span class="tok-com"># per user per minute</span>
-count = INCR rate:user:42:minute
-<span class="tok-key">if</span> count == 1: EXPIRE rate:user:42:minute 60
-<span class="tok-key">if</span> count &gt; LIMIT: reject (429 Too Many Requests)</pre></div>
-      <div class="callout tip"><b>Distributed:</b> counters must be shared across instances → keep them in <b>Redis</b> (atomic INCR). Return <code class="inline">429</code> + <code class="inline">Retry-After</code>; rate-limit at the gateway so services stay protected.</div>
+      <p>Count by an explicitly defined identity, operation and time window. A shared implementation needs atomic accounting across replicas, including the expiry decision; an isolated atomic increment alone is not the full contract. The <a href="#fixed-window-quota-lab">fixed-window lab</a> checks the local quota rules before distribution.</p>
+    </section>
+
+    <section id="fixed-window-quota-lab">
+      <h2>Rate-limit lab: one tenant budget per time window</h2>
+      <p class="lead">A training-only export service allows two accepted starts per tenant in each fixed ten-second window. A separate one-worker gate protects simultaneous work. A worker becoming free does not renew a tenant’s allowance.</p>
+      <ol>
+        <li><strong>Declare the boundary:</strong> use a service-verified tenant identity and operation as the accounting key. This workshop knows only two fake tenants and one operation. Its <code>[start, end)</code> window includes the start and excludes the end. A fixed-window policy is not a rolling-window guarantee.</li>
+        <li><strong>Account independently of capacity:</strong> when the simulated worker is occupied, the service declines with <code>503</code> without spending quota. If capacity is available but the tenant has already spent its allowance, return <code>429</code>. Another tenant keeps a separate allowance. The particular check order and charging policy here are design choices, not HTTP requirements.</li>
+        <li><strong>Publish a useful retry hint:</strong> for a quota rejection in this scenario, set <code>Retry-After</code> to the whole seconds remaining, rounded up, until the current window ends. A wait hint is not a reservation. Finishing work or seeing repeated rejections does not move that end time.</li>
+      </ol>
+      <pre tabindex="0" aria-label="Example export admission decisions"><code>worker busy? → capacity unavailable (503; no charge)
+worker free, tenant quota spent? → rate limited (429; show wait hint)
+worker free, quota remains? → accept start and use one unit</code></pre>
+      <p>Run the <a download href="./examples/fixed-window-quota.test.mjs">deterministic Node workshop</a> with <code>node --test examples/fixed-window-quota.test.mjs</code>. No server, traffic, credentials, sleep, or real customers are needed. The test’s <code>200</code> symbolizes an admitted start; it is not a recommendation for the response of an asynchronous export endpoint. Expect an exhausted allowance to stay exhausted through 9,999 ms and become available at 10,000 ms. The second tenant still has its own budget before that transition.</p>
+      <p><strong>Production distinction:</strong> if several service instances share a limit, choose one authoritative time/window rule and make the check, accounting update and expiry indivisible in the shared store. Decide how to handle store failure and observe rejection counts separately for tenant quota and system saturation. This in-process exercise does not verify any of that infrastructure. For capacity behavior, see the <a href="#bounded-service-admission">separate queue and concurrency lab</a>.</p>
+      <details class="qa"><summary>Interview: The queue is empty, but a tenant received 429. Is the limiter broken?</summary><div class="ans"><p>Not necessarily. Verify the tenant/operation key, number of admitted starts and current window boundary. An empty queue says work capacity is available now; it does not tell you how many starts the tenant has already used. Diagnose quota and saturation with separate measurements before changing either limit.</p></div></details>
+      <p>References: <a href="https://www.rfc-editor.org/rfc/rfc6585.html#section-4">RFC 6585 §4: 429 Too Many Requests</a> and <a href="https://www.rfc-editor.org/rfc/rfc9110.html#name-retry-after">RFC 9110 §10.2.3: Retry-After</a>.</p>
     </section>
 
     <!-- 26 -->
