@@ -177,6 +177,7 @@
     <a href="#architecture">Architecture</a>
     <a href="#testing">Testing</a>
     <a href="#a11y">Accessibility</a>
+    <a href="#independent-root-hydration">Lab: Accessible IDs across React roots</a>
     <a class="section-title">Interview</a>
     <a href="#machine">Machine Coding</a>
     <a href="#scenario">Scenario Questions</a>
@@ -991,9 +992,29 @@ axios.interceptors.request.<span class="tok-fn">use</span>(cfg =&gt; {
       <ul>
         <li>Use semantic elements + ARIA only when needed; label controls (<code class="inline">htmlFor</code>/<code class="inline">aria-label</code>).</li>
         <li>Manage focus on route change &amp; modal open/close; trap focus in dialogs.</li>
-        <li>Use <code class="inline">useId</code> for associating labels/inputs (SSR-safe).</li>
+        <li>Use <code class="inline">useId</code> for associating labels and controls. For server-rendered independent widgets, <a href="#independent-root-hydration">verify each root’s ID prefix</a>.</li>
         <li>Ensure keyboard operability and visible focus states.</li>
       </ul>
+    </section>
+
+    <section id="independent-root-hydration">
+      <h2>React lab: keep server-rendered widget labels connected</h2>
+      <p><strong>Start here:</strong> A label’s <code class="inline">htmlFor</code> and its control’s <code class="inline">id</code> form a link. IDs have to be unique across the entire document, not just inside a React root. <code class="inline">useId</code> can supply a base for a label, control and description; use a data key, not <code class="inline">useId</code>, for list items.</p>
+      <p>Hydration attaches event handling to server-rendered markup. When one page hosts two independent React widgets, give each instance a distinct <code class="inline">identifierPrefix</code> and pass exactly that value to both the server renderer and <code class="inline">hydrateRoot</code>. Use the same initial component tree and inputs on both sides. A prefix does not repair a different initial render.</p>
+      <figure class="fig">
+        <pre tabindex="0"><code>Server HTML: render widget A with first- · render widget B with second-
+Browser:     hydrate A with first-     · hydrate B with second-
+Check:       click label B → input B   · press Enter on button B → count 1</code></pre>
+        <figcaption>Distinct prefixes separate the two roots; matching server and browser values preserve the same IDs through hydration.</figcaption>
+      </figure>
+      <p>In a disposable copy, install the locked fixture dependencies and run the <a href="./examples/react-optimistic/independent-roots.test.mjs" download>two-root browser test</a> using Node 22+ and local Chrome. Set <code class="inline">TRAINING_CHROMIUM</code> to a compatible local binary if Chrome is unavailable.</p>
+      <pre tabindex="0"><code>npm ci --prefix examples/react-optimistic
+npm ci --prefix examples/mui-settings
+node --test examples/react-optimistic/independent-roots.test.mjs</code></pre>
+      <p><strong>Expected:</strong> Without JavaScript, the second label already focuses its own input. After hydration, the two inputs have different IDs, retain their server nodes and resolve their own descriptions; a keyboard-activated button updates. With duplicate prefixes, clicking the second label focuses the first input in this fixture without a hydration warning. An intentionally different client prefix emits a development hydration diagnostic.</p>
+      <details class="qa"><summary>Interview: why didn’t the wrong label target produce a hydration error?</summary><div class="ans"><p>Both roots agreed with their own server markup, so individually they hydrated. The problem was a duplicate ID across the document. Check document-wide ID uniqueness and the actual label target as well as hydration diagnostics. For a prefix mismatch, start by comparing each instance’s initial server and browser config rather than hiding the warning.</p></div></details>
+      <p><strong>Limits:</strong> Local React and Chromium with two independent, nonstreaming server roots. This is not a Next.js, screen-reader, browser matrix, or production monitoring test.</p>
+      <p>Sources: <a href="https://react.dev/reference/react/useId">React useId</a>, <a href="https://react.dev/reference/react-dom/server/renderToString">renderToString</a> and <a href="https://react.dev/reference/react-dom/client/hydrateRoot">hydrateRoot</a>.</p>
     </section>
 
     <!-- MACHINE CODING -->
