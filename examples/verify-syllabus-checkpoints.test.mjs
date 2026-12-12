@@ -86,6 +86,8 @@ test('subtopic evidence is visible and keyboard-operable without JavaScript', as
         'python-backend-foundations.html', 'http-connection-lifecycle'],
       ['ai-engineering', 'Select an abstention threshold before measuring held-out results',
         'ai-engineering.html', 'abstention-threshold-lab'],
+      ['postgresql-booking', 'Find free slots despite NULL values in a booking import',
+        'postgresql-booking.html', 'null-anti-join'],
       ['postgresql-booking', 'Prevent reporting joins from multiplying independent facts',
         'postgresql-booking.html', 'reporting-grain'],
       ['aws', 'Distinguish service startup from a misdirected health probe',
@@ -115,6 +117,14 @@ test('subtopic evidence is visible and keyboard-operable without JavaScript', as
       }), true);
       await page.goBack();
     }
+    await page.goto(new URL('../practice.html#practice-postgresql-booking',import.meta.url).href);
+    const nullLab = page.getByRole('link', {name:'NULL-aware anti-join',exact:true});
+    await nullLab.focus();
+    await page.keyboard.press('Enter');
+    await page.waitForURL(/postgresql-booking\.html#null-anti-join$/u);
+    const sqlFixture = page.locator('#null-anti-join').getByRole('link', {name:'SQL fixture'});
+    assert.equal(await sqlFixture.getAttribute('href'), './examples/postgresql-null-anti-join.sql');
+    await page.goto(new URL('../syllabus-audit.html',import.meta.url).href);
     const cicd = page.locator('[data-course="cicd-infrastructure"]');
     if (!(await cicd.locator('details').evaluate(el => el.open))) {
       await cicd.locator('summary').focus();
