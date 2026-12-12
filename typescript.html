@@ -20,7 +20,7 @@ code { font-family: ui-monospace, monospace; } summary { cursor: pointer; } nav 
 <header><a href="./">← Learning Library</a><p>Foundations → production practice · 45 minutes</p>
 <h1>TypeScript: From unknown to trusted data</h1>
 <p>Start with an API response you cannot trust. Finish with a UI state the compiler can check and tests that cover bad data.</p></header>
-<nav aria-label="On this page"><ul><li><a href="#entry-type-system">Start with the type system</a></li><li><a href="#model">Model the data</a></li><li><a href="#lab">Run the lab</a></li><li><a href="#practice">Practice and interview questions</a></li><li><a href="#conditional-inference-variance">Conditional types and variance</a></li><li><a href="#progression">Professional progression</a></li></ul></nav>
+<nav aria-label="On this page"><ul><li><a href="#entry-type-system">Start with the type system</a></li><li><a href="#model">Model the data</a></li><li><a href="#lab">Run the lab</a></li><li><a href="#practice">Practice and interview questions</a></li><li><a href="#conditional-inference-variance">Conditional types and variance</a></li><li><a href="#async-disposal-export">Async resource cleanup</a></li><li><a href="#progression">Professional progression</a></li></ul></nav>
 <main>
 <section id="entry-type-system"><h2>Start here: go from JavaScript values to a reliable typed boundary</h2>
 <p><strong>Prerequisite:</strong> complete the JavaScript guide’s functions, objects and arrays before this chapter. TypeScript adds a language for checking assumptions about JavaScript values; it does not change what an HTTP response can contain. Use the same help-desk tickets as the <a href="./dsa-testing.html#entry-data-structures">data-structure exercises</a> so data modeling is not a separate example.</p>
@@ -149,6 +149,25 @@ function selectLane&lt;Lane extends string&gt;(
 <pre tabindex="0"><code>npx --offline --yes --package=typescript@5.9.3 tsc --noEmit --strict --noUncheckedIndexedAccess --exactOptionalPropertyTypes --target ES2022 --module NodeNext examples/typescript-workflow-types.mts
 node --experimental-strip-types examples/typescript-workflow-types.mts</code></pre>
 <p>Expect five positive type identities, six compiler-negative cases and eight runtime assertions. As an interview exercise, remove <code>NoInfer</code> and explain why the invalid fallback annotation should now fail as unused; then change the incident callback to a more general one and explain why the safe substitution proof still holds. Next, apply the same discipline to <a href="#api-evolution">a versioned package boundary</a>. References: <a href="https://www.typescriptlang.org/docs/handbook/2/conditional-types.html">conditional types</a>, <a href="https://www.typescriptlang.org/docs/handbook/utility-types.html#noinfertype">NoInfer</a>, <a href="https://www.typescriptlang.org/docs/handbook/2/mapped-types.html">key remapping</a>, and <a href="https://www.typescriptlang.org/tsconfig/strictFunctionTypes.html">strict function types</a>.</p>
+</section>
+
+<section id="async-disposal-export"><h2>Production exercise: define who closes an async resource</h2>
+<p>A report export opens a file in a temporary directory. If a second open fails or the handler returns early, the first handle must still close before the directory is removed. Managing resources by scope makes these paths follow the same cleanup order.</p>
+<ol>
+<li><strong>Register as soon as you acquire:</strong> <code>using</code> registers a synchronous <code>Symbol.dispose</code> hook; <code>await using</code> supports an asynchronous <code>Symbol.asyncDispose</code> hook and awaits cleanup. Start with an enclosing scope whose lifetime matches the work.</li>
+<li><strong>Unwind in reverse order:</strong> the directory is registered first, the opened file second. Returning, throwing, or failing to acquire a later resource still unwinds the resources already registered.</li>
+<li><strong>Preserve both failures:</strong> when the body throws and teardown also throws, the resulting <code>SuppressedError</code> keeps the cleanup error in <code>error</code> and the original body error in <code>suppressed</code>. Additional cleanup failures can nest this pair. Do not treat the cleanup error as the only cause.</li>
+</ol>
+<pre tabindex="0" aria-label="Acquisition and cleanup order"><code>create temporary directory → register directory cleanup
+open output handle         → register async file close
+finish, return, or throw   → await file close → await directory removal</code></pre>
+<p>Run the <a download href="./examples/typescript-disposable-export.mts">disposable export workshop</a> with Node 24. In a new scratch folder containing the downloaded file, install the pinned compiler and Node type declarations, then compile and run:</p>
+<pre tabindex="0"><code>npm install --save-dev --save-exact typescript@5.9.3 @types/node@24.19.2
+npx tsc --noEmitOnError --strict --noUnusedLocals --target ES2022 --module NodeNext --lib ES2022,ESNext.Disposable --types node --outDir out typescript-disposable-export.mts
+node out/typescript-disposable-export.mjs</code></pre>
+<p>Expect three <code>PASS</code> lines: early return, a failed second open, and a body failure paired with a simulated cleanup failure. The workshop checks an actual local file handle is closed, the temporary directory is gone, and cleanup happened in the stated order. It neither touches a database nor proves crash recovery. As a compiler negative check, change only <code>await using file</code> to <code>using file</code>; the compiler should reject the async-only object. Do not run that modified version.</p>
+<details><summary>Interview: Can the handler return a stream that still needs its scoped file?</summary><p>Not if the caller reads it after the scope exits. Keep consumption inside the owning scope, fully materialize a suitably bounded result before returning it, or explicitly transfer ownership to a component that closes the resource when streaming finishes or aborts. Scope disposal is not an operating-system crash hook or a transaction rollback.</p></details>
+<p>References: <a href="https://www.typescriptlang.org/docs/handbook/release-notes/typescript-5-2.html#using-declarations-and-explicit-resource-management">TypeScript explicit resource management</a> and <a href="https://nodejs.org/docs/latest-v24.x/api/fs.html#filehandlesymbolasyncdispose">Node.js asynchronous file-handle disposal</a>.</p>
 </section>
 
 <section id="progression"><h2>4. From strict types to an evolving API</h2>
