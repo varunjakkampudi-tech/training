@@ -555,6 +555,14 @@
       "python -B examples/postgresql-booking.py"
     ],
     [
+      "build",
+      "Find free slots despite NULL values in a booking import",
+      "verified-local",
+      "null-anti-join",
+      "Disposable PostgreSQL 17.12 verified the empty naïve result, correlated and NULL-filtered results of slots 1 and 3, and all slots for an empty import. Removing correlation failed the fixture. Result correctness only; no index or production performance proof.",
+      "psql -X -v ON_ERROR_STOP=1 -d training_bookings -f examples/postgresql-null-anti-join.sql"
+    ],
+    [
       "professional",
       "Restore a disposable database before a destructive event",
       "verified-local",
