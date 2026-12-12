@@ -1119,6 +1119,22 @@ Work-completion measurement ends only after all eight slices.</code></pre><figca
         <li><b>Connection reuse / keep-alive &amp; <code class="inline">preconnect</code>:</b> warm connections to critical origins early.</li>
       </ul>
       <div class="callout tip"><b>Sequence, not just size:</b> what loads <em>first</em> matters as much as total bytes — preconnect to APIs/CDNs, preload the LCP asset, and defer the rest.</div>
+      <h3 id="stream-record-boundaries">Debug split UTF-8 and record boundaries</h3>
+      <p>An order-tracking page worked locally, then lost events after a proxy rollout. The bug: the UI treated every Fetch body chunk as a complete JSON event. The transport chooses byte boundaries; our application protocol chooses newline boundaries. One chunk can contain several records, and both a record and one UTF-8 character can span chunks.</p>
+      <div class="diagram" tabindex="0" role="group" aria-label="Streaming record parser flow">response bytes → incremental UTF-8 decoder → bounded unfinished line
+                                                         │ line feed
+                                                         ↓
+                                             parse JSON → validate → apply event
+      stream ends → flush decoder → reject an unfinished record</div>
+      <ol>
+        <li>Define the wire contract: each JSON object ends in LF, and CRLF also works. Use <code class="inline">TextDecoder.decode(bytes, { stream: true })</code> on chunks and <code class="inline">decode()</code> at EOF. Decoding each chunk independently can corrupt a split character.</li>
+        <li>Keep only the unfinished line between chunks. The example bounds it in UTF-16 code units; it does not bound network chunk size or the total event count. Validate the expected event type, fields and sequence in the application before applying records.</li>
+        <li>Distinguish malformed UTF-8, invalid JSON, oversized lines, missing line terminators and read failures. Don't report an interrupted stream as a successful empty result. Keep the last confirmed data visible and label interruption. A clean line ending alone does not prove the server sent every intended record; design an end marker or replay cursor if completeness matters.</li>
+        <li>When the viewer leaves, use the request's <code class="inline">AbortController</code> to interrupt a pending read. An early loop exit cancels the reader and releases its lock; simply breaking cannot interrupt an already outstanding read.</li>
+      </ol>
+      <p><strong>Run the exercise:</strong> <code>node --test examples/dispatch-stream-decoder.test.mjs</code>. Open the <a href="./examples/dispatch-stream-decoder.mjs">record decoder</a> and <a href="./examples/dispatch-stream-decoder.test.mjs">test fixture</a>. Every split position in the same fixture must yield the same two records, including in the middle of a Telugu character. Remove the streaming decode flag to see the split-byte case fail. The fixture uses native Web Streams in Node, not a real proxy or hosted connection.</p>
+      <details class="qa"><summary>The page shows two events and then a connection reset. Should it retry from the start?</summary><div class="ans"><p>Keep confirmed events visible. Reconnect from an opaque, server-issued cursor when supported and make application idempotent by event ID. If replay is unavailable, request a fresh authoritative snapshot; silently appending a restart can double-count earlier events. Track failures by stage and release, not by logging customer payloads.</p></div></details>
+      <p>References: <a href="https://encoding.spec.whatwg.org/#interface-textdecoder">WHATWG Encoding: TextDecoder</a> and <a href="https://streams.spec.whatwg.org/#default-reader-class">WHATWG Streams: default reader</a>.</p>
     </section>
 
     <!-- 40 RESILIENCE -->
