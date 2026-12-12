@@ -333,6 +333,14 @@
       "alert-signal-gaps",
       "An offline worksheet separates measured zero failures, no requests, missing points and independent probe status. No hosted Monitoring policy, interpolation or notification delivery evidence.",
       "node --test examples/gcp-alert-triage.test.mjs"
+    ],
+    [
+      "professional",
+      "Explain why stored logs and log-based counters disagree",
+      "verified-local",
+      "log-metric-scope-lab",
+      "A synthetic Node fixture separates retained bucket records, project-router matches, bucket metric matches, and Monitoring visibility. No live Google Cloud routing, IAM, metric creation or notification checks.",
+      "node --test examples/gcp-log-metric-scope.test.mjs"
     ]
   ],
   "python-backend-foundations": [
