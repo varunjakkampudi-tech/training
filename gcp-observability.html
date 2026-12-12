@@ -18,7 +18,7 @@ figure{margin:1rem 0}figcaption{color:#365276}.note{background:#e8f4fb;border-le
   <h1>GCP Cloud Logging, monitoring and incident debugging</h1>
   <p>Build from first principles to an evidence-backed Cloud Run incident investigation. You can run the capstone on your own computer without Google credentials, cloud services, billing, or employer data.</p>
   <p><b>Prerequisites:</b> <a href="./web-platform-foundations.html">HTTP and browser basics</a>, a terminal and Node 22+. Know requests, status codes and UTC times before using the lab. A Google Cloud project is optional and remains unverified in this course.</p>
-  <nav aria-label="On this page"><a href="#orient">Foundations</a><a href="#log-entry">Log entry</a><a href="#queries">Queries</a><a href="#trace-pivot-lab">Trace pivot lab</a><a href="#metrics">Metrics</a><a href="#gcp-latency-distribution-lab">Latency debugging lab</a><a href="#alerts">Alerts and SLOs</a><a href="#alert-signal-gaps">Missing-signal lab</a><a href="#triage">Incident triage</a><a href="#governance">Access and retention</a><a href="#gcp-incident-lab">Hands-on lab</a><a href="#interview">Interview checks</a><a href="#references">References</a></nav>
+  <nav aria-label="On this page"><a href="#orient">Foundations</a><a href="#log-entry">Log entry</a><a href="#queries">Queries</a><a href="#trace-pivot-lab">Trace pivot lab</a><a href="#metrics">Metrics</a><a href="#log-metric-scope-lab">Log metric scope lab</a><a href="#gcp-latency-distribution-lab">Latency debugging lab</a><a href="#alerts">Alerts and SLOs</a><a href="#alert-signal-gaps">Missing-signal lab</a><a href="#triage">Incident triage</a><a href="#governance">Access and retention</a><a href="#gcp-incident-lab">Hands-on lab</a><a href="#interview">Interview checks</a><a href="#references">References</a></nav>
 </header>
 
 <section id="orient"><h2>1. Orient yourself: service, project, region, revision and signal</h2>
@@ -91,6 +91,27 @@ trace="projects/training-observe-demo/traces/00000000000000000000000000000006"</
   </ol>
   <p>A logs-based counter can count a well-defined app event when a native metric does not capture it. A distribution metric needs a numeric value extraction and useful buckets. Use bounded labels, check delayed data and inspect the filter first. Newly created logs-based metrics do not backfill old matching log records; saved queries are not historical metric data.</p>
   <p><b>Try it:</b> sketch adjacent 5xx fraction, request volume, and p95 charts by revision. Mark where a rollout began; explain why an all-revision dashboard can mask a bad canary.</p>
+</section>
+
+<section id="log-metric-scope-lab"><h2>Why Logs Explorer and a log-based counter disagree</h2>
+  <p><b>Incident:</b> The checkout dashboard's log-based timeout counter shows three events, but the central bucket shows four matching records. Before changing the alert or rolling back, compare <em>which records</em> contribute. Equal counts on two charts can also hide different populations.</p>
+  <dl>
+    <dt><b>Stored log view</b></dt><dd>Shows retained records in the selected bucket and permitted view. A record already stored can appear in the requested time range even if the metric did not exist when it arrived.</dd>
+    <dt><b>User-defined project counter</b></dt><dd>Counts matching traffic through the defining project's routing pipeline, including entries excluded by that project's storage sinks. The metric's own filter still applies. Don't apply this assumption to system-defined metrics.</dd>
+    <dt><b>User-defined bucket counter</b></dt><dd>Counts matching entries stored in the chosen bucket after metric creation, including routed records from other projects. The time series uses the <code>logging_bucket</code> monitored resource; don't carry over a <code>cloud_run_revision</code> resource filter from the source counter chart. The logging filter on the incoming entry can still specify <code>resource.type="cloud_run_revision"</code>.</dd>
+    <dt><b>Monitoring metrics scope</b></dt><dd>Controls which projects' metric data the scoping project can see; it doesn't change ingestion or confer permission to read raw logs.</dd>
+  </dl>
+  <figure><pre tabindex="0" aria-label="Separate source metric, destination metrics and stored logs"><code>Application log reaches source project's router
+    ├─&gt; source project counter (includes a sink-excluded match)
+    └─&gt; central bucket, if routed and stored
+           ├─&gt; Logs Explorer (retained history in selected view)
+           └─&gt; central bucket counter (newly received matches)
+Other projects can also route matches to the central bucket.
+Monitoring visibility depends on the scoping project's metrics scope.</code></pre><figcaption>Three cuts through one pipeline, not three interchangeable views.</figcaption></figure>
+  <p><b>Run locally (Node 22+):</b> Download the <a href="./examples/gcp-log-metric-scope.mjs">view comparison</a> and <a href="./examples/gcp-log-metric-scope.test.mjs">synthetic packet and tests</a> to the same <code>examples</code> directory. Run <code>node --test examples/gcp-log-metric-scope.test.mjs</code>. Predict the event IDs for all three views. The source counter contains the sink-excluded event, the bucket counter contains the other-project event, and only the stored-log view contains the pre-creation record. Both counters have three eligible matches but not the same three. Remove the central project from the metrics scope: its metric becomes unavailable while the fixture's stored-log view is unchanged.</p>
+  <p><b>Professional triage:</b> Compare the metric definition and creation time, log query and selected log view, source project/router and bucket destination. Send a fresh, non-sensitive test event only in an authorized sandbox; compare event and receive times and allow for ingestion delay. Use a bounded label such as a stable event type, not trace or order IDs. Leave native request and error-rate charts in place to verify customer impact independently.</p>
+  <details><summary>Interview check: Does an empty chart mean there were no errors?</summary><p>No. Start with metric visibility, resource type, scope and filter, metric creation time, routing and arrival delays. Compare a known matching event and an independent request signal. Explain the difference between an available metric with no eligible fixture records and an unavailable metric.</p></details>
+  <p class="note"><b>Evidence limits:</b> This fixture uses explicit routing/storage observations and models eligibility over a half-open event-time window, with metric creation evaluated against receive time. It does not model provider arrival limits, time-series zeros/gaps, deduplication, IAM, exact creation-time ties, or notification delivery. It creates and invokes no cloud resource. See <a href="https://docs.cloud.google.com/logging/docs/logs-based-metrics">Google Cloud log-based metrics</a>, <a href="https://docs.cloud.google.com/logging/docs/logs-based-metrics/bucket-lbm">bucket-scoped metrics</a> and <a href="https://docs.cloud.google.com/logging/docs/logs-based-metrics/labels">metric label guidance</a>.</p>
 </section>
 
 <section id="gcp-latency-distribution-lab"><h2>Debug latency regressions that fleet p95 hides</h2>
