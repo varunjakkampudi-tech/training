@@ -309,6 +309,23 @@ app.<span class="tok-fn">get</span>(<span class="tok-str">"/report"</span>, (req
 <span class="tok-com">// Promisify a callback API</span>
 <span class="tok-key">const</span> { promisify } = <span class="tok-fn">require</span>(<span class="tok-str">"util"</span>);
 <span class="tok-key">const</span> sleep = promisify(setTimeout);</pre></div>
+      <h3 id="async-request-context">Debugging drill: request IDs go missing at a callback queue</h3>
+      <p>A Node.js API can emit correct correlation IDs before enqueueing background work, then lose them when a shared scheduler invokes the stored callbacks. <code>AsyncLocalStorage.run</code> associates a small store with asynchronous work created inside its callback; a plain function stored for later does not by itself carry that context into an unrelated scheduler.</p>
+      <ol>
+        <li><strong>Locate the first wrong boundary:</strong> record a synthetic job label and correlation ID just before and after the handoff. Distinguish an absent ID from the more dangerous case where a worker reports another request's ID.</li>
+        <li><strong>Run the unbound case:</strong> two concurrent request scopes enqueue jobs A and B with the right IDs. The external scheduler drains B then A; neither callback sees a request ID.</li>
+        <li><strong>Fix the local adapter:</strong> create an <code>AsyncResource</code> while enqueueing under the request scope, then invoke the callback with <code>runInAsyncScope</code> on drain. For this once-only resource, the wrapper calls <code>emitDestroy</code> in <code>finally</code>. Check both jobs and confirm the scheduler itself has no request ID before or after them.</li>
+      </ol>
+      <figure><pre tabindex="0"><code>Request A → store A → enqueue [A]
+Request B → store B → enqueue [B]
+Scheduler → invoke B, then A
+  unbound: no ID, no ID
+  bound:   ID B, ID A</code></pre><figcaption>Local request context follows the async resource, not the order of the jobs.</figcaption></figure>
+      <div class="code"><pre tabindex="0"><code>node examples/async-request-context.mjs
+node --test examples/async-request-context.test.mjs</code></pre></div>
+      <p>Node.js 22 or newer; no dependencies or services. Get the <a href="./examples/async-request-context.mjs">runnable lab</a> and <a href="./examples/async-request-context.test.mjs">regression tests</a>. This is an in-memory, same-process example, not a queue delivery or distributed tracing implementation.</p>
+      <details class="qa"><summary>Interview: does the same fix carry an ID into a queue worker on another process?</summary><div class="ans"><p>No. Propagate only approved correlation metadata explicitly in the message or standard trace headers; validate it and create a fresh local scope at consumption. Do not send tokens, request bodies, or the whole store. A correlation ID is for tracing, not authentication. Reproduce both interleaving and an unrelated consumer so the test detects missing or crossed IDs.</p></div></details>
+      <p>Primary reference: <a href="https://nodejs.org/docs/latest-v22.x/api/async_context.html">Node.js async context tracking</a>.</p>
     </section>
 
     <!-- EVENTS -->
