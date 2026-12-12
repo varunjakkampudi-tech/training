@@ -1,4 +1,5 @@
 import assert from 'node:assert/strict';
+import {readFile} from 'node:fs/promises';
 import {test} from 'node:test';
 import {chromium} from './mui-settings/node_modules/playwright-core/index.mjs';
 
@@ -28,10 +29,21 @@ test('subtopic evidence is visible and keyboard-operable without JavaScript', as
     assert.equal(await page.getByRole('link', {name:'executable exercise'}).getAttribute('href'),
       './examples/nats-durable-retention.py');
     await page.goBack();
-    assert.equal(await page.locator('[data-state="verified-local"]').count(), 112);
+    const checkpoints = JSON.parse(await readFile(new URL('../syllabus-checkpoints.json', import.meta.url), 'utf8'));
+    const sourceRows = Object.values(checkpoints).flat();
+    for (const state of ['verified-local', 'verified-hosted', 'environment-gated']) {
+      const expected = sourceRows.filter(([, , status]) => status === state).length;
+      assert.equal(await page.locator(`[data-state="${state}"]`).count(), expected, state);
+    }
     assert.equal(await page.locator('[data-state="verified-hosted"]').count(), 1);
     assert.equal(await page.locator('[data-state="environment-gated"]').count(), 5);
     for (const [course, title, path, anchor, status = 'verified-local'] of [
+      ['react', 'Preserve distinct label targets across hydrated React roots',
+        'react.html', 'independent-root-hydration'],
+      ['docker', 'Distinguish startup readiness from bounded application recovery',
+        'docker.html', 'compose-readiness-boundary'],
+      ['mongodb', 'Verify a partial-index query contract without dropping history',
+        'mongodb.html', 'partial-index-query-contract'],
       ['backend-system-design', 'Measure timely responses through sustained admission pressure',
         'backend-system-design.html', 'sustained-admission-recovery'],
       ['docker', 'Verify physical PostgreSQL backup and reject a damaged copy',

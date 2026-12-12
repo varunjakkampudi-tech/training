@@ -149,6 +149,14 @@
       "draft-profile-restart-lab",
       "Chromium at 320 CSS px closes and reopens a disposable profile: matching revision restores, changed revision needs review, a different profile is isolated, and discard persists. No crash, eviction, real sign-in or assistive-technology proof.",
       "From examples/react-optimistic: python -B verify-drafts.py"
+    ],
+    [
+      "professional",
+      "Preserve distinct label targets across hydrated React roots",
+      "verified-local",
+      "independent-root-hydration",
+      "Local Chromium with locked React 19.3.1 verified server-rendered label targets, retained input nodes and a keyboard-activated control. Duplicate prefixes redirected a label without a diagnostic; a mismatched server/client prefix emitted one. No streaming, Next.js, native assistive technology or production proof.",
+      "node --test examples/react-optimistic/independent-roots.test.mjs"
     ]
   ],
   "materialui": [
@@ -771,6 +779,14 @@
       "replica-election-lab",
       "Disposable replica-set election proof; no point-in-time recovery or managed SLA.",
       "python -B examples/mongodb-replica-election.py"
+    ],
+    [
+      "professional",
+      "Verify a partial-index query contract without dropping history",
+      "verified-local",
+      "partial-index-query-contract",
+      "With 1,000 synthetic tickets on disposable local MongoDB 7.0.28, the same eight sorted open tickets required eight document examinations instead of 1,000. The all-status query still returned 50 tickets without using the partial index. The wrong-filter control failed. No production latency or managed service proof.",
+      "python examples/mongodb-partial-index.py --mongod /absolute/path/to/mongod"
     ]
   ],
   "aws": [
@@ -865,6 +881,14 @@
       "postgres-physical-backup",
       "Native isolated PostgreSQL 17.12 on Linux verifies the manifest and required WAL, rejects same-size data corruption before startup, and restores the expected rows and earlier marker. This optional local fixture does not test Docker storage, off-host recovery, PITR or production recovery objectives.",
       "TRAINING_PG_BIN=/absolute/path/to/pg17/bin python -B examples/postgres-physical-backup.py"
+    ],
+    [
+      "professional",
+      "Distinguish startup readiness from bounded application recovery",
+      "verified-local",
+      "compose-readiness-boundary",
+      "Two tests used a loopback HTTP dependency with synthetic health states. One request failed after two 503 responses; a later request could recover on a second probe. No Docker daemon, Compose orchestration, real database reconnection or retry safety for writes was exercised.",
+      "node --test examples/compose-readiness-boundary.test.mjs"
     ]
   ],
   "redis": [
