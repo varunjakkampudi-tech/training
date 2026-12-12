@@ -377,6 +377,7 @@
     <a href="#changestreams">Change Streams</a>
     <a class="section-title">Security &amp; Ops</a>
     <a href="#security">Security</a>
+    <a href="#partial-index-query-contract">Lab: Partial index query contracts</a>
     <a href="#compound-index-restore-lab">Lab: Compound index and logical restore</a>
     <a href="#replica-election-lab">Lab: Replica election</a>
     <a href="#backup">Backup &amp; Restore</a>
@@ -823,6 +824,31 @@ db.users.<span class="tok-fn">createIndex</span>({ email: <span class="tok-num">
 db.users.<span class="tok-fn">find</span>({ email: <span class="tok-str">"a@x.com"</span> }, { name: <span class="tok-num">1</span>, _id: <span class="tok-num">0</span> })</pre></div>
       <div class="callout tip"><b>ESR rule</b> for compound indexes: order fields as <b>E</b>quality → <b>S</b>ort → <b>R</b>ange.</div>
       <div class="callout warn"><b>Trade-off:</b> Indexes speed reads but slow writes and use RAM/storage. Index what you actually query — every extra index is paid for on every insert/update.</div>
+    </section>
+
+    <section id="partial-index-query-contract">
+      <h2><span class="num">Lab</span> Partial indexes and query contracts</h2>
+      <p class="lead">A support queue has many closed tickets and relatively few open tickets. Index only the open tickets for the queue, without breaking the all-status history view.</p>
+      <ol>
+        <li><b>Write the query first:</b> the queue filters by one <code>tenantId</code> and <code>status: "open"</code>, and sorts newest first by <code>updatedAt</code>.</li>
+        <li><b>Design the subset and key separately:</b> <code>partialFilterExpression</code> controls membership; the compound key supports tenant equality and date order. The partial predicate need not itself be an index key.</li>
+        <li><b>Check both screens:</b> when the query requires open tickets, every matching document is eligible for the partial index. An all-status query cannot rely on it because closed tickets are absent. Eligibility does not guarantee the optimizer picks it; inspect the actual winning plan.</li>
+      </ol>
+      <div class="code"><div class="code-head"><span>mongosh: index and two query shapes</span><button class="copy">Copy</button></div><pre>db.tickets.createIndex(
+  { tenantId: 1, updatedAt: -1 },
+  { name: "tenant_open_recent", partialFilterExpression: { status: "open" } }
+)
+db.tickets.find({ tenantId: "tenant-0", status: "open" })
+  .sort({ updatedAt: -1 }).explain("executionStats")
+db.tickets.find({ tenantId: "tenant-0" })
+  .sort({ updatedAt: -1 }).explain("executionStats")</pre></div>
+      <p>Use the <a href="examples/mongodb-partial-index.py">disposable Python lab</a> instead of changing a shared database. With a trusted local MongoDB Server binary and an isolated Python environment, install <code>pymongo==4.15.5</code> and run <code>python examples/mongodb-partial-index.py --mongod /absolute/path/to/mongod</code> on a trusted workstation. It starts a standalone local server without authentication on loopback and removes the fixture on exit; it does not accept a connection string. Do not run on a shared machine. The example uses numeric timestamps with no ties; add a stable tie-breaker to a real cursor design.</p>
+      <p><b>Expected observations:</b> the queue returns eight tickets in the same order after indexing and examines fewer documents. History returns all 50 tenant tickets using a different plan. Compare <code>nReturned</code> for correctness, inspect <code>totalDocsExamined</code> and <code>totalKeysExamined</code> for work, and look for the named index only in the winning plan. In the 1,000-document fixture on MongoDB 7.0.28, the queue examined 1,000 documents before indexing and eight afterward; the index plan also examined eight keys. This proves neither a covered query nor a production latency improvement. Never force the partial index onto a broader query to obtain a nicer plan.</p>
+      <details class="qa">
+        <summary>Interview: The history endpoint is slow. Should you add status=open to get the index?</summary>
+        <div class="ans"><p>No. That silently changes the product contract. Keep history complete and evaluate a full tenant/date index separately. Compare realistic read shapes, storage, write cost, and the cost of state transitions that enter or leave the partial index. Benchmark representative distributions before the rollout.</p></div>
+      </details>
+      <p>Primary references: <a href="https://www.mongodb.com/docs/manual/core/index-partial/">MongoDB partial indexes</a> and <a href="https://www.mongodb.com/docs/manual/reference/explain-results/">Explain Results</a>.</p>
     </section>
 
     <!-- PERFORMANCE & COST -->
