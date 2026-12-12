@@ -233,6 +233,14 @@
       "event-timing-click-lab",
       "Synthetic on-disk Chromium fixture compares six trusted click entries and separate work completion. Split handling lowers measured processing while all eight work slices still run. No touch, native devices, deployed performance or field INP proof.",
       "python -B examples/frontend-event-timing/verify.py"
+    ],
+    [
+      "professional",
+      "Measure an image-induced layout shift and verify space reservation",
+      "verified-local",
+      "layout-shift-reservation-lab",
+      "In local Chromium, the same delayed image moved the paragraph 162 and 180 CSS px without reservation at two widths; declared dimensions kept it stationary. No field CLS or cross-browser claim.",
+      "After the pinned Chromium setup in the lesson, run node --test examples/frontend-layout-shift.test.mjs"
     ]
   ],
   "backend-system-design": [
