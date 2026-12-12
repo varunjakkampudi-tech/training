@@ -145,6 +145,7 @@
     <a href="#bitmaps">10 · Bitmaps</a>
     <a href="#hyperloglog">11 · HyperLogLog</a>
     <a href="#streams">12 · Streams</a>
+    <a href="#stream-pending-recovery">Lab · Stream recovery</a>
     <a href="#geo">13 · Geospatial</a>
     <a href="#pubsub">14 · Pub/Sub</a>
     <a class="section-title">Advanced Features</a>
@@ -430,6 +431,24 @@
         <div class="vs-card a"><b>Streams ✅</b><ul><li>At-least-once delivery with acks &amp; retries.</li><li>Multiple independent consumer groups replay history.</li><li>Persisted, ordered, bounded via <code>MAXLEN</code>.</li></ul></div>
         <div class="vs-card b"><b>Pub/Sub ⚠️</b><ul><li>Fire-and-forget — offline subscribers miss messages.</li><li>No history, no acks, no groups.</li><li>Fine for live-only fan-out (presence, live dashboards).</li></ul></div>
       </div>
+      <h3 id="stream-pending-recovery">Recover a pending stream job without a duplicate effect</h3>
+      <p class="lead">A warehouse worker applies a stock adjustment, then stops before sending <code>XACK</code>. The database is right, but Redis still lists the job as pending. Recovery must tolerate another delivery of an already-applied event.</p>
+      <div class="diagram">Producer → Redis stream + consumer group
+                  ↓  worker A receives entry → pending entries list (PEL)
+Worker A → DB transaction: record business event ID + apply adjustment
+                  ×  stops after commit, before XACK
+Worker B → claim idle entry → DB recognizes same event ID → no second adjustment
+                  ↓  XACK → PEL clears; stream entry remains</div>
+      <ol>
+        <li><b>Detect:</b> Use <code>XPENDING</code> to check count, oldest idle work, ownership and delivery attempts. Compare with successful effects and error rates; a large pending count alone does not prove workers are dead.</li>
+        <li><b>Recover:</b> <code>XREADGROUP … &gt;</code> reads never-delivered group entries, not jobs pending under another consumer. Scan eligible idle entries with bounded <code>XAUTOCLAIM</code> batches. Pass each returned cursor to the next call until <code>0-0</code>; a scan can return no claims before it reaches the end. Idle time is measured since delivery or claim, not from job creation. Pick a threshold above normal processing time, and expect a slow original worker to overlap.</li>
+        <li><b>Make repeats safe:</b> Put the unique business-event receipt and the database change in the same transaction. A producer retry can create a different Redis entry ID for the same event, so dedupe by stable domain ID. After either a successful commit or a confirmed duplicate, acknowledge the entry. If the operation needs an external side effect, use a transactional outbox and an idempotent downstream operation; a local DB transaction alone cannot make the external call atomic.</li>
+        <li><b>Operate:</b> Bound retries and inspect exhausted jobs before replay. Coordinate stream retention with the longest acceptable recovery window; a pending reference may outlive its stream payload. In Redis 7 and later the claim response can report such deleted IDs separately; reconcile them rather than claiming the effects succeeded.</li>
+      </ol>
+      <div class="code"><div class="code-head"><span>Run the isolated Redis 8 exercise</span><button class="copy">Copy</button></div><pre>python -B examples/verify-redis-stream-recovery.py</pre></div>
+      <p>Download the <a href="examples/verify-redis-stream-recovery.py" download>Redis stream recovery verifier</a>. Run it with <code>redis-server</code> and <code>redis-cli</code> for Redis 8 on PATH (or set <code>TRAINING_REDIS_BIN</code> to their directory). The program starts one temporary loopback server with persistence off and one temporary SQLite database; it does not touch an existing Redis instance. It verifies the fresh-claim guard, reassignment, duplicate suppression and acknowledgment. A zero-idle claim makes the local exercise deterministic; this is not a production setting or proof of failover, persistence or end-to-end exactly-once delivery.</p>
+      <details class="qa"><summary>Interview: What if the worker fails after XACK but before the commit?</summary><div class="ans"><p>That group has lost its automatic retry path. Commit before acknowledging. Then prove safe replay for the opposite failure window: run the same business event twice, get one actual adjustment, and only acknowledge once the committed outcome can be established.</p></div></details>
+      <p>Official Redis command references: <a href="https://redis.io/docs/latest/commands/xreadgroup/">XREADGROUP</a>, <a href="https://redis.io/docs/latest/commands/xautoclaim/">XAUTOCLAIM</a>, and <a href="https://redis.io/docs/latest/commands/xack/">XACK</a>.</p>
     </section>
 
     <!-- 13 -->
