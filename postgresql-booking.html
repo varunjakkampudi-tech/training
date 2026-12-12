@@ -20,7 +20,7 @@ code{font-family:ui-monospace,monospace}li+li{margin-top:.35rem}
 <header><a href="./index.html">Learning Library</a><p>Foundations → professional practice · 5 sessions</p>
 <h1>SQL and PostgreSQL: Query, enforce, operate</h1>
 <p>Build an incident-room reservation system with consistent bookings, explain its queries and verify you can recover its synthetic data. SQL expresses what result you want; PostgreSQL chooses a physical plan and enforces declared data rules.</p></header>
-<nav aria-label="On this page"><ul><li><a href="#schema">Schema and constraints</a></li><li><a href="#queries">Query patterns</a></li><li><a href="#reporting-grain">Reporting grain</a></li><li><a href="#transactions">Transactions</a></li><li><a href="#plans">Plans and indexes</a></li><li><a href="#operations">Migrations and recovery</a></li><li><a href="#lab">Run the lab</a></li><li><a href="#expand-contract">Rolling schema changes</a></li><li><a href="#migration-lock-budget">Migration lock budget</a></li><li><a href="#point-in-time-recovery">Point-in-time recovery</a></li><li><a href="#constraint-boundaries">Constraint boundaries</a></li><li><a href="#sources">References</a></li></ul></nav>
+<nav aria-label="On this page"><ul><li><a href="#schema">Schema and constraints</a></li><li><a href="#queries">Query patterns</a></li><li><a href="#reporting-grain">Reporting grain</a></li><li><a href="#null-anti-join">Nullable anti-join</a></li><li><a href="#transactions">Transactions</a></li><li><a href="#plans">Plans and indexes</a></li><li><a href="#operations">Migrations and recovery</a></li><li><a href="#lab">Run the lab</a></li><li><a href="#expand-contract">Rolling schema changes</a></li><li><a href="#migration-lock-budget">Migration lock budget</a></li><li><a href="#point-in-time-recovery">Point-in-time recovery</a></li><li><a href="#constraint-boundaries">Constraint boundaries</a></li><li><a href="#sources">References</a></li></ul></nav>
 <main id="main" tabindex="-1">
 <section id="schema"><h2>1. Model rows, relationships and invariants</h2>
 <p>A table stores rows with named typed columns. A primary key identifies one row. A foreign key ensures a reference to an allowed row, and a unique constraint or unique index enforces a key rule across candidate rows. Check constraints validate expressions per row; a check that evaluates to <code>NULL</code> does not fail, so use <code>NOT NULL</code> when a value must exist. Choose data types for domain meaning rather than presentation: the lab uses <code>timestamptz</code> for instants and explicit UTC inputs.</p>
@@ -59,6 +59,24 @@ Credits  → SUM per reservation ─┘</code></pre><figcaption>Reduce both chil
 <p><strong>Production judgment:</strong> Define the date, status and currency scope of each fact before aggregating. Do not turn unknown values into zero; this fixture treats <em>no matching events</em> as zero and uses fixed INR paise. For large reports, inspect actual join cardinalities with EXPLAIN and reconcile totals against independently aggregated facts. A fast query can still report the wrong numbers.</p>
 <details><summary>Interview: Why doesn’t DISTINCT fix join fan-out?</summary><p>Distinct amounts confuse value with event identity. Distinct event IDs may repair an event count, but summing both fact streams still requires one agreed row per report key before they meet.</p></details>
 <p>References: <a href="https://www.postgresql.org/docs/17/queries-table-expressions.html">PostgreSQL join and grouping rules</a> and <a href="https://www.postgresql.org/docs/17/functions-aggregate.html">aggregate and empty-input behavior</a>. The lab checks query correctness, not a payment gateway, accounting policy, or production performance.</p>
+</section>
+<section id="null-anti-join"><h2>2b. Lab: find free slots when a booking import contains NULL</h2>
+<p>A dashboard lists available slots. A staging import has two duplicates for slot 2 and one record whose slot is unknown. With <code>NOT IN</code>, an unmatched slot compared with that unknown value produces <code>UNKNOWN</code>; <code>WHERE</code> keeps only rows where the predicate is true. The dashboard unexpectedly shows no free slots.</p>
+<figure><figcaption>Read the decision one slot at a time</figcaption><pre tabindex="0"><code>slot 1 → no equal booking → NOT IN sees NULL → UNKNOWN → row removed
+slot 2 → equal booking    → NOT IN is false               → row removed
+slot 3 → no equal booking → NOT IN sees NULL → UNKNOWN → row removed</code></pre></figure>
+<pre tabindex="0"><code>SELECT s.slot_id
+FROM lab_slots AS s
+WHERE NOT EXISTS (
+  SELECT 1 FROM lab_imported_bookings AS b
+  WHERE b.slot_id = s.slot_id
+)
+ORDER BY s.slot_id;</code></pre>
+<p><code>NOT EXISTS</code> asks whether any equal booking row exists; duplicate matches do not change its answer. Here the outer slot key is a non-null primary key and unassigned import rows do not reserve a slot. If missing keys are invalid, quarantine or reject them at import rather than silently changing the reporting rule. If the outer key can be null or NULL matching has a special meaning, define that behavior explicitly before rewriting the query.</p>
+<ol><li>Predict the results, then run the <a href="./examples/postgresql-null-anti-join.sql">SQL fixture</a> against a disposable PostgreSQL 17 training database with <code>psql -X -v ON_ERROR_STOP=1 -d training_bookings -f examples/postgresql-null-anti-join.sql</code>. The script uses only synthetic temporary tables and rolls back.</li>
+<li>Check the exact values: naïve <code>{}</code>, correlated <code>{1,3}</code>, explicit subquery null filter <code>{1,3}</code>, and empty import <code>{1,2,3}</code>. Change the correlation to an uncorrelated <code>NOT EXISTS</code> and rerun; the assertion should fail.</li></ol>
+<details><summary>Interview: is NOT EXISTS always faster or interchangeable with NOT IN?</summary><p>No. Start with NULL policy and key constraints, then compare actual plans on representative data. This lab checks result correctness only, not index selection or performance.</p></details>
+<p>Primary source: <a href="https://www.postgresql.org/docs/17/functions-subquery.html">PostgreSQL 17 subquery expressions</a>.</p>
 </section>
 <section id="transactions"><h2>3. Design for overlapping requests</h2>
 <p><code>BEGIN</code> and <code>COMMIT</code> group operations that must succeed together. In PostgreSQL’s default Read Committed isolation, statements can see different committed snapshots inside one transaction. Do not implement “read if free, then insert” as your only booking safeguard: both requests can read “free” before either writes. An index/constraint is the invariant; the application translates a conflicting insert into a clear response.</p>
