@@ -49,6 +49,7 @@ jobs:
       - name: Run dependency-free JavaScript sample tests
         run: >-
           node --test
+          examples/async-request-context.test.mjs
           examples/bounded-admission-latency.test.mjs
           examples/bounded-service-admission.test.mjs
           examples/bounded-edit-distance.test.mjs
