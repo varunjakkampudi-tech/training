@@ -863,6 +863,14 @@
       "systemd-user-lifecycle",
       "In a disposable Ubuntu hosted VM, the unprivileged systemd 255 user manager replaced service PIDs, distinguished an owned TCP listener from HTTP readiness, rejected an unhealthy candidate, restored known-good settings, and cleaned up its own unit. System-level units, hosted providers and production traffic are not verified.",
       "python -B examples/linux-systemd-user-lifecycle.py"
+    ],
+    [
+      "professional",
+      "Diagnose disk use from a deleted but still open log",
+      "verified-local",
+      "deleted-open-log",
+      "A bounded Linux procfs exercise proves the old inode remains reachable through its open descriptor, then observes a different inode at the same pathname. No real log, service restart or filesystem-wide reclaim was tested.",
+      "python -B examples/linux_open_log_lab.py"
     ]
   ],
   "docker": [

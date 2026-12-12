@@ -37,6 +37,7 @@
     <p>Use this path to choose what to study first. The linked guides are reference material; the weekly evidence tells you when to move on.</p>
   </header>
   <nav class="jump" aria-label="On this page">
+    <a href="#start-here">Start here</a>
     <a href="#plan">Four-week plan</a>
     <a href="#capstone">Capstone</a>
     <a href="#retry-lab">Retry lab</a>
@@ -46,6 +47,18 @@
     <a href="./gcp-observability.html">Practice GCP incident debugging</a>
   </nav>
   <main>
+    <section id="start-here" aria-labelledby="start-here-title">
+      <h2 id="start-here-title">Start here: one exercise, one explanation</h2>
+      <p>Follow the order below if you are preparing for a full-stack interview. Start with the exercise, reproduce its evidence, and explain what it cannot prove. Use the four-week project plan underneath when you want to apply the same ideas end to end.</p>
+      <ol>
+        <li><strong>Frontend:</strong> <a href="./web-platform-foundations.html#warehouse-native-build">Build a keyboard-friendly form</a>, then <a href="./react.html#react-error-scope">recover from a failed React action</a>. Explain how a failed refresh can preserve the last good result.</li>
+        <li><strong>Backend:</strong> <a href="./expressjs.html#sigterm-proxy-drain">Drain in-flight requests on shutdown</a> or <a href="./fastapi.html#stream-cleanup-scope">trace cleanup in a streaming response</a>. Explain who owns the resource until the request finishes.</li>
+        <li><strong>Data and design:</strong> <a href="./mongodb.html#partial-index-query-contract">Compare result correctness and query work</a>, then <a href="./backend-system-design.html#fixed-window-quota-lab">separate tenant quota from worker capacity</a>. Explain the observation that would make you change the design.</li>
+        <li><strong>Operations:</strong> <a href="./linux.html#deleted-open-log">Diagnose a deleted log that still holds space</a>, then <a href="./gcp-observability.html#trace-pivot-lab">follow a trace across services</a>. Identify the evidence you would gather before changing a live system.</li>
+        <li><strong>Mock interview:</strong> <a href="./interview-practice.html#cross-stack-incident">Run the timed cross-stack incident</a>. Walk through symptoms, hypotheses, a reversible mitigation, and how you would know it worked.</li>
+      </ol>
+      <p>These checkpoints cover individual exercises, not every skill in the course. For full scope and open gaps, see the <a href="./syllabus-audit.html">syllabus evidence index</a>.</p>
+    </section>
     <section id="plan" aria-labelledby="plan-title">
       <h2 id="plan-title">Four-week plan</h2>
       <p>For five study days a week, split three hours into 45 minutes of reading, 90 minutes of building, 30 minutes of testing, and 15 minutes of explaining what you learned without your notes. If a checkpoint fails, revisit it before adding a new technology.</p>

@@ -38,6 +38,8 @@ test('subtopic evidence is visible and keyboard-operable without JavaScript', as
     assert.equal(await page.locator('[data-state="verified-hosted"]').count(), 1);
     assert.equal(await page.locator('[data-state="environment-gated"]').count(), 5);
     for (const [course, title, path, anchor, status = 'verified-local'] of [
+      ['linux', 'Diagnose disk use from a deleted but still open log',
+        'linux.html', 'deleted-open-log'],
       ['typescript', 'Close async file handles before deleting temporary exports',
         'typescript.html', 'async-disposal-export'],
       ['backend-system-design', 'Separate fixed-window quota from worker availability',
