@@ -199,7 +199,7 @@
         <h3>Redis</h3>
         <p class="scope">Local evidence</p>
         <p><strong>Run:</strong> <a href="./redis.html#cache-fallback-lab">Cache fallback</a>: <code>python -B examples/redis-cache-fallback.py</code></p>
-        <p><strong>Check:</strong> Eviction, refill and outage fallback; <a href="./redis.html#cache-singleflight-lab">single-flight lab</a> proves 16 versus 1 in-process; <a href="./redis.html#redis-lease-lab">cross-worker lease</a> proves 6 versus 1 on real single-node Redis, timeout and stale owner rejection</p>
+        <p><strong>Check:</strong> Eviction, refill and outage fallback; <a href="./redis.html#cache-singleflight-lab">single-flight lab</a> proves 16 versus 1 in-process; <a href="./redis.html#redis-lease-lab">cross-worker lease</a> proves 6 versus 1 on real single-node Redis, timeout and stale owner rejection; <a href="./redis.html#stream-pending-recovery">stream recovery</a> reassigns a pending job and acknowledges it without duplicating a committed SQLite effect</p>
         <p class="limit"><strong>Still to prove:</strong> Cross-host network, real origin load, replicated failover</p>
       </article>
       <article id="practice-multitenant-saas" data-course="multitenant-saas">

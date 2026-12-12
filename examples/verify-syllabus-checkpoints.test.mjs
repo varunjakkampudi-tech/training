@@ -70,6 +70,8 @@ test('subtopic evidence is visible and keyboard-operable without JavaScript', as
         'materialui.html', 'settings-forced-colors-lab'],
       ['redis', 'Rediscover a writable Redis node after automatic Sentinel failover',
         'redis.html', 'redis-sentinel-rediscovery'],
+      ['redis', 'Recover pending Redis Stream work without repeating a committed effect',
+        'redis.html', 'stream-pending-recovery'],
       ['react', 'Restore scoped React drafts after a browser restart',
         'react.html', 'draft-profile-restart-lab'],
       ['python-backend-foundations', 'Replay a committed SQLite incident batch without double counting',
@@ -218,6 +220,16 @@ test('subtopic evidence is visible and keyboard-operable without JavaScript', as
     const kubeLab = page.locator('#disruption-capacity');
     assert.ok(await kubeLab.getByRole('heading',{name:'Measure scheduling capacity and voluntary disruption'}).isVisible());
     assert.equal(await kubeLab.getByRole('link',{name:'runner'}).count(),1);
+    await page.goto(new URL('../practice.html#practice-redis', import.meta.url).href);
+    const recoveryLink = page.locator('#practice-redis').getByRole('link', {name:'stream recovery',exact:true});
+    assert.equal(await recoveryLink.count(), 1);
+    await recoveryLink.focus();
+    await page.keyboard.press('Enter');
+    await page.waitForURL(/redis\.html#stream-pending-recovery$/u);
+    assert.equal(await page.locator('#stream-pending-recovery').count(), 1);
+    const recoveryDownload = page.getByRole('link', {name:'Redis stream recovery verifier'});
+    assert.equal(await recoveryDownload.getAttribute('href'), 'examples/verify-redis-stream-recovery.py');
+    assert.notEqual(await recoveryDownload.getAttribute('download'), null);
     t.diagnostic('31 plans, 31 detailed audits, keyboard no-JS interaction and same-guide evidence at 320 CSS px.');
   } finally {
     await browser.close();

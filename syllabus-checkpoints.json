@@ -979,6 +979,14 @@
       "redis-sentinel-rediscovery",
       "Disposable Redis 8.0.2 loopback processes verify an unreachable cached primary, automatic Sentinel promotion, client rediscovery, an earlier replicated marker and one fresh write. No partition, fencing, managed-service or durability guarantee.",
       "TRAINING_REDIS_BIN=/absolute/redis8/bin python -B examples/verify-redis-sentinel.py"
+    ],
+    [
+      "professional",
+      "Recover pending Redis Stream work without repeating a committed effect",
+      "verified-local",
+      "stream-pending-recovery",
+      "Disposable Redis 8.0.2 and SQLite verify idle-claim protection, pending ownership transfer, one committed effect after replay and acknowledgement without removing stream history. No production delivery guarantee, replication, durability or hosted Redis claim.",
+      "python -B examples/verify-redis-stream-recovery.py"
     ]
   ],
   "multitenant-saas": [
