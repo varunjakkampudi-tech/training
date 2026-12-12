@@ -723,6 +723,14 @@
       "oci-deploy-identity",
       "A disposable Zot registry grants separate builder and deployment identities; Docker pulls the approved digest and proves its marker on an isolated non-root target after a tag move. Hosted workload identity and provenance are separate.",
       "python -B examples/oci-deploy-identity.py"
+    ],
+    [
+      "professional",
+      "Keep a stale release job from overwriting a newer generation",
+      "verified-local",
+      "stale-release-generation",
+      "Three local job processes use one disposable SQLite database to verify that a target-side precondition blocks a stale resume and a retry. No hosted CI ordering, cancellation, cloud target or production rollback was tested.",
+      "python -B examples/verify-release-generation.py"
     ]
   ],
   "observability-sre": [

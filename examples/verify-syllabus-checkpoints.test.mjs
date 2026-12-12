@@ -98,6 +98,8 @@ test('subtopic evidence is visible and keyboard-operable without JavaScript', as
         'aws.html', 'alb-target-startup'],
       ['cicd-infrastructure', 'Reject a saved Terraform plan after intervening state changes',
         'cicd-infrastructure.html', 'terraform-stale-plan'],
+      ['cicd-infrastructure', 'Keep a stale release job from overwriting a newer generation',
+        'cicd-infrastructure.html', 'stale-release-generation'],
       ['linux', 'Confirm native systemd user-service restart and rollback',
         'linux.html', 'systemd-user-lifecycle', 'verified-hosted'],
     ]) {
@@ -230,6 +232,18 @@ test('subtopic evidence is visible and keyboard-operable without JavaScript', as
     const recoveryDownload = page.getByRole('link', {name:'Redis stream recovery verifier'});
     assert.equal(await recoveryDownload.getAttribute('href'), 'examples/verify-redis-stream-recovery.py');
     assert.notEqual(await recoveryDownload.getAttribute('download'), null);
+    await page.goto(new URL('../practice.html#practice-cicd-infrastructure', import.meta.url).href);
+    const staleReleaseLink = page.locator('#practice-cicd-infrastructure')
+      .getByRole('link', {name:'stale release exercise',exact:true});
+    assert.equal(await staleReleaseLink.count(), 1);
+    await staleReleaseLink.focus();
+    await page.keyboard.press('Enter');
+    await page.waitForURL(/cicd-infrastructure\.html#stale-release-generation$/u);
+    const staleReleaseLab = page.locator('#stale-release-generation');
+    assert.equal(await staleReleaseLab.count(), 1);
+    const staleReleaseDownload = staleReleaseLab.getByRole('link', {name:'release generation verifier'});
+    assert.equal(await staleReleaseDownload.getAttribute('href'), './examples/verify-release-generation.py');
+    assert.notEqual(await staleReleaseDownload.getAttribute('download'), null);
     t.diagnostic('31 plans, 31 detailed audits, keyboard no-JS interaction and same-guide evidence at 320 CSS px.');
   } finally {
     await browser.close();
