@@ -42,6 +42,8 @@ test('subtopic evidence is visible and keyboard-operable without JavaScript', as
         'nodejs.html', 'async-request-context'],
       ['frontend-system-design', 'Measure an image-induced layout shift and verify space reservation',
         'frontend-system-design.html', 'layout-shift-reservation-lab'],
+      ['frontend-system-design', 'Decode split UTF-8 and frame newline-delimited streaming records',
+        'frontend-system-design.html', 'stream-record-boundaries'],
       ['linux', 'Diagnose disk use from a deleted but still open log',
         'linux.html', 'deleted-open-log'],
       ['typescript', 'Close async file handles before deleting temporary exports',

@@ -241,6 +241,14 @@
       "layout-shift-reservation-lab",
       "In local Chromium, the same delayed image moved the paragraph 162 and 180 CSS px without reservation at two widths; declared dimensions kept it stationary. No field CLS or cross-browser claim.",
       "After the pinned Chromium setup in the lesson, run node --test examples/frontend-layout-shift.test.mjs"
+    ],
+    [
+      "professional",
+      "Decode split UTF-8 and frame newline-delimited streaming records",
+      "verified-local",
+      "stream-record-boundaries",
+      "Local Node and Chromium verify split UTF-8 and record boundaries, bounded pending text, and cancellation. No live proxy or hosted transport claim.",
+      "node --test examples/dispatch-stream-decoder.test.mjs"
     ]
   ],
   "backend-system-design": [
