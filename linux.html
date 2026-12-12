@@ -156,6 +156,7 @@
     <a class="section-title">Resources</a>
     <a href="#networking">Networking</a>
     <a href="#storage">Disk &amp; Storage</a>
+    <a href="#deleted-open-log">Deleted log storage lab</a>
     <a href="#logs">Logs &amp; Journald</a>
     <a class="section-title">Automation</a>
     <a href="#text">Text Processing</a>
@@ -403,6 +404,32 @@ WantedBy=multi-user.target</pre></div>
       <div class="callout warn"><b>Full disk?</b> <code class="inline">df -h</code> shows which FS is full, <code class="inline">du -sh /var/* | sort -h</code> finds the hog. Watch out for large logs, <code class="inline">/tmp</code>, and deleted-but-open files (<code class="inline">lsof | grep deleted</code>).</div>
     </section>
 
+    <section id="deleted-open-log">
+      <h2><span class="num"></span> Disk incident lab: a deleted log that still holds space</h2>
+      <p>You rotated a log on the filesystem that is full. The old name is gone, so <code class="inline">du</code> cannot reach the old inode, but the logging process may still have it open. A pathname is a directory entry; an inode represents the file; a file descriptor is a process’s handle. Once the last directory link is removed, the old inode remains accessible through open references until those references are released.</p>
+      <figure>
+        <figcaption>What happens when the log is unlinked and a new file is created with the same name</figcaption>
+        <pre>Before:   app.log ──────► inode A ◄────── old descriptor
+After:    (name gone)    inode A ◄────── old descriptor
+Reopen:   app.log ──────► inode B         old descriptor closes
+          inode A is no longer held by this process</pre>
+      </figure>
+      <h3>Work through the signal in the right order</h3>
+      <ol>
+        <li>Use <code class="inline">df -h</code> on the affected path to identify its filesystem and block pressure. Use <code class="inline">df -i</code> on that same path for inode exhaustion; freeing bytes does not resolve a limit on the count of files.</li>
+        <li>On GNU/Linux, run <code class="inline">du -xhd1</code> on the affected mount to compare visible allocations without crossing into other filesystems. Permission errors or another mount hiding a directory can make the totals incomplete. A gap is a lead, not proof of deleted files.</li>
+        <li>For a known service you’re authorized to inspect, compare relevant <code class="inline">/proc/&lt;pid&gt;/fd</code> entries with the affected filesystem. Look for a regular file on that device, zero hard links, and significant allocation. A <code class="inline">(deleted)</code> suffix alone is not enough, and an unprivileged reader may not be allowed to inspect another service’s descriptors.</li>
+        <li>If the writer is still using the old inode, use its documented log-reopen mechanism through the service runbook. If reopening is unsupported, plan any restart with the service owner and check redundancy first. Don’t truncate a live descriptor or restart blindly. Recheck free space, that new log events reach the replacement, and that no other writer retains the old inode.</li>
+      </ol>
+      <h3>Run the disposable Linux experiment</h3>
+      <p>Use Python 3.10+ on Linux with procfs mounted. Download <a href="./examples/linux_open_log_lab.py">the lab source</a> or run from the repository root. The lab writes only bounded synthetic data in a private temporary directory, and uses no packages, network, elevated privileges, or existing logs.</p>
+      <pre><code>python -B examples/linux_open_log_lab.py
+python -B -m unittest discover -s examples -p 'test_linux_open_log_lab.py'</code></pre>
+      <p>Expect <code class="inline">old_links_after_unlink=0</code>, <code class="inline">old_bytes_after_unlink=151552</code>, <code class="inline">new_bytes=23</code>, and <code class="inline">old_fd_closed=True</code>. The old descriptor reads the original content even after opening the new pathname returns different content. The reported allocation is filesystem-dependent; the experiment neither fills a disk nor asserts a change to global free space.</p>
+      <details><summary>Interview: Does creating the new log make the writer switch to it?</summary><p>No. Creating a name provides a route to a new inode. A writer that has not reopened the log still targets the original inode through its descriptor. Verify both routes: old descriptors released and new writes actually arriving in the replacement.</p></details>
+      <p>Primary references: <a href="https://man7.org/linux/man-pages/man2/unlink.2.html">Linux unlink(2)</a>, <a href="https://man7.org/linux/man-pages/man5/proc_pid_fd.5.html">Linux proc_pid_fd(5)</a>, and <a href="https://www.gnu.org/software/coreutils/manual/coreutils.pdf#page=171">GNU Coreutils: file space usage</a>.</p>
+    </section>
+
     <!-- LOGS -->
     <section id="logs">
       <h2><span class="num"></span> Logs &amp; journald</h2>
@@ -504,7 +531,7 @@ echo <span class="tok-str">"Done ✓"</span></pre></div>
       <h2><span class="num"></span> Scenario-Based Questions</h2>
       <div class="problem"><div class="p-head">Scenario 1 — Disk is 100% full <span class="tag">Storage</span></div><div class="p-body">
         <p class="prompt"><b>Q:</b> An app crashes; the server disk is full. How do you find &amp; fix it?</p>
-        <details class="solution"><summary>Show approach</summary><p><code class="inline">df -h</code> to find the full FS, <code class="inline">du -sh /* | sort -h</code> (then drill down) to find the hog — usually logs. Truncate/rotate logs, remove old files, check deleted-but-open files with <code class="inline">lsof | grep deleted</code> (restart the holder). Add <code class="inline">logrotate</code> + alerts.</p></details>
+        <details class="solution"><summary>Show approach</summary><p><code class="inline">df -h</code> to find the full FS, <code class="inline">du -sh /* | sort -h</code> (then drill down) to find the hog — usually logs. Check <code class="inline">df -i</code> for inode pressure and inspect visible allocations on that same mount. If a log is deleted but still open, <a href="#deleted-open-log">prove which process holds it</a> and follow its documented reopen procedure. Confirm new writes and resource recovery before closing the incident.</p></details>
       </div></div>
       <div class="problem"><div class="p-head">Scenario 2 — Service won't start <span class="tag">systemd</span></div><div class="p-body">
         <p class="prompt"><b>Q:</b> <code class="inline">systemctl start app</code> fails.</p>
