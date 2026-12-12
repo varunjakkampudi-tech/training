@@ -259,7 +259,7 @@
       "Trace/revision correlation with structured request entries",
       "verified-local",
       "gcp-incident-lab",
-      "Local synthetic HTTP request and application events; no real project.",
+      "Local synthetic HTTP request and application events; no real project. The separate trace pivot exercise verifies synthetic structured HTTP and container log correlation even when no trace was sampled.",
       "node --test examples/gcp-observability-lab.test.mjs"
     ],
     [
@@ -445,6 +445,14 @@
       "mixed-schema-rollout",
       "Real isolated PostgreSQL 17.12 and in-process ASGI verify old and bridge routes, repeatable backfill, failed contraction rolled back, then successful retry. The fixture supplies retirement and write-pause inputs; it does not verify live traffic, overlap or production migration timing.",
       "TRAINING_PG_BIN=/absolute/pg17/bin python -B examples/fastapi-mixed-schema.py"
+    ],
+    [
+      "professional",
+      "Choose and verify a dependency release boundary for a streaming response",
+      "verified-local",
+      "stream-cleanup-scope",
+      "Pinned FastAPI 0.141.1 and Starlette 1.6.0 dispatch through a synthetic ASGI sink. Two equivalent CSV streams prove early snapshot release and late iterator release; no socket, database or production evidence.",
+      "python -B examples/fastapi-stream-cleanup-scope.py (FastAPI 0.141.1 and Starlette 1.6.0)"
     ]
   ],
   "expressjs": [
@@ -469,7 +477,7 @@
       "Withdraw admission before draining already accepted requests",
       "verified-local",
       "readiness-drain-lab",
-      "Local proxy/listener test proves bounded order; real SIGTERM/managed ingress remain open.",
+      "Local proxy/listener tests prove bounded order. A separate real POSIX SIGTERM extension keeps an admitted request alive and verifies the forced shutdown deadline; managed ingress remains unverified.",
       "node --test examples/express-ready-drain.test.mjs examples/http-drain.test.mjs"
     ]
   ],
