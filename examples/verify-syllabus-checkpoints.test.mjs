@@ -38,6 +38,8 @@ test('subtopic evidence is visible and keyboard-operable without JavaScript', as
     assert.equal(await page.locator('[data-state="verified-hosted"]').count(), 1);
     assert.equal(await page.locator('[data-state="environment-gated"]').count(), 5);
     for (const [course, title, path, anchor, status = 'verified-local'] of [
+      ['nodejs', 'Recover request correlation at a detached callback boundary',
+        'nodejs.html', 'async-request-context'],
       ['frontend-system-design', 'Measure an image-induced layout shift and verify space reservation',
         'frontend-system-design.html', 'layout-shift-reservation-lab'],
       ['linux', 'Diagnose disk use from a deleted but still open log',
