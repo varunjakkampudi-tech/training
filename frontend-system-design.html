@@ -1156,6 +1156,21 @@ Work-completion measurement ends only after all eight slices.</code></pre><figca
         <li><b>Feature-level metrics</b> — track performance/errors per feature, not just globally.</li>
       </ul>
       <div class="callout tip"><b>Custom marks example:</b> <code class="inline">performance.mark("feed:start")</code> … <code class="inline">performance.measure("feed", "feed:start")</code>, then report via <code class="inline">PerformanceObserver</code> to your analytics — measure what <em>your</em> users feel.</div>
+      <h3 id="layout-shift-reservation-lab">Workshop: reserve space for an image before it loads</h3>
+      <p><strong>Scenario:</strong> On a slow connection, a product photo appears above a delivery estimate after the reader has started reading it. The estimate jumps even though the final image looks correct. Treat waiting time and visual stability as separate problems: preloading can shorten the wait, but declaring the image geometry protects the reading position even when the file arrives late.</p>
+      <figure><pre tabindex="0"><code>HTML parsed → first paint, no image bytes → image decodes → second paint
+No dimensions: copy starts high             → copy moves down
+Width + height: image ratio reserves space   → copy stays put</code></pre><figcaption>Both cases fetch and decode the same 320 × 180 image. Only the initial reservation differs.</figcaption></figure>
+      <pre tabindex="0"><code>&lt;img src="product.webp" width="320" height="180" alt="Blue travel bag"&gt;
+img { display: block; width: 100%; max-width: 320px; height: auto; }</code></pre>
+      <p>Set the attributes to the source dimensions so the browser can use their aspect ratio before decoding; responsive CSS still chooses the rendered width. If a breakpoint deliberately uses a different crop, reserve that crop’s ratio too. A fixed-height placeholder that does not match the delivered element can still cause movement.</p>
+      <ol>
+        <li>Before running the <a href="./examples/frontend-layout-shift.test.mjs">offline Chromium exercise</a>, predict what happens to the same paragraph with and without width and height. Set up the Playwright dependencies with <code>npm ci --prefix examples/mui-settings</code> and Chromium with <code>npx --prefix examples/mui-settings playwright-core install chromium</code>. If Chromium is already available, set <code>TRAINING_CHROMIUM</code> to its executable.</li>
+        <li>Run <code>node --test examples/frontend-layout-shift.test.mjs</code>. The fixture intercepts its own synthetic requests, paints before releasing the image, then waits for actual decode. Inspect both paragraph position and browser-reported eligible shift entries. At 320 and 1280 CSS px, the control moves by the rendered image height and the reserved variant stays at zero movement with the same final image size.</li>
+        <li>Remove the declared height from the reserved fixture and rerun. A sound regression check must detect the renewed movement; a check of final screenshots alone might miss it.</li>
+      </ol>
+      <details class="qa"><summary>Interview: is one local shift event your site’s CLS?</summary><div class="ans"><p>No. Each eligible event contributes to a session window: consecutive shifts less than one second apart, with at most five seconds per window. CLS takes the largest window total, not the sum of all observed events. The fixture filters entries with recent input and tests one controlled shift, not whole-page CLS, field p75, other browsers, or all navigation and interaction states.</p></div></details>
+      <p>References: <a href="https://web.dev/articles/cls">Chrome’s CLS guide</a> and <a href="https://wicg.github.io/layout-instability/">Layout Instability specification</a>.</p>
       <h3 id="stock-performance-lab">Workshop: measure a stock view before changing its cache</h3>
       <p><strong>Scenario:</strong> A warehouse dashboard feels slow on a phone. Its JavaScript changes only on a release, but a stock count can change between clicks. Design for one code download across screens without making the next stock validation stale. Assume the sample stock is public; never make a personalized response public-cacheable merely because it is fast.</p>
       <ol>
