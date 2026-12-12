@@ -158,6 +158,7 @@
     <a href="#network">Networking</a>
     <a href="#env">Env &amp; Secrets</a>
     <a href="#compose">Docker Compose</a>
+    <a href="#compose-readiness-boundary">Lab: Compose startup and recovery</a>
     <a class="section-title">Real-World Dockerfiles</a>
     <a href="#react-docker">React App</a>
     <a href="#fastapi-docker">FastAPI App</a>
@@ -448,6 +449,30 @@ volumes:
 <span class="tok-cmd">docker</span> compose down -v          <span class="tok-com"># stop + remove volumes</span></pre></div>
     </section>
 
+    <section id="compose-readiness-boundary">
+      <h2>Compose lab: startup order is not recovery</h2>
+      <p>A created container with a running process can still be initializing. Short <code class="inline">depends_on</code> orders startup; it does not wait for PostgreSQL to accept connections. Gate first startup on <code class="inline">condition: service_healthy</code> and a probe that tests the readiness signal the app actually needs. A job such as a migration can instead use <code class="inline">service_completed_successfully</code> if the dependent must wait for a successful exit.</p>
+      <figure class="fig">
+        <pre tabindex="0"><code>Initial start    DB running → DB health passes → Compose starts API
+Later outage     DB unavailable → API fails fast or retries within a budget
+Recovery         DB ready again → API opens a fresh connection and resumes</code></pre>
+        <figcaption>The first line is Compose startup order; the last two are responsibilities of the running app.</figcaption>
+      </figure>
+      <p>Inside the API service, the long form can express the first-start gate and explicit restart relationship separately:</p>
+      <pre tabindex="0"><code>depends_on:
+  db:
+    condition: service_healthy
+    restart: true</code></pre>
+      <p>In long-form <code class="inline">depends_on</code>, <code class="inline">restart: true</code> means an explicit Compose operation on the dependency can restart the dependent. It does not cascade an automatic Engine restart after a dependency process exits. The separate service-level <code class="inline">restart: on-failure</code> policy reacts to process exits, not changes to the health result of a process that is still running. A passing probe also does not guarantee your schema version or permissions are ready.</p>
+      <p>On your own disposable stack, start with read-only <code class="inline">docker compose ps</code> and <code class="inline">docker compose logs --tail 30 db api</code>. Determine whether the database is still starting, the API failed before first startup, or an already-running API lost its connection. Avoid treating a restart as proof that the dependency fault is fixed.</p>
+      <p>Run the <a href="./examples/compose-readiness-boundary.test.mjs" download>loopback readiness exercise</a> with Node 20 or later:</p>
+      <pre tabindex="0"><code>node --test examples/compose-readiness-boundary.test.mjs</code></pre>
+      <p><strong>Expected:</strong> two tests pass. A real HTTP listener answers 503 before the mock dependency is ready and 200 after it is ready. One consumer returns failure after two 503s; a later call on that same consumer recovers on a second probe that returns 200. Tests switch the fixture state between probes instead of relying on sleeps.</p>
+      <details class="qa"><summary>Interview: why not restart the API every time the database loses health?</summary><div class="ans"><p>A restart can interrupt healthy work and amplify load while the database is recovering. Keep retries bounded, reopen broken connections and expose dependency readiness where it protects incoming traffic. Use backoff and jitter in real retry logic; never blindly retry a write when its outcome is unknown.</p></div></details>
+      <p><strong>Limits:</strong> Real loopback HTTP, synthetic health states and a read-only probe; not a Docker daemon, Compose orchestration or actual database reconnect. The exercise does not prove retry safety for writes or reproduce a container restart.</p>
+      <p>Sources: <a href="https://docs.docker.com/compose/how-tos/startup-order/">Compose startup order</a>, <a href="https://docs.docker.com/reference/compose-file/services/#depends_on">dependency conditions and restart scope</a>, and <a href="https://docs.docker.com/engine/containers/start-containers-automatically/">Engine restart policies</a>.</p>
+    </section>
+
     <!-- REACT DOCKER -->
     <section id="react-docker">
       <h2><span class="num"></span> Real-World: Dockerize a React App</h2>
@@ -552,7 +577,7 @@ Dockerfile
     image: redis:7-alpine
 volumes:
   pgdata:</pre></div>
-      <div class="realworld"><h4>🌍 One command up</h4><p><code class="inline">docker compose up -d --build</code> builds the React &amp; API images, starts Postgres + Redis with health gating, wires service discovery by name (<code class="inline">db</code>, <code class="inline">cache</code>), and serves the SPA on :8080 talking to the API on :3000 — a complete reproducible environment.</p></div>
+      <div class="realworld"><h4>🌍 One command up</h4><p><code class="inline">docker compose up -d --build</code> builds the React &amp; API images, waits for the Postgres health check but only for Redis startup before starting the API, wires service discovery by name (<code class="inline">db</code>, <code class="inline">cache</code>), and serves the SPA on :8080 talking to the API on :3000 — a complete reproducible environment.</p></div>
     </section>
 
     <!-- SECURITY -->
@@ -631,7 +656,7 @@ volumes:
       <details class="qa"><summary>What is docker-compose for?</summary><div class="ans"><p>Defining and running multi-container apps from one YAML file (services, networks, volumes, healthchecks) with <code class="inline">docker compose up</code>.</p></div></details>
       <details class="qa"><summary>Why run as non-root?</summary><div class="ans"><p>To limit damage if the container is compromised — a root process could more easily escalate. Use a dedicated <code class="inline">USER</code>.</p></div></details>
       <details class="qa"><summary>How do you handle secrets?</summary><div class="ans"><p>Never bake into images (layers are inspectable). Use runtime env vars, <code class="inline">--env-file</code>, BuildKit/Docker secrets, or a secrets manager; keep <code class="inline">.env</code> in <code class="inline">.dockerignore</code>.</p></div></details>
-      <details class="qa"><summary>What is a healthcheck?</summary><div class="ans"><p>A command Docker runs to report container health; orchestrators/Compose use it to gate dependents and restart unhealthy containers.</p></div></details>
+      <details class="qa"><summary>What is a healthcheck?</summary><div class="ans"><p>A command Docker runs to report container health. Compose can use it to gate initial startup; an unhealthy result alone does not trigger an Engine restart policy.</p></div></details>
       <details class="qa"><summary>EXPOSE vs -p?</summary><div class="ans"><p><code class="inline">EXPOSE</code> only documents a port; <code class="inline">-p host:container</code> actually publishes it to the host.</p></div></details>
       <details class="qa"><summary>What is .dockerignore?</summary><div class="ans"><p>Like .gitignore for the build context — excludes files (node_modules, .git, .env) to speed builds and avoid leaking secrets into layers.</p></div></details>
       <details class="qa"><summary>How do you dockerize a React app?</summary><div class="ans"><p>Multi-stage: build with Node (<code class="inline">npm run build</code>), then serve the static output with Nginx (with an SPA <code class="inline">try_files</code> fallback) in a tiny final image.</p></div></details>
