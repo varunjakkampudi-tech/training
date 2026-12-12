@@ -81,6 +81,14 @@
       "commonjs-release-policy",
       "Offline tarballs at the declared floor Node 24.22.3 and TypeScript 5.9.3 preserve an unchanged CommonJS consumer; a manifest-only negative passes types and ESM but fails CommonJS. No older Node, full range or registry proof.",
       "python -B examples/verify-typescript-cjs-policy.py (Node 24.22.3 and a cached TypeScript 5.9.3 compiler)"
+    ],
+    [
+      "professional",
+      "Close async file handles before deleting temporary exports",
+      "verified-local",
+      "async-disposal-export",
+      "Pinned TypeScript 5.9.3 and Node 24 replay verified three exit paths, actual handle closure and temporary directory removal. No database or crash recovery proof.",
+      "Follow the strict TypeScript 5.9.3 compile and Node 24 run recipe in the exercise"
     ]
   ],
   "web-platform-foundations": [
@@ -259,6 +267,14 @@
       "sustained-admission-recovery",
       "Real loopback HTTP compares two bounded queue policies through baseline, sustained offered pressure and recovery. Counts reconcile issued and skipped slots, overload rejection and replies within an illustrative 90 ms; timing varies. This optional local fixture does not certify production capacity, failover or retry policy.",
       "node --test examples/sustained-admission.test.mjs"
+    ],
+    [
+      "professional",
+      "Separate fixed-window quota from worker availability",
+      "verified-local",
+      "fixed-window-quota-lab",
+      "Three offline cases check tenant isolation, exact window rollover, Retry-After rounding and a separate busy-worker decision. No service traffic or shared-store proof.",
+      "node --test examples/fixed-window-quota.test.mjs"
     ]
   ],
   "gcp-observability": [
