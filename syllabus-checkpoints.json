@@ -625,6 +625,14 @@
       "prepared-partial-plan",
       "Disposable PostgreSQL 17.12 verifies custom and fixed-predicate index paths and the generic any-status scan, with identical pending rows and a closed-row check. No latency, default plan selection or production claim.",
       "psql -X -d your_lab_database -f examples/postgresql-prepared-plans.sql"
+    ],
+    [
+      "professional",
+      "Preserve a retry receipt for a nullable booking scope",
+      "verified-local",
+      "nullable-retry-receipt",
+      "Disposable PostgreSQL 17.12 verifies ordinary UNIQUE allows duplicate NULL scopes, NULLS NOT DISTINCT preserves the first payload, and four different identities are admitted. Single-session fixture only; no concurrent response or downstream delivery claim.",
+      "psql -X -v ON_ERROR_STOP=1 -d training_bookings -f examples/postgresql-nullable-receipt.sql"
     ]
   ],
   "javascript": [
