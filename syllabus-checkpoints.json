@@ -714,6 +714,14 @@
     ],
     [
       "professional",
+      "Recover focus when a dialog removes its trigger",
+      "verified-local",
+      "dialog-focus-recovery",
+      "Local Chromium verified native cancellation, an inert background and focus recovery to the next row, previous row or stable heading. Not screen-reader speech or native device coverage.",
+      "Open the saved-filter lab and follow the keyboard sequence in the guide"
+    ],
+    [
+      "professional",
       "Record actual screen-reader speech and focus",
       "environment-gated",
       null,
