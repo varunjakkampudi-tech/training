@@ -160,6 +160,7 @@
     <a href="#events">Events &amp; Quirks</a>
     <a class="section-title">Quality</a>
     <a href="#reservation-dialog-lab">Lab: Three-engine modal and reflow proof</a>
+    <a href="#grid-intrinsic-overflow">Lab: Intrinsic grid overflow</a>
     <a href="#testing">Testing</a>
     <a href="#tools">Tools</a>
     <a href="#bestpractices">Best Practices</a>
@@ -409,6 +410,17 @@ node examples/verify-reservation-dialog.mjs</pre></div>
       <p><a href="./examples/verify-reservation-dialog.mjs" download>Download the browser verifier</a>. It serves only the fixture on loopback. The same checks cover 320 CSS pixel layout before validation, after validation and while the modal is open; initial focus; Tab and Shift+Tab isolation from the background; close and Escape focus restoration; and fallback behavior.</p>
       <p><b>Observed on Windows:</b> Chromium 153.0.8010.12, Firefox 155.0 and Playwright WebKit 26.6. Engines need not expose the same transient focus target during Tab cycling; the check requires that focus does not reach the background and a modal control remains reachable. This does not establish Safari or mobile-browser coverage, a physical browser-zoom result, or screen-reader speech.</p>
       <p>References: <a href="https://html.spec.whatwg.org/multipage/interactive-elements.html#the-dialog-element">HTML dialog</a>, <a href="https://www.w3.org/WAI/ARIA/apg/patterns/dialog-modal/">WAI modal dialog pattern</a>, and <a href="https://playwright.dev/docs/browsers">Playwright browser builds</a>.</p>
+    </section>
+
+    <section id="grid-intrinsic-overflow">
+      <h2><span class="num"></span> Professional lab: Keep a wide log line inside its grid column</h2>
+      <p>An incident dashboard has a narrow navigation rail and a long trace ID. The log has <code class="inline">overflow-x: auto</code>, but its grid column still pushes the whole document sideways. The scroll container is nested inside the grid item: setting the inner log to scroll does not remove the outer item's content-based minimum.</p>
+      <figure><pre tabindex="0" aria-label="Grid overflow diagnosis"><code>Plain 1fr:     log minimum → main track expands → page overflows
+minmax(0,1fr): track may shrink → log scrolls → final token is reachable</code></pre><figcaption>Keep the full ID without moving overflow to the entire page or clipping the final token.</figcaption></figure>
+      <p>Open the <a href="./examples/grid-intrinsic-overflow.html">incident log fixture</a>. At 320 CSS px, tab to the named log and scroll to <code class="inline">-END</code>. In developer tools switch <code class="inline">minmax(0, 1fr)</code> to <code class="inline">1fr</code>. Compare the document's <code class="inline">scrollWidth</code> with <code class="inline">innerWidth</code> before and after. Repeat at 1280 px where navigation and content share a row. The root should fit in the corrected layout, but the log should have a nonzero horizontal range.</p>
+      <p>With the pinned Playwright setup from the <a href="#reservation-dialog-lab">modal workshop</a>, install Chromium and Firefox and run the tested two-engine command <code class="inline">node examples/verify-grid-intrinsic-overflow.mjs chromium firefox</code>. On a host with all three engines installed, omit the arguments to opt into the full matrix. <a href="./examples/verify-grid-intrinsic-overflow.mjs" download>Download the verifier</a>. It runs on loopback and checks keyboard focus, page width, programmatic reachability of the final token and a failing plain-<code class="inline">1fr</code> control at three viewport widths, with page JavaScript disabled.</p>
+      <details class="qa"><summary>Interview: Why not set overflow-x: hidden on the page?</summary><div class="ans"><p>That can hide the symptom while leaving content unreachable. Identify the track or item whose automatic minimum prevents shrinking, allow that track to shrink, and put intentional scrolling on the named log. In a different layout, setting the grid item's <code class="inline">min-inline-size: 0</code> can also resolve its automatic minimum; verify which element owns the overflow before changing it.</p></div></details>
+      <p><strong>Verified locally:</strong> Chromium 131.0.6778.0 and Playwright Firefox 155.0 passed at 320, 390 and 1280 CSS px. The verifier also supports Playwright WebKit, which is not part of this recorded result. This does not establish native Safari, iOS gestures, physical device zoom or screen-reader speech. See <a href="https://www.w3.org/TR/css-grid-2/#min-size-auto">CSS Grid automatic minimums</a> and <a href="https://www.w3.org/TR/css-overflow-3/#scrolling">CSS Overflow scrolling</a>.</p>
     </section>
 
     <section id="testing">

@@ -1,0 +1,30 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Grid and log overflow lab</title>
+  <style>
+    * { box-sizing: border-box; }
+    body { margin: 0; padding: 16px; font: 1rem/1.5 system-ui, sans-serif; }
+    .layout { display: grid; gap: 16px; grid-template-columns: minmax(0, 1fr); }
+    @media (min-width: 600px) {
+      .layout { grid-template-columns: 10rem minmax(0, 1fr); }
+    }
+    nav, main { border: 1px solid #667085; padding: 12px; }
+    pre { max-inline-size: 100%; overflow-x: auto; padding: 12px; background: #f1f5f9; }
+    a:focus-visible, pre:focus-visible { outline: 3px solid #2447a9; outline-offset: 3px; }
+  </style>
+</head>
+<body>
+  <div class="layout">
+    <nav aria-label="Example navigation"><a href="#detail">Log detail</a></nav>
+    <main id="detail">
+      <h1>Incident log</h1>
+      <p>Focus the log and scroll horizontally to read the full trace ID.</p>
+      <pre tabindex="0" role="region" aria-label="Scrollable log line"><code>trace=synthetic-reconciliation-2026-aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa<span id="tail">-END</span></code></pre>
+      <p>The rest of the page should never need horizontal scrolling.</p>
+    </main>
+  </div>
+</body>
+</html>
