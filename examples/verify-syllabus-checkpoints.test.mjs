@@ -92,6 +92,8 @@ test('subtopic evidence is visible and keyboard-operable without JavaScript', as
         'python-backend-foundations.html', 'http-connection-lifecycle'],
       ['ai-engineering', 'Select an abstention threshold before measuring held-out results',
         'ai-engineering.html', 'abstention-threshold-lab'],
+      ['ai-engineering', 'Compare recall and reciprocal rank on a fixed retrieval benchmark',
+        'ai-engineering.html', 'retrieval-ranking-lab'],
       ['postgresql-booking', 'Find free slots despite NULL values in a booking import',
         'postgresql-booking.html', 'null-anti-join'],
       ['postgresql-booking', 'Prevent reporting joins from multiplying independent facts',
@@ -257,6 +259,17 @@ test('subtopic evidence is visible and keyboard-operable without JavaScript', as
     assert.equal(await metricScope.count(), 1);
     const metricFixture = metricScope.getByRole('link', {name:'synthetic packet and tests',exact:true});
     assert.equal(await metricFixture.getAttribute('href'), './examples/gcp-log-metric-scope.test.mjs');
+    await page.goto(new URL('../practice.html#practice-ai-engineering', import.meta.url).href);
+    const rankingLink = page.locator('#practice-ai-engineering')
+      .getByRole('link', {name:'retrieval ranking',exact:true});
+    assert.equal(await rankingLink.count(), 1);
+    await rankingLink.focus();
+    await page.keyboard.press('Enter');
+    await page.waitForURL(/ai-engineering\.html#retrieval-ranking-lab$/u);
+    const rankingLab = page.locator('#retrieval-ranking-lab');
+    assert.equal(await rankingLab.count(), 1);
+    assert.equal(await rankingLab.getByRole('link', {name:'regression tests',exact:true})
+      .getAttribute('href'), './examples/test_ai_retrieval_ranking.py');
     t.diagnostic('31 plans, 31 detailed audits, keyboard no-JS interaction and same-guide evidence at 320 CSS px.');
   } finally {
     await browser.close();
