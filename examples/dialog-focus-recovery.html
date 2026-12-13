@@ -1,0 +1,62 @@
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Dialog focus recovery | Accessibility lab</title>
+<style>
+  body { font: 1rem/1.5 system-ui, sans-serif; margin: 1rem auto; max-inline-size: 36rem; padding-inline: 1rem; }
+  button { font: inherit; padding: .45rem .65rem; margin-block: .25rem; }
+  :focus-visible { outline: 3px solid currentColor; outline-offset: 3px; }
+  dialog { max-inline-size: min(28rem, calc(100% - 3rem)); }
+  dialog::backdrop { background: rgb(0 0 0 / .55); }
+</style>
+<main>
+  <h1>Saved filters</h1>
+  <p>Practice moving focus after removing the button that opened a modal. This sample stores no data.</p>
+  <noscript><p>Enable JavaScript to try removing a filter.</p></noscript>
+  <ul id="filters">
+    <li>Morning <button type="button" data-filter="Morning" disabled>Remove Morning</button></li>
+    <li>Evening <button type="button" data-filter="Evening" disabled>Remove Evening</button></li>
+  </ul>
+  <h2 id="next-step" tabindex="-1">Filter settings</h2>
+  <p>Reload the page to reset the exercise.</p>
+  <p role="status" id="feedback"></p>
+</main>
+<dialog aria-labelledby="confirm-title">
+  <h2 id="confirm-title"></h2>
+  <p>This removes the selected saved filter from the sample list.</p>
+  <form method="dialog">
+    <button value="cancel" autofocus>Keep filter</button>
+    <button type="button" id="remove">Remove filter</button>
+  </form>
+</dialog>
+<script>
+  const modal = document.querySelector('dialog');
+  const heading = document.querySelector('#confirm-title');
+  const fallback = document.querySelector('#next-step');
+  const feedback = document.querySelector('#feedback');
+  let trigger;
+
+  if (typeof modal.showModal === 'function') {
+    for (const button of document.querySelectorAll('[data-filter]')) {
+      button.disabled = false;
+      button.addEventListener('click', () => {
+        trigger = button;
+        heading.textContent = 'Remove ' + trigger.dataset.filter + '?';
+        modal.showModal();
+      });
+    }
+    document.querySelector('#remove').addEventListener('click', () => {
+      const row = trigger.closest('li');
+      const destination = row.nextElementSibling?.querySelector('button')
+        ?? row.previousElementSibling?.querySelector('button')
+        ?? fallback;
+      const filter = trigger.dataset.filter;
+      row.remove();
+      modal.close();
+      destination.focus();
+      feedback.textContent = filter + ' filter removed.';
+    });
+  }
+</script>
+</html>

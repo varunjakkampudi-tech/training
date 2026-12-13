@@ -310,6 +310,15 @@ lastFocused.<span class="tok-fn">focus</span>();</pre></div>
         <li><b>Skip link:</b> a "Skip to content" link as the first focusable element.</li>
       </ul>
       <div class="callout warn"><b>Anti-pattern:</b> <code class="inline">outline: none</code> with no alternative — keyboard users lose track of where they are.</div>
+      <h3 id="dialog-focus-recovery">Professional lab: recover focus after the trigger disappears</h3>
+      <p>When a confirmation dialog removes a list row, restoring focus to that row's button is impossible. The browser handles background inertness and Escape via native <code>showModal()</code>; your application chooses the next useful target when the original button no longer exists. Adding <code>aria-modal</code> alone does not make the background inert.</p>
+      <figure class="fig">
+        <figcaption><b>Focus flow:</b> Remove button → modal's Keep filter button → Escape or Keep restores the trigger; confirmation removes the row, then focuses the next row, previous row, or Filter settings heading when no rows remain.</figcaption>
+      </figure>
+      <p><a href="./examples/dialog-focus-recovery.html">Open the saved-filter lab</a> or <a href="./examples/dialog-focus-recovery.html" download>download the standalone HTML</a>. Use Tab and Enter to open the dialog; verify the safer option receives focus first. Press Escape and check that focus returns to the same Remove button. Reopen, press Tab and Enter to confirm, then verify focus moves to the remaining row. Remove that row and verify focus moves to Filter settings, not to the document body.</p>
+      <p><b>Debug it:</b> Remove <code>destination.focus()</code> from a local copy and repeat the confirmation. Check <code>document.activeElement</code> after each close. A status update such as “Morning filter removed” supplements focus recovery; it does not replace it. Verify announcements separately with your target screen reader.</p>
+      <details class="qa"><summary>Interview: why not capture the trigger and always restore it?</summary><div class="ans">The trigger may be detached or disabled after a successful action. Choose a surviving target from the updated workflow, move focus after closing the modal, and test cancellation and destructive confirmation as distinct paths. Avoid creating a permanent keyboard stop for a heading; <code>tabindex="-1"</code> permits programmatic focus without adding a Tab stop.</div></details>
+      <p>References: <a href="https://www.w3.org/WAI/ARIA/apg/patterns/dialog-modal/">W3C modal dialog pattern</a> and <a href="https://html.spec.whatwg.org/multipage/interactive-elements.html#the-dialog-element">HTML dialog specification</a>. This exercise checks browser focus and a status element, not actual assistive-technology announcements.</p>
     </section>
 
     <!-- SCREEN READERS -->
