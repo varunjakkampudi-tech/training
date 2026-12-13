@@ -1,5 +1,6 @@
-"""Verify a partial exclusion constraint in a private PostgreSQL 17 cluster."""
+"""Verify exclusions or transaction isolation in a private PostgreSQL 17 cluster."""
 
+import argparse
 from contextlib import contextmanager
 import os
 from pathlib import Path
@@ -188,15 +189,67 @@ def verify(command, env, query):
     compete(command, env, query, 11, commit=False)
 
 
+def concurrent_departures(command, env, query, isolation):
+    query("""
+        DROP TABLE IF EXISTS lab_desk_coverage;
+        CREATE TABLE lab_desk_coverage (agent integer PRIMARY KEY, active boolean NOT NULL);
+        INSERT INTO lab_desk_coverage VALUES (1, true), (2, true);
+    """)
+    count_active = "SELECT count(*) FROM lab_desk_coverage WHERE active;"
+    with client(command, env, "desk_first") as first, client(command, env, "desk_second") as second:
+        first_read = read_notice(first, f"BEGIN ISOLATION LEVEL {isolation}; {count_active}")
+        second_read = read_notice(second, f"BEGIN ISOLATION LEVEL {isolation}; {count_active}")
+        assert (first_read, second_read) == ("2", "2"), (first_read, second_read)
+        # Same snapshot-based decision; different rows. No sleep or polling.
+        write(first, "UPDATE lab_desk_coverage SET active = false WHERE agent = 1; COMMIT;")
+        _, first_error = first.communicate(timeout=5)
+        assert first.returncode == 0, first_error
+        write(second, "UPDATE lab_desk_coverage SET active = false WHERE agent = 2; COMMIT;")
+        _, second_error = second.communicate(timeout=5)
+        return second.returncode, second_error
+
+
+def verify_write_skew(command, env, query):
+    code, error = concurrent_departures(command, env, query, "REPEATABLE READ")
+    assert code == 0, error
+    assert query("SELECT count(*) FROM lab_desk_coverage WHERE active;") == "0"
+    print("REPEATABLE READ: both saw 2 active agents; both committed; 0 remain.")
+
+    code, error = concurrent_departures(command, env, query, "SERIALIZABLE")
+    assert code != 0 and "40001:" in error, error
+    assert query("SELECT agent FROM lab_desk_coverage WHERE active;") == "2"
+    print("SERIALIZABLE: both saw 2; A committed; B got SQLSTATE 40001; 1 remains.")
+
+    # New transaction, new decision. Retrying only B's old UPDATE would skip this check.
+    replay = query("""
+        BEGIN ISOLATION LEVEL SERIALIZABLE;
+        SELECT count(*) FROM lab_desk_coverage WHERE active;
+        UPDATE lab_desk_coverage SET active = false
+        WHERE agent = 2 AND active
+          AND (SELECT count(*) FROM lab_desk_coverage WHERE active) > 1
+        RETURNING agent;
+        COMMIT;
+    """)
+    assert replay == "1", replay  # count output only; UPDATE returned no row
+    assert query("SELECT agent FROM lab_desk_coverage WHERE active;") == "2"
+    print("RETRY: B saw 1 in the fresh transaction and made no change.")
+
+
 def main():
     if not __debug__:
         raise SystemExit("Run this verifier with Python assertions enabled.")
     if sys.platform != "linux" or os.geteuid() == 0:
         raise SystemExit("Run as an unprivileged Linux user with local PostgreSQL 17 tools.")
-    with TemporaryDirectory(prefix="training-pg-overlap-") as directory:
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("--write-skew", action="store_true", help="compare two isolation levels")
+    args = parser.parse_args()
+    with TemporaryDirectory(prefix="training-pg-booking-") as directory:
         with isolated_cluster(Path(directory).resolve()) as (command, env, query):
-            verify(command, env, query)
-    print("PASS: interval boundaries, cancellation, invisible preflight, and observed commit/rollback waits.")
+            if args.write_skew:
+                verify_write_skew(command, env, query)
+            else:
+                verify(command, env, query)
+                print("PASS: interval boundaries, cancellation, invisible preflight, and observed commit/rollback waits.")
 
 
 if __name__ == "__main__":
