@@ -748,6 +748,14 @@
     ],
     [
       "professional",
+      "Isolate an intrinsic grid minimum from intended log scrolling",
+      "verified-local",
+      "grid-intrinsic-overflow",
+      "Chromium 131 and Playwright Firefox 155 passed keyboard focus, viewport fit, final-token reachability and the plain 1fr overflow control at three widths; no native device or WebKit result.",
+      "node examples/verify-grid-intrinsic-overflow.mjs chromium firefox"
+    ],
+    [
+      "professional",
       "Confirm touch, zoom and native mobile Safari",
       "environment-gated",
       null,
