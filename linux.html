@@ -151,6 +151,7 @@
     <a class="section-title">System</a>
     <a href="#users">Users &amp; Groups</a>
     <a href="#processes">Processes</a>
+    <a href="#process-reaping-lab">Stopped or zombie lab</a>
     <a href="#systemd">systemd &amp; Services</a>
     <a href="#packages">Package Management</a>
     <a class="section-title">Resources</a>
@@ -330,6 +331,25 @@
         <tr><td>SIGHUP (1)</td><td>Reload config</td></tr>
         <tr><td>SIGINT (2)</td><td>Ctrl+C interrupt</td></tr>
       </table></div>
+    </section>
+
+    <section id="process-reaping-lab">
+      <h2><span class="num"></span> Lab: tell stopped processes from zombies</h2>
+      <p>A worker fleet keeps reporting the same PID after a stop request. Before changing a service, identify the process and ask whether it is stopped, running or already exited. A stopped task can resume; a zombie is an exit record waiting for collection, not a worker that can resume or serve requests.</p>
+      <figure>
+        <ol>
+          <li><strong>Stopped (<code>T</code>):</strong> the lab pauses its own child; <code>ps</code> shows the child and its parent.</li>
+          <li><strong>Exited and unreaped (<code>Z</code>):</strong> the child resumes, handles the pending TERM and exits with code 23. The parent observes the exit without consuming it.</li>
+          <li><strong>Reaped:</strong> the parent collects the exit code with <code>waitpid()</code>. A second wait finds no such child of this parent.</li>
+        </ol>
+        <figcaption>Follow this owned child's state and parent, not the PID alone.</figcaption>
+      </figure>
+      <p>Download the <a href="./examples/linux-process-reaping.py">Linux process-state verifier</a> or run it from the repository root. Use Linux, Python 3.10+ and procps <code>ps</code>. No elevated permissions, files, network or service changes are needed.</p>
+      <div class="code"><div class="code-head"><span>Run against a disposable child</span><button class="copy">Copy</button></div><pre>python3 -B examples/linux-process-reaping.py</pre></div>
+      <p>The test controls one child it creates and uses a deliberate <code>waitid(..., WNOWAIT)</code> to keep the exit status visible until <code>waitpid()</code>. In the zombie state, signal 0 succeeds because it tests existence and permission, not liveness. The marker code 23 is specific to the fixture, not the default result of SIGTERM. The printed <code>T</code>, <code>Z</code> and <code>Reaped</code> lines should appear in that order.</p>
+      <p><strong>Operational response:</strong> Use <code>ps -p "$pid" -o pid,ppid,stat,comm</code> for a known PID and <code>top</code> for trends. In <code>ps</code>, read the first state letter before flags; a displayed PID or a successful signal-0 probe is not a health check. Investigate persistent zombies in the parent or its supervisor. Follow the service's restart policy if remediation is required; sending KILL to a zombie does not collect its exit status. Do not signal a PID based on a stale observation.</p>
+      <details class="qa"><summary>Interview: signal 0 succeeds but the process shows Z. What next?</summary><div class="ans"><p>Identify the parent and confirm that unreaped children persist. The child is already dead; fix the path that collects child exits and verify the count drops. Check service health independently and avoid blindly restarting a parent shared by other workloads.</p></div></details>
+      <p>References: <a href="https://man7.org/linux/man-pages/man1/ps.1.html">procps process states</a>, <a href="https://man7.org/linux/man-pages/man2/kill.2.html">Linux kill()</a>, and <a href="https://man7.org/linux/man-pages/man2/wait.2.html">Linux waitid()/waitpid()</a>. This lab does not exercise host PID namespaces, process managers, or a live service.</p>
     </section>
 
     <!-- SYSTEMD -->
@@ -663,7 +683,7 @@ Stop → inactive or collected unit, PID gone, listener closed</code></pre><figc
 <dt id="linux-cmd-chown"><code>chown</code></dt><dd><p><code>chown -- &quot;$(id -u):$(id -g)&quot; &quot;$lab/run.log&quot;</code></p><p>Set file owner and group (here the same synthetic file owner/group). Assigning a different user usually needs an authorized privilege. Inspect with stat, trust the actual service identity, and do not run recursive ownership changes or sudo in this lab.</p></dd>
 </dl>
 <h3>Investigate process, storage and SSH</h3><dl>
-<dt id="linux-cmd-ps"><code>ps</code></dt><dd><p><code>ps -p &quot;$pid&quot; -o pid=,ppid=,stat=,comm=</code></p><p>Inspect one known process at a point in time. Check PID, parent and command to identify the intended work. A listed process does not prove it serves traffic. Inspect socket binding and a safe health request separately.</p></dd>
+<dt id="linux-cmd-ps"><code>ps</code></dt><dd><p><code>ps -p &quot;$pid&quot; -o pid=,ppid=,stat=,comm=</code></p><p>Inspect one known process at a point in time. Check PID, parent and command to identify the intended work. A listed process does not prove it serves traffic. Inspect socket binding and a safe health request separately. Use the <a href="#process-reaping-lab">process-state lab</a> to compare an owned stopped process with an exited child.</p></dd>
 <dt id="linux-cmd-top"><code>top</code></dt><dd><p><code>top -b -n 1 -p &quot;$pid&quot;</code></p><p>On Linux procps, collect a single noninteractive snapshot for the known PID. Interactive top displays changing samples; q exits. Do not infer a sustained CPU or memory problem from one sample. Confirm the workload, cgroup and time window.</p></dd>
 <dt id="linux-cmd-kill"><code>kill</code></dt><dd><p><code>kill -TERM &quot;$pid&quot;</code></p><p>Request termination of the exact child created for this fixture; wait for the process and check its result. TERM can be handled or ignored. Never target a guessed PID or start with KILL: confirm identity/ownership and follow the service stop procedure.</p></dd>
 <dt id="linux-cmd-df"><code>df</code></dt><dd><p><code>df -h -- &quot;$lab&quot;</code></p><p>Report usage and free blocks of the filesystem containing this path. Use df -i when inodes may be exhausted. A full filesystem does not identify the large directory. Check the target mount and compare with a scoped du.</p></dd>
