@@ -109,6 +109,21 @@ CONSTRAINT no_room_overlap EXCLUDE USING gist (
 <details class="solution"><summary>Interview: Should a failed booking always be retried?</summary><p>No. For the named exclusion constraint, the requested time is already booked; offer a different interval. Bound and separately classify temporary lock or serialization failures. If retrying an application request, protect it against duplicate side effects with a request identity strategy; that is separate from the interval invariant.</p></details>
 <p>Read PostgreSQL's references on <a href="https://www.postgresql.org/docs/17/rangetypes.html#RANGETYPES-CONSTRAINT">range constraints</a>, <a href="https://www.postgresql.org/docs/17/btree-gist.html">btree_gist</a>, and <a href="https://www.postgresql.org/docs/17/functions-info.html">blocking-session inspection</a>.</p>
 </section>
+<section id="serializable-write-skew"><h2>3b. Lab: write skew and whole-transaction retries</h2>
+<p>A fictional booking support desk must always have at least one active agent. Two agents can independently request to leave. Each request starts by counting active agents, then updates only its own row if the count is greater than one. A row-level constraint on either row alone cannot express this rule. The lab models these two requests with independent PostgreSQL connections and synthetic rows.</p>
+<figure><pre tabindex="0"><code>A begins and counts 2 active agents.
+B begins and counts 2 active agents.
+A marks its own row inactive and commits.
+B marks its separate row inactive using the old decision.
+  REPEATABLE READ → both commit; the desk has 0 active agents.
+  SERIALIZABLE    → B gets 40001; the desk still has 1.
+B retries from BEGIN, counts 1, and leaves its row active.</code></pre><figcaption>The verifier confirms both reads before sending either write. A stable snapshot is not the same as a valid serial ordering.</figcaption></figure>
+<p><strong>Why both updates can succeed:</strong> there is no same-row write conflict. Each snapshot contains the other agent's old row, so both decisions look valid in isolation, yet neither order of execution could have produced both departures. This is <em>write skew</em>. PostgreSQL's serializable isolation can abort a transaction to prevent the incompatible outcomes. The example arranges one particular order; do not depend on which transaction fails, or whether the error appears during a statement or at commit.</p>
+<p>Run the same <a href="./examples/postgresql-overlap.py" download>PostgreSQL 17 verifier</a> with the cluster setup above. Compare the three result lines with the diagram. This is a local fixture, not a measurement of production contention or performance.</p>
+<pre tabindex="0"><code>TRAINING_PG_BIN=/absolute/pg17/bin python -B examples/postgresql-overlap.py --write-skew</code></pre>
+<details class="solution"><summary>Interview: Why not retry the UPDATE alone?</summary><p>The old count was part of the failed decision. For <code>40001</code>, roll back, open a fresh transaction, repeat the reads and application checks, and commit only the new decision. Use bounded attempts, a deadline and jittered backoff in production, and record the failure rate. Do not send an irreversible notification or charge inside the retried block; defer it until commit, using an outbox and an idempotency key where delivery can repeat. A different SQLSTATE may need a different response.</p></details>
+<p>Primary references: <a href="https://www.postgresql.org/docs/17/transaction-iso.html#XACT-SERIALIZABLE">PostgreSQL 17 serializable isolation</a> and <a href="https://www.postgresql.org/docs/17/mvcc-serialization-failure-handling.html">serialization failure handling</a>.</p>
+</section>
 <section id="plans"><h2>4. Read EXPLAIN before reaching for another index</h2>
 <p>Indexes trade faster lookup or ordered access for write overhead and storage. Match a composite B-tree to real filters and sort keys; a partial index applies only when the planner can show the query predicate implies its condition. A tiny table may rightly use a sequential scan even when an index exists.</p>
 <ol><li>Run <code>EXPLAIN</code> on a representative read. Identify scan method, join method, sort and estimated rows. Cost is a planner unit, not directly milliseconds.</li>
