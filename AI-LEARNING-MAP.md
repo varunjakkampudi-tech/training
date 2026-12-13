@@ -7,12 +7,12 @@ The AI checklist has 20 requested concepts. The prior catalog did not provide an
 | Machine learning basics | [Generalization](./ai-engineering.html#ml) | Dedicated gap; worked classifier baseline and split example |
 | Neural networks | [Neural networks](./ai-engineering.html#neural) | Dedicated gap; worked scalar forward pass |
 | Transformers and attention | [Attention](./ai-engineering.html#attention) | Dedicated gap; local masked scalar attention |
-| Tokens and embeddings | [Tokens and embeddings](./ai-engineering.html#tokens) | [MongoDB vector mention](./mongodb.html#atlas) was not tokenizer or embedding instruction; explained model/version compatibility |
+| Tokens and embeddings | [Tokens and embeddings](./ai-engineering.html#tokens) | [MongoDB vector mention](./mongodb.html#atlas) was not tokenizer or embedding instruction; and [equal-width version cutover lab](./ai-engineering.html#embedding-cutover-lab) |
 | LLM pretraining and next-token prediction | [LLM training](./ai-engineering.html#llm-training) | Dedicated gap; local negative log likelihood calculation, not model training |
 | Prompt engineering | [Output contracts](./ai-engineering.html#prompting) | [External data contracts](./python-backend-foundations.html#boundary) prerequisite; worked output schema and abstention example |
 | Context window | [Budgeting](./ai-engineering.html#context) | Dedicated gap; numerical allocation exercise |
 | RAG | [Grounded answers](./ai-engineering.html#rag) | [MongoDB vector mention](./mongodb.html#atlas) only; local eligibility/abstention model |
-| Vector databases | [Similarity and indexes](./ai-engineering.html#vector-db) | [MongoDB indexing](./mongodb.html#indexes) prerequisite; local exact cosine example, no database |
+| Vector databases | [Similarity and indexes](./ai-engineering.html#vector-db) | [MongoDB indexing](./mongodb.html#indexes) prerequisite; local exact cosine and version-pair checks, no database |
 | Fine-tuning | [Adaptation choices](./ai-engineering.html#fine-tuning) | Dedicated gap; worked fit-vs-retrieval decision, no optimizer or hosted tuning run |
 | AI agents | [Agent versus pipeline](./ai-engineering.html#agents) | Dedicated gap; comparison scenario |
 | Tool calling | [Tool validation](./ai-engineering.html#tool-calls) | [HTTP contracts](./restapi.html) prerequisite; simple local proposal boundary, no tool execution |
