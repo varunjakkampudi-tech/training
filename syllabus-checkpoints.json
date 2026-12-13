@@ -617,6 +617,14 @@
       "serializable-write-skew",
       "Two local PostgreSQL 17.12 sessions both observe two active agents. Repeatable Read permits both departures; Serializable rejects one with SQLSTATE 40001. A whole-transaction retry sees one active agent and leaves it in place. No hosted database, load or production retry-policy evidence.",
       "TRAINING_PG_BIN=/absolute/pg17/bin python -B examples/postgresql-overlap.py --write-skew"
+    ],
+    [
+      "professional",
+      "Diagnose partial-index eligibility in prepared PostgreSQL plans",
+      "verified-local",
+      "prepared-partial-plan",
+      "Disposable PostgreSQL 17.12 verifies custom and fixed-predicate index paths and the generic any-status scan, with identical pending rows and a closed-row check. No latency, default plan selection or production claim.",
+      "psql -X -d your_lab_database -f examples/postgresql-prepared-plans.sql"
     ]
   ],
   "javascript": [
