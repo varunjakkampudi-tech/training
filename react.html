@@ -160,6 +160,7 @@
     <a href="#usememo">useMemo &amp; useCallback</a>
     <a href="#usereducer">useReducer</a>
     <a href="#morehooks">Other Hooks</a>
+    <a href="#external-store-hydration">External Store Hydration</a>
     <a href="#customhooks">Custom Hooks</a>
     <a class="section-title">Advanced</a>
     <a href="#refs">Refs &amp; forwardRef</a>
@@ -610,6 +611,25 @@ node --test examples/react-system-reload.test.mjs</code></pre>
         <tr><td><code>useDeferredValue</code></td><td>Defer a value to avoid blocking urgent renders</td></tr>
         <tr><td><code>useSyncExternalStore</code></td><td>Subscribe to external stores safely (used by Redux/Zustand)</td></tr>
       </table></div>
+    </section>
+
+    <section id="external-store-hydration">
+      <h2><span class="num"></span> Debugging External Store Hydration</h2>
+      <p class="lead">A warehouse page renders an inventory count of 3 on the server. The browser's external store already has 4 when React starts. The final label can look correct even if React had to discard the original server-rendered content to get there.</p>
+      <p><code class="inline">useSyncExternalStore(subscribe, getSnapshot, getServerSnapshot)</code> bridges React and state managed outside React. Start hydration with the same snapshot data used to render the HTML, then let React reconcile with the current browser store. Keep the snapshot immutable and reuse its identity until the underlying value changes. <code class="inline">subscribe</code> stays stable and returns cleanup.</p>
+      <figure><pre tabindex="0" aria-label="External store render and hydration sequence"><code>Server render: exported snapshot 3 → HTML "Available: 3"
+Browser hydrate: getServerSnapshot() → 3; retain HTML node
+Browser reconcile: getSnapshot() → 4; update retained node
+Store update: publish snapshot 5 → notify React → render 5
+Unmount: unsubscribe → no remaining listeners</code></pre>
+        <figcaption>Keep first-render consistency separate from live updates.</figcaption></figure>
+      <p><strong>Run:</strong> From the repo root with Node.js 22+ and local Chrome, install the locked dependencies and run the browser regression. For a local Chromium build set <code class="inline">TRAINING_CHROMIUM</code> to its executable path.</p>
+      <pre tabindex="0"><code>npm ci --prefix examples/react-optimistic
+npm ci --prefix examples/mui-settings
+node --test examples/react-optimistic/external-store.test.mjs</code></pre>
+      <p>Compare the <a href="./examples/react-optimistic/external-store.mjs" download>store and component</a> with the <a href="./examples/react-optimistic/external-store.test.mjs" download>fixture and regression</a>. JavaScript-off evidence shows 3. With hydration, the good path commits 3 then 4, keeps the original node, increments to 5 by keyboard, and cleans up its listener. The negative control uses the live store for hydration: it also shows 4 in the end, but records a recoverable error and replaces the node.</p>
+      <details class="qa"><summary>Interview: why isn't a screenshot of 4 sufficient?</summary><div class="ans"><p>It cannot distinguish a retained hydrated node from a recovered client tree. Inspect the first committed value, DOM identity and recoverable errors. If the first read is correct but renders keep repeating, compare consecutive <code class="inline">getSnapshot()</code> results with <code class="inline">Object.is</code> before and after a real store update.</p></div></details>
+      <p><strong>Scope:</strong> Node and Chromium on loopback; no CDN, real inventory API or browser networking semantics are simulated. The fixture transfers a fixed integer, not arbitrary serialized user data. See the <a href="https://react.dev/reference/react/useSyncExternalStore#adding-support-for-server-rendering">React server-rendering reference</a>.</p>
     </section>
 
     <!-- CUSTOM HOOKS -->
