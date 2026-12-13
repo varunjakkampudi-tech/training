@@ -585,6 +585,14 @@
       "point-in-time-recovery",
       "Local targeted restore fixture; representative backup sizing, RPO/RTO and hosted recovery are open.",
       "python -B examples/postgresql-pitr.py"
+    ],
+    [
+      "professional",
+      "Prevent write skew by retrying the entire serializable transaction",
+      "verified-local",
+      "serializable-write-skew",
+      "Two local PostgreSQL 17.12 sessions both observe two active agents. Repeatable Read permits both departures; Serializable rejects one with SQLSTATE 40001. A whole-transaction retry sees one active agent and leaves it in place. No hosted database, load or production retry-policy evidence.",
+      "TRAINING_PG_BIN=/absolute/pg17/bin python -B examples/postgresql-overlap.py --write-skew"
     ]
   ],
   "javascript": [
