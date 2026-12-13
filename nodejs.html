@@ -166,6 +166,7 @@
     <a href="#deploy">Docker &amp; Deployment</a>
     <a class="section-title">Deep Internals</a>
     <a href="#internals">Internals (Memory/GC/Loop)</a>
+    <a href="#buffer-cache-ownership">Buffer Memory Debugging</a>
     <a href="#childproc">Child Processes</a>
     <a href="#observability">Config &amp; Observability</a>
     <a href="#prodarch">Production Architecture</a>
@@ -634,7 +635,7 @@ CMD [<span class="tok-str">"node"</span>, <span class="tok-str">"server.js"</spa
       <h3>Memory &amp; garbage collection</h3>
       <ul>
         <li>V8 heap is generational: <b>new space</b> (fast scavenge) + <b>old space</b> (mark-sweep-compact). Most objects die young.</li>
-        <li>Default old-space cap ~1.5–2GB; raise with <code class="inline">--max-old-space-size=4096</code>.</li>
+        <li>The heap limit varies with runtime and available memory. Inspect <code class="inline">v8.getHeapStatistics().heap_size_limit</code>; tune the old-space limit only after identifying the memory category and allowing headroom for native allocations.</li>
         <li>Long GC pauses cause latency spikes — avoid huge live object sets and churn.</li>
         <li>Inspect with <code class="inline">process.memoryUsage()</code> (rss, heapUsed, external).</li>
       </ul>
@@ -644,6 +645,19 @@ CMD [<span class="tok-str">"node"</span>, <span class="tok-str">"server.js"</spa
       <div class="code"><div class="code-head"><span>UV_THREADPOOL_SIZE</span><button class="copy">Copy</button></div><pre><span class="tok-com"># Default 4 threads serve fs, crypto, dns, zlib.</span>
 <span class="tok-com"># Raise for crypto/compression-heavy workloads (max 1024):</span>
 UV_THREADPOOL_SIZE=<span class="tok-num">16</span> node server.js</pre></div>
+    </section>
+
+    <section id="buffer-cache-ownership">
+      <h2><span class="num"></span> Debugging Memory Retained by Buffer Views</h2>
+      <p class="lead">A document-preview service caches tiny previews. The cache reports only 48 bytes of payload, but memory rises as more source frames arrive. The first question is whether those previews are independent bytes or views of larger allocations.</p>
+      <p><code class="inline">Buffer.subarray()</code> returns a view, not a copy. A live view keeps its backing <code class="inline">ArrayBuffer</code> reachable, and changes through either alias are visible to the other. Sum the byte length of each <em>distinct</em> backing store to estimate what this set of cached buffers references, not what would necessarily be reclaimed on eviction.</p>
+      <figure><pre tabindex="0" aria-label="Buffer ownership routes and counted bytes"><code>View cache: 3 × 16 B → 2 shared source frames → 2,097,152 B
+Copy cache: 3 × 16 B → 3 owned allocations  →        48 B</code></pre>
+        <figcaption>Two of the three views share the same one-mebibyte backing store. Count it once.</figcaption></figure>
+      <p><strong>Run:</strong> <code class="inline">node --test examples/buffer-cache-ownership.test.mjs</code> from the repository root using Node.js 22+. Inspect the <a href="./examples/buffer-cache-ownership.mjs" download>ownership helper</a> and <a href="./examples/buffer-cache-ownership.test.mjs" download>executable regression</a>. The copy allocates exactly the preview length with <code class="inline">Buffer.alloc()</code> before copying the view range. The lab verifies byte equality, backing-store sizes and mutation isolation, without requiring a garbage collection cycle.</p>
+      <p><strong>Production investigation:</strong> Compare cache entry count, logical byte size and sampled backing stores with <code class="inline">process.memoryUsage()</code>. Compare <code class="inline">rss</code>, <code class="inline">heapUsed</code> and <code class="inline">arrayBuffers</code> over repeated equivalent load windows; <code class="inline">arrayBuffers</code> includes Node buffers and is already included in <code class="inline">external</code>. Treat process counters as clues, not attribution. Bound entry count and retained bytes, use a view for short-lived parsing when ownership is clear, and copy at the retention boundary if appropriate. Account for the cost of copying; no memory drop, garbage collection timing, workload throughput, or production behavior is asserted by this lab.</p>
+      <details class="qa"><summary>Interview: why not raise the Node.js old-space limit first?</summary><div class="ans"><p>Backing allocations can grow even when the JavaScript heap looks stable. Compare the memory categories and test ownership at the cache boundary before changing memory limits. If two entries share a store, evicting one does not necessarily make that store unreachable.</p></div></details>
+      <p>Primary references: <a href="https://nodejs.org/docs/latest-v22.x/api/buffer.html#bufsubarraystart-end">Node.js Buffer views</a>, <a href="https://nodejs.org/docs/latest-v22.x/api/process.html#processmemoryusage">Node.js process memory counters</a>, and <a href="https://nodejs.org/docs/latest-v22.x/api/v8.html#v8getheapstatistics">V8 heap statistics</a>.</p>
     </section>
 
     <section id="childproc">
