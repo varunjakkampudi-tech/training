@@ -490,7 +490,21 @@ Worker B → claim idle entry → DB recognizes same event ID → no second adju
 <span class="tok-cmd">MULTI</span>
 <span class="tok-cmd">DECR</span> stock:42
 <span class="tok-cmd">EXEC</span>                     <span class="tok-com"># returns nil if stock:42 changed → retry</span></pre></div>
-      <div class="callout warn"><b>Not like SQL transactions:</b> there is <em>no rollback</em>. If one command fails at runtime (e.g. wrong type), the others still execute. Redis guarantees isolation and atomic-batching, not all-or-nothing rollback. For true atomic logic, use a <b>Lua script</b> (§16).</div>
+      <div class="callout warn"><b>No rollback:</b> Redis isolates the batch from other clients' commands, but a runtime error in <code class="inline">EXEC</code> does not undo successful commands in that batch. Lua scripts also do not undo writes on error.</div>
+      <h3 id="transaction-boundaries-lab">Transaction lab: distinguish a conflict from a partial write</h3>
+      <p>Two clients share one remaining synthetic stock item. The first watches the key and reads one item; the second takes it before the first calls <code class="inline">EXEC</code>. Redis refuses the stale reservation, returning a null reply and leaving stock at zero. This is not the same as a command error within a committed batch.</p>
+      <figure><pre tabindex="0" aria-label="Two clients and the watched-key conflict"><code>Client A: WATCH stock → GET = 1 ───────────────→ MULTI → DECR queued → EXEC = null
+Client B:                  └─ DECR stock = 0 ─┘
+Final stock: 0, with no state change from A's aborted batch</code></pre><figcaption>Order the interleaving explicitly; no sleeps are needed to force the race.</figcaption></figure>
+      <dl>
+        <dt><b>Conflict before execution</b></dt><dd>A null <code class="inline">EXEC</code> means the watched change aborted the batch. Lease one connection for <code class="inline">WATCH</code>, reads, and the transaction. For a confirmed conflict, reread before a bounded retry; stop if stock is exhausted.</dd>
+        <dt><b>Queue-time error</b></dt><dd>A command with missing arguments is rejected before execution. On Redis 2.6.5 or later the invalid transaction returns <code class="inline">EXECABORT</code> and the previously queued write does not run.</dd>
+        <dt><b>Runtime error in a batch</b></dt><dd>A syntactically valid increment on a nonnumeric string queues successfully but fails during execution. <code class="inline">EXEC</code> returns a per-command result list; successful writes both before and after that error remain.</dd>
+        <dt><b>Runtime error in a script</b></dt><dd>An error from <code class="inline">redis.call</code> stops the script at that call; an earlier write remains and a later statement never runs. Validate expected inputs before writing and design recovery for anything that can still fail.</dd>
+      </dl>
+      <p><b>Practice:</b> On Linux or WSL with Python 3.10+ and Redis 7+ on <code class="inline">PATH</code>, download the <a href="./examples/verify-redis-transaction-boundaries.py" download>transaction verifier</a> and run <code class="inline">python -B verify-redis-transaction-boundaries.py</code>. It starts its own password-protected loopback process with a temporary directory and no persistence, not a configured or shared Redis instance. For a test-only negative control, remove the <code class="inline">WATCH</code> line in a copy and rerun: the stale client writes and the null-reply check fails.</p>
+      <details class="qa"><summary>Interview: What if the connection drops after sending EXEC?</summary><div class="ans"><p>No reply leaves the outcome unknown, unlike an observed null conflict. Blindly repeating a decrement can reserve twice. Use an operation ID and recorded outcome or reconcile with authoritative inventory before retrying; the lab does not simulate reconnects, durability, or failover.</p></div></details>
+      <p>Primary references: <a href="https://redis.io/docs/latest/develop/using-commands/transactions/">Redis transactions</a> and the <a href="https://redis.io/docs/latest/develop/programmability/lua-api/">Redis Lua API</a>.</p>
     </section>
 
     <!-- 16 -->
@@ -1141,7 +1155,7 @@ Why: durable, at-least-once delivery with retries — via BullMQ/Sidekiq/Celery<
         <tr><td>Big keys (giant list/hash/set)</td><td>Split them; find with <code>--bigkeys</code></td></tr>
         <tr><td>Caching without invalidation or TTL</td><td>Delete/update on write + always set a TTL</td></tr>
         <tr><td>Using Pub/Sub for jobs</td><td>Use Streams (acks, retries, replay)</td></tr>
-        <tr><td>Expecting SQL-style rollback from MULTI</td><td>Use Lua for real atomic logic</td></tr>
+        <tr><td>Expecting SQL-style rollback from MULTI or Lua</td><td>Separate isolation from rollback; validate before writes and handle errors explicitly</td></tr>
         <tr><td>Reading from replicas expecting fresh data</td><td>Replication is async → read primary for read-your-writes</td></tr>
         <tr><td>Exposed, passwordless Redis</td><td>Bind private + <code>requirepass</code>/ACL + firewall</td></tr>
         <tr><td>One connection per request</td><td>Use a connection pool</td></tr>
