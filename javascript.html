@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8" />
 <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-<meta name="description" content="The complete JavaScript handbook — engine internals, closures, prototypes, async, event loop, patterns, performance, debugging, machine coding, and 100+ interview questions." />
+<meta name="description" content="The complete JavaScript handbook — engine internals, closures, prototypes, async, event loop, patterns, performance, debugging, machine coding, and practical interview questions." />
 <title>JavaScript — The Complete Hands-On Guide</title>
 <style>
   :root {
@@ -179,6 +179,7 @@
     <a href="#dom">DOM &amp; BOM</a>
     <a href="#storage">Storage &amp; Cookies</a>
     <a href="#workers">Web Workers</a>
+    <a href="#worker-buffer-ownership">Worker buffer ownership</a>
     <a class="section-title">Senior JS</a>
     <a href="#v8">V8 Internals &amp; Memory</a>
     <a href="#async-adv">Advanced Async Patterns</a>
@@ -201,7 +202,7 @@
 <main>
   <header class="hero">
     <h1>The Complete <span class="g">JavaScript</span> Hands-On Guide</h1>
-    <p>From engine internals and the event loop to closures, prototypes, async, functional patterns, performance, debugging, machine-coding, and 100+ interview questions — the full frontend &amp; full-stack interview handbook.</p>
+    <p>From engine internals and the event loop to closures, prototypes, async, functional patterns, performance, debugging, machine-coding, and practical interview questions — the full frontend &amp; full-stack interview handbook.</p>
     <div class="badges">
       <span class="badge">Engine &amp; Runtime</span>
       <span class="badge">Closures</span>
@@ -1188,6 +1189,18 @@ onmessage = (e) =&gt; postMessage(<span class="tok-fn">fib</span>(e.data.n));</p
       <div class="callout"><b>No DOM access</b> in workers. Great for parsing, image processing, crypto, big loops.</div>
     </section>
 
+    <section id="worker-buffer-ownership">
+      <h2><span class="num"></span> Debugging Buffer Ownership Across a Worker</h2>
+      <p class="lead">An image preview worker returns the right bytes, but the main thread suddenly has no source bytes left for retry. Inspect ownership on both sides, not just the returned value.</p>
+      <p>By default, <code class="inline">postMessage()</code> structured-clones an ordinary typed array. To transfer ownership, include its backing <code class="inline">ArrayBuffer</code> in the transfer list. The typed-array view itself is not transferable. On a successful transfer, other views of that same buffer on the sender are detached too.</p>
+      <figure><pre tabindex="0" aria-label="Worker ownership sequence"><code>Clone:    sender still owns [3, 8, 13] → worker updates its copy → [4, 8, 13]
+Transfer: sender and sibling view detach → worker updates buffer → [4, 8, 13]</code></pre><figcaption>The final result matches in both paths; only the clone leaves the original available for retry.</figcaption></figure>
+      <p><strong>Run:</strong> From the repository root, install the locked browser driver with <code class="inline">npm ci --prefix examples/mui-settings</code>. Using local Chrome, run <code class="inline">node --test examples/worker-buffer-transfer.test.mjs</code>; for a local Chromium executable set <code class="inline">TRAINING_CHROMIUM</code>. Inspect the <a href="./examples/worker-buffer-transfer.mjs" download>worker</a> and the <a href="./examples/worker-buffer-transfer.test.mjs" download>browser regression</a>.</p>
+      <p><strong>Try it:</strong> In a scratch checkout, replace the sender-side transfer list with <code class="inline">[]</code> in the browser regression and rerun it. Predict the failure before running: the transfer case retains lengths <code class="inline">3, 2</code> instead of detaching to <code class="inline">0, 0</code>, even though the worker still returns the edited bytes. Restore the transfer list and verify the test passes.</p>
+      <details class="qa"><summary>Interview: when would you clone instead of transfer?</summary><div class="ans"><p>Clone when the sender needs independent bytes for retry or ongoing rendering. Transfer at a clear one-way ownership boundary; if retry is required, retain the original source or regenerate it. For views of larger buffers, consider the intended ownership of the entire backing allocation.</p></div></details>
+      <p><strong>Scope:</strong> Real local browser worker and ordinary fixed-size <code class="inline">ArrayBuffer</code> only. No timing, allocation, cross-browser or SharedArrayBuffer claim. See the <a href="https://html.spec.whatwg.org/multipage/structured-data.html#transferable-objects">HTML transfer model</a>.</p>
+    </section>
+
     <!-- PERFORMANCE -->
     <section id="performance">
       <h2><span class="num"></span> Performance Optimization</h2>
@@ -1460,7 +1473,7 @@ user.name;      <span class="tok-com">// "&lt;no name&gt;"</span></pre></div>
     <!-- INTERVIEW -->
     <section id="interview">
       <h2><span class="num"></span> Top Interview Questions</h2>
-      <p class="lead">The most-asked JavaScript questions with concise answers.</p>
+      <p class="lead">JavaScript interview questions with concise answers.</p>
       <details class="qa"><summary>Explain closures with a use case.</summary><div class="ans"><p>A closure is a function bundled with references to its lexical scope, so it remembers outer variables after the outer function returns. Used for data privacy, function factories, memoization, and debounce/throttle.</p></div></details>
       <details class="qa"><summary>Difference between <code class="inline">==</code> and <code class="inline">===</code>?</summary><div class="ans"><p><code class="inline">==</code> compares after type coercion; <code class="inline">===</code> compares value and type without coercion. Prefer <code class="inline">===</code>.</p></div></details>
       <details class="qa"><summary>Explain the event loop, microtasks and macrotasks.</summary><div class="ans"><p>JS is single-threaded. Async callbacks queue in microtask (promises) or macrotask (timers, I/O) queues. After the stack empties, the loop drains all microtasks, then one macrotask, and repeats.</p></div></details>
