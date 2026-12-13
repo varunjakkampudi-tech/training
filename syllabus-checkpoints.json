@@ -646,6 +646,14 @@
     ],
     [
       "professional",
+      "Diagnose buffer ownership across a browser worker",
+      "verified-local",
+      "worker-buffer-ownership",
+      "Local Chromium proves transfer detaches both sender views while cloning preserves the original; the worker returns identical edited bytes either way. No cross-browser or performance claim.",
+      "node --test examples/worker-buffer-transfer.test.mjs"
+    ],
+    [
+      "professional",
       "Confirm native OS IME and assistive technology",
       "environment-gated",
       null,
