@@ -205,12 +205,12 @@
     <section id="engines">
       <h2><span class="num"></span> Rendering Engines</h2>
       <div class="lesson-table-scroll" tabindex="0" role="group" aria-label="Scrollable table 1"><table>
-        <tr><th>Browser</th><th>Engine</th><th>JS Engine</th></tr>
+        <tr><th>Desktop browser</th><th>Engine</th><th>JS engine</th></tr>
         <tr><td>Chrome, Edge, Opera, Brave</td><td>Blink</td><td>V8</td></tr>
-        <tr><td>Safari (+ all iOS browsers)</td><td>WebKit</td><td>JavaScriptCore</td></tr>
+        <tr><td>Safari</td><td>WebKit</td><td>JavaScriptCore</td></tr>
         <tr><td>Firefox</td><td>Gecko</td><td>SpiderMonkey</td></tr>
       </table></div>
-      <div class="callout warn"><b>iOS reality:</b> Every browser on iOS (Chrome, Firefox included) is required to use <b>WebKit</b> under the hood. "Works in Chrome desktop" ≠ "works in Chrome iOS" — always test Safari/WebKit.</div>
+      <div class="callout warn" id="mobile-engine-policy"><b>Mobile engines:</b> <a href="https://developer.apple.com/documentation/safari-release-notes">Safari is built on WebKit</a>. Apple permits qualifying apps to use alternative engines under regional entitlements in the <a href="https://developer.apple.com/support/alternative-browser-engines/">European Union</a> and <a href="https://developer.apple.com/support/alternative-browser-engines-jp/">Japan</a>. An entitlement option is not proof that a particular app version uses it. Record the device, OS version, app and supported region; test the combinations your users actually use.</div>
     </section>
 
     <!-- WHY -->
@@ -474,8 +474,8 @@ node examples/verify-reservation-dialog.mjs</pre></div>
       <details class="qa"><summary>Feature detection vs browser sniffing?</summary><div class="ans"><p>Feature detection tests whether a capability exists (<code class="inline">"x" in window</code>, <code class="inline">CSS.supports</code>, <code class="inline">@supports</code>) — robust. Browser sniffing parses the UA string — fragile and unreliable.</p></div></details>
       <details class="qa"><summary>Polyfill vs transpiling?</summary><div class="ans"><p>A polyfill adds a missing runtime API; transpiling (Babel) rewrites new syntax to older syntax at build time.</p></div></details>
       <details class="qa"><summary>What are vendor prefixes and how do you manage them?</summary><div class="ans"><p>Engine-specific property prefixes (<code class="inline">-webkit-</code>, <code class="inline">-moz-</code>). Manage automatically with Autoprefixer driven by Browserslist.</p></div></details>
-      <details class="qa"><summary>Which engines do major browsers use?</summary><div class="ans"><p>Blink (Chrome/Edge/Opera), WebKit (Safari + all iOS browsers), Gecko (Firefox).</p></div></details>
-      <details class="qa"><summary>Why must you test Safari specifically?</summary><div class="ans"><p>WebKit lags/differs on some features, and all iOS browsers use WebKit — so Chrome desktop passing doesn't guarantee iOS works.</p></div></details>
+      <details class="qa"><summary>Which engines do major browsers use?</summary><div class="ans"><p>Desktop examples: Blink (Chrome/Edge/Opera), WebKit (Safari), and Gecko (Firefox). On mobile, verify the engine for the actual app build and region; the brand alone is not enough.</p></div></details>
+      <details class="qa"><summary>Why must you test Safari specifically?</summary><div class="ans"><p>Safari’s engine, browser UI, and device input can behave differently from desktop Chrome. An automated WebKit pass is useful, but still test supported native Safari for touch, zoom, focus and navigation; separately verify any other supported app and engine.</p></div></details>
       <details class="qa"><summary>Progressive enhancement vs graceful degradation?</summary><div class="ans"><p>PE builds a working baseline then layers enhancements; GD builds for modern then ensures it still degrades acceptably. PE is generally preferred.</p></div></details>
       <details class="qa"><summary>How do you handle the mobile 100vh issue?</summary><div class="ans"><p>Mobile browsers change viewport height with the address bar; use <code class="inline">dvh</code>/<code class="inline">svh</code>/<code class="inline">lvh</code> units (with a <code class="inline">vh</code> fallback).</p></div></details>
       <details class="qa"><summary>What is Browserslist?</summary><div class="ans"><p>A shared config declaring target browsers; Babel, Autoprefixer, and other tools read it to decide what to transpile/prefix/polyfill.</p></div></details>
