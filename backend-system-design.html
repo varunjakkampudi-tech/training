@@ -1009,7 +1009,7 @@ Leader failure:
     <section id="consistent-hashing">
       <h2><span class="num"></span> Consistent Hashing</h2>
       <p class="lead"><b>What:</b> a hashing scheme that maps both <em>keys</em> and <em>servers</em> onto the same ring, so adding or removing a server moves only a small fraction of keys instead of remapping everything.</p>
-      <p><b>The problem it solves:</b> naive sharding uses <code class="inline">server = hash(key) % N</code>. The moment <code class="inline">N</code> changes (a node joins or dies), almost every key maps to a different server → a cache-wide miss storm and a massive data reshuffle. Consistent hashing makes that cost proportional to <code class="inline">1/N</code>.</p>
+      <p><b>The problem it solves:</b> naive sharding uses <code class="inline">server = hash(key) % N</code>. The moment <code class="inline">N</code> changes (a node joins or dies), many keys can map to a different server → a cache-wide miss storm and a massive data reshuffle. Consistent hashing makes that cost proportional to <code class="inline">1/N</code>.</p>
       <figure class="fig">
         <svg viewBox="0 0 720 340" role="img" aria-label="Consistent hashing ring with servers and keys placed around it">
           <!-- ring -->
@@ -1060,15 +1060,25 @@ Lookup: key → hash(key) → walk clockwise → first server owns it.
 Add server E between A and B → only keys in (A,E] move from B to E.
 Remove C → only C's keys move to the next server (D). Everything else stays put.</div>
 
-      <h3>Virtual nodes (vnodes) — fixing lopsided rings</h3>
-      <p>With few servers, random placement creates uneven load. The fix: hash each physical server to <b>many</b> points on the ring (e.g. 100–200 vnodes each). This smooths distribution and lets more-powerful nodes hold more vnodes (weighting).</p>
+      <h3>Virtual nodes (vnodes) — reducing ring imbalance</h3>
+      <p>With few servers, random placement creates uneven load. A common mitigation: hash each physical server to <b>many</b> points on the ring (e.g. 100–200 vnodes each). This smooths distribution and lets more-powerful nodes hold more vnodes (weighting).</p>
       <div class="lesson-table-scroll" tabindex="0" role="group" aria-label="Scrollable table 23"><table>
         <tr><th>Aspect</th><th>Modulo hashing</th><th>Consistent hashing</th></tr>
-        <tr><td>Keys moved when N changes</td><td>≈ all (N-1)/N</td><td>≈ 1/N</td></tr>
+        <tr><td>Keys moved adding one equal node (N → N+1)</td><td>Expected N/(N+1) with uniform hashes and stable node indexes.</td><td>Expected 1/(N+1) under uniform, symmetric token placement; observed movement is the new node’s actual share.</td></tr>
         <tr><td>Load balance</td><td>Even</td><td>Even <em>with vnodes</em></td></tr>
-        <tr><td>Used by</td><td>Simple fixed clusters</td><td>DynamoDB, Cassandra, Riak, Redis Cluster (slot variant), CDNs, memcached clients</td></tr>
+        <tr><td>Examples</td><td>Simple fixed clusters</td><td>Amazon Dynamo (2007) and Apache Cassandra use ring-based token placement; other systems make different choices.</td></tr>
       </table></div>
-      <div class="callout tip"><b>Redis Cluster nuance:</b> Redis uses <b>16384 fixed hash slots</b> (a bounded, explicit variant of the same idea): <code class="inline">slot = CRC16(key) mod 16384</code>. Slots are assigned to nodes; resharding moves whole slots. Same goal — minimal, predictable data movement — with simpler bookkeeping.</div>
+      <div class="callout tip"><b>Redis Cluster nuance:</b> Redis assigns <b>16,384 fixed hash slots</b> to nodes. <code class="inline">CRC16(key) mod 16384</code> routes a normal key to a slot; a valid hash tag supplies the hash input instead. Adding a node does not change a key’s slot. Resharding changes the ownership of selected slots and migrates their keys, rather than adding virtual tokens to this ring.</div>
+      <section id="consistent-hashing-movement">
+        <h3>Lab: measure key movement during a change in membership</h3>
+        <p>A cache is expanding from three equal workers to four. Estimate how many cold misses routing alone could introduce. First keep the original three node identities stable, then compare modulo indexing with an ordered ring that adds tokens only for the joining node.</p>
+        <figure><ol><li>Hash each synthetic key to a position.</li><li>Find its first token at or after that position, wrapping to the first token when needed.</li><li>Add one owner’s virtual tokens or remove one owner’s tokens, then compare old and new assignments.</li></ol><figcaption>Membership changes the routing map; this does not copy data or prove that a cache is warm.</figcaption></figure>
+        <p>Run the <a href="./examples/test_consistent_hashing.py">standalone Python 3.10+ experiment</a> from the repository root. It compares 10,000 seeded-by-name keys, checks exact token boundaries and wraparound, and proves that insertion moves keys only to the new owner and removal moves only the departed owner’s keys.</p>
+        <div class="code"><div class="code-head"><span>Run the local routing experiment</span><button class="copy">Copy</button></div><pre>python3 -B examples/test_consistent_hashing.py</pre></div>
+        <p><strong>Operational trade-off:</strong> More virtual nodes smooth expected key distribution, not request frequency. The lab directs all 1,000 requests for one popular key to one owner. Monitor requests and misses by node, not just key counts; consider hot-key replication or request coalescing separately. For durable data, stage and verify the transfer before switching ownership; this model does not cover membership propagation, replication, or recovery.</p>
+        <details class="qa"><summary>Interview: what changes on a join if traffic stays constant?</summary><div class="ans"><p>Only intervals newly owned by the joining node change, assuming stable existing tokens. Their data can still be cold. Start with observed remap and per-node miss rates, then stage the join or warm affected keys according to the load budget. More virtual nodes do not split a single hot key.</p></div></details>
+        <p>Primary sources: <a href="https://www.allthingsdistributed.com/files/amazon-dynamo-sosp2007.pdf">Amazon Dynamo, section 4.2</a>; <a href="https://redis.io/docs/latest/operate/oss_and_stack/reference/cluster-spec/">Redis Cluster specification</a>.</p>
+      </section>
     </section>
 
     <!-- 40 -->
