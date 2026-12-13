@@ -3444,13 +3444,29 @@ Service Map & Trace Insights</p>
                     </ul>
                 </div>
 
-                <!-- MODULE 11 IMAGE: Final cloud architecture -->
-                <div class="card" data-searchable style="margin-top:16px; text-align:center;">
-                    <h4>Final cloud architecture</h4>
-                    <p>Diagram: final cloud architecture (downloaded image)</p>
-                    <figure>
-                        <img src="images/module11-final-architecture.png" alt="Final cloud architecture diagram" style="max-width:100%;height:auto;border-radius:12px;box-shadow:var(--shadow);"/>
-                        <figcaption style="color:var(--muted);font-size:0.9rem;margin-top:6px;">Figure: Final cloud architecture</figcaption>
+                <div class="card" data-searchable style="margin-top:16px;">
+                    <h4 id="example-release-request-trace">Example architecture: release, request, and trace paths</h4>
+                    <figure class="fig">
+                        <div class="split-grid">
+                            <div>
+                                <h5>Release path</h5>
+                                <ol>
+                                    <li>A source change starts the configured CodePipeline workflow.</li>
+                                    <li>CodeBuild builds and tests the application, then produces an artifact.</li>
+                                    <li>The configured deployment action releases the artifact to the application environment.</li>
+                                </ol>
+                            </div>
+                            <div>
+                                <h5>Request path</h5>
+                                <ol>
+                                    <li>The client sends a request to an API Gateway REST API.</li>
+                                    <li>API Gateway invokes the Lambda handler.</li>
+                                    <li>The handler reads or writes data in DynamoDB and returns a response through API Gateway.</li>
+                                </ol>
+                            </div>
+                        </div>
+                        <p><strong>Trace path:</strong> When tracing is configured, instrumented components send sampled trace data to X-Ray. Engineers use it to inspect latency and errors along the request path. See <a href="https://docs.aws.amazon.com/xray/latest/devguide/xray-services-apigateway.html">API Gateway REST API tracing support</a>.</p>
+                        <figcaption>Illustrative design only. The release pipeline is separate from request handling, and tracing does not sit in the response path.</figcaption>
                     </figure>
                 </div>
 
