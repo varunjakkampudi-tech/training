@@ -46,6 +46,8 @@ test('subtopic evidence is visible and keyboard-operable without JavaScript', as
         'frontend-system-design.html', 'stream-record-boundaries'],
       ['linux', 'Diagnose disk use from a deleted but still open log',
         'linux.html', 'deleted-open-log'],
+      ['typescript', 'Keep, clear, or replace fields in a JSON update',
+        'typescript.html', 'patch-presence-contract'],
       ['typescript', 'Close async file handles before deleting temporary exports',
         'typescript.html', 'async-disposal-export'],
       ['backend-system-design', 'Separate fixed-window quota from worker availability',
@@ -283,6 +285,17 @@ test('subtopic evidence is visible and keyboard-operable without JavaScript', as
     assert.equal(await writeSkewLab.count(), 1);
     assert.equal(await writeSkewLab.getByRole('link', {name:'PostgreSQL 17 verifier',exact:true})
       .getAttribute('href'), './examples/postgresql-overlap.py');
+    await page.goto(new URL('../practice.html#practice-typescript', import.meta.url).href);
+    const patchLink = page.locator('#practice-typescript')
+      .getByRole('link', {name:'three-state JSON patch',exact:true});
+    assert.equal(await patchLink.count(), 1);
+    await patchLink.focus();
+    await page.keyboard.press('Enter');
+    await page.waitForURL(/typescript\.html#patch-presence-contract$/u);
+    const patchDownload = page.locator('#patch-presence-contract')
+      .getByRole('link', {name:'complete patch contract exercise',exact:true});
+    assert.equal(await patchDownload.getAttribute('href'), './examples/typescript-patch-contract.mts');
+    assert.notEqual(await patchDownload.getAttribute('download'), null);
     t.diagnostic('31 plans, 31 detailed audits, keyboard no-JS interaction and same-guide evidence at 320 CSS px.');
   } finally {
     await browser.close();

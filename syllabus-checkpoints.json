@@ -67,6 +67,14 @@
       "Follow the strict TypeScript 5.9.3 compile recipe in the exercise, then run node --experimental-strip-types examples/typescript-workflow-types.mts"
     ],
     [
+      "build",
+      "Keep, clear, or replace fields in a JSON update",
+      "verified-local",
+      "patch-presence-contract",
+      "TypeScript 5.9.3 strict optional property checks and local Node runtime verify omitted, null, replacement and malformed inputs. A truthiness-based update type-checks but fails the clear case. No endpoint, authorization or persistence verification.",
+      "Follow the strict TypeScript 5.9.3 compile recipe in the exercise, then run node --experimental-strip-types examples/typescript-patch-contract.mts"
+    ],
+    [
       "professional",
       "Bundled library compatibility",
       "verified-local",
