@@ -357,6 +357,14 @@
       "log-metric-scope-lab",
       "A synthetic Node fixture separates retained bucket records, project-router matches, bucket metric matches, and Monitoring visibility. No live Google Cloud routing, IAM, metric creation or notification checks.",
       "node --test examples/gcp-log-metric-scope.test.mjs"
+    ],
+    [
+      "professional",
+      "Diagnose a selective log visibility change after folder-level interception",
+      "verified-local",
+      "aggregated-routing-lab",
+      "Five synthetic routing decisions cover matching, exclusions, child visibility, origin _Required and the central project exclusion. No hosted routing, IAM, storage or alert was exercised.",
+      "node --test examples/gcp-aggregated-routing.test.mjs"
     ]
   ],
   "python-backend-foundations": [

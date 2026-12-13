@@ -1,5 +1,6 @@
 <!doctype html>
 <html lang="en">
+<head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>GCP Cloud Logging, Monitoring and Incident Debugging</title>
@@ -7,20 +8,27 @@
 <script defer src="./lesson-reading.js"></script>
 <style>
 body{font:1rem/1.65 system-ui,sans-serif;color:#162c42;background:#f1f7fb;margin:0}
-main{max-width:66rem;margin:auto;padding:1rem}header,section{background:#fff;border:1px solid #bbcfdd;border-radius:.6rem;margin:1rem 0;padding:1rem clamp(1rem,4vw,2rem)}
+.lesson-shell{max-width:66rem;margin:auto;padding:1rem;overflow-wrap:anywhere}header,section{background:#fff;border:1px solid #bbcfdd;border-radius:.6rem;margin:1rem 0;padding:1rem clamp(1rem,4vw,2rem)}
 h1,h2,h3{line-height:1.2}a{color:#075787;text-underline-offset:.15em}a:focus-visible,pre:focus-visible{outline:3px solid #0b6694;outline-offset:3px}
+#lesson-main:focus{outline:none}
+#lesson-main:focus > section:first-child{outline:3px solid #0b6694;outline-offset:-3px}
+@media (forced-colors:active){#lesson-main:focus > section:first-child{outline-color:Highlight}}
+.skip-link{display:inline-block;padding:.2rem .25rem}
 nav{display:flex;gap:.45rem 1rem;flex-wrap:wrap}pre{background:#f3f7fa;border:1px solid #becedb;border-radius:.4rem;padding:.8rem}code{font-family:ui-monospace,monospace}
 figure{margin:1rem 0}figcaption{color:#365276}.note{background:#e8f4fb;border-left:.25rem solid #126689;padding:.7rem 1rem}
 </style>
-<main>
+</head>
+<body>
+<div class="lesson-shell">
+<a class="skip-link" href="#lesson-main">Skip to lesson</a>
 <header>
   <nav aria-label="Study resources"><a href="./index.html">All courses</a><a href="./syllabus-audit.html">Course syllabi</a><a href="./observability-sre.html">General observability and SRE</a></nav>
   <h1>GCP Cloud Logging, monitoring and incident debugging</h1>
   <p>Build from first principles to an evidence-backed Cloud Run incident investigation. You can run the capstone on your own computer without Google credentials, cloud services, billing, or employer data.</p>
   <p><b>Prerequisites:</b> <a href="./web-platform-foundations.html">HTTP and browser basics</a>, a terminal and Node 22+. Know requests, status codes and UTC times before using the lab. A Google Cloud project is optional and remains unverified in this course.</p>
-  <nav aria-label="On this page"><a href="#orient">Foundations</a><a href="#log-entry">Log entry</a><a href="#queries">Queries</a><a href="#trace-pivot-lab">Trace pivot lab</a><a href="#metrics">Metrics</a><a href="#log-metric-scope-lab">Log metric scope lab</a><a href="#gcp-latency-distribution-lab">Latency debugging lab</a><a href="#ratio-alignment-lab">Ratio alignment lab</a><a href="#alerts">Alerts and SLOs</a><a href="#alert-signal-gaps">Missing-signal lab</a><a href="#triage">Incident triage</a><a href="#governance">Access and retention</a><a href="#gcp-incident-lab">Hands-on lab</a><a href="#interview">Interview checks</a><a href="#references">References</a></nav>
+  <nav aria-label="On this page"><a href="#orient">Foundations</a><a href="#log-entry">Log entry</a><a href="#queries">Queries</a><a href="#trace-pivot-lab">Trace pivot lab</a><a href="#metrics">Metrics</a><a href="#log-metric-scope-lab">Log metric scope lab</a><a href="#gcp-latency-distribution-lab">Latency debugging lab</a><a href="#ratio-alignment-lab">Ratio alignment lab</a><a href="#alerts">Alerts and SLOs</a><a href="#alert-signal-gaps">Missing-signal lab</a><a href="#triage">Incident triage</a><a href="#governance">Access and retention</a><a href="#aggregated-routing-lab">Routing lab</a><a href="#gcp-incident-lab">Hands-on lab</a><a href="#interview">Interview checks</a><a href="#references">References</a></nav>
 </header>
-
+<main id="lesson-main" tabindex="-1">
 <section id="orient"><h2>1. Orient yourself: service, project, region, revision and signal</h2>
   <p>A Google Cloud project is an administrative scope; a service may have several immutable deployed revisions and those revisions can receive different traffic. Start with the project you can read, the region, the service, the affected user operation, and a UTC time range. A broad search across unrelated projects may return a believable but irrelevant error.</p>
   <figure><pre tabindex="0" aria-label="Cloud Run incident investigation flow"><code>Browser timing / failed request
@@ -185,6 +193,24 @@ Raise candidate share to 10/100 -&gt; fleet p95 bucket changes.</code></pre><fig
   <p>Control volume and cardinality without hiding important errors. Separate sample rates, budgets, regulated retention, deletions and backups. Restrict access to diagnostic fields rather than collecting arbitrary user input. Record where production, employer, or hosted traces are out of scope: use synthetic data here.</p>
 </section>
 
+<section id="aggregated-routing-lab"><h2>Debug missing logs after a central routing change</h2>
+  <p>A folder-level <strong>aggregated sink</strong> evaluates log entries from that folder and its descendants. A matching non-intercepting sink can forward a copy while project sinks keep receiving the entry. A matching intercepting sink skips child sinks, except the originating project's <code>_Required</code> sink. An entry that misses inclusion or meets an exclusion continues to the child sinks, which still apply their own filters.</p>
+  <figure><pre tabindex="0"><code>Synthetic checkout log
+  Folder sink: include request or Admin Activity; exclude probes
+  ├─ Not matched: evaluate origin project sinks normally
+  └─ Matched: forward to central project → custom sink → log bucket
+       Non-intercepting: evaluate origin project sinks normally
+       Intercepting: only origin _Required receives the entry</code></pre><figcaption>Routing to a project adds another evaluation step. The origin's <code>_Required</code> sink stores applicable logs, not arbitrary intercepted entries.</figcaption></figure>
+  <p><strong>Exercise:</strong> Download the <a href="./examples/gcp-aggregated-routing.test.mjs" download>synthetic routing worksheet</a> into the <code>examples</code> directory and run <code>node --test examples/gcp-aggregated-routing.test.mjs</code> from its parent (Node 22+). Predict where five records appear before and after interception: a normal request, an excluded probe, an unmatched app message, an Admin Activity entry, and a log from the destination project. The worksheet assumes successful forwarding and an explicitly configured destination sink, not the central project's defaults.</p>
+  <ol>
+    <li>Look for a fresh timestamp and known request ID in the origin and central log views. Check scope and read access separately from routing. A request disappearing from a project-local view does not establish that the app stopped emitting it.</li>
+    <li>Trace folder inclusion and exclusions, then the destination project, its sink filters, bucket and view. An intercepting sink targets a project, not a bucket directly. To retain a central copy of origin <code>_Required</code> entries, use a custom destination sink or adjust destination <code>_Default</code>; by default the destination's system-created sinks exclude those forwarded entries.</li>
+    <li>Before an authorized switch to interception, validate a non-intercepting route with fresh synthetic markers. Verify the writer identity and destination permissions, origin and central counts, affected log-based metrics, and the destination project's self-forwarding exclusion if it is a descendant.</li>
+  </ol>
+  <details><summary>Interview: logs vanish locally but the service still serves traffic. What would you check?</summary><p>Compare a known new marker in origin and central project views, then inspect recent folder sink changes and destination permission or routing errors. A matched request might be intercepted, while an excluded probe remaining local explains why only some logs disappeared. Verify related alert signals before declaring detection still works.</p></details>
+  <p>References: <a href="https://docs.cloud.google.com/logging/docs/export/aggregated_sinks_overview">Google Cloud aggregated sinks</a> and <a href="https://docs.cloud.google.com/logging/docs/export/troubleshoot">troubleshoot routing and storage</a>. This worksheet checks only the illustrated routing decisions, not Google Cloud APIs, actual sinks, IAM, retention, or notification delivery.</p>
+</section>
+
 <section id="gcp-incident-lab"><h2>8. Capstone: reproduce deployment impact with real local HTTP</h2>
   <p>The <a href="./examples/gcp-observability-lab.mjs">local fixture</a> starts only on loopback and emits synthetic Cloud Run-shaped logs for stable, candidate and recovered cohorts. It does not emulate Logs Explorer or Cloud Monitoring. The request status is observed from actual loopback responses; the latency fields are declared synthetic measurements and the nearest-rank p95 is computed locally. With four observations, its rank is four, so that p95 is the sample maximum, not a reliable estimate of real tail latency. Treat this as a data-shape and incident-reasoning lab, not production timing.</p>
   <pre tabindex="0"><code>node examples/gcp-observability-lab.mjs
@@ -222,4 +248,6 @@ node --test examples/gcp-observability-lab.test.mjs</code></pre>
   <p>Next, use the <a href="./frontend-system-design.html">frontend architecture guide</a> for end-user timing and the <a href="./backend-system-design.html">backend architecture guide</a> for dependency, queue and recovery decisions. When authorized, separately prove IAM, real query behavior, populated charts, and notification delivery in a disposable personal sandbox. Do not use employer evidence here.</p>
 </section>
 </main>
+</div>
+</body>
 </html>
