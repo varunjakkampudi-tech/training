@@ -98,6 +98,8 @@ test('subtopic evidence is visible and keyboard-operable without JavaScript', as
         'postgresql-booking.html', 'null-anti-join'],
       ['postgresql-booking', 'Prevent reporting joins from multiplying independent facts',
         'postgresql-booking.html', 'reporting-grain'],
+      ['postgresql-booking', 'Prevent write skew by retrying the entire serializable transaction',
+        'postgresql-booking.html', 'serializable-write-skew'],
       ['aws', 'Distinguish service startup from a misdirected health probe',
         'aws.html', 'alb-target-startup'],
       ['cicd-infrastructure', 'Reject a saved Terraform plan after intervening state changes',
@@ -270,6 +272,17 @@ test('subtopic evidence is visible and keyboard-operable without JavaScript', as
     assert.equal(await rankingLab.count(), 1);
     assert.equal(await rankingLab.getByRole('link', {name:'regression tests',exact:true})
       .getAttribute('href'), './examples/test_ai_retrieval_ranking.py');
+    await page.goto(new URL('../practice.html#practice-postgresql-booking', import.meta.url).href);
+    const writeSkewLink = page.locator('#practice-postgresql-booking')
+      .getByRole('link', {name:'serializable write skew',exact:true});
+    assert.equal(await writeSkewLink.count(), 1);
+    await writeSkewLink.focus();
+    await page.keyboard.press('Enter');
+    await page.waitForURL(/postgresql-booking\.html#serializable-write-skew$/u);
+    const writeSkewLab = page.locator('#serializable-write-skew');
+    assert.equal(await writeSkewLab.count(), 1);
+    assert.equal(await writeSkewLab.getByRole('link', {name:'PostgreSQL 17 verifier',exact:true})
+      .getAttribute('href'), './examples/postgresql-overlap.py');
     t.diagnostic('31 plans, 31 detailed audits, keyboard no-JS interaction and same-guide evidence at 320 CSS px.');
   } finally {
     await browser.close();
