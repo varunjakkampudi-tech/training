@@ -173,6 +173,14 @@
       "independent-root-hydration",
       "Local Chromium with locked React 19.3.1 verified server-rendered label targets, retained input nodes and a keyboard-activated control. Duplicate prefixes redirected a label without a diagnostic; a mismatched server/client prefix emitted one. No streaming, Next.js, native assistive technology or production proof.",
       "node --test examples/react-optimistic/independent-roots.test.mjs"
+    ],
+    [
+      "professional",
+      "Hydrate a React external store before reconciling live state",
+      "verified-local",
+      "external-store-hydration",
+      "Local Chromium retained the server node with matching initial data, then reconciled the live count. The wrong initial snapshot reached the same final count via recovery and node replacement. Keyboard update and unsubscribe were checked; no production or native device claim.",
+      "Install locked dependencies in examples/react-optimistic and examples/mui-settings, then node --test examples/react-optimistic/external-store.test.mjs"
     ]
   ],
   "materialui": [
@@ -475,6 +483,14 @@
       "async-request-context",
       "Two synthetic request IDs disappear in an unrelated drain; per-job AsyncResource restores each in reverse order and leaves the scheduler context empty. Exact published examples were replayed without production telemetry.",
       "node --test examples/async-request-context.test.mjs"
+    ],
+    [
+      "professional",
+      "Diagnose retained Buffer backing stores in a Node.js cache",
+      "verified-local",
+      "buffer-cache-ownership",
+      "Local Node tests compare 48 logical bytes referencing two 1 MiB stores with 48 bytes in independent copies. Mutations prove isolation; no GC, RSS drop, throughput or production claim.",
+      "node --test examples/buffer-cache-ownership.test.mjs"
     ]
   ],
   "fastapi": [

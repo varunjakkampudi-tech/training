@@ -38,6 +38,8 @@ test('subtopic evidence is visible and keyboard-operable without JavaScript', as
     assert.equal(await page.locator('[data-state="verified-hosted"]').count(), 1);
     assert.equal(await page.locator('[data-state="environment-gated"]').count(), 5);
     for (const [course, title, path, anchor, status = 'verified-local'] of [
+      ['nodejs', 'Diagnose retained Buffer backing stores in a Node.js cache',
+        'nodejs.html', 'buffer-cache-ownership'],
       ['nodejs', 'Recover request correlation at a detached callback boundary',
         'nodejs.html', 'async-request-context'],
       ['frontend-system-design', 'Measure an image-induced layout shift and verify space reservation',
@@ -52,6 +54,8 @@ test('subtopic evidence is visible and keyboard-operable without JavaScript', as
         'typescript.html', 'async-disposal-export'],
       ['backend-system-design', 'Separate fixed-window quota from worker availability',
         'backend-system-design.html', 'fixed-window-quota-lab'],
+      ['react', 'Hydrate a React external store before reconciling live state',
+        'react.html', 'external-store-hydration'],
       ['react', 'Preserve distinct label targets across hydrated React roots',
         'react.html', 'independent-root-hydration'],
       ['docker', 'Distinguish startup readiness from bounded application recovery',
