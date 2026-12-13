@@ -7593,14 +7593,14 @@ sam build &amp;&amp; sam deploy --guided</div>
                             <li><strong>Decoupling &amp; buffering:</strong> absorb spikes, smooth load.</li>
                             <li><strong>At-least-once delivery</strong> (Standard); pull-based (consumers poll).</li>
                             <li><strong>Retention:</strong> 1 min–14 days (default 4 days).</li>
-                            <li><strong>Message size:</strong> up to 256 KB (larger via S3 + Extended Client).</li>
+                            <li><strong>Message size:</strong> up to 1 MiB; see the <a href="https://docs.aws.amazon.com/AWSSimpleQueueService/latest/SQSDeveloperGuide/quotas-messages.html">current message quotas</a>.</li>
                         </ul>
                     </div>
                     <div class="card" data-searchable>
                         <h3>Standard vs FIFO Queues</h3>
                         <ul>
                             <li><strong>Standard:</strong> nearly unlimited throughput, <strong>best-effort ordering</strong>, <strong>at-least-once</strong> (possible duplicates).</li>
-                            <li><strong>FIFO:</strong> <strong>strict ordering</strong> + <strong>exactly-once</strong> processing; up to 300 msg/s (3000 with batching). Name ends in <code>.fifo</code>.</li>
+                            <li><strong>FIFO:</strong> ordered within each message group; deduplicates eligible sends. Throughput depends on configuration and Region. Name ends in <code>.fifo</code>.</li>
                             <li><strong>MessageGroupId:</strong> ordering scope in FIFO.</li>
                             <li><strong>MessageDeduplicationId:</strong> 5-min dedup window (or content-based).</li>
                         </ul>
@@ -7610,7 +7610,7 @@ sam build &amp;&amp; sam deploy --guided</div>
                 <div class="split-grid" style="margin-top:16px;">
                     <div class="card" data-searchable>
                         <h3>Visibility Timeout</h3>
-                        <p>When a consumer receives a message it becomes <strong>invisible</strong> to others for the visibility-timeout window (default 30s, max 12h). If not deleted in time, it reappears for redelivery.</p>
+                        <p>When a consumer receives a message it becomes <strong>invisible</strong> to others for the visibility-timeout window (default 30s, up to 12h from receipt). If not deleted in time, it becomes eligible for redelivery. Standard queues can deliver duplicates even within that window.</p>
                         <p class="subtle">Tune it to be longer than your processing time; extend with <code>ChangeMessageVisibility</code> for long jobs. Too short → duplicate processing.</p>
                     </div>
                     <div class="card" data-searchable>
@@ -7635,6 +7635,23 @@ sam build &amp;&amp; sam deploy --guided</div>
                         <li><strong>Message timers:</strong> per-message delay.</li>
                         <li>Alarm on DLQ depth; use <strong>redrive</strong> to replay after a fix.</li>
                     </ul>
+                </div>
+
+                <div class="card" data-searchable style="margin-top:16px;">
+                    <h3 id="sqs-visibility-replay">Professional lab: protect a stock update across SQS redelivery</h3>
+                    <p>A worker adds three shirts to stock and the database commits, but the worker exits before deleting the message. The visibility timeout can make the message eligible for another delivery. A longer timeout or a heartbeat reduces avoidable overlap, but neither makes the queue the owner of the database transaction.</p>
+                    <figure>
+                        <pre class="text-diagram" tabindex="0" aria-label="Sequence of stock commit and queue redelivery"><code>Receive A → begin DB transaction → [event receipt + stock +3] → commit
+                                                         DeleteMessage not sent
+Visibility expires → receive B → same event key → no second stock update
+Successful handling → acknowledge B using B's current receipt handle</code></pre>
+                        <figcaption>Use the business event key to prevent repeat effects, even if a publisher sends the same logical event again. Use the latest receipt handle, not the queue MessageId, to delete the delivery.</figcaption>
+                    </figure>
+                    <p>For an SQS Standard poller, distinguish a failed transaction, a successful commit with no acknowledgement, and a known duplicate. Abort or roll back failed work, acknowledge after a successful commit or matching duplicate, and surface a reused key with different data instead of silently treating it as success. SQS FIFO send deduplication is not a guarantee that your database or an external API runs exactly once.</p>
+                    <p><strong>Run locally:</strong> from the repository root, run <code>python -B -m unittest discover -s examples -p test_aws_sqs_visibility_replay.py -v</code>. Read the <a href="./examples/aws_sqs_visibility_replay.py" download>SQLite worker</a> and the <a href="./examples/test_aws_sqs_visibility_replay.py" download>replay tests</a>. After a lost acknowledgement and two same-key attempts, observed stock must be 3, not 6; after an interrupted transaction, both the receipt and update roll back.</p>
+                    <p><strong>Exercise:</strong> run only the lost-ack test first. Then, in the test, give the replay attempt a new event key instead of reusing <code>delivery-17</code>. The replay is now treated as new work: stock reaches 6 and the test fails. Explain why the key must survive redelivery, and what to monitor when an event key arrives with the wrong payload.</p>
+                    <details><summary>Interview: would this also prevent sending an email twice?</summary><p>Not by itself. SQLite cannot atomically commit an email provider call. Record an outbox row in the same transaction, deliver it separately, and use the provider's idempotency mechanism where available. If the provider outcome is unknown and there is no reliable deduplication or receipt, reconcile rather than promise exactly-once delivery.</p></details>
+                    <p class="subtle"><strong>Evidence boundary:</strong> real SQLite transactions and separate concurrent connections; crash points and delivery timing are scripted. No SQS endpoint, queue provisioning, production durability, IAM, or cloud rollback was tested. AWS references: <a href="https://docs.aws.amazon.com/AWSSimpleQueueService/latest/SQSDeveloperGuide/sqs-visibility-timeout.html">visibility timeout</a>, <a href="https://docs.aws.amazon.com/AWSSimpleQueueService/latest/APIReference/API_DeleteMessage.html">receipt handles</a>, and <a href="https://docs.aws.amazon.com/AWSSimpleQueueService/latest/SQSDeveloperGuide/FIFO-queues-exactly-once-processing.html">FIFO send deduplication</a>.</p>
                 </div>
 
                 <!-- SNS DEEP DIVE -->
@@ -7687,7 +7704,7 @@ sam build &amp;&amp; sam deploy --guided</div>
                         </tbody>
                     </table></div>
                 </div>
-                <div class="table-note"><strong>One-liner:</strong> SQS = <em>store &amp; process once</em>; SNS = <em>broadcast to many</em>; EventBridge = <em>route by rules</em>; Kinesis = <em>ordered high-volume streams</em>.</div>
+                <div class="table-note"><strong>One-liner:</strong> SQS = <em>buffer work for consumers</em>; SNS = <em>broadcast to many</em>; EventBridge = <em>route by rules</em>; Kinesis = <em>ordered high-volume streams</em>.</div>
 
                 <!-- LAMBDA ESM & CONCURRENCY -->
                 <div class="split-grid" style="margin-top:16px;">
@@ -7782,7 +7799,7 @@ aws sns publish --topic-arn $TOPIC \
                 <div class="card" data-searchable style="margin-top:16px; background:#f9fbff; border-left:5px solid #7c3aed;">
                     <h3 style="display:flex; align-items:center; gap:10px;"><span>🎯</span> Messaging Service Decision Tree</h3>
                     <div class="text-diagram" style="margin-top:12px;">Do you need one consumer to process each message (work queue)?
-   └─ YES → SQS  (FIFO if strict order/exactly-once)
+   └─ YES → SQS  (FIFO for per-group order and send deduplication)
 
 Do many independent subscribers each need a copy (broadcast)?
    └─ YES → SNS  (add SQS per subscriber for buffering/retry = fan-out)
@@ -7802,11 +7819,11 @@ High-volume ordered stream, multiple readers, replay?
                     </div>
                     <div class="qa-item card" data-searchable>
                         <h4>Standard vs FIFO queue?</h4>
-                        <div class="answer">Standard = near-unlimited throughput, best-effort ordering, at-least-once (possible duplicates). FIFO = strict ordering and exactly-once within a MessageGroupId, lower throughput (300/s, 3000 batched), queue name ends in <code>.fifo</code>.</div>
+                        <div class="answer">Standard = near-unlimited throughput, best-effort ordering, at-least-once (possible duplicates). FIFO = ordering within each MessageGroupId and eligible send deduplication; a consumer can still retry business work. The queue name ends in <code>.fifo</code>.</div>
                     </div>
                     <div class="qa-item card" data-searchable>
                         <h4>What is visibility timeout?</h4>
-                        <div class="answer">After a consumer receives a message it's hidden from others for the timeout window. If the consumer doesn't delete it in time, it becomes visible again and is redelivered. Set it longer than processing time to avoid duplicate work.</div>
+                        <div class="answer">A receive normally hides a message from other consumers for the timeout window. Without deletion, the message can be delivered again when the timeout expires. Tune the timeout to limit avoidable overlapping attempts, and still handle duplicates.</div>
                     </div>
                     <div class="qa-item card" data-searchable>
                         <h4>Short vs long polling?</h4>
@@ -7829,12 +7846,12 @@ High-volume ordered stream, multiple readers, replay?
                         <div class="answer">An event source mapping polls the queue and invokes Lambda with a batch. Enable partial batch response (<code>ReportBatchItemFailures</code>) and return only the failed message IDs so successfully processed messages in the batch aren't retried.</div>
                     </div>
                     <div class="qa-item card" data-searchable>
-                        <h4>How do you guarantee ordering end-to-end?</h4>
-                        <div class="answer">Use FIFO SNS → FIFO SQS with a consistent MessageGroupId, and rely on deduplication IDs for exactly-once. Lambda then processes per group serially to preserve order.</div>
+                        <h4>How do you preserve order within one logical group?</h4>
+                        <div class="answer">Use FIFO SNS → FIFO SQS with a consistent MessageGroupId and use deduplication IDs for retries of the same send. Have the consumer process each group in order and make its database effects safe on redelivery.</div>
                     </div>
                     <div class="qa-item card" data-searchable>
                         <h4>SQS vs Kinesis — when to choose which?</h4>
-                        <div class="answer">SQS for decoupled work queues where each message is processed once and deleted. Kinesis for high-volume ordered streams with multiple independent readers and replay (analytics, clickstream, CDC).</div>
+                        <div class="answer">SQS for decoupled work queues where consumers acknowledge processed messages and tolerate redelivery. Kinesis for high-volume ordered streams with multiple independent readers and replay (analytics, clickstream, CDC).</div>
                     </div>
                 </div>
 
@@ -7843,11 +7860,11 @@ High-volume ordered stream, multiple readers, replay?
                     <div class="card" data-searchable>
                         <h3>One-Line Revision</h3>
                         <ul>
-                            <li>SQS → decouple, buffer, process-once (pull)</li>
+                            <li>SQS → decouple, buffer, pull-based delivery</li>
                             <li>SNS → fan-out broadcast (push)</li>
                             <li>SNS→SQS → resilient fan-out with per-consumer retries</li>
-                            <li>FIFO → order + exactly-once</li>
-                            <li>Visibility timeout → hide-while-processing</li>
+                            <li>FIFO → per-group order + send deduplication</li>
+                            <li>Visibility timeout → temporary delivery suppression, not an exclusive lock</li>
                             <li>Long polling → cheaper, fewer empty reads</li>
                             <li>DLQ → poison-message isolation</li>
                             <li>Filter policy → per-subscriber routing</li>
