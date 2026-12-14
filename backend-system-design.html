@@ -921,7 +921,18 @@ node --test examples/sustained-admission.test.mjs</code></pre>
         <tr><td>99.99%</td><td>~52 minutes</td></tr>
         <tr><td>99.999% ("five nines")</td><td>~5 minutes</td></tr>
       </table></div>
-      <div class="callout tip"><b>Availability is multiplicative:</b> a request through 5 services each at 99.9% ≈ 99.5% overall. Redundancy at each hop and graceful degradation protect the end-to-end number.</div>
+      <div class="callout tip" id="failure-domain-overlap-lab">
+        <h3>Model failure domains before multiplying availability</h3>
+        <p>Five independent hard dependencies, each available 99.9% of the time, give a theoretical serial-path availability of <code>0.999⁵ ≈ 99.5%</code>. This assumes every dependency must be up at the same time and their states are mutually independent over the measured window. A soft dependency with a working fallback is not necessarily on that hard path. For two independent redundant replicas, the idealized result is instead <code>1 − (1 − A) × (1 − B)</code>, assuming either replica can carry the load and routing and failover work.</p>
+        <figure><pre tabindex="0"><code>Request → shared routing → primary ready and has capacity? → serve
+                       └→ otherwise standby ready and has capacity? → serve
+                                                    └→ otherwise fail</code></pre>
+        <figcaption>Redundant replicas do not remove a common routing dependency.</figcaption></figure>
+        <p><strong>Lab:</strong> In 100 equal windows, each replica is available in 99. If both fail in the same window, the redundant path serves 99 windows; if they fail in different windows, it serves 100. The serial path serves 99 and 98 windows, respectively. Now make the standby too small or take down shared routing and check how full-service availability changes.</p>
+        <pre tabindex="0"><code>python -B -m unittest discover -s examples -p test_ha_failure_domains.py -v</code></pre>
+        <p><a href="./examples/test_ha_failure_domains.py" download>Download the runnable model</a>. This is an equal-window model with fixed demand, instant failover and a binary full-service result. It does not measure request-weighted availability, partial success, failover delays, or a live deployment.</p>
+        <p><strong>Interview check:</strong> Two zones share one DNS or routing dependency. What evidence would make you trust failover? Test the shared dependency failure, verify warm standby headroom under peak load, and compare the customer-facing success rate during the drill. Do not infer independence from the number of replicas. See the <a href="https://docs.aws.amazon.com/wellarchitected/latest/framework/rel-availability-and-recovery-objectives.html">AWS Well-Architected availability and recovery guidance</a>.</p>
+      </div>
     </section>
 
     <!-- 36 -->
