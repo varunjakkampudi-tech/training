@@ -446,14 +446,27 @@ Dependency Rule: source code dependencies point INWARD only.</div>
     <!-- 12 -->
     <section id="grpc">
       <h2><span class="num"></span> gRPC</h2>
-      <p class="lead">A high-performance RPC framework using <b>Protocol Buffers</b> (binary) over HTTP/2. The default for internal service-to-service communication.</p>
+      <p class="lead">gRPC invokes remote methods through a service contract. A common setup uses Protocol Buffers over HTTP/2; adopt it when typed contracts or streaming are valuable, not because every internal service needs it.</p>
       <ul>
-        <li><b>Fast &amp; small:</b> binary Protobuf + HTTP/2 multiplexing beats JSON/REST for throughput/latency.</li>
-        <li><b>Contract-first:</b> a <code class="inline">.proto</code> schema generates typed client/server code in any language.</li>
-        <li><b>Streaming:</b> client/server/bidirectional streams built in.</li>
-        <li><b>Weakness:</b> not browser-native (needs gRPC-web + proxy); binary is less human-debuggable.</li>
+        <li><b>Measure the tradeoff:</b> compact messages and multiplexing can help. Compare representative sizes, tail latency, CPU and proxy support before claiming a win over HTTP/JSON.</li>
+        <li><b>Contract-first:</b> a <code class="inline">.proto</code> definition enables generated stubs for supported languages. <a href="https://protobuf.dev/programming-guides/proto3/#deleting-fields">Reserve deleted Protobuf field numbers</a> rather than reusing them.</li>
+        <li><b>Streaming:</b> native gRPC supports unary, client-streaming, server-streaming and bidirectional methods. Browser clients often need a gRPC-Web-compatible endpoint or a gateway; verify streaming support for the chosen browser transport.</li>
       </ul>
-      <div class="callout tip"><b>When to choose:</b> internal microservice mesh where perf matters → <b>gRPC</b>. Public/browser API → <b>REST</b> (or GraphQL for flexible clients). Many systems use REST/GraphQL at the edge and gRPC between services.</div>
+      <div class="callout tip" id="grpc-deadline-budget-lab">
+        <h3>Exercise: propagate a deadline and stop abandoned work</h3>
+        <p><b>Incident:</b> A quote caller allows 120 ms, but its gateway spends 35 ms authenticating and preparing the request. Giving Inventory another 120 ms can keep work running long after the caller gives up. Reserve 15 ms for the gateway's reply and give Inventory at most 70 ms. Verify how the runtime propagates deadlines, or explicitly pass the remaining timeout if propagation is not configured.</p>
+        <figure>
+          <pre tabindex="0"><code>Caller (120 ms total)
+  → Gateway preparation (35 ms elapsed)
+    → Inventory (70 ms max; stop at 105 ms)
+    ← result or stop
+  ← Gateway response (15 ms reserved)</code></pre>
+          <figcaption>Propagate remaining time across hops rather than starting a new timer for the original duration at each hop.</figcaption>
+        </figure>
+        <p><a href="./examples/test_rpc_deadline_budget.py" download>Download the model and tests</a> and run <code>python -B examples/test_rpc_deadline_budget.py -v</code>. Compare a 40 ms read with a 90 ms read. Then cancel before forwarding, midway through the read, and after the result. Try resetting the downstream deadline to 120 ms after forwarding: the slow case should fail.</p>
+        <p><b>Interview check:</b> Can a timed-out write be blindly retried? No. The caller may see <code>DEADLINE_EXCEEDED</code> even if the server already committed. Retry only when completion is safe to repeat, for example with a durable idempotency key and result lookup. Cancellation also does not roll back a committed operation. Handlers should cooperate with cancellation and release resources or stop downstream work where possible.</p>
+        <p><b>Scope:</b> this integer-time model assumes immediate propagation and cooperative cancellation. Its cleanup flag models releasing work; it does not prove any resource was released. Status values describe modeled outcomes, not observations of a runtime, HTTP/2 stream or server status. See the official guides on <a href="https://grpc.io/docs/guides/deadlines/">deadlines</a> and <a href="https://grpc.io/docs/guides/cancellation/">cancellation</a>.</p>
+      </div>
     </section>
 
     <!-- 13 -->
