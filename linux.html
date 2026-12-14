@@ -147,6 +147,7 @@
     <a href="#fhs">Filesystem (FHS)</a>
     <a href="#linux-command-workshops">20 command workshops</a>
     <a href="#files">File Commands</a>
+    <a href="#atomic-config-publish">Atomic config publish</a>
     <a href="#permissions">Permissions</a>
     <a class="section-title">System</a>
     <a href="#users">Users &amp; Groups</a>
@@ -643,6 +644,21 @@ Stop → inactive or collected unit, PID gone, listener closed</code></pre><figc
       <p>If PID 1 is not systemd or the current user manager is absent, the script reports the environment unverified (exit 77). That is not a failed service check or permission to create a manager. If a prepared VM instead fails an assertion, inspect whether the supervisor, owned listener or HTTP probe failed before claiming recovery. Do not broaden the probe to system units or an installed application.</p>
       <details class="qa"><summary>Interview: What would justify returning the service to traffic?</summary><div class="ans"><p>Verify the replacement process, the intended listener and a healthy response with the known-good configuration. Record the failed candidate separately. In production, also verify the relevant dependencies, ingress and traffic controls; a successful loopback probe cannot prove those.</p></div></details>
       <p><strong>Scope:</strong> The native exercise ran on a disposable Ubuntu 24.04 GitHub-hosted VM using the unprivileged systemd 255 user manager. It does not validate system-service policies, automatic restart loops, host boot, real deployments or production traffic. See the <a href="https://github.com/varunjakkampudi-tech/training/actions/runs/48666398487/job/149580587616">recorded hosted run</a>, the <a href="https://www.freedesktop.org/software/systemd/man/latest/systemd-run.html">systemd-run reference</a> and the <a href="https://www.freedesktop.org/software/systemd/man/latest/systemctl.html">systemctl reference</a>.</p>
+    </section>
+    <section id="atomic-config-publish">
+      <h2>Lab: Publish a Linux config without exposing a partial write</h2>
+      <p>A worker rereads a JSON listener config by pathname. An in-place overwrite can leave that pathname pointing to half a document. Instead, write and validate a candidate in a trusted directory on the same filesystem, then use <code>os.replace</code> to publish it as one rename. A new reader sees the old or new complete file name binding, while a process already holding the old file open keeps that descriptor.</p>
+      <figure><pre tabindex="0"><code>Live pathname → old config (8080)
+  Write candidate separately → parse + validate → replace pathname
+  New open → new config (8081)
+  Already-open descriptor → old config (8080)</code></pre><figcaption>Publishing a pathname and reloading a running service are separate events.</figcaption></figure>
+      <ol>
+        <li>On Linux (including WSL or an existing Linux container), download the <a href="./examples/linux_atomic_config.py" download>Python exercise</a> into <code>examples</code>. Run <code>python -B examples/linux_atomic_config.py</code> from its parent. No admin access or real service is involved.</li>
+        <li>The writer pauses after writing only the prefix of the staged file, and the reader opens the live name at that exact point. The result should be <code>during=8080; new open=8081; prior descriptor=8080</code>.</li>
+        <li>Repeat with <code>python -B examples/linux_atomic_config.py --in-place</code>. It should fail because the live pathname exposes the incomplete bytes at the same pause. Both runs use and remove their own temporary directory.</li>
+      </ol>
+      <details><summary>Interview: The file changed but the service still uses the old port. Why?</summary><p>It may cache parsed settings or retain an open descriptor. Check the actual loaded revision, run the documented reload/restart procedure if needed, and verify readiness at the new configuration. Preserve intended ownership, permissions, and other file metadata before cutover. If multiple writers can publish, decide who owns the update and handle ordering explicitly.</p></details>
+      <p>This lab proves visibility on a local filesystem and no concurrent writer or service reload. It does not simulate power loss: when crash durability is required, test a protocol that syncs the staged file before rename and the parent directory after rename on the chosen filesystem. See <a href="https://man7.org/linux/man-pages/man2/rename.2.html">Linux rename(2)</a>, <a href="https://docs.python.org/3/library/os.html#os.replace">Python os.replace</a> and <a href="https://man7.org/linux/man-pages/man2/fsync.2.html">Linux fsync(2)</a>.</p>
     </section>
     <section id="operations-rollout">
       <h2><span class="num"></span> Hands-on: confirm that a rollout serves users</h2>
