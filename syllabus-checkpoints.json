@@ -848,6 +848,7 @@
     ]
   ],
   "git-team-workflows": [
+    ["professional", "Reconcile a diverged branch after fast-forward and push refusal", "verified-local", "divergent-remote", "A disposable bare file remote verifies rejected ff-only pull and non-fast-forward push, exact local and remote invariants, and a reviewed two-parent merge followed by a normal push. No hosted rules tested.", "python -B -m unittest discover -s examples -p test_git_divergent_remote.py -v"],
     [
       "foundation",
       "Identify working tree, index, commits and remotes",
@@ -1180,6 +1181,7 @@
     ]
   ],
   "ai-engineering": [
+    ["professional", "Bound an offline MCP-style catalog lookup by host policy and a call budget", "verified-local", "mcp-catalog-lab", "An in-process synthetic catalog checks lifecycle ordering, tool presence, denied calls, argument validation, call budget and a virtual deadline. No real transport or SDK conformance.", "python -B -m unittest discover -s examples -p test_ai_mcp_catalog.py -v"],
     ["professional", "Detect repeated-entity leakage in a new-ticket holdout", "verified-local", "grouped-holdout-lab", "Fixed synthetic messages compare majority, ticket lookup and learned signal on disjoint held-out tickets; guard rejects an overlapping row split. No production generalization evidence.", "python -B -m unittest discover -s examples -p test_ai_grouped_holdout.py -v"],
     ["foundation", "Compare prediction loss and masked attention", "verified-local", "lab", "Python computes expected known scores; no model training or inference.", "python -B -m unittest discover -s examples -p test_ai_foundations.py -v"],
     ["build", "Authorize retrieval and abstain before proposing a response", "verified-local", "lab", "A synthetic exact cosine baseline admits only scoped evidence; no embeddings model or vector database.", "python -B -m unittest discover -s examples -p test_ai_foundations.py -v"],
