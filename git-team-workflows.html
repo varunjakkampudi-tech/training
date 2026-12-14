@@ -20,7 +20,7 @@ figure{margin:1rem 0}pre{background:#142940;border:1px solid #527a9a;padding:1re
 <header><a href="./index.html">Learning Library</a><p>Foundations → professional practice · 3 sessions</p>
 <h1>Git and GitHub team workflows</h1><p>Trace a change from your working files to a protected branch, resolve a real conflict, and roll back a broken release without rewriting teammates’ history.</p>
 <p>Git records versions, locally. GitHub hosts repositories and adds pull requests, checks and access rules around Git commits. You can run every required lab without a network account.</p></header>
-<nav aria-label="On this page"><ul><li><a href="#model">Mental model</a></li><li><a href="#team">Team workflow</a></li><li><a href="#history">Branches and history</a></li><li><a href="#recovery">Recovery</a></li><li><a href="#lab">Practice lab</a></li><li><a href="#backport-dependency">Backport safety</a></li><li><a href="#git-command-workshops">20 command workshops</a></li><li><a href="#sources">References</a></li></ul></nav>
+<nav aria-label="On this page"><ul><li><a href="#model">Mental model</a></li><li><a href="#team">Team workflow</a></li><li><a href="#history">Branches and history</a></li><li><a href="#recovery">Recovery</a></li><li><a href="#lab">Practice lab</a></li><li><a href="#backport-dependency">Backport safety</a></li><li><a href="#divergent-remote">Divergent remote</a></li><li><a href="#git-command-workshops">20 command workshops</a></li><li><a href="#sources">References</a></li></ul></nav>
 <main id="main" tabindex="-1">
 <section id="model"><h2>1. Understand the three local views</h2>
 <p>Use Git 2.28 or later and a terminal. A repository stores commits and references; a checkout includes working files. A commit records a snapshot of what was staged, its parent(s), and metadata. A branch names a moving commit reference; <code>HEAD</code> usually names the checked-out branch. Detached <code>HEAD</code> points at a commit directly, so create a branch if you want to retain new commits.</p>
@@ -136,6 +136,24 @@ dependency-first:           maintenance note → normalize → dispatch priority
 <p><strong>Practice:</strong> Download the <a href="./examples/test_git_backport_dependency.py" download>backport verifier</a> and run it with Git 2.28+ and Python 3.10+: <code>python -B examples/test_git_backport_dependency.py -v</code> from the training repository, or point Python at your downloaded file. It creates a disposable repo with no remote. For a negative control, remove the prerequisite argument from the final pick and rerun: the representative input should fail even though Git exits successfully.</p>
 <details><summary>Interview: Why rerun CI if the picked file is identical?</summary><p>The new commit has its target-side parent and may see different callers, config, schemas or dependency versions. The source CI ran against a different tree. Run target-side regression and integration tests on the exact reviewed backport commit. <code>-x</code> records provenance for clean picks between public branches, not approval, patch equivalence or test evidence.</p></details>
 <p>Primary references: <a href="https://git-scm.com/docs/git-cherry-pick">git cherry-pick</a> and <a href="https://git-scm.com/docs/git-show">git show</a>.</p>
+</section>
+
+<section id="divergent-remote"><h2>10. Recover when pull and push both refuse</h2>
+<p>Your teammate updated the shared branch while you committed an independent change locally. The two tips are <strong>divergent</strong>: each has a commit the other lacks. A <strong>fast-forward</strong> only moves a ref to a descendant, retaining its existing history. Neither original tip is a descendant of the other.</p>
+<figure><pre tabindex="0" aria-label="Divergent local and remote commits both become parents of the merge"><code>      L  local tip
+     / \
+base     M  merged tip
+     \ /
+      R  published tip</code></pre><figcaption>The ordinary push from R to M is a fast-forward even though creating M required a local merge.</figcaption></figure>
+<ol>
+<li>In the fixture, <code>git pull --ff-only</code> fetches R into <code>origin/main</code> but refuses to integrate. The local branch, index and working files remain unchanged. Use <code>git status --short --branch</code> and <code>git log --left-right --oneline HEAD...origin/main</code> to inspect both sides; the three-dot range lists commits unique to either tip.</li>
+<li>A normal <code>git push origin main</code> refuses because replacing R with L would drop R from the published branch. The fixture checks the bare repository directly: the branch still points at R and L's commit object is absent. The object check describes this simple file-transport fixture, not a protocol guarantee for every kind of rejected push.</li>
+<li>Review both changes. If policy permits a merge that preserves both lines, integrate the fetched tip on a clean branch, resolve any conflicts deliberately, and test the result before publishing. The fixture uses nonoverlapping files, confirms both parents and both changes, then proves a normal push and a peer fast-forward work. In a protected repository, use a topic branch and the required PR process instead of pushing to main. If the remote moves again, fetch and reassess rather than forcing the push.</li>
+</ol>
+<p><strong>Practice:</strong> Download the <a href="./examples/test_git_divergent_remote.py" download>divergence verifier</a> and run <code>python -B examples/test_git_divergent_remote.py -v</code> with Python 3.10+ and Git 2.28+, or run the downloaded file directly. As a negative control in a copy, remove the merge command: the ancestry check fails before publishing.</p>
+<details><summary>Interview: Why can a failed pull still change origin/main?</summary><p>Pull combines fetch with integration. Fetch can succeed and record the observed remote tip before the fast-forward constraint rejects integration. Compare the checked-out branch with the remote-tracking ref; do not assume a failed exit code rolls back the whole command.</p></details>
+<p>This exercise uses only a disposable file remote. It does not verify hosted authentication, branch protections, required CI on the current SHA, merge queues or a deployment.</p>
+<p>Primary references: <a href="https://git-scm.com/docs/git-pull">git pull</a>, <a href="https://git-scm.com/docs/git-push">git push</a> and <a href="https://git-scm.com/docs/git-merge">git merge</a>.</p>
 </section>
 
 <section id="git-command-workshops"><h2>Git command workshops: from first snapshot to release</h2>
