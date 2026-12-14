@@ -525,6 +525,27 @@ If-Match: "v3"       <span class="tok-com"># only update if still version 3</spa
       <li>Send two competing PUTs with the original strong tag. One succeeds; the other gets 412. Read the winner's document, reconcile intentionally, and only then choose whether to retry with the new tag.</li>
       <li>Compare missing, weak and invalid conditions. Missing gets 428; a weak tag cannot satisfy the write; invalid content leaves the revision unchanged.</li></ol>
       <p><strong>Boundary:</strong> this fixture accepts only a single version tag and rejects unsupported tag lists and wildcards by design. In production, use standards-compliant parsing, a durable compare-and-swap write across instances, and authorization. ETags do not replace an operation idempotency key.</p></div>
+      <div class="callout tip" id="validator-precedence-lab">
+      <h3>Debug a stale cache when two HTTP validators disagree</h3>
+      <p><strong>Incident:</strong> A mobile catalog keeps showing revision 1 after two updates in the same second. Their <code>Last-Modified</code> headers can look identical because an HTTP-date has second precision. A changed representation tag can still distinguish them.</p>
+      <figure><pre tabindex="0"><code>GET selects the representation (missing route: 404)
+  If-None-Match present? Compare its tag; ignore the date.
+    Match ----------------------&gt; 304, reuse cached body
+    Mismatch -------------------&gt; 200, replace cached body
+  Otherwise a valid If-Modified-Since?
+    Unchanged since that date --&gt; 304
+    Changed or no valid date ---&gt; 200</code></pre>
+      <figcaption>This lab covers a successful GET route and two revalidation headers, not the complete HTTP precondition algorithm.</figcaption></figure>
+      <p><strong>Run:</strong> Use the discovery command below from the repository root. Inspect the <a href="./examples/test_http_validator_precedence.py" download>loopback fixture and tests</a>. Python 3.10+ standard library only.</p>
+      <pre tabindex="0"><code>python -B -m unittest discover -s examples -p "test_http_validator_precedence.py" -v</code></pre>
+      <ol>
+        <li>Send the origin's modification date without a tag. The date validates the cached body and the origin returns 304.</li>
+        <li>Send the same date with an old tag. The tag mismatch requires 200 and the new body. A date-first implementation would wrongly preserve revision 1.</li>
+        <li>Send a weak match to the current tag with an older date. This time the correct answer is 304 with no body. Weak comparison is valid for cache revalidation, not for <code>If-Match</code> write protection.</li>
+      </ol>
+      <p><strong>Interview check:</strong> Is a 304 an empty new resource? No. It carries metadata that lets a cache validate or update its existing stored response; it doesn't replace that response body with empty bytes. <code>no-cache</code> permits storage but requires successful validation before reuse.</p>
+      <p><strong>Scope:</strong> The fixture models one JSON representation, a single quoted tag, and canonical IMF-fixdate input. Real middleware must handle HTTP-date alternatives, lists and wildcards, negotiated variants, and the full precondition order. No browser cache, shared proxy, or CDN is exercised. Read <a href="https://www.rfc-editor.org/rfc/rfc9110.html#section-13.2.2">RFC 9110 precondition precedence</a> and <a href="https://www.rfc-editor.org/rfc/rfc9111.html#section-4.3.4">RFC 9111 cache metadata updates</a>.</p>
+      </div>
       <div class="callout tip" id="durable-conditional-replay-lab">
       <h3>Durable conditional writes and historical receipts across API processes</h3>
       <p><strong>Scenario:</strong> A document update commits, but the API process exits before confirmation reaches the caller. The document may change again meanwhile. Replaying the first intent should return its stored receipt, not reapply the edit or give an obsolete resource validator.</p>
