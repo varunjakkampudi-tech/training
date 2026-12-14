@@ -55,7 +55,7 @@
   .code pre { margin: 0; padding: 16px 18px; overflow-x: auto; font-family: "Cascadia Code", Consolas, "Courier New", monospace; font-size: 0.86rem; line-height: 1.6; color: #e2f0fb; }
   .code .copy { cursor: pointer; background: transparent; border: 1px solid #24557f; color: #7cc4f7; border-radius: 6px; padding: 3px 10px; font-size: 0.72rem; transition: all 0.15s; }
   .code .copy:hover { color: #fff; border-color: var(--sky); background: rgba(94,184,245,0.15); }
-  .code .copy.copied { color: #fff; background: var(--green); border-color: var(--green); }
+  .code .copy.copied { color: #fff; background: #166534; border-color: #166534; }
   .tok-key { color: #ff9ecb; }
   .tok-op  { color: #7fdfff; }
   .tok-str { color: #ffe58a; }
@@ -79,11 +79,15 @@
   .fig .tw { fill: #fff; } .fig .tg { fill: #166534; } .fig .tr { fill: #b91c1c; }
   .callout.tip { border-color: var(--accent); background: #fff8e6; }
   .callout.warn { border-color: var(--danger); background: #fdeaea; }
+  .content :is(p, li, td, dd, figcaption, .callout) a[href] {
+    text-decoration: underline;
+    text-underline-offset: .15em;
+  }
   .callout b { color: var(--blue-dark); }
-  .callout.tip b { color: #b7791f; }
+  .callout.tip b { color: #87540f; }
   .callout.warn b { color: #b71c1c; }
   .realworld { background: linear-gradient(160deg, #ffffff, var(--light-blue-2)); border: 1px solid var(--border); border-left: 4px solid var(--sky); border-radius: 12px; padding: 18px 22px; margin: 18px 0; box-shadow: var(--shadow); }
-  .realworld h4 { margin-top: 0; color: var(--blue); display: flex; align-items: center; gap: 8px; }
+  .realworld h3 { margin-top: 0; color: var(--blue); display: flex; align-items: center; gap: 8px; }
   .problem { border: 1px solid var(--border); border-radius: 12px; margin: 18px 0; overflow: hidden; box-shadow: var(--shadow); background: #fff; }
   .problem .p-head { background: linear-gradient(135deg, var(--blue), var(--blue-mid)); color: #fff; padding: 12px 18px; font-weight: 700; display: flex; align-items: center; gap: 10px; }
   .problem .p-head .tag { margin-left: auto; font-size: 0.7rem; background: rgba(255,255,255,0.22); padding: 3px 10px; border-radius: 999px; text-transform: uppercase; letter-spacing: 0.05em; }
@@ -109,7 +113,7 @@
   .vs-card { border: 1px solid var(--border); border-radius: 12px; padding: 20px; background: #fff; box-shadow: var(--shadow); }
   .vs-card.a { border-top: 4px solid var(--green); }
   .vs-card.b { border-top: 4px solid #f29111; }
-  .vs-card h4 { margin-top: 0; font-size: 1.15rem; color: var(--blue-dark); }
+  .vs-card :is(h3, h4) { margin-top: 0; font-size: 1.15rem; color: var(--blue-dark); }
   .vs-card ul { margin-left: 18px; }
   .vs-card li { color: var(--muted); font-size: 0.9rem; }
   footer { padding: 30px 48px; color: var(--muted); font-size: 0.85rem; border-top: 1px solid var(--border); background: var(--light-blue-2); }
@@ -321,10 +325,10 @@
     <section id="volumes">
       <h2><span class="num"></span> Volumes &amp; Storage</h2>
       <div class="vs-grid">
-        <div class="vs-card a"><h4>Named Volume</h4><p>Docker-managed persistent storage (DB data). Survives container removal.</p>
+        <div class="vs-card a"><h3>Named Volume</h3><p>Docker-managed persistent storage (DB data). Survives container removal.</p>
           <div class="code"><div class="code-head"><span>volume</span><button class="copy">Copy</button></div><pre><span class="tok-cmd">docker</span> run -v pgdata:/var/lib/postgresql/data postgres</pre></div>
         </div>
-        <div class="vs-card b"><h4>Bind Mount</h4><p>Maps a host path into the container (live code in dev).</p>
+        <div class="vs-card b"><h3>Bind Mount</h3><p>Maps a host path into the container (live code in dev).</p>
           <div class="code"><div class="code-head"><span>bind</span><button class="copy">Copy</button></div><pre><span class="tok-cmd">docker</span> run -v $(pwd):/app node</pre></div>
         </div>
       </div>
@@ -577,7 +581,7 @@ Dockerfile
     image: redis:7-alpine
 volumes:
   pgdata:</pre></div>
-      <div class="realworld"><h4>🌍 One command up</h4><p><code class="inline">docker compose up -d --build</code> builds the React &amp; API images, waits for the Postgres health check but only for Redis startup before starting the API, wires service discovery by name (<code class="inline">db</code>, <code class="inline">cache</code>), and serves the SPA on :8080 talking to the API on :3000 — a complete reproducible environment.</p></div>
+      <div class="realworld"><h3>🌍 One command up</h3><p><code class="inline">docker compose up -d --build</code> builds the React &amp; API images, waits for the Postgres health check but only for Redis startup before starting the API, wires service discovery by name (<code class="inline">db</code>, <code class="inline">cache</code>), and serves the SPA on :8080 talking to the API on :3000 — a complete reproducible environment.</p></div>
     </section>
 
     <!-- SECURITY -->

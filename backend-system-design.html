@@ -957,7 +957,18 @@ node --test examples/sustained-admission.test.mjs</code></pre>
         <tr><td><b>Fallback / graceful degradation</b></td><td>Serve cached/partial results when a dependency is down</td></tr>
         <tr><td><b>Load shedding &amp; backpressure</b></td><td>Reject/queue excess load to protect the core</td></tr>
       </table></div>
-      <div class="callout warn"><b>Retry storms:</b> naive retries during an outage multiply load and prevent recovery. Always add exponential backoff + jitter + a circuit breaker + a retry budget.</div>
+      <div class="callout warn"><b>Retry storms:</b> naive retries can multiply load and delay recovery. Retry only eligible operations; bound attempts and elapsed time, and consider shared budgets, jitter and circuit breaking according to the dependency.</div>
+      <h3 id="shared-retry-budget">Lab: bound retry amplification across requests</h3>
+      <p>A timeout budget limits one caller; it cannot prevent many callers from retrying at once. Model a client with one shared pool of three retry credits, scoped to a single dependency. A successful first attempt replenishes one credit up to the cap; a successful retry never rewards itself. The initial request still needs separate admission and concurrency limits.</p>
+      <figure><pre tabindex="0" aria-label="Shared retry budget flow"><code>First attempt → success → replenish one credit (capped)
+             → transient failure → next attempt fits deadline?
+                 no → return previous failure
+                 yes → shared credit available?
+                       no → stop retrying
+                       yes → consume credit → bounded retry</code></pre><figcaption>Check remaining time before spending a token. The test uses fixed simulated durations instead of a network or timer.</figcaption></figure>
+      <p><a href="./examples/test_shared_retry_budget.py" download>Download the retry budget test</a>. Run <code>python -B examples/test_shared_retry_budget.py -v</code>. Ten already-admitted requests face a complete outage. An independent per-request policy would allow ten retries before the 65 ms deadline; the shared budget allows three, for 13 downstream attempts rather than 20. With only 59 ms remaining at request start, a second attempt cannot fit the modeled 20 ms wait plus two 20 ms attempts. Remove the shared credit check and rerun: the outage test must fail.</p>
+      <details class="qa"><summary>Interview: where do you enforce a retry budget?</summary><div class="ans"><p>Pick one retrying layer so attempts do not multiply across hops. Use a budget per dependency or workload class and measure both retries per first attempt and user-visible success within deadline. In a fleet, per-process caps multiply: measure aggregate demand, partition capacity, and avoid a single expensive shared counter unless a hard global cap is necessary. Use idempotency or explicit safe semantics before retrying a write; never infer that a timeout means the write did not happen.</p></div></details>
+      <p><strong>Limits:</strong> This is a serial, deterministic model: no actual cancellation, concurrency coordination, jitter, recovery load test or production sizing. See the <a href="https://aws.amazon.com/builders-library/timeouts-retries-and-backoff-with-jitter/">AWS Builders’ Library on timeouts and retries</a> and <a href="https://sre.google/sre-book/addressing-cascading-failures/">Google SRE guidance on cascading failures</a>.</p>
     </section>
 
     <!-- 38 -->
