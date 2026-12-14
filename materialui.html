@@ -114,6 +114,8 @@
   .vs-card li { color: var(--muted); font-size: 0.9rem; }
   footer { padding: 30px 48px; color: var(--muted); font-size: 0.85rem; border-top: 1px solid var(--border); background: var(--light-blue-2); }
   footer b { color: var(--blue-dark); }
+  .course-skip { position: fixed; inset-block-start: 8px; inset-inline-start: 8px; z-index: 70; max-inline-size: calc(100% - 16px); transform: translateY(calc(-100% - 8px)); background: #fff; color: #1a237e; border-radius: 6px; padding: 8px 14px; font-weight: 700; }
+  .course-skip:focus { transform: none; outline: 2px solid currentColor; outline-offset: 2px; }
   .menu-btn { display: none; }
   @media (max-width: 900px) {
     body { flex-direction: column; }
@@ -132,8 +134,16 @@
 </style>
 <link rel="stylesheet" href="./lesson-reflow.css">
 <script defer src="./lesson-reading.js"></script>
+<noscript><style>
+  .menu-btn, #sidebar .search, .code .copy { display: none; }
+  @media (max-width: 900px) {
+    #sidebar { position: static; height: auto; width: 100%; transform: none; }
+  }
+</style></noscript>
 </head>
 <body>
+
+<a class="course-skip" href="#course-content">Skip to course content</a>
 
 <button class="menu-btn" id="menuBtn" aria-label="Toggle menu">☰</button>
 
@@ -170,7 +180,7 @@
   </nav>
 </aside>
 
-<main>
+<main id="course-content" tabindex="-1">
   <header class="hero">
     <h1>The Complete <span class="g">Material UI</span> Hands-On Guide</h1>
     <p>Components, theming, the sx prop &amp; styled API, layout &amp; responsive breakpoints, dark mode, customization, performance, and accessibility — with 100+ interview questions. Build polished React UIs fast.</p>
