@@ -244,6 +244,23 @@ python -B examples/postgresql-pitr.py</code></pre>
 <li><a href="https://www.postgresql.org/docs/17/transaction-iso.html">Transaction isolation</a> and <a href="https://www.postgresql.org/docs/17/using-explain.html">reading EXPLAIN</a></li>
 <li><a href="https://www.postgresql.org/docs/17/sql-altertable.html">ALTER TABLE</a>, <a href="https://www.postgresql.org/docs/17/sql-createtrigger.html">CREATE TRIGGER</a> and <a href="https://www.postgresql.org/docs/17/backup.html">backup and restore</a></li>
 </ul></section>
+<section id="versioned-booking-projection">
+<h2>Debug out-of-order events in a booking projection</h2>
+<p>A status dashboard consumes complete booking snapshots. Delivery may replay older events after a retry. An unconditional upsert can silently replace version 2 (confirmed) with version 1 (pending). Using arrival time or the consumer’s wall clock cannot establish source order.</p>
+<figure><figcaption>Compare versions per booking, inside the write</figcaption><pre tabindex="0"><code>existing v2 → incoming v1 → keep v2
+existing v2 → replay   v2 → keep v2
+existing v2 → incoming v3 → store v3</code></pre></figure>
+<pre tabindex="0"><code>INSERT INTO projection (booking_id, source_version, status)
+VALUES ($1, $2, $3)
+ON CONFLICT (booking_id) DO UPDATE
+SET source_version = excluded.source_version,
+    status = excluded.status
+WHERE excluded.source_version &gt; projection.source_version;</code></pre>
+<p>Use a unique booking key and a non-null, increasing version assigned by the source per booking. Keep the comparison in the write, not a separate read followed by an unconditional write. A version gap is acceptable here only because each event carries a complete snapshot. For deltas, detect gaps and recover or replay missing changes. Equal versions with different data are a source-contract violation; this example does not detect or reconcile them.</p>
+<p>Run the <a href="./examples/test_versioned_projection.py">local SQLite check</a> with <code>python -B examples/test_versioned_projection.py</code>. It checks out-of-order delivery, replay, isolation between bookings, and a subsequent newer update. Set <code>UNGUARDED_UPSERT=1</code> and rerun to see the older event rewind the projection in the failing path. This fixture uses SQLite parameter markers and tests sequential delivery only, not PostgreSQL concurrency or operational throughput.</p>
+<details><summary>Interview: how would you diagnose this regression?</summary><p>Compare the last stored source version with the event versions received for the same booking key. Reproduce the sequence with a newer snapshot followed by an older event. Then verify the guard and watch for equal-version conflicts, not just transport retry counts.</p></details>
+<p>Primary references: <a href="https://www.postgresql.org/docs/current/sql-insert.html">PostgreSQL INSERT and ON CONFLICT</a> and <a href="https://www.sqlite.org/lang_upsert.html">SQLite UPSERT</a>.</p>
+</section>
 </main>
 </body>
 </html>
