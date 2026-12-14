@@ -1202,6 +1202,7 @@
     ]
   ],
   "ai-engineering": [
+    ["professional", "Evaluate a fine-tuning candidate on a disjoint paired holdout", "verified-local", "fine-tuning-release-lab", "Fixed predictions expose formatting gains, accuracy regressions and group leakage separately. No real training, inference or release proof.", "python -B -m unittest discover -s examples -p test_fine_tuning_release.py -v"],
     ["professional", "Reconcile conflicting multimodal evidence without guessing", "verified-local", "multimodal-evidence-lab", "Deterministic fictional observations test provenance, missing evidence and abstention on disagreement. No OCR, speech recognition, or inference runtime.", "python -B -m unittest discover -s examples -p test_multimodal_evidence.py -v"],
     ["professional", "Bound an offline MCP-style catalog lookup by host policy and a call budget", "verified-local", "mcp-catalog-lab", "An in-process synthetic catalog checks lifecycle ordering, tool presence, denied calls, argument validation, call budget and a virtual deadline. No real transport or SDK conformance.", "python -B -m unittest discover -s examples -p test_ai_mcp_catalog.py -v"],
     ["professional", "Detect repeated-entity leakage in a new-ticket holdout", "verified-local", "grouped-holdout-lab", "Fixed synthetic messages compare majority, ticket lookup and learned signal on disjoint held-out tickets; guard rejects an overlapping row split. No production generalization evidence.", "python -B -m unittest discover -s examples -p test_ai_grouped_holdout.py -v"],
