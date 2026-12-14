@@ -922,6 +922,7 @@
     ]
   ],
   "mongodb": [
+    ["build", "Separate reservation expiry from TTL cleanup", "verified-local", "ttl-reservation-boundary", "The offline policy model ignores expired rows that remain stored and tests deadline equality and malformed dates. MongoDB monitor timing was not exercised.", "python -m unittest discover -s examples -p test_mongodb_ttl_reservation.py"],
     [
       "foundation",
       "Model document shape and index-backed identity",
