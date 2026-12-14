@@ -1007,6 +1007,14 @@
       "deleted-open-log",
       "A bounded Linux procfs exercise proves the old inode remains reachable through its open descriptor, then observes a different inode at the same pathname. No real log, service restart or filesystem-wide reclaim was tested.",
       "python -B examples/linux_open_log_lab.py"
+    ],
+    [
+      "professional",
+      "Publish validated Linux config by atomic pathname replacement",
+      "verified-local",
+      "atomic-config-publish",
+      "A synchronized local Linux subprocess demonstrates a full old read during staging, a full new read after replacement, and an unchanged previously opened descriptor. The in-place control exposes partial bytes; no crash durability or service reload proof.",
+      "python -B examples/linux_atomic_config.py"
     ]
   ],
   "docker": [
