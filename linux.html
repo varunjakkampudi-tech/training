@@ -687,6 +687,16 @@ Stop → inactive or collected unit, PID gone, listener closed</code></pre><figc
     <p style="margin-top:6px;"><a href="./index.html">← Back to Library</a></p>
   </footer>
 
+<section id="pipeline-status-lab">
+<h2>Diagnose a false zero in a log count</h2>
+<p>A deploy check counts literal ERROR lines. The result <code>0</code> might mean the log has no matching lines, or that the filter never read the log. Standard output alone does not distinguish these outcomes.</p>
+<figure><pre tabindex="0"><code>log → grep -F -- ERROR → wc -l → count
+      filter status       count status</code></pre><figcaption>Inspect both stages before interpreting the count.</figcaption></figure>
+<p>Bash normally returns the last command's status. With <code>set -o pipefail</code>, it returns the rightmost nonzero status, or zero when all stages succeed. Capture both the aggregate status and the individual stages immediately: <code>printf '%s\n' "$?" "${PIPESTATUS[@]}"</code>. Another shell command can overwrite them.</p>
+<p><strong>Try it:</strong> Run <code>python -B -m unittest discover -s examples -p test_linux_pipeline_status.py -v</code> using the <a download href="./examples/test_linux_pipeline_status.py">temporary-log exercise</a>. It compares one match, no matches, and a missing file. With pipefail enabled the three pipeline outcomes are 0, 1, and 2; the last two both print a count of zero. Without pipefail, all three exit zero because <code>wc</code> succeeds.</p>
+<details><summary>Interview: would you fail a deploy whenever the status is nonzero?</summary><p>No. A grep status of 1 is a valid empty result. A read error is an unknown result, not a clean log. Handle the expected empty outcome explicitly, report read failures, and check the consumer's status as well. The exercise tests GNU grep on Linux and Bash, not every shell or tool.</p></details>
+<p><a href="https://www.gnu.org/software/bash/manual/html_node/Pipelines.html">Bash pipeline semantics</a> · <a href="https://www.gnu.org/software/grep/manual/html_node/Exit-Status.html">GNU grep exit status</a>.</p>
+</section>
 <section id="linux-command-workshops"><h2>Linux command workshops: navigate, inspect and diagnose</h2>
 <p>Use Linux with common GNU and procps tools, Python 3.10+, and a disposable workspace. The verifier creates synthetic files and one owned child; it never uses sudo, system services or a remote SSH host. See the command entries for manual pager use.</p>
 <figure><pre tabindex="0"><code>Confirm path → inspect file/permission/process → choose the smallest change → verify the effect.</code></pre><figcaption>Read before changing state; record each before and after check.</figcaption></figure>
