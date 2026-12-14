@@ -427,7 +427,7 @@ Dependency Rule: source code dependencies point INWARD only.</div>
     <!-- 11 -->
     <section id="graphql">
       <h2><span class="num"></span> GraphQL</h2>
-      <p class="lead">A query language where the client asks for exactly the fields it needs from a single endpoint. Kills over/under-fetching and request waterfalls.</p>
+      <p class="lead">A query language and execution model in which clients select fields from a typed schema. One operation can replace several client round trips, but it does not prevent waterfalls or excessive work inside the server.</p>
       <div class="code"><div class="code-head"><span>One request, exact shape</span><button class="copy">Copy</button></div><pre>query {
   user(id: <span class="tok-num">42</span>) {
     name
@@ -437,10 +437,22 @@ Dependency Rule: source code dependencies point INWARD only.</div>
       <div class="lesson-table-scroll" tabindex="0" role="group" aria-label="Scrollable table 5"><table>
         <tr><th>✅ Good for</th><th>⚠️ Watch out</th></tr>
         <tr><td>Many clients, varied data needs (mobile+web)</td><td>Caching is harder (POST, dynamic shapes)</td></tr>
-        <tr><td>Avoiding over/under-fetch &amp; waterfalls</td><td>N+1 queries (use DataLoader batching)</td></tr>
+        <tr><td>Selecting response fields and combining client requests</td><td>N+1 source calls (measure and consider batching)</td></tr>
         <tr><td>Strong typed schema + introspection</td><td>Complex/malicious queries (depth/cost limits)</td></tr>
       </table></div>
-      <div class="callout warn"><b>The N+1 trap:</b> resolving <code class="inline">orders</code> for 100 users can fire 100 DB queries. Batch with <b>DataLoader</b> (collect keys in a tick, one query) — the canonical GraphQL performance fix.</div>
+      <div class="callout tip" id="graphql-batching-lab">
+        <h3>Measure N+1 and preserve key order when batching</h3>
+        <p><strong>Incident:</strong> A query for posts and their authors takes one HTTP round trip but one catalog lookup for posts plus one author lookup per post. The client sees one request; traces still show 1 + N source calls. Measure that count rather than assuming fewer round trips means faster execution.</p>
+        <p><strong>Request-local batch:</strong> Create a loader for each request and bind it to that request’s access context. Schedule sibling lookups together, fetch distinct keys in one bounded query, then rebuild the result in input-key order. The source can return rows out of order or omit a key. Do not return its raw row array; a missing value must keep its slot. Sequentially awaiting each lookup can stop them batching.</p>
+        <pre tabindex="0"><code>posts → author IDs [2, 99, 1, 2]
+      → batch fetch [2, 99, 1]
+      → rows arrive [1, 2] (99 missing)
+      → results [Grace, null, Ada, Grace]</code></pre>
+        <p><strong>Run:</strong> Download the <a href="./examples/test_graphql_batching_model.py" download>Python resolver model</a>, or run this at the repository root:</p>
+        <pre tabindex="0"><code>python -B -m unittest discover -s examples -p test_graphql_batching_model.py -v</code></pre>
+        <p>The exercise compares four author calls with one batch, verifies missing keys and output order, and checks that identical IDs in two modeled tenant requests resolve independently. It omits the initial post lookup in both counts and does not run GraphQL, DataLoader, a database, or actual authorization. A real resolver must bind the underlying query to trusted authorization; request scoping is not authorization on its own.</p>
+        <p><strong>Interview check:</strong> Does returning a missing author always set only that field to null? No. That works for a nullable field that returns null; for a non-null field, execution raises a field error and propagates null to the nearest nullable ancestor. See the <a href="https://spec.graphql.org/October2021/#sec-Handling-Field-Errors">GraphQL execution specification</a> and <a href="https://github.com/graphql/dataloader#batch-function">DataLoader batch-function contract</a>.</p>
+      </div>
     </section>
 
     <!-- 12 -->
