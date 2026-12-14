@@ -413,6 +413,7 @@
     ]
   ],
   "restapi": [
+    ["professional", "Diagnose stale cache revalidation when two HTTP validators disagree", "verified-local", "validator-precedence-lab", "Actual loopback GET verifies tag precedence for conflicting dates, date-only fallback and 304 body semantics; no browser cache, proxy or CDN exercised.", "python -B -m unittest discover -s examples -p test_http_validator_precedence.py -v"],
     [
       "foundation",
       "Model resource identity, methods and status semantics",
