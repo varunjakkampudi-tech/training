@@ -1255,7 +1255,16 @@ db.sessions.<span class="tok-fn">createIndex</span>({ expiresAt: <span class="to
         <tr><td>Application logs</td><td>7–30 days</td></tr>
         <tr><td>Cache entries</td><td>Seconds to minutes</td></tr>
       </table></div>
-      <div class="callout tip"><b>Note:</b> A background job runs about every 60&nbsp;seconds, so deletion isn't instant to the second — but it's automatic and reliable. TTL works only on a single Date field.</div>
+      <div class="callout tip"><b>Note:</b> TTL deletes in the background and expired documents may remain for more than a minute under load. The TTL index uses one indexed field; if it contains an array of dates, the earliest date determines expiry. A missing field or one without a date does not trigger deletion.</div>
+      <h3 id="ttl-reservation-boundary">Reservation deadline versus database cleanup</h3>
+      <p>Suppose a cart holds a seat until 12:00:00 UTC. At exactly 12:00:00 the hold should stop affecting the availability display even if its document remains until a later cleanup pass. Store a single required BSON Date in <code>expiresAt</code>. Compare it to the current server time: <code>expiresAt &gt; now</code> means the hold still counts.</p>
+      <figure><pre tabindex="0"><code>Reservation read → compare expiresAt with server time
+                   future → count the hold
+                   equal or past → ignore the hold
+TTL monitor      → remove expired documents independently</code></pre><figcaption>Business visibility and physical deletion are separate timelines.</figcaption></figure>
+      <p><strong>Run:</strong> <code>python -m unittest discover -s examples -p "test_mongodb_ttl_reservation.py"</code>. The <a href="./examples/test_mongodb_ttl_reservation.py">offline model</a> keeps expired rows in memory and checks which holds are counted. This is not a MongoDB timing, index, or concurrency test.</p>
+      <p><strong>Interview check:</strong> If purchasers can compete for the same seat, can you simply read visible holds and then confirm? No: this read models the display only. Confirmation needs its own atomic invariant; cleanup timing does not serialize buyers.</p>
+      <p><a href="https://www.mongodb.com/docs/manual/core/index-ttl/">Official MongoDB TTL behavior and timing</a></p>
     </section>
 
     <!-- TIME SERIES -->
