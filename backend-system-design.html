@@ -974,9 +974,24 @@ node --test examples/sustained-admission.test.mjs</code></pre>
         <tr><td>Backup &amp; restore</td><td>Hours (high)</td><td>Low</td></tr>
         <tr><td>Pilot light</td><td>Core running minimal, scale up on DR</td><td>Medium</td></tr>
         <tr><td>Warm standby</td><td>Scaled-down copy running</td><td>Higher</td></tr>
-        <tr><td>Multi-region active-active</td><td>Near-zero</td><td>Highest</td></tr>
+        <tr><td>Multi-region active-active</td><td>Potentially lowest, but drill to measure</td><td>Highest</td></tr>
       </table></div>
       <div class="callout warn"><b>Untested backups don't exist.</b> Regularly restore from backups and run DR drills — the worst time to discover a broken backup is during a real disaster.</div>
+      <h3 id="recovery-budget-lab">Lab: measure recovery at the customer boundary</h3>
+      <p>A booking service has a 5-minute RPO and a 10-minute RTO. The synthetic clock shows the snapshot at minute 80 and the outage at minute 100. The recovery team restores by minute 108, verifies business invariants and reconciles external effects by minute 112, and safely reopens bookings at minute 113.</p>
+      <figure><pre tabindex="0" aria-label="Disaster recovery flow"><code>Primary → independent snapshot + ordered journal
+                ↓
+Isolated restore → replay continuous prefix
+  → verify bookings and reconcile confirmations
+  → reopen customer traffic</code></pre><figcaption>Separate the data recovery point from the time that customers can safely use the service again.</figcaption></figure>
+      <ol>
+        <li>With entries #101 at 88 and #102 at 98, the recovery point is 98. The observed loss window is 100 − 98 = 2 minutes, within the RPO.</li>
+        <li>Reopening at 113 gives 113 − 100 = 13 minutes of downtime, beyond the RTO. Reporting restore completion at 108 would incorrectly report a pass.</li>
+        <li>Replace #102 with #103 at 98 and reopen at minute 110. The journal now has a gap, so recovery can reach only minute 88. This run meets the RTO exactly but misses the RPO by 7 minutes.</li>
+      </ol>
+      <p><b>Practice:</b> Download <a href="./examples/test_dr_recovery_budget.py" download>the Python drill</a> and run <code>python -m unittest test_dr_recovery_budget.py</code> from the download directory. Delete #101 and predict the recovery point before running the modified drill. Why should an unvalidated restore show no measured reopening time, not zero downtime?</p>
+      <p><b>Interview prompt:</b> The database is reachable and the restored rows look right, but the payment processor may already have confirmed newer bookings. What should block traffic? Check for overbooking and missing confirmations; reconcile external transaction IDs before accepting writes; fence the old writer and suppress duplicate side effects. Measure from customer interruption through safe reopening, not from detection or database startup.</p>
+      <p>This fixture models ordered replay and assumed timestamps; it is not a database restore, payment reconciliation test, or a production SLA. Warm standby and active-active can improve recovery, but do not guarantee an objective, particularly when replication also propagates a bad write. See <a href="https://docs.aws.amazon.com/wellarchitected/latest/framework/rel13-bp01.html">AWS Well-Architected: define recovery objectives</a>.</p>
     </section>
 
     <!-- 37 -->
