@@ -8570,6 +8570,22 @@ IAM scopes workload identities; CloudWatch records telemetry; VPC routes private
         <p><strong>Concept:</strong> An EBS volume is persistent block storage in an Availability Zone. A filesystem is a separate layer, and a snapshot can seed a new volume; snapshot restore and application recovery are not the same.</p>
         <p><strong>Work it offline:</strong> An offline invoice service takes an application-consistent snapshot every 30 minutes. If the last known-good snapshot captured the 10:00 application-consistent state and later completed successfully, a disk failure at 10:27 can leave up to 27 minutes of writes missing. Measure from the captured recovery point, not from snapshot completion. Restore to a new volume in the target instance's AZ and validate invoice totals.</p>
         <p><strong>Troubleshoot:</strong> A volume was expanded but disk free space did not rise: verify block capacity, partition size and filesystem growth in that order.</p>
+        <h4 id="ebs-layer-triage">Lab: Find the missing capacity after an EBS resize</h4>
+        <p>An invoice service writes under <code>/srv/invoices</code>. Operations requested a 20-to-40 GiB resize. The cloud control plane reports <em>optimizing</em>, but the app still runs out of space. Which layer has not changed?</p>
+        <p><strong>Diagnostic flow:</strong> Confirm volume and mount identity → read modification status → compare guest disk and partition → compare mounted filesystem → verify application writes and alerts.</p>
+        <dl>
+          <dt>Cloud volume</dt>
+          <dd>Look up the intended volume ID, target size and modification status; check that it is attached to the intended instance. AWS documents that guest extension can proceed once the modification is optimizing or completed.</dd>
+          <dt>Guest block device and partition</dt>
+          <dd><code>lsblk -b -o NAME,SIZE,TYPE,FSTYPE,MOUNTPOINTS</code> shows the block stack. A 40 GiB device with a 20 GiB partition points to the partition gap. On Nitro, match the NVMe device to the EBS volume ID, not to an assumed device name. If the filesystem sits directly on the disk, there is no partition to grow.</dd>
+          <dt>Mounted filesystem</dt>
+          <dd><code>findmnt -T /srv/invoices</code> resolves the mount backing the actual write path. <code>df -T /srv/invoices</code> reports filesystem size, usage and type, not raw disk capacity. A larger partition with the old filesystem size points to filesystem growth; ext4 and XFS have different procedures. If total size rose but available space did not, inspect usage separately.</dd>
+        </dl>
+        <p><strong>Practice:</strong> Predict the remaining layer for these fictional snapshots (disk / partition / filesystem, rounded GiB): 40 / 20 / 20; 40 / 40 / 20; 40 / 40 / 40. Then classify a 40 GiB disk with an unpartitioned 20 GiB XFS filesystem. Explain why comparing rounded sizes is not a production automation rule: alignment, filesystem metadata and unit conversions matter.</p>
+        <details><summary>Solution and interview follow-up</summary><p>Partition, filesystem, application verification, filesystem. Why not grow the first NVMe device? Device enumeration is not volume identity and the app may be writing to a different mount. If LVM, RAID or encryption is present, trace that stack before choosing a procedure. For a real change, confirm a usable recovery point, follow the approved runbook for that filesystem and verify the expected mount and application behavior afterward.</p></details>
+        <p><a href="examples/test_ebs_layer_triage.py">Download the offline worksheet tests</a>. They classify fixed synthetic observations only; they do not change a disk or call AWS.</p>
+        <pre><code>python -B -m unittest discover -s examples -p test_ebs_layer_triage.py -v</code></pre>
+        <p><a href="https://docs.aws.amazon.com/ebs/latest/userguide/recognize-expanded-volume-linux.html">AWS: Extend the file system after resizing an EBS volume</a></p>
         <details><summary>Interview check</summary><p>Is 30-minute backup scheduling a guaranteed 30-minute RPO? No: missing or unusable backups, snapshot delays, and restore verification matter.</p></details>
         <p><a href="https://docs.aws.amazon.com/ebs/latest/userguide/what-is-ebs.html">Official Amazon EBS documentation</a></p>
       </article>
