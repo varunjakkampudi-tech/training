@@ -694,6 +694,21 @@ app.<span class="tok-fn">get</span>(<span class="tok-str">"/readyz"</span>, <spa
 });</pre></div>
     </section>
 
+    <section id="event-loop-utilization-lab">
+      <h2><span class="num"></span> Diagnose high event-loop utilization with low CPU</h2>
+      <p>After a release, request p99 rises but process CPU remains low. <strong>Event-loop utilization (ELU)</strong> is the fraction of a sampling window spent outside the loop's event provider. It is not CPU usage. A synchronous wait can occupy the loop without burning a CPU core. <strong>Event-loop delay</strong> measures how late the loop samples run, a separate signal that helps reveal stalls.</p>
+      <ol>
+        <li>Run both modes and compare wall time, process CPU milliseconds, and interval ELU. The blocking mode waits on the main thread; the yielding mode waits on a timer without holding the loop. Neither mode needs a server.</li>
+        <li>Expect similar wall time. The blocking mode should have high ELU with little process CPU; the yielding mode should have low ELU. Exact readings vary with the host. The large gaps in the test are laboratory assertions, not alert thresholds.</li>
+        <li>For a service, collect per-process ELU deltas after startup, co-windowed delay histograms and CPU, then align them with request-latency traces by instance and deploy version. Histogram delays from Node are in nanoseconds: convert before comparing with millisecond charts. Low CPU and high ELU warrant checking synchronous APIs and contention; those metrics alone do not prove which call blocked.</li>
+      </ol>
+      <pre><code>node examples/node-event-loop-utilization.mjs blocking
+node examples/node-event-loop-utilization.mjs yielding
+node --test examples/node-event-loop-utilization.test.mjs</code></pre>
+      <p><strong>Interview prompt:</strong> Would doubling the CPU quota fix this? Not necessarily. If a main-thread synchronous wait is the cause, remove it from the request path or isolate it with a bounded queue. Replay the same load and compare p99, error rate and queue wait before calling the incident resolved. If ELU and delay stay low while latency rises, inspect downstream spans and pool wait next.</p>
+      <p><a href="./examples/node-event-loop-utilization.mjs">Runnable example</a> · <a href="./examples/node-event-loop-utilization.test.mjs">Regression test</a> · <a href="https://nodejs.org/docs/latest-v24.x/api/perf_hooks.html#performanceeventlooputilizationutilization1-utilization2">Node.js ELU API</a></p>
+    </section>
+
     <section id="prodarch">
       <h2><span class="num"></span> Production Architecture</h2>
       <div class="lesson-table-scroll" tabindex="0" role="group" aria-label="Scrollable table 10"><table>
