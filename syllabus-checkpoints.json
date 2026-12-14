@@ -653,7 +653,8 @@
       "nullable-retry-receipt",
       "Disposable PostgreSQL 17.12 verifies ordinary UNIQUE allows duplicate NULL scopes, NULLS NOT DISTINCT preserves the first payload, and four different identities are admitted. Single-session fixture only; no concurrent response or downstream delivery claim.",
       "psql -X -v ON_ERROR_STOP=1 -d training_bookings -f examples/postgresql-nullable-receipt.sql"
-    ]
+    ],
+    ["professional", "Prevent stale snapshots from rewinding a versioned booking projection", "verified-local", "versioned-booking-projection", "A local SQLite exercise verifies replay, stale snapshot, independent key and newer-version behavior. It does not execute PostgreSQL or test concurrency.", "python -B examples/test_versioned_projection.py"]
   ],
   "javascript": [
     [

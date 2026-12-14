@@ -114,6 +114,8 @@
   .vs-card li { color: var(--muted); font-size: 0.9rem; }
   footer { padding: 30px 48px; color: var(--muted); font-size: 0.85rem; border-top: 1px solid var(--border); background: var(--light-blue-2); }
   footer b { color: var(--blue-dark); }
+  .course-skip { position: fixed; inset-block-start: 8px; inset-inline-start: 8px; z-index: 70; max-inline-size: calc(100% - 16px); transform: translateY(calc(-100% - 8px)); background: #fff; color: var(--blue-dark); border-radius: 6px; padding: 8px 14px; font-weight: 700; }
+  .course-skip:focus { transform: none; outline: 2px solid currentColor; outline-offset: 2px; }
   .menu-btn { display: none; }
   @media (max-width: 900px) {
     body { flex-direction: column; }
@@ -134,6 +136,7 @@
 <script defer src="./lesson-reading.js"></script>
 </head>
 <body>
+<a class="course-skip" href="#course-content">Skip to course content</a>
 
 <button class="menu-btn" id="menuBtn" aria-label="Toggle menu">☰</button>
 
@@ -169,7 +172,7 @@
   </nav>
 </aside>
 
-<main>
+<main id="course-content" tabindex="-1">
   <header class="hero">
     <h1>The Complete <span class="g">Accessibility</span> Hands-On Guide</h1>
     <p>WCAG &amp; POUR, ARIA, semantic HTML, keyboard navigation, focus management, screen readers, accessible forms, testing, and React a11y — with 100+ interview questions. Build inclusive UIs.</p>
