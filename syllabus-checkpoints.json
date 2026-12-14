@@ -866,6 +866,7 @@
     ["professional", "Calculate a request-weighted histogram latency SLO", "verified-local", "latency-slo-aggregation", "Synthetic Python fixture verifies pooled request counts instead of averaging replica ratios, and treats zero traffic as unknown. No live Prometheus evaluation or cloud monitoring claim.", "python -B examples/test_latency_slo_aggregation.py"]
   ],
   "git-team-workflows": [
+    ["professional", "Compare an original fix with a release backport by patch ID", "verified-local", "patch-equivalence", "Disposable Git demonstrates equal stable patch IDs for a backport, distinct commits and trees, and a different patch as control. No release behavior claim.", "python -B -m unittest discover -s examples -p test_git_patch_equivalence.py -v"],
     ["build", "Recover an unmerged local commit with a reflog and rescue ref", "verified-local", "reflog-rescue", "Disposable Git proves the orphaned tip becomes reachable again without switching or rewriting main. No remote recovery or uncommitted data recovery.", "python -B -m unittest discover -s examples -p test_git_reflog_rescue.py -v"],
     ["professional", "Reconcile a diverged branch after fast-forward and push refusal", "verified-local", "divergent-remote", "A disposable bare file remote verifies rejected ff-only pull and non-fast-forward push, exact local and remote invariants, and a reviewed two-parent merge followed by a normal push. No hosted rules tested.", "python -B -m unittest discover -s examples -p test_git_divergent_remote.py -v"],
     [
