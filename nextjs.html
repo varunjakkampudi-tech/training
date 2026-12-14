@@ -1106,6 +1106,22 @@ Reconcile with HTML → Hydration of Client Components only</div>
 window / navigator / localStorage  <span class="tok-com">// don't exist on the server</span>
 <span class="tok-com">// Fix: render such values in useEffect (client-only), or guard with a mounted flag,</span>
 <span class="tok-com">// or use suppressHydrationWarning for intentionally-different content (e.g. a timestamp).</span></pre></div>
+      <h3 id="hydration-preference-lab">Workshop: debug a hydration mismatch in a production build</h3>
+      <p>Scenario: an invoice viewer should restore the browser’s display preference, but the network response says <b>Detailed</b> while the first client render says <b>Compact</b>. Even a Client Component can be rendered to HTML on the initial request. A <code class="inline">typeof window</code> check prevents a server exception, but does not make that first client render match.</p>
+      <div class="diagram" tabindex="0">GET → server renders Detailed
+        ↓
+First client render → Detailed (same markup)
+        ↓
+After mount → read stored preference → Compact
+        ↓
+Toggle button → changes the current display</div>
+      <ol>
+        <li>Use the existing <code class="inline">examples/next-tag-cache</code> fixture. Run <code class="inline">npm ci</code>, <code class="inline">npx playwright install chromium</code>, <code class="inline">npx next build --webpack</code>, then <code class="inline">npx next start --hostname 127.0.0.1</code>.</li>
+        <li>In another terminal in the fixture folder run <code class="inline">node verify-hydration.mjs</code>. The browser stores <b>Compact</b> before navigation. Both raw HTTP responses must contain <b>Detailed</b>, and both toggles must work. Only the deliberately broken <code class="inline">/hydration/control</code> should emit a hydration diagnostic. If using an installed Chromium, set <code class="inline">CHROMIUM_EXECUTABLE</code> to its path.</li>
+        <li>For incident triage, compare the raw response with the first client render, not only the settled Elements panel. Reproduce in a fresh browser context and then seed storage explicitly. Check other non-deterministic inputs such as time zone, invalid DOM nesting and markup injected by extensions.</li>
+      </ol>
+      <div class="callout"><b>Interview question:</b> Why not silence this warning? <b>Answer:</b> Suppression hides a narrow diagnostic, not the divergent inputs. Match the initial state, then read browser preferences after mount. If that visibly shifts layout and the server actually knows the preference, send a safe validated initial value to both sides and account for personalization in cache policy. This local Chromium lab does not prove real CDN behavior or cross-browser coverage.</div>
+      <p>Primary sources: <a href="https://nextjs.org/docs/messages/react-hydration-error">Next.js hydration diagnostics</a> and <a href="https://react.dev/reference/react-dom/client/hydrateRoot">React hydrateRoot</a>.</p>
       <h3>Navigation internals — why it feels instant</h3>
       <div class="diagram" tabindex="0">&lt;Link&gt; enters viewport
    ↓ Prefetch  (fetch the route's RSC payload in the background)
