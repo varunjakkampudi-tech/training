@@ -104,6 +104,8 @@
   .fig .s-sub { font-family: "Cascadia Code", Consolas, monospace; }
   footer { padding: 30px 48px; color: var(--muted); font-size: 0.85rem; border-top: 1px solid var(--border); background: var(--light-blue-2); }
   footer b { color: var(--blue-dark); }
+  .course-skip { position: fixed; inset-block-start: 8px; inset-inline-start: 8px; z-index: 70; max-inline-size: calc(100% - 16px); transform: translateY(calc(-100% - 8px)); background: #fff; color: var(--blue-mid); border-radius: 6px; padding: 8px 14px; font-weight: 700; }
+  .course-skip:focus { transform: none; outline: 2px solid currentColor; outline-offset: 2px; }
   .menu-btn { display: none; }
   @media (max-width: 900px) {
     body { flex-direction: column; }
@@ -124,6 +126,7 @@
 <script defer src="./lesson-reading.js"></script>
 </head>
 <body>
+<a class="course-skip" href="#course-content">Skip to course content</a>
 
 <button class="menu-btn" id="menuBtn" aria-label="Toggle menu">☰</button>
 
@@ -191,7 +194,7 @@
   </nav>
 </aside>
 
-<main>
+<main id="course-content" tabindex="-1">
   <header class="hero">
     <h1>Frontend <span class="g">System Design</span></h1>
     <p>Zero to staff level — how to design large, fast, reliable web frontends. The browser rendering pipeline &amp; critical rendering path, component/state/data architecture, caching, data-loading patterns (pagination, infinite scroll, search, debounce/throttle, virtualization), delivery (code splitting, assets, images, CDN), security, accessibility, offline/PWA, observability, feature flags, micro-frontends, design systems, real-world case studies, and interview questions. Assumes HTML, CSS, JS/TS, React, and REST.</p>

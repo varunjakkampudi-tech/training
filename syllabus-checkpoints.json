@@ -502,6 +502,14 @@
       "buffer-cache-ownership",
       "Local Node tests compare 48 logical bytes referencing two 1 MiB stores with 48 bytes in independent copies. Mutations prove isolation; no GC, RSS drop, throughput or production claim.",
       "node --test examples/buffer-cache-ownership.test.mjs"
+    ],
+    [
+      "professional",
+      "Distinguish event loop saturation from process CPU demand",
+      "verified-local",
+      "event-loop-utilization-lab",
+      "A real local Node.js process contrasts synchronous blocking with asynchronous waiting at similar elapsed time. The regression rejects a yielding replacement for the blocking path; this is not a service baseline or production threshold.",
+      "node --test examples/node-event-loop-utilization.test.mjs"
     ]
   ],
   "fastapi": [
