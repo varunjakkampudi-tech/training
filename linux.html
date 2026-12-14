@@ -299,6 +299,17 @@
       <div class="callout tip"><b>Special bits:</b> <code class="inline">setuid</code> (4xxx) runs as owner, <code class="inline">setgid</code> (2xxx) inherits group, <code class="inline">sticky</code> (1xxx, on <code class="inline">/tmp</code>) only owner can delete their files.</div>
     </section>
 
+    <section id="directory-search-permission">
+      <h2><span class="num"></span> Permission lab: a readable log that the service cannot open</h2>
+      <p>A service gets <code>EACCES</code> opening <code>/srv/reports/current/service.log</code>, even though the log itself has read permission for the service. Linux resolves the path one component at a time: search (<code>x</code>) permission is required on every ancestor directory, then read permission is checked on the final file.</p>
+      <pre><code>/srv → reports → current → service.log
+search  search    search   read</code></pre>
+      <p><strong>Exercise:</strong> Predict both outcomes on an isolated fixture: with directory read but no search, can you list names or open a known file? With search but no read, can you list names or open a known readable file? <a download href="./examples/test_linux_directory_search.py">Run the disposable verification exercise</a> as an ordinary local Linux user:</p>
+      <pre><code>python -B -m unittest discover -s examples -p test_linux_directory_search.py -v</code></pre>
+      <details><summary>Answer and interview follow-up</summary><p>Read alone allows listing names, not opening the file beneath the directory. Search alone allows resolving a known name, not listing the directory; the final file still needs read permission. Review each directory in order and use the service's actual identity, groups and environment. On Linux with util-linux, <code>namei -l /srv/reports/current/service.log</code> helps inspect path components. Confirm ACLs, service sandbox and mount visibility separately if mode bits don't explain the issue. Don't broadly loosen permissions or validate only as root.</p></details>
+      <p>The fixture changes only its own temporary files under the current user. It does not impersonate a service or verify production controls. See <a href="https://man7.org/linux/man-pages/man7/path_resolution.7.html">Linux pathname resolution</a>.</p>
+    </section>
+
     <!-- USERS -->
     <section id="users">
       <h2><span class="num"></span> Users &amp; Groups</h2>
