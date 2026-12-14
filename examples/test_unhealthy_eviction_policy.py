@@ -18,11 +18,12 @@ def diagnose_running_pod(*, ready, budget):
         return "inspect stale status"
     if budget.policy not in ("IfHealthyBudget", "AlwaysAllow"):
         return "inspect unknown policy"
-    if ready:
-        return "eligible" if budget.allowed > 0 else "budget blocks"
-    if budget.policy == "AlwaysAllow" or budget.healthy >= budget.desired:
+    if not ready and (
+        budget.policy == "AlwaysAllow"
+        or budget.healthy >= budget.desired > 0
+    ):
         return "eligible"
-    return "budget blocks"
+    return "eligible" if budget.allowed > 0 else "budget blocks"
 
 
 class UnhealthyEvictionTests(unittest.TestCase):
@@ -30,6 +31,10 @@ class UnhealthyEvictionTests(unittest.TestCase):
         self.assertEqual(diagnose_running_pod(ready=False, budget=Budget("IfHealthyBudget", 1, 1, 1, 2, 0)), "budget blocks")
         self.assertEqual(diagnose_running_pod(ready=False, budget=Budget("AlwaysAllow", 1, 1, 1, 2, 0)), "eligible")
         self.assertEqual(diagnose_running_pod(ready=False, budget=Budget("IfHealthyBudget", 1, 1, 2, 2, 0)), "eligible")
+
+    def test_zero_desired_does_not_admit_without_allowance(self):
+        self.assertEqual(diagnose_running_pod(ready=False, budget=Budget("IfHealthyBudget", 1, 1, 0, 0, 0)), "budget blocks")
+        self.assertEqual(diagnose_running_pod(ready=False, budget=Budget("IfHealthyBudget", 1, 1, 0, 0, 1)), "eligible")
 
     def test_healthy_target_still_uses_allowed(self):
         for allowed, result in ((0, "budget blocks"), (1, "eligible")):
