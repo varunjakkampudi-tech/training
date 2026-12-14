@@ -118,11 +118,14 @@
   ::-webkit-scrollbar-track { background: var(--bg-soft); }
   ::-webkit-scrollbar-thumb { background: var(--sky); border-radius: 6px; }
   ::-webkit-scrollbar-thumb:hover { background: var(--blue-mid); }
+  .course-skip { position: fixed; inset-block-start: 8px; inset-inline-start: 8px; z-index: 70; max-inline-size: calc(100% - 16px); transform: translateY(calc(-100% - 8px)); background: #fff; color: #7f1d1d; border: 2px solid currentColor; border-radius: 8px; padding: .5rem .75rem; }
+  .course-skip:focus { transform: none; outline: 2px solid currentColor; outline-offset: 2px; }
 </style>
 <link rel="stylesheet" href="./lesson-reflow.css">
 <script defer src="./lesson-reading.js"></script>
 </head>
 <body>
+<a class="course-skip" href="#course-content">Skip to course content</a>
 
 <button class="menu-btn" id="menuBtn" aria-label="Toggle menu">☰</button>
 
@@ -188,7 +191,7 @@
   </nav>
 </aside>
 
-<main>
+<main id="course-content" tabindex="-1">
   <header class="hero">
     <h1>Redis <span class="g">Deep Dive</span></h1>
     <p>Zero to expert — the in-memory data structure store that powers caching, real-time analytics, queues, and more. Master the single-threaded model, every data type, persistence, replication, Sentinel, Cluster, and the patterns (caching, locks, rate limiting, leaderboards, queues) that show up in real systems and interviews.</p>

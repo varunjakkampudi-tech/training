@@ -218,6 +218,7 @@
     ]
   ],
   "frontend-system-design": [
+    ["professional", "Keep a newer optimistic edit visible after an earlier rejection", "verified-local", "optimistic-intent-queue", "Controlled promises show one client and one serialized record queue preserving a newer intent or falling back to the last acknowledged value. Explicit fixture outcomes only; no cross-client or transport proof.", "node --test examples/optimistic-intent-queue.test.mjs"],
     [
       "foundation",
       "Preserve semantic navigation across server and client rendering boundaries",

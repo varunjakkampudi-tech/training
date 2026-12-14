@@ -495,6 +495,11 @@ Store updates → components re-render   (one direction, no surprises)</div>
   onError: (_e, id, ctx) =&gt; qc.<span class="tok-fn">setQueryData</span>([<span class="tok-str">"post"</span>, id], ctx.prev), <span class="tok-com">// rollback</span>
 });</pre></div>
       <div class="callout tip"><b>Interview point:</b> optimistic UI trades correctness-latency for perceived speed. Always design the rollback path and reconcile with the server's real response.</div>
+      <h3 id="optimistic-intent-queue">Keep a newer optimistic edit visible when an earlier write fails</h3>
+      <p>Suppose a user renames the same record twice before receiving a response. A snapshot rollback from the first write can erase the newer name on screen. Keep the last acknowledged server value separate from pending user intents. Display the latest pending name, or the acknowledged name when none remains. Serialize writes for this record; on a definitive rejection, remove only that intent. On success, adopt the canonical value returned by the server.</p>
+      <p><strong>Run locally:</strong> <code>node --test examples/optimistic-intent-queue.test.mjs</code>. <a href="./examples/optimistic-intent-queue.test.mjs" download>Download the optimistic edit lab</a>. Reject the first write while the second remains pending: Draft B stays visible. Then accept it and observe Canonical B. The second case reverses the outcomes: if B is rejected, the view settles on Canonical A. Try removing the pending overlay from the displayed getter; both tests should fail.</p>
+      <p><strong>Interview trade-off:</strong> Why not blindly restore the previous snapshot? It may contain stale data or another unconfirmed edit. Serialization makes response ordering simple but adds waiting and only coordinates one client. For concurrent clients, use a server revision and explicit conflict handling. A lost response is not a definitive rejection: reconcile with the server before retrying, and use idempotency where replay can duplicate effects. This local fixture models explicit rejection and success only, not network transport or offline persistence.</p>
+
     </section>
 
     <!-- 12 -->
