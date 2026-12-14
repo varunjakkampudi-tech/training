@@ -7,11 +7,11 @@
 <title>Redis — The Complete Zero-to-Expert Guide</title>
 <style>
   :root {
-    --blue: #1c1917; --blue-dark: #0c0a09; --blue-mid: #dc2626; --sky: #f87171;
+    --blue: #1c1917; --blue-dark: #0c0a09; --blue-mid: #991b1b; --sky: #f87171;
     --light-blue: #fee2e2; --light-blue-2: #fef2f2;
     --bg: #ffffff; --bg-soft: #fffafa; --panel: #ffffff;
     --text: #1c1917; --muted: #57534e; --border: #f4d4d4;
-    --code-bg: #1a1010; --accent: #0d9488; --danger: #b91c1c; --green: #16a34a;
+    --code-bg: #1a1010; --accent: #0d9488; --danger: #b91c1c; --green: #15803d;
     --shadow: 0 8px 24px rgba(220, 38, 38, 0.10); --shadow-lg: 0 14px 40px rgba(28, 25, 23, 0.16);
   }
   * { box-sizing: border-box; margin: 0; padding: 0; }
@@ -33,7 +33,7 @@
   main { flex: 1; min-width: 0; background: var(--bg-soft); }
   header.hero { padding: 74px 48px 58px; background: radial-gradient(900px 380px at 82% -10%, rgba(220, 38, 38, 0.14), transparent), linear-gradient(160deg, #ffe0e0, #ffffff); border-bottom: 1px solid var(--border); }
   header.hero h1 { font-size: 2.9rem; color: var(--blue-dark); line-height: 1.1; margin-bottom: 14px; }
-  header.hero h1 .g { background: linear-gradient(90deg, var(--blue-mid), var(--sky)); -webkit-background-clip: text; background-clip: text; color: transparent; }
+  header.hero h1 .g { background: linear-gradient(90deg, var(--blue-mid), #b91c1c); -webkit-background-clip: text; background-clip: text; color: transparent; }
   header.hero p { max-width: 800px; color: var(--muted); font-size: 1.1rem; }
   header.hero .badges { margin-top: 26px; display: flex; gap: 10px; flex-wrap: wrap; }
   .badge { background: var(--light-blue); border: 1px solid var(--sky); color: var(--blue-mid); padding: 6px 14px; border-radius: 999px; font-size: 0.82rem; font-weight: 600; }
@@ -41,7 +41,7 @@
   section { padding: 42px 0 12px; border-bottom: 1px solid var(--border); }
   section:last-child { border-bottom: none; }
   h2 { font-size: 1.9rem; color: var(--blue-dark); margin-bottom: 6px; display: flex; align-items: center; gap: 12px; counter-increment: section; }
-  h2 .num { font-size: 0; background: linear-gradient(135deg, var(--blue-mid), var(--sky)); color: #fff; width: 34px; height: 34px; border-radius: 9px; display: inline-flex; align-items: center; justify-content: center; font-weight: 800; flex-shrink: 0; box-shadow: var(--shadow); }
+  h2 .num { font-size: 0; background: linear-gradient(135deg, var(--blue-mid), #b91c1c); color: #fff; width: 34px; height: 34px; border-radius: 9px; display: inline-flex; align-items: center; justify-content: center; font-weight: 800; flex-shrink: 0; box-shadow: var(--shadow); }
   h2 .num::before { content: counter(section); font-size: 0.9rem; }
   h3 { font-size: 1.22rem; color: var(--blue-mid); margin: 26px 0 10px; }
   h4 { color: var(--blue-dark); margin: 18px 0 6px; font-size: 1.02rem; }
@@ -61,7 +61,7 @@
   .tok-op  { color: #7fdfff; }
   .tok-str { color: #ffe58a; }
   .tok-num { color: #c3a6ff; }
-  .tok-com { color: #93857a; font-style: italic; }
+  .tok-com { color: #b6a99e; font-style: italic; }
   .tok-fn  { color: #7ee787; }
   .tok-cmd { color: #fca5a5; }
   .tok-tag { color: #7fdfff; }
@@ -72,9 +72,9 @@
   .callout.tip b { color: #0f766e; }
   .callout.warn b { color: #b91c1c; }
   .realworld { background: linear-gradient(160deg, #ffffff, var(--light-blue-2)); border: 1px solid var(--border); border-left: 4px solid var(--sky); border-radius: 12px; padding: 18px 22px; margin: 18px 0; box-shadow: var(--shadow); }
-  .realworld h4 { margin-top: 0; color: var(--blue-mid); display: flex; align-items: center; gap: 8px; }
+  .realworld :is(h3, h4) { margin: 0 0 6px; font-size: 1.02rem; color: var(--blue-mid); display: flex; align-items: center; gap: 8px; }
   .keytk { background: linear-gradient(160deg, #ffffff, #f0fdf4); border: 1px solid #bbf7d0; border-left: 4px solid var(--green); border-radius: 12px; padding: 14px 20px; margin: 18px 0; }
-  .keytk h4 { margin-top: 0; color: #15803d; }
+  .keytk :is(h3, h4) { margin: 0 0 6px; font-size: 1.02rem; color: #15803d; }
   .keytk ul { margin-bottom: 4px; }
   details.qa { border: 1px solid var(--border); border-radius: 10px; margin: 10px 0; background: #fff; overflow: hidden; box-shadow: var(--shadow); }
   details.qa summary { cursor: pointer; padding: 14px 18px; font-weight: 600; color: var(--blue-dark); list-style: none; display: flex; align-items: center; gap: 10px; background: var(--light-blue-2); }
@@ -118,6 +118,7 @@
   ::-webkit-scrollbar-track { background: var(--bg-soft); }
   ::-webkit-scrollbar-thumb { background: var(--sky); border-radius: 6px; }
   ::-webkit-scrollbar-thumb:hover { background: var(--blue-mid); }
+  main :is(p, li, td, .callout) a { text-decoration: underline; text-underline-offset: 0.14em; }
   .course-skip { position: fixed; inset-block-start: 8px; inset-inline-start: 8px; z-index: 70; max-inline-size: calc(100% - 16px); transform: translateY(calc(-100% - 8px)); background: #fff; color: #7f1d1d; border: 2px solid currentColor; border-radius: 8px; padding: .5rem .75rem; }
   .course-skip:focus { transform: none; outline: 2px solid currentColor; outline-offset: 2px; }
 </style>
@@ -222,7 +223,7 @@
         <tr><td>A pub/sub bus</td><td>Real-time fan-out for chat, notifications, live dashboards</td></tr>
       </table></div>
       <div class="callout"><b>The one-line pitch:</b> Redis is a <em>data-structure server</em>. You don't just store bytes — you manipulate lists, sets, sorted sets, hashes, and counters directly on the server, atomically, at RAM speed.</div>
-      <div class="realworld"><h4>🌍 Who uses it</h4><p>Twitter (timelines), GitHub (job queues), Stack Overflow (caching), Instagram, Uber, Pinterest, Snapchat — nearly every large-scale system uses Redis somewhere in the hot path. It is consistently one of the most-loved databases in developer surveys.</p></div>
+      <div class="realworld"><h3>🌍 Who uses it</h3><p>Twitter (timelines), GitHub (job queues), Stack Overflow (caching), Instagram, Uber, Pinterest, Snapchat — nearly every large-scale system uses Redis somewhere in the hot path. It is consistently one of the most-loved databases in developer surveys.</p></div>
     </section>
 
     <!-- 2 -->
@@ -360,7 +361,7 @@
 <span class="tok-com"># Mutual follows = intersection of two sets</span>
 <span class="tok-cmd">SINTER</span> user:1:follows user:2:follows
 <span class="tok-cmd">SUNION</span> a b   <span class="tok-cmd">SDIFF</span> a b     <span class="tok-com"># union / difference</span></pre></div>
-      <div class="realworld"><h4>🌍 Unique counting</h4><p>Track unique daily visitors: <code class="inline">SADD visitors:2024-06-01 &lt;userId&gt;</code>, then <code class="inline">SCARD</code> for the count. For <em>huge</em> cardinalities where exactness isn't required, switch to HyperLogLog (§11) to save memory.</p></div>
+      <div class="realworld"><h3>🌍 Unique counting</h3><p>Track unique daily visitors: <code class="inline">SADD visitors:2024-06-01 &lt;userId&gt;</code>, then <code class="inline">SCARD</code> for the count. For <em>huge</em> cardinalities where exactness isn't required, switch to HyperLogLog (§11) to save memory.</p></div>
     </section>
 
     <!-- 9 -->
@@ -872,7 +873,7 @@ Client is redirected (MOVED/ASK) to the owning node.</div>
         <div class="vs-card a"><b>List-based queue</b><ul><li><code>LPUSH</code> + <code>BRPOP</code> = simple FIFO.</li><li>Use <code>LMOVE</code> to a processing list for reliability.</li><li>No built-in acks/retries — you build them.</li></ul></div>
         <div class="vs-card b"><b>Stream-based queue</b><ul><li>Consumer groups, acks (<code>XACK</code>), pending list, retries.</li><li><code>XAUTOCLAIM</code> recovers jobs from dead workers.</li><li>The right choice for at-least-once delivery.</li></ul></div>
       </div>
-      <div class="realworld"><h4>🌍 Libraries do the heavy lifting</h4><p>BullMQ (Node), Sidekiq (Ruby), Celery (Python), RQ — all use Redis for queues, delayed jobs, retries, and dead-letter handling. You rarely hand-roll a production queue; you use these on top of Redis.</p></div>
+      <div class="realworld"><h3>🌍 Libraries do the heavy lifting</h3><p>BullMQ (Node), Sidekiq (Ruby), Celery (Python), RQ — all use Redis for queues, delayed jobs, retries, and dead-letter handling. You rarely hand-roll a production queue; you use these on top of Redis.</p></div>
     </section>
 
     <!-- 31 -->
