@@ -60,6 +60,17 @@ Credits  → SUM per reservation ─┘</code></pre><figcaption>Reduce both chil
 <details><summary>Interview: Why doesn’t DISTINCT fix join fan-out?</summary><p>Distinct amounts confuse value with event identity. Distinct event IDs may repair an event count, but summing both fact streams still requires one agreed row per report key before they meet.</p></details>
 <p>References: <a href="https://www.postgresql.org/docs/17/queries-table-expressions.html">PostgreSQL join and grouping rules</a> and <a href="https://www.postgresql.org/docs/17/functions-aggregate.html">aggregate and empty-input behavior</a>. The lab checks query correctness, not a payment gateway, accounting policy, or production performance.</p>
 </section>
+<section id="booking-window-peers"><h2>Lab: calculate a balance when two events share a timestamp</h2>
+<p>A booking receives a 50-unit payment and a 10-unit credit in the same recorded second. A running total with only <code>ORDER BY booked_at</code> and the default window frame treats matching timestamps as peers. Both rows show 40, so the report hides the intermediate balance of 50. That may be appropriate for an end-of-timestamp summary, but not for a per-event ledger.</p>
+<pre tabindex="0"><code>SUM(delta) OVER (
+  PARTITION BY account
+  ORDER BY booked_at, id
+  ROWS BETWEEN UNBOUNDED PRECEDING AND CURRENT ROW
+)</code></pre>
+<p>Use a business-defined stable event order as the tie-breaker. In this fixture the event ID encodes that order. Add an outer <code>ORDER BY</code> if the output needs an ordering guarantee; a window's sort order does not guarantee the displayed order.</p>
+<p><strong>Run:</strong> <code>python -B -m unittest discover -s examples -p test_booking_window_peers.py -v</code>. <a href="./examples/test_booking_window_peers.py" download>Download the runnable SQL fixture</a>. Actual local SQLite statements show the wrong default result (40, 40) and corrected per-event totals (50, 40), including another account and reversed input order. This checks standard window behavior, not PostgreSQL performance or production accounting.</p>
+<p><strong>Interview prompt:</strong> Why not rely on insertion order with a <code>ROWS</code> frame? The frame counts positions, but ties still leave the row sequence unspecified. Set the business tie-break explicitly. See <a href="https://www.postgresql.org/docs/18/functions-window.html">PostgreSQL window frame semantics</a>.</p>
+</section>
 <section id="null-anti-join"><h2>2b. Lab: find free slots when a booking import contains NULL</h2>
 <p>A dashboard lists available slots. A staging import has two duplicates for slot 2 and one record whose slot is unknown. With <code>NOT IN</code>, an unmatched slot compared with that unknown value produces <code>UNKNOWN</code>; <code>WHERE</code> keeps only rows where the predicate is true. The dashboard unexpectedly shows no free slots.</p>
 <figure><figcaption>Read the decision one slot at a time</figcaption><pre tabindex="0"><code>slot 1 → no equal booking → NOT IN sees NULL → UNKNOWN → row removed

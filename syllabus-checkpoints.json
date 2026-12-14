@@ -573,6 +573,7 @@
     ]
   ],
   "postgresql-booking": [
+    ["professional", "Distinguish timestamp peers from per-event window totals", "verified-local", "booking-window-peers", "A local SQL fixture isolates accounts and contrasts the default peer frame with explicit per-event ROWS and a stable tie-breaker; no hosted or performance proof.", "python -B -m unittest discover -s examples -p test_booking_window_peers.py -v"],
     [
       "foundation",
       "Protect booking identifiers and resource invariants",
@@ -980,6 +981,7 @@
     ]
   ],
   "linux": [
+    ["professional", "Diagnose wrong working directory and missing PATH in scheduled jobs", "verified-local", "sparse-job-environment", "Real POSIX child processes distinguish missing commands from missing input, then pass with explicit working directory and absolute executable. No cron daemon, scheduler or production service ran.", "python -B -m unittest discover -s examples -p test_linux_sparse_job.py -v"],
     [
       "foundation",
       "Use filesystem, identity, permissions and process concepts",
