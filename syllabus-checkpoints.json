@@ -521,6 +521,7 @@
     ]
   ],
   "fastapi": [
+    ["build", "Verify FastAPI startup and shutdown in a managed test", "verified-local", "lifespan-test-lab", "Real FastAPI and HTTPX compare managed startup/shutdown against transport-only requests using in-memory data. No server or production readiness claim.", "python -B examples/fastapi-lifespan-test.py"],
     [
       "foundation",
       "Route validation and dependency boundaries",

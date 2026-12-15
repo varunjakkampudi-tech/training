@@ -558,6 +558,17 @@ client = <span class="tok-fn">TestClient</span>(app)
     </section>
 
     <!-- DEPLOY -->
+    <section id="lifespan-test-lab">
+      <h2><span class="num"></span> Test application startup and shutdown, not just the route</h2>
+      <p>A catalog route needs a resource initialized at startup. Verify both sides of its lifetime: before requests are served and after the application shuts down. A request sent through HTTPX's ASGI transport alone does not start the ASGI lifespan.</p>
+      <pre><code>with TestClient(app): startup → GET /catalog 200 → shutdown
+HTTPX ASGITransport alone: no startup → GET /catalog 503</code></pre>
+      <p>In an isolated Python 3.12 environment install <code class="inline">fastapi==0.141.1 starlette==1.6.0 httpx==0.28.1</code>. Run <code class="inline">python -B examples/fastapi-lifespan-test.py</code> with the <a href="./examples/fastapi-lifespan-test.py">downloadable lab</a>. These pinned versions may print Starlette's HTTPX TestClient deprecation warning; the HTTPX-only case is a deliberate negative control.</p>
+      <p><strong>Failure control:</strong> Change <code class="inline">FastAPI(lifespan=lifespan)</code> to <code class="inline">FastAPI()</code>. The context test must fail while the transport-only case still returns 503. Restore the lifespan argument and rerun.</p>
+      <details class="qa"><summary>Interview: Why can a direct request test miss a deployment failure?</summary><div class="ans"><p>It may never initialize or release startup resources. Cover lifecycle with a managed application context, then test failure, readiness, signal handling, and shutdown separately under the actual server. This fixture uses one in-memory resource and does not verify workers, sockets, or production shutdown.</p></div></details>
+      <p>Primary references: <a href="https://fastapi.tiangolo.com/advanced/testing-events/">FastAPI lifespan testing</a> and <a href="https://www.python-httpx.org/advanced/transports/#asgi-startup-and-shutdown">HTTPX transport lifecycle</a>.</p>
+    </section>
+
     <section id="validation-dependency-lab">
       <h2>FastAPI foundation lab: route validation and dependencies</h2>
       <p>In a disposable environment, install <code>fastapi==0.139.2 pydantic==2.13.4 httpx==0.28.1</code> and run the <a href="./examples/fastapi-validation-boundaries.py">route boundary verifier</a>:</p>
