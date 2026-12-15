@@ -321,6 +321,15 @@ module.exports = router;
 <span class="tok-com">// app.js — mount</span>
 app.<span class="tok-fn">use</span>(<span class="tok-str">"/api/v1/users"</span>, <span class="tok-fn">require</span>(<span class="tok-str">"./routes/users"</span>));</pre></div>
       <div class="callout tip"><b>Modularize</b> by resource. Version your API (<code class="inline">/api/v1</code>) so you can evolve without breaking clients.</div>
+      <h3 id="mounted-receipt-location">Build a receipt link that survives a router mount</h3>
+      <p>A router handling <code>/receipts</code> can be mounted at more than one prefix. After creating a receipt, return <code>201 Created</code> and a <code>Location</code> that a client can follow. A hard-coded <code>/receipts/demo-1</code> skips the mount; using the whole incoming URL would retain the collection endpoint and its query.</p>
+      <figure><pre tabindex="0"><code>POST /preview/receipts?source=lesson
+  → mount /preview (req.baseUrl)
+  → /receipts?source=lesson (req.url in router)
+  ← 201 Location: /preview/receipts/demo-1
+GET /preview/receipts/demo-1 → 200 { id: "demo-1" }</code></pre><figcaption>The original request stays in <code>req.originalUrl</code>; the response link uses the matched mount plus a new resource path.</figcaption></figure>
+      <p>Run <code>node --test examples/express-response-ownership.test.mjs</code> with the pinned Express dependency described above. The <a href="./examples/express-response-ownership.test.mjs">loopback exercise</a> follows the advertised link under both prefixes. Replace <code>req.baseUrl</code> with an empty string and verify that the contract check fails. This example uses a fixed synthetic receipt ID and checks Express's observed path only; a gateway rewriting external prefixes needs an explicit, separately tested public URL contract.</p>
+      <p><strong>Interview:</strong> Why can internal routing work while a client receives a broken creation link? Explain the difference between a collection request, the matched router mount, and the resource's public identifier. See the <a href="https://expressjs.com/en/5x/api/request/">Express request API</a>.</p>
     </section>
 
     <!-- MVC -->

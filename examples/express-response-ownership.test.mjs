@@ -99,3 +99,39 @@ test('a committed status and received prefix are not a complete response after r
   assert.deepEqual(res, { status: 200, id: 'training-1', body: 'first chunk', complete: false,
     events: ['start', 'write', 'delegate-committed'] });
 });
+
+test('mounted router returns a Location that a client can follow on both aliases', async () => {
+  const app = express();
+  const router = express.Router();
+  router.post('/receipts', (req, res) => {
+    const location = req.baseUrl + '/receipts/demo-1';
+    res.location(location).status(201).json({
+      mount: req.baseUrl,
+      remaining: req.url,
+      original: req.originalUrl,
+    });
+  });
+  router.get('/receipts/demo-1', (_req, res) => res.json({ id: 'demo-1' }));
+  app.use(['/api/v1', '/preview'], router);
+  const server = app.listen(0, '127.0.0.1');
+  await once(server, 'listening');
+  try {
+    const origin = 'http://127.0.0.1:' + server.address().port;
+    for (const mount of ['/api/v1', '/preview']) {
+      const created = await fetch(origin + mount + '/receipts?source=lesson', { method: 'POST' });
+      assert.equal(created.status, 201);
+      assert.deepEqual(await created.json(), {
+        mount,
+        remaining: '/receipts?source=lesson',
+        original: mount + '/receipts?source=lesson',
+      });
+      const location = created.headers.get('location');
+      assert.equal(location, mount + '/receipts/demo-1');
+      const receipt = await fetch(origin + location);
+      assert.equal(receipt.status, 200);
+      assert.deepEqual(await receipt.json(), { id: 'demo-1' });
+    }
+  } finally {
+    await new Promise((resolve, reject) => server.close(error => error ? reject(error) : resolve()));
+  }
+});
