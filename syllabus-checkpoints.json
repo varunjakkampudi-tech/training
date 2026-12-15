@@ -871,7 +871,8 @@
       "Pinned local pipeline retries two 5xx, observes a short post-ack window, and sends resolution. External paging and exhaustion are unverified.",
       "python -B examples/alerting-pipeline/verify.py"
     ],
-    ["professional", "Calculate a request-weighted histogram latency SLO", "verified-local", "latency-slo-aggregation", "Synthetic Python fixture verifies pooled request counts instead of averaging replica ratios, and treats zero traffic as unknown. No live Prometheus evaluation or cloud monitoring claim.", "python -B examples/test_latency_slo_aggregation.py"]
+    ["professional", "Calculate a request-weighted histogram latency SLO", "verified-local", "latency-slo-aggregation", "Synthetic Python fixture verifies pooled request counts instead of averaging replica ratios, and treats zero traffic as unknown. No live Prometheus evaluation or cloud monitoring claim.", "python -B examples/test_latency_slo_aggregation.py"],
+    ["professional", "Correct counter resets before aggregating replicas", "verified-local", "counter-reset-order", "Synthetic aligned samples catch a reset a second replica masks; no PromQL engine or production evidence.", "python -B examples/test_counter_reset_order.py"]
   ],
   "git-team-workflows": [
     ["professional", "Compare an original fix with a release backport by patch ID", "verified-local", "patch-equivalence", "Disposable Git demonstrates equal stable patch IDs for a backport, distinct commits and trees, and a different patch as control. No release behavior claim.", "python -B -m unittest discover -s examples -p test_git_patch_equivalence.py -v"],
