@@ -623,7 +623,17 @@ s.<span class="tok-fn">padStart</span>(<span class="tok-num">12</span>, <span cl
       <div class="code"><div class="code-head"><span>.length lies about emoji &amp; combined characters</span><button class="copy">Copy</button></div><pre><span class="tok-str">"😀"</span>.length;              <span class="tok-com">// 2 — it's a surrogate pair, not 1 "character"</span>
 [...<span class="tok-str">"😀"</span>].length;           <span class="tok-com">// 1 — spread iterates by code point, correctly</span>
 <span class="tok-str">"café"</span>.<span class="tok-fn">normalize</span>(<span class="tok-str">"NFC"</span>);   <span class="tok-com">// combine "e" + accent into a single é for comparison</span></pre></div>
-      <div class="callout warn"><b>Don't use <code class="inline">.length</code> to count "characters"</b> for user-facing text with emoji/accents — use <code class="inline">[...str].length</code> or <code class="inline">Intl.Segmenter</code> for real grapheme counting.</div>
+      <div class="callout warn"><b>Don't use <code class="inline">.length</code> to count "characters"</b> for user-facing text with emoji/accents — spread counts Unicode code points, not user-perceived grapheme clusters. Use <code class="inline">Intl.Segmenter</code> with grapheme granularity for a text preview.</div>
+    </section>
+
+    <section id="grapheme-preview-lab"><h2>Keep a Unicode text preview intact</h2>
+      <p>A client shows a fixed-length preview of a notification while preserving its original text. UTF-16 length can split a surrogate pair. Spreading a string avoids that split, but can still separate a combining mark, regional-indicator flag, or ZWJ emoji. For example, <code>e</code> followed by U+0301 uses two code points but forms one grapheme cluster.</p>
+      <figure><pre tabindex="0"><code>Input text → grapheme segmenter available?
+  yes → first boundary after the budget → slice at that UTF-16 index
+  no  → preserve original text          → wrap in the preview area</code></pre><figcaption>Only an actual truncation adds an ellipsis; the marker is outside this example’s budget.</figcaption></figure>
+      <p><strong>Practice:</strong> run <code>node --test examples/grapheme-preview.test.mjs</code> (<a href="./examples/grapheme-preview.test.mjs">exercise source</a>). Replace the boundary index with the grapheme count and observe which cases fail. A notice starting with 👩‍💻 should preserve the whole emoji at budget one, and a one-cluster string should not gain an ellipsis.</p>
+      <p><strong>Interview:</strong> why does an index returned by <code>Intl.Segmenter</code> work with <code>slice</code>? Both use UTF-16 code-unit offsets even though the budget counts clusters. Why not use it as a database limit? Byte storage, glyph widths, and cluster counts are different. A legacy client can wrap the full preview, while a strict product requirement needs a conformance-tested fallback. Do not modify the stored text to fit a preview.</p>
+      <p><strong>References:</strong> <a href="https://tc39.es/ecma402/#segmenter-objects">ECMA-402 Segmenter</a> and <a href="https://www.unicode.org/reports/tr29/">Unicode text segmentation</a>. This local Node exercise covers selected strings, not every Unicode or browser version.</p>
     </section>
 
     <!-- THIS -->

@@ -1,3 +1,6 @@
+// Keep the standalone display-text exercise in the hosted input-handling checks.
+import './grapheme-preview.test.mjs';
+
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
 import { bindTypeahead } from './cancelled-typeahead.mjs';
