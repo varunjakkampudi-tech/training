@@ -233,6 +233,17 @@ node --test examples/gcp-observability-lab.test.mjs</code></pre>
   </ol>
 </section>
 
+<section id="late-log-lab">
+  <h2>Incident drill: the log arrived after the incident window</h2>
+  <p>Use <code>timestamp</code> for when an event happened and <code>receiveTimestamp</code> for when Cloud Logging received it. They answer different questions: customer-impact chronology versus reception timing.</p>
+  <pre><code>Event at 100s → received at 127s
+Incident window [60s, 120s)
+First pass at 121s → event absent
+Same event window at 127s → event present in the fixture</code></pre>
+  <p>Run <code>node --test examples/gcp-late-log.test.mjs</code> (<a href="examples/gcp-late-log.test.mjs">download the fixture</a>). Predict which IDs appear on each pass. Explain why the event at exactly 120 seconds belongs to the next window. Then replace the event-time boundaries with reception-time boundaries and observe the failure.</p>
+  <p>During triage, record the first query's time and resource filters, then rerun the same event-time range. Compare the two clocks for late entries without treating their difference as precise transport latency: clock skew and buffering also matter. Cross-check request metrics before claiming that no errors occurred. Reception is a visibility proxy in this local model, not a Cloud Logging query-availability guarantee.</p>
+  <p><strong>Interview:</strong> Why not widen the event interval as the first response? You would change the population and could pull in unrelated failures instead of measuring late arrival. See the <a href="https://docs.cloud.google.com/logging/docs/reference/v2/rest/v2/LogEntry">official LogEntry field definitions</a>.</p>
+</section>
 <section id="interview"><h2>9. Interview practice by level</h2>
   <dl>
     <dt><b>Foundation: What changes when you switch project, resource or revision?</b></dt><dd>Different telemetry can enter the denominator. Take a snapshot of scope and time before comparing charts.</dd>
