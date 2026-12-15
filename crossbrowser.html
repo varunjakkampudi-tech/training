@@ -160,6 +160,7 @@
     <a href="#events">Events &amp; Quirks</a>
     <a class="section-title">Quality</a>
     <a href="#reservation-dialog-lab">Lab: Three-engine modal and reflow proof</a>
+    <a href="#component-container-query">Lab: Component-width layout</a>
     <a href="#grid-intrinsic-overflow">Lab: Intrinsic grid overflow</a>
     <a href="#testing">Testing</a>
     <a href="#tools">Tools</a>
@@ -421,6 +422,20 @@ minmax(0,1fr): track may shrink → log scrolls → final token is reachable</co
       <p>With the pinned Playwright setup from the <a href="#reservation-dialog-lab">modal workshop</a>, install Chromium and Firefox and run the tested two-engine command <code class="inline">node examples/verify-grid-intrinsic-overflow.mjs chromium firefox</code>. On a host with all three engines installed, omit the arguments to opt into the full matrix. <a href="./examples/verify-grid-intrinsic-overflow.mjs" download>Download the verifier</a>. It runs on loopback and checks keyboard focus, page width, programmatic reachability of the final token and a failing plain-<code class="inline">1fr</code> control at three viewport widths, with page JavaScript disabled.</p>
       <details class="qa"><summary>Interview: Why not set overflow-x: hidden on the page?</summary><div class="ans"><p>That can hide the symptom while leaving content unreachable. Identify the track or item whose automatic minimum prevents shrinking, allow that track to shrink, and put intentional scrolling on the named log. In a different layout, setting the grid item's <code class="inline">min-inline-size: 0</code> can also resolve its automatic minimum; verify which element owns the overflow before changing it.</p></div></details>
       <p><strong>Verified locally:</strong> Chromium 131.0.6778.0 and Playwright Firefox 155.0 passed at 320, 390 and 1280 CSS px. The verifier also supports Playwright WebKit, which is not part of this recorded result. This does not establish native Safari, iOS gestures, physical device zoom or screen-reader speech. See <a href="https://www.w3.org/TR/css-grid-2/#min-size-auto">CSS Grid automatic minimums</a> and <a href="https://www.w3.org/TR/css-overflow-3/#scrolling">CSS Overflow scrolling</a>.</p>
+    </section>
+
+    <section id="component-container-query">
+      <h2><span class="num"></span> Professional lab: Adapt to the component, not the viewport</h2>
+      <p>A reservation card lives both in a narrow sidebar and a wide main panel. On the same desktop viewport only the main panel should put its two action links side by side. A viewport breakpoint cannot distinguish those placements. Use a named inline-size query on a parent and style descendants inside the query; the query measures the ancestor, not the card that it styles.</p>
+      <figure><pre tabindex="0" aria-label="Component layout decision"><code>Default → actions stack
+Query container has at least 24rem of inline space → actions form two columns
+Query unsupported or no named ancestor → default still works</code></pre><figcaption>Only layout changes. DOM order and keyboard order remain the same.</figcaption></figure>
+      <p>Open the <a href="./examples/component-container-query.html">reservation card fixture</a>. Compare the two cards at 320 and 1280 CSS pixels. In DevTools, disable the named container to simulate a missing query context; both cards should stack and all links should remain reachable. Keep the container width under control in the parent layout: inline-size containment means its descendants no longer determine that size.</p>
+      <div class="code"><div class="code-head"><span>Local terminal</span><button class="copy">Copy</button></div><pre>npm install --no-save --package-lock=false playwright@1.57.0
+npx playwright@1.57.0 install chromium
+node --test examples/component-container-query.browser.cjs</pre></div>
+      <details class="qa"><summary>Interview: Why not write an equivalent media query?</summary><div class="ans"><p>Media queries are suitable for page-wide layout. Container queries let a reusable card adapt to the space its placement actually grants. Keep the unenhanced layout usable without JavaScript or query support, and verify two widths within the same viewport rather than just resizing the browser.</p></div></details>
+      <p>Local Chromium checks both placements and keyboard order with scripting disabled; the missing-container case tests the baseline on that engine, not compatibility with actual legacy browsers. See <a href="https://www.w3.org/TR/css-conditional-5/#container-size-queries">CSS Conditional Rules: container size queries</a>.</p>
     </section>
 
     <section id="testing">
