@@ -1,0 +1,76 @@
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Reservation form error recovery</title>
+<style>
+body {font:1rem/1.55 system-ui,sans-serif; max-width:38rem; margin:2rem auto; padding:0 1rem; overflow-wrap:anywhere}
+label,input,button {display:block; min-width:0}
+input {font:inherit; width:min(25rem,100%); box-sizing:border-box}
+button {font:inherit; max-width:100%; overflow-wrap:anywhere; white-space:normal; padding:.4rem .8rem; margin-top:1rem}
+:focus-visible, #errors:focus {outline:3px solid #164c91; outline-offset:3px}
+</style>
+<h1>Reservation form error recovery</h1>
+<p>This exercise stays in your browser. Do not use real contact details.</p>
+<section id="errors" tabindex="-1" aria-labelledby="errors-title" hidden>
+  <h2 id="errors-title">Check the highlighted fields</h2>
+  <ul></ul>
+</section>
+<form>
+  <label for="guest">Guest name (required)</label>
+  <input id="guest" required>
+  <p id="guest-error" hidden></p>
+  <label for="email">Contact email (required)</label>
+  <p id="email-hint">Use example.test for this exercise.</p>
+  <input id="email" type="email" required aria-describedby="email-hint">
+  <p id="email-error" hidden></p>
+  <button type="submit" disabled>Check reservation</button>
+</form>
+<noscript><p>Enable JavaScript to run this local exercise. No data is submitted.</p></noscript>
+<p id="result" role="status"></p>
+<script>
+const form = document.querySelector('form');
+const summary = document.querySelector('#errors');
+const errorList = summary.querySelector('ul');
+const result = document.querySelector('#result');
+const fields = [
+  {field: document.querySelector('#guest'), hint: '', message: 'Enter a guest name.'},
+  {field: document.querySelector('#email'), hint: 'email-hint', message: 'Enter an email address such as guest@example.test.'},
+];
+form.addEventListener('submit', (event) => {
+  event.preventDefault();
+  result.textContent = '';
+  errorList.replaceChildren();
+  for (const {field, hint, message} of fields) {
+    const invalid = !field.validity.valid || !field.value.trim();
+    const error = document.getElementById(field.id + '-error');
+    error.hidden = !invalid;
+    error.textContent = invalid ? message : '';
+    const description = [hint, invalid ? error.id : ''].filter(Boolean).join(' ');
+    if (description) field.setAttribute('aria-describedby', description);
+    else field.removeAttribute('aria-describedby');
+    if (!invalid) {
+      field.removeAttribute('aria-invalid');
+      continue;
+    }
+    field.setAttribute('aria-invalid', 'true');
+    const item = document.createElement('li');
+    const link = document.createElement('a');
+    link.href = '#' + field.id;
+    link.textContent = message;
+    item.append(link);
+    errorList.append(item);
+  }
+  summary.hidden = !errorList.childElementCount;
+  if (!summary.hidden) summary.focus();
+  else result.textContent = 'Local validation passed. Nothing was sent.';
+});
+summary.addEventListener('click', (event) => {
+  const link = event.target.closest('a');
+  if (!link) return;
+  event.preventDefault();
+  document.getElementById(link.hash.slice(1)).focus();
+});
+form.noValidate = true;
+form.querySelector('button').disabled = false;
+</script>

@@ -732,6 +732,7 @@
     ]
   ],
   "accessibility": [
+    ["build", "Recover from a multi-error form without losing its original field hints", "verified-local", "form-error-recovery", "Local Chromium keyboard verifies error-summary focus, field recovery and stale-error cleanup; no manual AT or server submission.", "node --test examples/accessible-form-recovery.browser.cjs"],
     [
       "foundation",
       "Choose semantic controls, labels and keyboard order",
