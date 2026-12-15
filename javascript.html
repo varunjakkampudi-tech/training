@@ -1543,6 +1543,17 @@ blur → cancel pending work, invalidate any unfinished composition</code></pre>
 <p><strong>Interview:</strong> How would you distinguish too many requests from stale result paints or accidental Enter handling? Show the tests you would add for a long composition, an event ordering variation and a device where the OS keyboard behaves differently. These tests do not simulate a person using a physical IME, native Safari, mobile keyboards or a screen reader. See <a href="https://w3c.github.io/uievents/#events-compositionevents">UI Events composition events</a> and the <a href="https://www.w3.org/WAI/ARIA/apg/patterns/combobox/">WAI combobox pattern</a>.</p>
 </section>
 
+<section id="cleanup-dual-failure">
+<h2>Keep the original error when cleanup also fails</h2>
+<p>A recommendation request fails, then releasing its lease also fails. A throw inside <code>finally</code> replaces a pending return or throw. Log or propagate both errors when both matter; returning a successful result when release is mandatory would also hide a failure.</p>
+<pre><code>work succeeds + release succeeds → result
+work fails    + release succeeds → original failure
+work succeeds + release fails    → release failure
+work fails    + release fails    → AggregateError (work, then release)</code></pre>
+<p>Run <code>node --test examples/javascript-cleanup-failure.test.mjs</code> with Node.js 24 and the <a href="./examples/javascript-cleanup-failure.test.mjs">downloadable lab</a>. Replace <code>if (failed)</code> with <code>if (failure)</code>: the dual-failure test breaks because JavaScript can reject with <code>undefined</code>.</p>
+<details class="qa"><summary>Interview: Why await the operation before entering cleanup?</summary><p>Returning an unawaited promise lets cleanup start before the work settles and the local catch cannot capture its later rejection. Await release as well. A real distributed lease also needs timeout, retry, and ownership rules; this lab tests only in-process error propagation.</p></details>
+<p>Primary reference: <a href="https://tc39.es/ecma262/multipage/ecmascript-language-statements-and-declarations.html#sec-try-statement">ECMAScript try/finally semantics</a>.</p>
+</section>
 </main>
 
 <script>

@@ -700,7 +700,8 @@
       null,
       "Requires real supported desktop/mobile input, IME and manual announcements.",
       null
-    ]
+    ],
+    ["professional", "Preserve the original asynchronous error when cleanup also fails", "verified-local", "cleanup-dual-failure", "Real Node tests verify release ordering, exact rejection identity and both failures, including falsy rejection. No distributed lease evidence.", "node --test examples/javascript-cleanup-failure.test.mjs"]
   ],
   "seo": [
     [
