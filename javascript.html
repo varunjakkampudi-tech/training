@@ -1554,6 +1554,18 @@ work fails    + release fails    → AggregateError (work, then release)</code><
 <details class="qa"><summary>Interview: Why await the operation before entering cleanup?</summary><p>Returning an unawaited promise lets cleanup start before the work settles and the local catch cannot capture its later rejection. Await release as well. A real distributed lease also needs timeout, retry, and ownership rules; this lab tests only in-process error propagation.</p></details>
 <p>Primary reference: <a href="https://tc39.es/ecma262/multipage/ecmascript-language-statements-and-declarations.html#sec-try-statement">ECMAScript try/finally semantics</a>.</p>
 </section>
+<section id="composed-abort-lab">
+  <h2>Interview workshop: a preview has two cancellation reasons</h2>
+  <p>A route change and an expired request budget both stop a search preview, but they mean different things to the user. Navigation should quietly discard the old preview. A budget expiry on the current route can offer a retry.</p>
+  <pre><code>const signal = AbortSignal.any([routeSignal, budgetSignal]);
+signal.throwIfAborted();
+const response = await fetch(previewUrl, { signal });</code></pre>
+  <p><strong>Flow:</strong> compose route and budget signals → preflight → pass the same signal to the operation → classify cancellation using the winning reason → commit only if the preview is still current.</p>
+  <p>While both inputs are live, the first one to abort determines the combined signal's reason. If several inputs are already aborted at composition time, the first aborted input in list order supplies the reason, not necessarily the one that aborted earliest. The combined signal does not abort its sources.</p>
+  <p><strong>Run on Node.js 24:</strong> <code>node --test examples/javascript-composed-abort.test.mjs</code>. <a href="examples/javascript-composed-abort.test.mjs">Open the test</a>. Manually trigger each input without timers, compare the exact reasons, then replace the composed signal with the route signal to see which test fails. The drill exercises the platform signals, not browser Fetch or a real network timeout.</p>
+  <details><summary>Interview question: does aborting guarantee an older response never changes the UI?</summary><p>No. An operation can ignore the signal or finish before you abort it. Keep a request or generation identity and check it immediately before updating UI state. Consider whether the server has already received or processed the request; client abort is not a rollback.</p></details>
+  <p>Reference: <a href="https://dom.spec.whatwg.org/#dom-abortsignal-any">DOM Standard: AbortSignal.any</a>.</p>
+</section>
 </main>
 
 <script>
