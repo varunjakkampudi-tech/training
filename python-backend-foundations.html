@@ -155,6 +155,16 @@ A:                                                  rollback → fresh transacti
 <details><summary>Interview: Would you use BEGIN IMMEDIATE instead?</summary><p>If a short transaction will definitely write, reserving the writer at the start avoids this read-to-write upgrade, but competes for the sole writer earlier and can still return busy. Keep the invariant in the write predicate, bound any whole-transaction retries, and do not replay external side effects with the SQL transaction.</p></details>
 <p>See <a href="https://sqlite.org/isolation.html">SQLite isolation</a> and <a href="https://sqlite.org/lang_transaction.html">transaction modes</a>. The example does not measure contention or model PostgreSQL, distributed retries, or production traffic.</p>
 </section>
+<section id="sqlite-savepoint-boundary">
+<h2>Find the real commit boundary with SQLite savepoints</h2>
+<p>A fulfillment service accepts an order and tries to add shipment metadata in the same database transaction. A correctable shipment entry can be rolled back without dropping the order. But releasing the named savepoint inside <code>BEGIN</code> is not a commit: another connection still cannot see either row, and an outer rollback can undo both.</p>
+<pre tabindex="0"><code>BEGIN → write order → SAVEPOINT shipment → write bad shipment
+      → ROLLBACK TO shipment → write corrected shipment
+      → RELEASE shipment → COMMIT → other connection sees both rows</code></pre>
+<p><code>ROLLBACK TO</code> rewinds the changes and leaves the named savepoint active; <code>RELEASE</code> removes it. In contrast, if there was no <code>BEGIN</code> and the savepoint started the transaction, releasing that outermost savepoint commits the transaction.</p>
+<p>Run <code>python -B examples/test_sqlite_savepoint_boundary.py</code> (Python 3.11+). The <a href="./examples/test_sqlite_savepoint_boundary.py">fixture</a> uses a temporary file and separate connections with explicit SQL transaction control. Replace the first inner <code>RELEASE shipment</code> with <code>COMMIT</code> and rerun: the second connection now sees the row too early.</p>
+<details><summary>Interview: Can I send a shipment email after RELEASE?</summary><p>No. Outer failure can still erase that shipment. For a reliable handoff, persist an outbox row in the same transaction, send after outer commit, and make retries idempotent. This drill checks SQLite transaction visibility, not power-loss behavior or message delivery. See the <a href="https://www.sqlite.org/lang_savepoint.html">SQLite savepoint documentation</a>.</p></details>
+</section>
 <section id="sources"><h2>Official references</h2><ul>
 <li><a href="https://docs.python.org/3.12/tutorial/datastructures.html">Python data structures</a> and <a href="https://docs.python.org/3.12/tutorial/errors.html">errors and exceptions</a>.</li>
 <li><a href="https://docs.python.org/3.12/library/typing.html">typing</a>, <a href="https://docs.python.org/3.12/library/unittest.html">unittest</a> and <a href="https://docs.python.org/3.12/howto/logging.html">logging HOWTO</a>.</li>
