@@ -805,6 +805,19 @@ TRAINING_PG_BIN=/absolute/path/to/pg17/bin node --test examples/node-pg-cursor/v
     </section>
 
     <!-- INTERVIEW -->
+    <section id="debounce-clock-lab">
+      <h2><span class="num"></span> Test a quiet-period batch without sleeping</h2>
+      <p>A burst of activity from one local queue should produce one count only after 50 ms of silence. Debouncing moves the deadline on every arrival. Throttling would limit the emission rate without necessarily waiting for silence, and a fixed batch window would keep the first deadline.</p>
+      <pre><code>0 ms: first event → due at 50
+30 ms: next event → cancel 50, due at 80
+50 ms: no emission
+80 ms: flush count 2 → reset pending state</code></pre>
+      <p><strong>Run (Node.js 24, no dependencies):</strong> <a href="./examples/node-debounce-clock.test.mjs">Download the lab</a> and run <code class="inline">node --test examples/node-debounce-clock.test.mjs</code> from the repository root. The test clock advances to the first and second deadline boundaries without wall-clock sleeps. One test also cancels twice, advances past the pending deadline, and verifies that subsequent work starts empty.</p>
+      <p><strong>Try it:</strong> Remove <code class="inline">clearTimeout(pending)</code> only from <code class="inline">record()</code>. The obsolete timer now fires at 50 ms; the assertion at the old deadline must turn red. Restore that line and rerun. <code class="inline">setTime()</code> establishes the time origin; <code class="inline">tick()</code> advances the clock and executes due callbacks.</p>
+      <details class="qa"><summary>Interview: What could fail in production even after this test passes?</summary><div class="ans"><p>Continuous traffic can postpone a debounce forever, so define a maximum wait when latency is contractual. A real event loop can fire late; use load or integration tests for scheduling delay, asynchronous flush failure and shutdown behavior. Cancel here intentionally discards an in-memory count, which is unsuitable for durable events without persistence and replay.</p></div></details>
+      <p><a href="https://nodejs.org/docs/latest-v24.x/api/test.html#class-mocktimers">Primary reference: Node.js 24 MockTimers</a>. The lab verifies a synchronous callback using fake time, not real-time latency or delivery guarantees.</p>
+    </section>
+
     <section id="interview">
       <h2><span class="num"></span> Top Interview Questions</h2>
       <details class="qa"><summary>Is Node.js single-threaded?</summary><div class="ans"><p>Your JS runs on a single thread with an event loop, but libuv uses a background thread pool for some async I/O (fs, crypto, DNS). CPU work should go to worker threads.</p></div></details>

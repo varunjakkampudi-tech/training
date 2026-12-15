@@ -461,6 +461,7 @@
     ]
   ],
   "nodejs": [
+    ["professional", "Test quiet-period batching and cancellation with a controlled clock", "verified-local", "debounce-clock-lab", "Real Node test runner MockTimers verifies exact deadlines and cancellation; no wall-clock latency or durable delivery evidence.", "node --test examples/node-debounce-clock.test.mjs"],
     [
       "foundation",
       "Separate event-loop work and blocking CPU operations",
