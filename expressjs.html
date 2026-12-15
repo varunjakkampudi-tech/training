@@ -528,12 +528,18 @@ node examples/express-middleware-proxy.mjs</pre></div>
       <div class="lesson-table-scroll" tabindex="0" role="group" aria-label="Scrollable table 4"><table>
         <tr><th>Technique</th><th>Benefit</th></tr>
         <tr><td>compression()</td><td>gzip responses</td></tr>
-        <tr><td>Caching (Redis) + ETag</td><td>Fewer recomputes</td></tr>
+        <tr><td>Application cache (e.g. Redis)</td><td>Can avoid recomputing cached data</td></tr>
+        <tr><td>Conditional GET with ETag</td><td>Can skip transferring an unchanged response body</td></tr>
         <tr><td>Cluster / PM2</td><td>Use all cores</td></tr>
         <tr><td>Async everywhere</td><td>Never block the loop</td></tr>
         <tr><td>Connection pooling</td><td>Reuse DB connections</td></tr>
         <tr><td>Reverse proxy (nginx)</td><td>TLS, static, load balancing</td></tr>
       </table></div>
+      <h3 id="conditional-public-read">Lab: revalidate public JSON without sending the same body again</h3>
+      <p>A public stock counter must be checked before reuse. The first GET returns JSON and an <code>ETag</code>. A client copies that tag into <code>If-None-Match</code>. An unchanged representation gets <code>304 Not Modified</code> with no body; the client uses its saved body. After stock changes, the old validator no longer matches and the server returns <code>200</code>, a new body and a new tag.</p>
+      <ol><li>Run the loopback test and identify the three actual responses: fresh, unchanged, and changed.</li><li>Set a constant <code>ETag</code> before <code>response.json()</code>. Rerun the test: the final request wrongly returns 304 and the regression fails.</li><li>Restore generated validators. Explain why saving response bytes is not the same as saving database work: this handler still builds the response before Express checks freshness.</li></ol>
+      <p><strong>Interview:</strong> Can you reuse this policy for a signed-in dashboard? Not without designing for its data and cache scope. This fixture is public, not personalized; <code>public, max-age=0, must-revalidate</code> allows storage but requires revalidation when stale. This does not verify a browser cache, shared CDN or production cache policy.</p>
+      <p>Install Express 5.2.1 with <code>npm install --no-save --package-lock=false express@5.2.1</code>, then run <code>node --test examples/express-conditional-read.test.mjs</code> (<a href="./examples/express-conditional-read.test.mjs">test source</a>). Primary sources: <a href="https://expressjs.com/en/api.html#req.fresh">Express request freshness</a> and <a href="https://www.rfc-editor.org/rfc/rfc9110.html#name-if-none-match">HTTP If-None-Match</a>.</p>
     </section>
 
     <!-- SCENARIO -->
