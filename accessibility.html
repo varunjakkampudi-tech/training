@@ -400,8 +400,17 @@ python -B examples/verify-reservation-zoom.py</pre></div>
       <ul>
         <li>Every input has a programmatic <b>label</b> (<code class="inline">for</code>/<code class="inline">id</code>, not placeholder-only).</li>
         <li>Group related fields with <code class="inline">fieldset</code>/<code class="inline">legend</code>.</li>
-        <li>Associate errors with <code class="inline">aria-describedby</code> + <code class="inline">aria-invalid</code>; move focus to the first error on submit.</li>
+        <li>Associate errors using <code class="inline">aria-describedby</code> and <code class="inline">aria-invalid</code>. After submission, use one predictable focus destination: the error summary for several errors, or the first invalid input for a short form.</li>
       </ul>
+      <div id="form-error-recovery" class="scenario">
+        <h3>Lab: Recover from multiple form errors with the keyboard</h3>
+        <p>Submit <a href="./examples/accessible-form-recovery.html">the local reservation form</a> with a missing name and malformed email. Focus moves to the summary; Tab and Enter on a summary link move focus to the corresponding field. After resubmission, the stale errors disappear but the original email hint still applies.</p>
+        <p><strong>Flow:</strong> Submit → render summary and inline errors → focus summary → follow a link to an input → correct and submit again.</p>
+        <p>Build the description from both hint and error IDs, rather than replacing the existing hint. The summary uses explicit focus instead of also asserting it as an alert; a separate status region reports success without moving focus. These interactions are not a substitute for testing spoken output.</p>
+        <p><strong>Interview:</strong> How do server validation failures differ from this example? Preserve the submitted values, map only known field keys to controls, and give unassigned errors a summary entry. Treat server validation as authoritative; browser validation only improves recovery.</p>
+        <p><strong>Reproduce:</strong> From an isolated copy of this repository, run <code>npm install --no-save --no-package-lock playwright@1.57.0</code>, then <code>npx playwright install chromium</code> and <code>node --test examples/accessible-form-recovery.browser.cjs</code>. To create a negative control, remove <code>summary.focus()</code>; keyboard recovery should fail. Evidence here covers local Chromium keyboard behavior at 320 and 1280 CSS pixels and a JavaScript-disabled check, not server submission or screen-reader speech.</p>
+        <p><a href="https://www.w3.org/WAI/tutorials/forms/notifications/">W3C: Form notifications</a> · <a href="https://www.w3.org/WAI/WCAG22/Techniques/aria/ARIA21">W3C: ARIA21 and invalid inputs</a></p>
+      </div>
     </section>
 
     <!-- IMAGES -->
