@@ -1309,7 +1309,7 @@ bucket.<span class="tok-fn">openDownloadStreamByName</span>(<span class="tok-str
     <!-- CHANGE STREAMS -->
     <section id="changestreams">
       <h2><span class="num">28</span> Change Streams (Real-Time)</h2>
-      <p class="lead">Subscribe to a live feed of inserts/updates/deletes and react instantly — powering notifications, live dashboards, and cache invalidation. Requires a replica set.</p>
+      <p class="lead">Subscribe to a live feed of inserts/updates/deletes and react instantly — powering notifications, live dashboards, and cache invalidation. Requires a replica set or sharded cluster. The WebSocket example is a live notification, not a durable consumer.</p>
       <div class="code"><div class="code-head"><span>Watch a collection</span><button class="copy">Copy</button></div><pre><span class="tok-key">const</span> stream = db.<span class="tok-fn">collection</span>(<span class="tok-str">"messages"</span>).<span class="tok-fn">watch</span>([
   { <span class="tok-op">$match</span>: { operationType: <span class="tok-str">"insert"</span> } }
 ]);
@@ -1325,7 +1325,16 @@ stream.<span class="tok-fn">on</span>(<span class="tok-str">"change"</span>, (ch
         <tr><td>Live dashboard</td><td>Order inserts → update KPIs</td></tr>
         <tr><td>Cache invalidation</td><td>Doc updates → evict cache key</td></tr>
       </table></div>
-      <div class="callout tip"><b>Resumable:</b> Change streams provide a <code class="inline">resumeToken</code> so you can restart exactly where you left off after a disconnect.</div>
+      <h3 id="change-stream-checkpoint">Resume an order projection without double-counting</h3>
+      <p>Keep the complete change event <code class="inline">_id</code> as an opaque resume token. With the same watch scope, pipeline, and options used to generate it, <code class="inline">resumeAfter</code> begins after the saved event while its position is still in the oplog. Do not parse the token, invent one from a timestamp, or substitute the document ID: several change events can refer to the same document.</p>
+      <ol>
+        <li>Read from the last durable checkpoint, then atomically record the event's identity with its projection effect, or make the effect itself idempotent.</li>
+        <li>Advance the durable checkpoint only after the effect commits. If the effect and checkpoint share a transactional store, they can be committed together.</li>
+        <li>If the consumer stops after the effect but before checkpointing, expect replay. Starting again at the older token must not increment totals a second time.</li>
+      </ol>
+      <div class="callout"><b>Failure path:</b> Checkpointing first can lose an event if the process dies before the effect. For a supported restart after an <code class="inline">invalidate</code> event (for example a collection drop), use <code class="inline">startAfter</code>, not <code class="inline">resumeAfter</code>. Decide whether the replacement collection needs a projection rebuild. If the token is outside retained history, rebootstrap or reconcile from source data and establish a fresh stream boundary without a gap; a new cursor alone does not repair missed effects.</div>
+      <p><b>Run:</b> Download the <a href="examples/mongodb-change-stream-checkpoint.test.mjs">local consumer fixture</a> and run <code class="inline">node --test examples/mongodb-change-stream-checkpoint.test.mjs</code> from the repository root. Order B is applied, the consumer stops, and replay after A leaves one B effect. The fixture models replay, checkpoint ordering, and missing history in memory; it does not connect to MongoDB or verify driver tokens, oplog retention, or process-durable storage.</p>
+      <p><b>Interview:</b> What happens if the second write fails? Explain which order risks loss, which permits replay, how the sink deduplicates, and why an external webhook needs its own idempotency mechanism rather than an “exactly once” promise. See the official <a href="https://www.mongodb.com/docs/manual/changestreams/">Change Streams guide</a> and <a href="https://www.mongodb.com/docs/manual/reference/change-events/invalidate/">invalidate event reference</a>.</p>
     </section>
 
     <!-- SECURITY -->
