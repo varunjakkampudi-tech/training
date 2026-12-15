@@ -66,3 +66,4 @@ jobs:
           examples/maintenance-plan.test.mjs
           examples/maintenance-sparse-plan.test.mjs
           examples/optimistic-intent-queue.test.mjs
+          examples/release-skew-interview.test.mjs
