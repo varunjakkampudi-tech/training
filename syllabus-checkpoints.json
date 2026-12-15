@@ -983,6 +983,14 @@
       "partial-index-query-contract",
       "With 1,000 synthetic tickets on disposable local MongoDB 7.0.28, the same eight sorted open tickets required eight document examinations instead of 1,000. The all-status query still returned 50 tickets without using the partial index. The wrong-filter control failed. No production latency or managed service proof.",
       "python examples/mongodb-partial-index.py --mongod /absolute/path/to/mongod"
+    ],
+    [
+      "professional",
+      "Change-stream replay and checkpoint ordering",
+      "verified-local",
+      "change-stream-checkpoint",
+      "In-memory consumer replay oracle tests a crash after an idempotent projection and a missing checkpoint. Actual MongoDB resume tokens, oplog retention and durable storage are not verified.",
+      "node --test examples/mongodb-change-stream-checkpoint.test.mjs"
     ]
   ],
   "aws": [
