@@ -791,6 +791,7 @@
       "Chromium 131 and Playwright Firefox 155 passed keyboard focus, viewport fit, final-token reachability and the plain 1fr overflow control at three widths; no native device or WebKit result.",
       "node examples/verify-grid-intrinsic-overflow.mjs chromium firefox"
     ],
+    ["professional", "Adapt the same component to two container widths", "verified-local", "component-container-query", "Local Chromium verifies component placement, stacking fallback, keyboard order and viewport fit with JavaScript disabled; no legacy or native Safari coverage.", "node --test examples/component-container-query.browser.cjs"],
     [
       "professional",
       "Confirm touch, zoom and native mobile Safari",

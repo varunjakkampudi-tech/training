@@ -1,0 +1,29 @@
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Reservation action layout</title>
+<style>
+body { margin: 1rem; font: 1rem/1.5 system-ui, sans-serif; color: #182338; }
+.slot { container: reservation / inline-size; max-inline-size: 40rem; }
+.clipped { max-inline-size: 16rem; }
+.actions { display: grid; gap: .5rem; margin-block-end: 1rem; }
+.actions a { color: #174781; overflow-wrap: anywhere; }
+.actions a:focus-visible { outline: 2px solid; outline-offset: 2px; }
+@container reservation (inline-size >= 24rem) {
+  .actions { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+}
+</style>
+<h1>Reservation action layout</h1>
+<main>
+  <section class="slot clipped" aria-label="Sidebar reservation">
+    <h2>Sidebar</h2>
+    <div class="actions"><a href="#details">View details</a><a href="#policy">Read cancellation policy</a></div>
+  </section>
+  <section class="slot" aria-label="Main reservation">
+    <h2>Main panel</h2>
+    <div class="actions"><a href="#details">View details</a><a href="#policy">Read cancellation policy</a></div>
+  </section>
+  <h2 id="details">Reservation details</h2><p>Local workshop fixture.</p>
+  <h2 id="policy">Cancellation policy</h2><p>No real reservation is made.</p>
+</main>
