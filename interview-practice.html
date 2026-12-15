@@ -27,6 +27,7 @@ footer { padding-block:1rem } .skip { position:absolute; left:1rem; top:0; trans
 <p>Review your answer in three parts: mechanism, evidence, remaining risk. One exercise does not establish full-course mastery or interview readiness.</p></header>
 <nav aria-label="Course groups">
 <a href="#cross-stack-incident">Timed incident mock</a>
+<a href="#release-skew-interview">Frontend release mock</a>
 <a href="#practice">Algorithms and Testing</a>
 <a href="#frontend">Frontend</a>
 <a href="#backend">Backend</a>
@@ -104,6 +105,43 @@ footer { padding-block:1rem } .skip { position:absolute; left:1rem; top:0; trans
       <li><strong>Recovery:</strong> selects bounded, compatible remediation and tests visible once-only effects and backlog recovery.</li>
     </ul>
     <p><strong>Follow-up:</strong> The projection writer now reports success, but new bookings still do not appear. What single read-side observation would you collect before touching the relay again?</p>
+  </article>
+</section>
+<section id="release-skew-interview" aria-labelledby="release-skew-interview-title">
+  <h2 id="release-skew-interview-title">25-minute mock: old tabs break after a frontend release</h2>
+  <article>
+    <p><strong>Scenario:</strong> A fictional reports dashboard deploys build B. Users who opened build A earlier can still type in the report editor, but some see “Export unavailable” when they open the export panel. A freshly opened tab works. Export code is loaded only when the panel opens; users may have unsaved edits.</p>
+    <ol>
+      <li><strong>0–5 min:</strong> Define the customer impact and list three hypotheses. What is different about an old tab and a stale HTML response?</li>
+      <li><strong>5–15 min:</strong> Reveal the evidence. Draw the request paths, give one observation that would change your leading hypothesis, and propose a mitigation that protects unsaved work.</li>
+      <li><strong>15–25 min:</strong> Run the fixture, then describe a release check, rollback order, and a condition under which old assets can safely expire.</li>
+    </ol>
+    <details>
+      <summary>Reveal the synthetic incident evidence</summary>
+      <ul>
+        <li>A tab that stayed open across the deploy requests <code>export.a17.js</code> and receives 404 from the asset origin. Its import never resolves, and no export API request follows.</li>
+        <li>A fresh navigation reports build B; <code>export.b24.js</code> returns JavaScript and the export API returns success for the small test report.</li>
+        <li>The release job replaced the HTML pointer and removed build A assets immediately. The broad API success-rate chart did not change.</li>
+      </ul>
+    </details>
+    <details>
+      <summary>Compare the architecture and recovery answer</summary>
+      <figure class="mock-flow">
+        <figcaption><strong>High-level flow:</strong> A running browser holds a release reference.</figcaption>
+        <ol>
+          <li>Release job publishes new content-addressed assets → checks availability → switches the HTML served for new navigations.</li>
+          <li>Old and new browsers request the assets for their own release → only then does the loaded panel call the export API.</li>
+          <li>Operations monitor failed asset loads by app build and normalized path, separately from API failures. Avoid sending report content in telemetry.</li>
+        </ol>
+      </figure>
+      <p><strong>Diagnosis:</strong> The old bundle names an asset that the release removed. Revalidating HTML on navigation cannot change already-running JavaScript. Check actual URL, response status, and <code>Content-Type</code>; a successful fetch containing fallback HTML would instead suggest routing or MIME mismatch. A real browser may also have a service worker, a cached response, or a module loader failure, none of which this packet establishes.</p>
+      <p><strong>Recover:</strong> Restore the exact old bytes under the original hash and verify an affected tab can recover, including the fallback if it cached the failed import. If rollback is needed, check old assets before switching HTML back and keep current assets for open build B tabs. Never redirect an old hash to new bytes or blindly reload a tab with unsaved work. Offer a clear retry or a user-controlled reload after protecting drafts.</p>
+      <p><strong>Prevent:</strong> Revalidate the HTML entry; set long-lived immutable caching only for content-addressed assets. Retain old assets through a release overlap sized to observed session lifetimes and rollback needs; beyond that window, provide a tested refresh and draft-recovery path. Keep an old tab open during smoke testing, then exercise the lazy path in both old and fresh tabs immediately after deploy. Verify fallbacks for missing or invalid assets; a passing API probe cannot detect this failure.</p>
+    </details>
+    <h3>Run the loopback fixture</h3>
+    <p><a href="./examples/release-skew-interview.test.mjs" download>Download the test</a> and run <code>node --test examples/release-skew-interview.test.mjs</code> from the repository root. The test retains the first document's chunk reference, then sends real loopback requests after switching releases. Compare the retention and eager-eviction outcomes. It models an open tab using a saved reference, not an actual bundler, browser cache, service worker or CDN.</p>
+    <p><strong>Score out of 8:</strong> Give up to 2 points each for separating HTML freshness from open-tab state, identifying a discriminating Network observation, ordering safe asset recovery, and covering both client generations in the smoke test.</p>
+    <p>Primary references: <a href="https://vite.dev/guide/build.html#load-error-handling">Vite load error handling</a> and <a href="https://www.rfc-editor.org/rfc/rfc9111.html#section-5.2.2.4">RFC 9111 response <code>no-cache</code></a>.</p>
   </article>
 </section>
 <section id="practice" aria-labelledby="practice-title"><h2 id="practice-title">Algorithms and Testing</h2>
