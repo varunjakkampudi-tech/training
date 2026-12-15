@@ -560,6 +560,7 @@
     ]
   ],
   "expressjs": [
+    ["build", "Follow a created resource URI through two router mounts", "verified-local", "mounted-receipt-location", "Pinned Express loopback observes mount-relative, original and advertised URLs; the real client follows both aliases. External prefix rewrites are not tested.", "node --test examples/express-response-ownership.test.mjs"],
     [
       "foundation",
       "Middleware order and request/response ownership",
