@@ -75,6 +75,14 @@
       "Follow the strict TypeScript 5.9.3 compile recipe in the exercise, then run node --experimental-strip-types examples/typescript-patch-contract.mts"
     ],
     [
+      "build",
+      "Keep status and payload correlated in a report UI",
+      "verified-local",
+      "report-result-correlation",
+      "TypeScript 5.9.3 verifies correlated narrowing and rejects a missing variant; Node 24 verifies both typed display paths. HTTP decoding is separate.",
+      "Follow the strict TypeScript 5.9.3 compile recipe, then run node --experimental-strip-types examples/typescript-result-correlation.mts"
+    ],
+    [
       "professional",
       "Bundled library compatibility",
       "verified-local",
