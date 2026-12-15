@@ -415,7 +415,8 @@
       "http-connection-lifecycle",
       "A real loopback server counts socket accepts for complete bodies, server-requested closure and explicit retirement after abandoning a body. No TLS, shared pooling, load or retries.",
       "python -B examples/test_python_http_connection.py"
-    ]
+    ],
+    ["professional", "Restart a stale SQLite WAL snapshot safely", "verified-local", "sqlite-snapshot-restart", "Two real connections verify stale snapshot rejection and guarded reservation after rollback. No production contention evidence.", "python -B examples/test_sqlite_snapshot_restart.py"]
   ],
   "restapi": [
     ["professional", "Diagnose stale cache revalidation when two HTTP validators disagree", "verified-local", "validator-precedence-lab", "Actual loopback GET verifies tag precedence for conflicting dates, date-only fallback and 304 body semantics; no browser cache, proxy or CDN exercised.", "python -B -m unittest discover -s examples -p test_http_validator_precedence.py -v"],
