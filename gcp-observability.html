@@ -186,6 +186,15 @@ Raise candidate share to 10/100 -&gt; fleet p95 bucket changes.</code></pre><fig
 <p><b>Limit:</b> The worksheet takes pre-aligned synthetic counts and a supplied probe status. It does not send requests, interpolate missing points, evaluate a hosted policy, call Google Cloud or send notifications.</p>
 </section>
 
+<section id="multiwindow-burn-lab" aria-labelledby="multiwindow-burn-title">
+  <h2 id="multiwindow-burn-title">Incident drill: page only while the error budget is still burning</h2>
+  <p>A checkout API has a 99.9% availability objective. One bad request per thousand eligible requests is its budget fraction (0.001). A 2% observed bad fraction consumes that budget at 20× its sustainable rate. Count bad and total requests over each window before dividing; a minute with one request must not count as much as a minute with one thousand.</p>
+  <p>For this exercise, page when the 60-minute <em>and</em> 5-minute windows are both above 14.4×, <em>or</em> when the 6-hour and 30-minute windows are both above 6×. The long window measures sustained impact; the short window verifies that it is still happening. An expired burst should stop paging even while its long window remains high. These thresholds are examples, not defaults for every service.</p>
+  <p><strong>Decision flow:</strong> Count eligible requests → compute both ratios per tier → require both windows in a tier → page if either tier qualifies. With missing buckets or no requests, a needed comparison is unknown rather than healthy. Decide separately how to surface missing telemetry and how to handle very low traffic.</p>
+  <p><strong>Run:</strong> Download the <a href="examples/training-slo-burn-window.test.mjs">offline Node fixture</a> and run <code class="inline">node --test examples/training-slo-burn-window.test.mjs</code> from the repository root. Compare a recovered burst with a slower ongoing incident. This uses synthetic one-minute buckets; it does not provision or verify Cloud Monitoring, alert routing, or notification delivery.</p>
+  <details><summary>Interview check: The one-hour rate is still 18× but the five-minute rate is 0×. Why did the fast page stop?</summary><p>That tier requires both windows. The short window says recent traffic is healthy; the long window still contains the earlier failures. Check the slower tier separately, and distinguish a measured zero bad fraction from missing data or no requests.</p></details>
+  <p><a href="https://sre.google/workbook/alerting-on-slos/">Google SRE Workbook: Alerting on SLOs</a></p>
+</section>
 <section id="triage"><h2>6. Troubleshoot from symptom to evidence, not assumption</h2>
   <ol>
     <li><b>Scope:</b> record failing action, UTC interval, impact, traffic volume, response class, region and service. A browser Network panel can give method, timing and status but do not copy private bodies or tokens.</li>
