@@ -261,6 +261,20 @@ WHERE excluded.source_version &gt; projection.source_version;</code></pre>
 <details><summary>Interview: how would you diagnose this regression?</summary><p>Compare the last stored source version with the event versions received for the same booking key. Reproduce the sequence with a newer snapshot followed by an older event. Then verify the guard and watch for equal-version conflicts, not just transport retry counts.</p></details>
 <p>Primary references: <a href="https://www.postgresql.org/docs/current/sql-insert.html">PostgreSQL INSERT and ON CONFLICT</a> and <a href="https://www.sqlite.org/lang_upsert.html">SQLite UPSERT</a>.</p>
 </section>
+<section id="competing-queue-claims">
+<h2>Claim jobs without waiting behind a busy worker</h2>
+<p><strong>Scenario:</strong> Two workers need to reserve different export jobs. A plain “read next, then update” split can give both workers the same ID. Claim a candidate and update its owner in one SQL statement in a short transaction; do slow work only after commit.</p>
+<figure><pre tabindex="0"><code>A locks job 1, holds transaction open
+B skips job 1 → claims job 2 → commits
+C sees no claimable job
+A rolls back → C claims job 1</code></pre><figcaption>An empty result means no currently claimable row, not that the queue is empty.</figcaption></figure>
+<p>Use <code>ORDER BY id LIMIT 1 FOR UPDATE SKIP LOCKED</code> in a candidate CTE and <code>UPDATE … RETURNING</code> in the outer statement. <code>SKIP LOCKED</code> avoids waiting for row locks but does not bypass table locks, ensure strict FIFO, or provide a consistent view for dashboards. Deterministic candidate ordering does not prevent starvation.</p>
+<p>Run the <a href="./examples/postgresql-queue-claim.py">three-worker exercise</a> with the same disposable PostgreSQL 17 binary setup as the booking concurrency examples above:</p>
+<pre tabindex="0"><code>python -B examples/postgresql-queue-claim.py</code></pre>
+<p>Expected: B finishes while A is open, C cannot claim until A rolls back, and exactly one final claim exists per row. As a negative control, remove <code>SKIP LOCKED</code>; B waits and the harness statement timeout fails the exercise. The fixture uses a private loopback cluster, not external infrastructure.</p>
+<p><strong>Interview:</strong> What if A commits and crashes before processing? A permanent claim would strand the job. Discuss bounded leases, guarded completion against a lease token, retry limits, monitoring age of the oldest eligible job, and idempotent external effects. This lab verifies claims and rollback, not leases or exactly-once delivery.</p>
+<p>Reference: <a href="https://www.postgresql.org/docs/17/sql-select.html#SQL-FOR-UPDATE-SHARE">PostgreSQL 17 locking clauses</a>.</p>
+</section>
 </main>
 </body>
 </html>
