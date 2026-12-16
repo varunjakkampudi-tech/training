@@ -964,6 +964,29 @@ initial load ships only the current route's JS; rest loads on navigation</div>
         <li><b>Regression testing</b> — visual regression (Chromatic), accessibility regression (axe in CI), and Storybook interaction tests catch breakage before it ships.</li>
         <li><b>Token pipeline</b> — design → code sync (Figma → Style Dictionary → CSS vars/TS) keeps design and code in lockstep.</li>
       </ul>
+      <h3>Token contracts and safe releases</h3>
+      <p>Keep primitive values separate from semantic aliases. A primitive describes a raw value; a semantic token names a role such as canvas, primary text, or keyboard focus. In the DTCG 2025.10 format, $type and $value identify typed tokens, and a curly-brace alias such as {primitive.color.blue.700} points to another complete token. The format defines alias syntax; theme.light and theme.dark below are this lab's separate theme contexts, not special DTCG keywords.</p>
+      <figure><pre tabindex="0"><code>primitive.color.blue.700 ──┐
+                           ├── theme.light.color.action.primary
+primitive.color.blue.300 ──┘              (a semantic role)
+                           ┌── theme.dark.color.action.primary
+primitive.color.gray.950 ─┘
+
+consumer components → semantic tokens → primitive values</code></pre><figcaption>Changing a primitive can affect many semantic roles. Theme contexts keep each role resolvable and reviewable.</figcaption></figure>
+      <p>A published token name is a consumer contract. Adding an optional semantic token is usually additive; deleting or changing the type of a public token can break consumers. Document the team's versioning policy, deprecate and migrate before removal when possible, and review visual value changes even if names stay stable.</p>
+      <p>Stage a candidate release: validate references and types, run component and accessibility regressions in every theme, expose it to a small canary cohort, compare error and visual signals, then promote or restore the previous known-good version. This is a rollout pattern, not a promise that every token change can be reverted without consumer coordination.</p>
+      <div class="callout tip"><b>Runnable lab:</b> <a href="examples/design-system-tokens-lab/README.md">Design Tokens: aliases, themes, and release safety</a> includes a DTCG 2025.10 subset, missing-reference and cycle failures, additive/breaking contract checks, a simulated canary/rollback, and keyboard-focus and contrast regressions for light and dark themes. Run it locally with Node; its release flow does not publish a package.</div>
+      <h3>Debugging lab</h3>
+      <ol>
+        <li>Change a semantic alias to a token path that does not exist. Run the validator and follow the reported path back to its primitive.</li>
+        <li>Make two aliases refer to each other. Confirm the validator reports the full cycle; remove the accidental edge rather than hard-coding a duplicate color.</li>
+        <li>Switch themes and tab to the preview action. Check focus visibility and both foreground/background contrast results. Fix the semantic role in the failing theme, then rerun both themes.</li>
+        <li>Remove an existing contract token and try a minor release. Confirm the version gate rejects it; restore a deprecated alias or plan a major migration.</li>
+        <li>Simulate a dark-theme canary regression. Verify the active-version pointer remains on the prior stable release and the failed candidate is not promoted.</li>
+      </ol>
+      <h3>Interview prompt</h3>
+      <p><b>Design a shared token package for twelve product teams with separate light and dark themes.</b> Clarify who owns semantic names, how teams preview changes, how consumers migrate renamed tokens, and which regressions block a release. Compare one token file with theme groups against separate theme packages. Explain alias validation, the package version contract, canary signals, rollback limits, keyboard focus, and contrast checks. State what is additive, what is breaking, and which product-specific value changes need visual review.</p>
+      <p class="small">Comparison outlines: <a href="https://www.coursera.org/professional-certificates/meta-front-end-developer">Meta Front-End Developer</a> (responsive HTML/CSS, React components, and projects), <a href="https://www.coursera.org/learn/advanced-react">Meta Advanced React</a> (composition, reusable components, and testing), <a href="https://www.w3schools.com/htmlcss/htmlcss_design_systems.asp">W3Schools design systems</a> (tokens, scoped components, documentation, governance), <a href="https://www.w3schools.com/htmlcss/htmlcss_responsive_design.asp">W3Schools responsive layout</a> (mobile-first layout), and <a href="https://www.udemy.com/course/design-systems-design-tokens-mastery/">Udemy Design Systems &amp; Design Tokens Mastery</a> (primitive/semantic tokens, themes, governance, versioning). Normative references: <a href="https://www.designtokens.org/TR/2025.10/format/">DTCG Format 2025.10</a> and <a href="https://www.w3.org/TR/WCAG22/">WCAG 2.2</a>.</p>
       <div class="callout tip"><b>Why it's a system-design topic:</b> a design system is how you keep 50 engineers producing consistent, accessible, performant UI without re-solving buttons and modals in every feature. It encodes your a11y and perf decisions once.</div>
     </section>
 
