@@ -86,6 +86,8 @@ test('async profile studio navigation and forms reflow at mobile, tablet, and de
   const navLinks = page.getByRole('navigation', {name: 'Lab sections'}).getByRole('link');
   const email = page.getByRole('textbox', {name: 'Invitation email (controlled)'});
   const reference = page.getByRole('textbox', {name: 'Reference code (uncontrolled)'});
+  const effectPane = page.getByRole('region', {name: 'Effect-derived results'});
+  const renderPane = page.getByRole('region', {name: 'Render-derived results'});
   for (const width of [320, 390, 768, 1280]) {
     await page.setViewportSize({width, height: 820});
     assert.equal(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth), true, `workshop page overflows at ${width}px`);
@@ -98,6 +100,11 @@ test('async profile studio navigation and forms reflow at mobile, tablet, and de
       const box = await field.boundingBox();
       assert.ok(box && box.x >= 0 && box.x + box.width <= width, `form field outside viewport at ${width}px`);
     }
+    const [effectBox, renderBox] = await Promise.all([effectPane.boundingBox(), renderPane.boundingBox()]);
+    assert.ok(effectBox && renderBox, `Effect comparison panels are visible at ${width}px`);
+    assert.ok(effectBox.x >= 0 && renderBox.x + renderBox.width <= width, `Effect comparison panels fit at ${width}px`);
+    if (width < 544) assert.ok(renderBox.y > effectBox.y, `Effect comparison panels stack at ${width}px`);
+    else assert.ok(Math.abs(renderBox.y - effectBox.y) < 8, `Effect comparison panels share a row at ${width}px`);
   }
   assert.deepEqual(errors, []);
   await page.close();
@@ -124,6 +131,8 @@ test('accessible controlled form exposes error and success behavior to keyboard 
   const errors = [];
   page.on('pageerror', error => errors.push(error.message));
   await page.goto(origin);
+  const ax = await page.context().newCDPSession(page);
+  await ax.send('Accessibility.enable');
   const email = page.getByRole('textbox', {name: 'Email address'});
   await page.getByRole('button', {name: 'Validate invite'}).click();
   assert.equal(await email.getAttribute('aria-invalid'), 'true');
@@ -131,16 +140,24 @@ test('accessible controlled form exposes error and success behavior to keyboard 
   assert.ok(descriptionId);
   assert.equal(await page.locator(`#${descriptionId}`).textContent(), 'Enter a valid email address.');
   assert.equal(await page.getByRole('alert').textContent(), 'Enter a valid email address.');
+  const {nodes: errorTree} = await ax.send('Accessibility.getFullAXTree');
+  const errorField = errorTree.find(node => node.role?.value === 'textbox' && node.name?.value === 'Email address');
+  assert.ok(errorField, 'Chromium accessibility tree exposes the email textbox with its label');
+  assert.ok(errorTree.some(node => node.role?.value === 'alert'), 'Chromium accessibility tree exposes the validation alert');
   await email.fill('learner@example.test');
   assert.equal(await email.getAttribute('aria-invalid'), 'false');
   assert.equal(await page.getByRole('alert').count(), 0);
   await page.getByRole('button', {name: 'Validate invite'}).press('Enter');
   assert.match(await page.getByRole('status').allTextContents().then(text => text.join(' ')), /Invite is ready for learner@example\.test/u);
+  const {nodes: successTree} = await ax.send('Accessibility.getFullAXTree');
+  assert.ok(successTree.some(node => node.role?.value === 'status'), 'Chromium accessibility tree exposes the polite status region');
+  assert.ok(successTree.some(node => node.name?.value === 'Invite is ready for learner@example.test.'), 'Chromium accessibility tree exposes the success message');
   await page.getByRole('checkbox', {name: 'Send me product updates'}).check();
   assert.equal(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth), true);
   await page.setViewportSize({width: 320, height: 720});
   assert.equal(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth), true);
   assert.deepEqual(errors, []);
+  await ax.detach();
   await page.close();
 });
 
@@ -210,6 +227,28 @@ test('React event handlers keep a render snapshot while updater functions compos
   await page.getByRole('button', {name: 'Queue three functional updates'}).click();
   await page.getByRole('status', {name: 'Counter value'}).filter({hasText: 'Count: 4'}).waitFor();
   await page.getByRole('list', {name: 'State snapshot trace'}).getByText(/event read snapshot 1/u).waitFor();
+  assert.deepEqual(errors, []);
+  await page.close();
+});
+
+test('derived filtering works without duplicating state in an Effect', async () => {
+  const page = await browser.newPage();
+  const errors = [];
+  page.on('pageerror', error => errors.push(error.message));
+  await page.goto(origin);
+  await page.getByLabel('Filter tasks').fill('profile');
+  const effectResults = page.getByRole('list', {name: 'Effect-derived task results'});
+  const renderResults = page.getByRole('list', {name: 'Render-derived task results'});
+  await effectResults.getByText('Map the profile route').waitFor();
+  await renderResults.getByText('Map the profile route').waitFor();
+  assert.equal(await effectResults.locator('li').count(), 2);
+  assert.equal(await renderResults.locator('li').count(), 2);
+  assert.equal(await page.getByRole('status', {name: 'Effect result count'}).textContent(), '2 matching tasks');
+  assert.equal(await page.getByRole('status', {name: 'Render result count'}).textContent(), '2 matching tasks');
+  await page.getByLabel('Filter tasks').fill('');
+  await page.waitForFunction(() => document.querySelector('[aria-label="Effect-derived task results"]')?.children.length === 3);
+  assert.equal(await effectResults.locator('li').count(), 3);
+  assert.equal(await renderResults.locator('li').count(), 3);
   assert.deepEqual(errors, []);
   await page.close();
 });

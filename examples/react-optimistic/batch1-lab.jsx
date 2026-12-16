@@ -155,6 +155,37 @@ function EffectsLab() {
   </section>;
 }
 
+const effectChoiceItems = ['Map the profile route', 'Validate the invite', 'Profile the list render'];
+
+function EffectChoiceLab() {
+  const [query, setQuery] = useState('');
+  const [effectResults, setEffectResults] = useState(effectChoiceItems);
+  const visibleResults = effectChoiceItems.filter(item => item.toLowerCase().includes(query.toLowerCase()));
+  useEffect(() => {
+    setEffectResults(effectChoiceItems.filter(item => item.toLowerCase().includes(query.toLowerCase())));
+  }, [query]);
+
+  return <section aria-labelledby="effect-choice-title">
+    <h2 id="effect-choice-title">Debug the choice: Effect or render calculation?</h2>
+    <p>Both panels filter the same fixed list. The left panel intentionally stores a value it can calculate from the query; the Effect synchronizes that duplicate state after a commit. The right panel calculates the visible list while rendering, so it has one source of truth. Do not copy the left pattern into application code.</p>
+    <label htmlFor="effect-choice-query">Filter tasks</label>
+    <input id="effect-choice-query" type="search" value={query} onChange={event => setQuery(event.target.value)} />
+    <div className="identity-grid">
+      <section aria-label="Effect-derived results">
+        <h3>Stored results plus Effect</h3>
+        <p role="status" aria-label="Effect result count">{effectResults.length} matching tasks</p>
+        <ul aria-label="Effect-derived task results">{effectResults.map(item => <li key={item}>{item}</li>)}</ul>
+      </section>
+      <section aria-label="Render-derived results">
+        <h3>Calculate during render</h3>
+        <p role="status" aria-label="Render result count">{visibleResults.length} matching tasks</p>
+        <ul aria-label="Render-derived task results">{visibleResults.map(item => <li key={item}>{item}</li>)}</ul>
+      </section>
+    </div>
+    <p className="hint">The left panel can briefly commit stale results and then commit the Effect update. Use React DevTools Profiler to compare the interaction, then remove the duplicate state and Effect. If filtering becomes measurably expensive, consider memoization after measuring.</p>
+  </section>;
+}
+
 function EffectRaceLab() {
   const [requestId, setRequestId] = useState('A');
   const [cleanupStrategy, setCleanupStrategy] = useState('ignore');
@@ -337,11 +368,12 @@ function ProfilerLab() {
 function App() {
   return <main>
     <header><p className="eyebrow">React 19 · local synthetic data</p><h1>State, Suspense, Forms &amp; Profiling Lab</h1><p>Runnable companion to the React course. No API, account, or remote data is used.</p></header>
-    <nav aria-label="Lab sections"><a href="#snapshot-title">State</a><a href="#identity-title">State identity</a><a href="#suspense-title">Suspense</a><a href="#form-title">Forms</a><a href="#action-form-title">React 19 Actions</a><a href="#profile-title">Profiler</a><a href="./">Optimistic board</a></nav>
+    <nav aria-label="Lab sections"><a href="#snapshot-title">State</a><a href="#identity-title">State identity</a><a href="#effects-title">Effects</a><a href="#effect-choice-title">Effect or render?</a><a href="#suspense-title">Suspense</a><a href="#form-title">Forms</a><a href="#action-form-title">React 19 Actions</a><a href="#profile-title">Profiler</a><a href="./">Optimistic board</a></nav>
     <LabErrorBoundary><Suspense fallback={<p role="status">Loading code-split panel…</p>}><Panel /></Suspense></LabErrorBoundary>
     <StateSnapshotLab />
     <StateIdentityLab />
     <EffectsLab />
+    <EffectChoiceLab />
     <EffectRaceLab />
     <SuspenseExamples />
     <AccessibleForm />
