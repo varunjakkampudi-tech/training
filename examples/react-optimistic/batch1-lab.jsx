@@ -93,6 +93,25 @@ function StateSnapshotLab() {
   </section>;
 }
 
+const identityItems = [{id: 'a', label: 'A'}, {id: 'b', label: 'B'}];
+
+function IdentityCounter({group, item}) {
+  const [count, setCount] = useState(0);
+  return <li className="identity-item"><output aria-label={`${group} ${item.label} count`}>{item.label}: {count}</output><button type="button" aria-label={`Increment ${group} ${item.label}`} onClick={() => setCount(value => value + 1)}>Increment {item.label}</button></li>;
+}
+
+function StateIdentityLab() {
+  const [reversed, setReversed] = useState(false);
+  const itemsInOrder = reversed ? [...identityItems].reverse() : identityItems;
+  return <section aria-labelledby="identity-title"><h2 id="identity-title">State identity and list keys</h2>
+    <p>Give item A a count, then reverse the list. With index keys, React preserves state at each position, so the count appears beside the other label. With stable item keys, the count follows item A.</p>
+    <button type="button" aria-pressed={reversed} onClick={() => setReversed(value => !value)}>Reverse item order</button>
+    <div className="identity-grid">
+      <section aria-label="Position-based identity"><h3>Index keys: state stays at its position</h3><ul className="identity-list">{itemsInOrder.map((item, index) => <IdentityCounter key={index} group="Position" item={item} />)}</ul></section>
+      <section aria-label="Stable item identity"><h3>Stable keys: state follows its item</h3><ul className="identity-list">{itemsInOrder.map(item => <IdentityCounter key={item.id} group="Stable" item={item} />)}</ul></section>
+    </div>
+  </section>;
+}
 function profileResource(profile) {
   const key = `profile:${profile}`;
   if (!promises.has(key)) {
@@ -138,14 +157,17 @@ function EffectsLab() {
 
 function EffectRaceLab() {
   const [requestId, setRequestId] = useState('A');
+  const [cleanupStrategy, setCleanupStrategy] = useState('ignore');
   const [result, setResult] = useState('');
   const [events, setEvents] = useState([]);
   useEffect(() => {
     let ignore = false;
+    const controller = new AbortController();
     const delay = requestId === 'A' ? 1100 : 250;
     setResult('');
     setEvents(rows => [...rows, `Request ${requestId} started`].slice(-8));
-    setTimeout(() => {
+    const timer = setTimeout(() => {
+      controller.signal.removeEventListener('abort', cancel);
       if (ignore) {
         setEvents(rows => [...rows, `Request ${requestId} finished late; ignored`].slice(-8));
         return;
@@ -153,10 +175,19 @@ function EffectRaceLab() {
       setResult(`Record ${requestId} loaded`);
       setEvents(rows => [...rows, `Request ${requestId} applied`].slice(-8));
     }, delay);
-    return () => { ignore = true; };
-  }, [requestId]);
+    function cancel() {
+      clearTimeout(timer);
+      setEvents(rows => [...rows, `Request ${requestId} aborted by cleanup`].slice(-8));
+    }
+    if (cleanupStrategy === 'abort') controller.signal.addEventListener('abort', cancel, {once: true});
+    return () => {
+      ignore = true;
+      if (cleanupStrategy === 'abort') controller.abort();
+    };
+  }, [requestId, cleanupStrategy]);
   return <section aria-labelledby="race-title"><h2 id="race-title">Debug a stale Effect response</h2>
-    <p>Request A is deliberately slower than request B. Choose B before A finishes. Cleanup marks A obsolete, so its late reply is logged but cannot replace the selected record. This ignore flag prevents stale UI updates; it does not cancel network work.</p>
+    <p>Request A is deliberately slower than request B. Compare two cleanup contracts: Ignore obsolete response lets A finish but prevents its result from changing the UI; Abort pending request cancels this synthetic timer through an <code>AbortSignal</code>. For real fetch work, abort can stop client-side processing, but it cannot prove that a server never received or committed the request.</p>
+    <label htmlFor="effect-cleanup-strategy">Effect cleanup strategy</label><select id="effect-cleanup-strategy" value={cleanupStrategy} onChange={event => setCleanupStrategy(event.target.value)}><option value="ignore">Ignore obsolete response</option><option value="abort">Abort pending request</option></select>
     <div className="controls"><button type="button" aria-pressed={requestId === 'A'} onClick={() => setRequestId('A')}>Load record A</button><button type="button" aria-pressed={requestId === 'B'} onClick={() => setRequestId('B')}>Load record B</button></div>
     <p role="status" aria-label="Latest record result">{result || `Loading record ${requestId}…`}</p>
     <ol aria-label="Effect request trace">{events.map((event, index) => <li key={`${event}-${index}`}>{event}</li>)}</ol>
@@ -195,7 +226,7 @@ function AccessibleForm() {
       <input id={emailId} name="email" type="email" autoComplete="email" required value={email}
         aria-invalid={Boolean(error)} aria-describedby={error ? errorId : undefined}
             onChange={event => { setEmail(event.target.value); setError(''); setSaved(false); }} />
-      {error && <p id={errorId} className="error">{error}</p>}
+      {error && <p id={errorId} className="error" role="alert">{error}</p>}
       <label className="check"><input type="checkbox" name="updates" value="yes" /> Send me product updates</label>
       <button type="submit">Validate invite</button>
       <p role="status" aria-live="polite">{saved ? `Invite is ready for ${email}.` : ''}</p>
@@ -203,7 +234,7 @@ function AccessibleForm() {
   </section>;
 }
 
-const initialInviteActionState = { error: '', message: '', email: '', actions: 0 };
+const initialInviteActionState = { error: '', message: '', email: '', reference: '', actions: 0 };
 
 function InviteActionSubmit() {
   const { pending } = useFormStatus();
@@ -221,12 +252,13 @@ function React19ActionForm() {
     const actionNumber = ++actionCount.current;
     await new Promise(resolve => setTimeout(resolve, 600));
     const email = String(formData.get('email') ?? '').trim();
+    const reference = String(formData.get('reference') ?? '').trim();
     const requestedMode = String(formData.get('mode') ?? 'success');
     if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) {
-      return { error: 'Enter a valid email address.', message: '', email, actions: actionNumber };
+      return { error: 'Enter a valid email address.', message: '', email, reference, actions: actionNumber };
     }
     if (requestedMode === 'known-error') {
-      return { error: 'This address is already on the invitation list.', message: '', email, actions: actionNumber };
+      return { error: 'This address is already on the invitation list.', message: '', email, reference, actions: actionNumber };
     }
     if (requestedMode === 'reject') throw new Error('Synthetic invitation service failure');
     return { error: '', message: `Invite is ready for ${email}.`, email, actions: actionNumber };
@@ -251,10 +283,12 @@ function React19ActionForm() {
   return <section aria-labelledby="action-form-title"><h2 id="action-form-title">React 19 form Actions</h2>
     <p>A function-valued <code>&lt;form action&gt;</code> receives <code>FormData</code>. <code>useActionState</code> holds the result and pending flag; a child submit button reads its parent form with <code>useFormStatus</code>.</p>
     <form aria-label="React 19 invitation Action" action={formAction} onSubmit={guardDuplicateSubmit} noValidate aria-busy={isPending}>
-      <label htmlFor="action-email">Invitation email</label>
+      <label htmlFor="action-email">Invitation email (controlled)</label>
       <input ref={emailRef} id="action-email" name="email" type="email" autoComplete="email"
         value={email} onChange={event => setEmail(event.target.value)} aria-invalid={Boolean(fieldError)}
         aria-describedby={fieldError ? errorId : undefined} />
+      <label htmlFor="action-reference">Reference code (uncontrolled)</label>
+      <input id="action-reference" name="reference" defaultValue="" />
       {fieldError && <p id={errorId} className="error" role="alert">{fieldError}</p>}
       <label htmlFor="action-mode">Synthetic result</label>
       <select id="action-mode" name="mode" value={mode} onChange={event => setMode(event.target.value)}>
@@ -265,6 +299,7 @@ function React19ActionForm() {
       <InviteActionSubmit />
       <p role="status" aria-live="polite">{state.message}</p>
       <p role="status" aria-label="Action invocation count">Action runs: {state.actions}</p>
+      <p role="status" aria-label="Submitted reference code">Action reference: {state.reference}</p>
     </form>
   </section>;
 }
@@ -273,14 +308,14 @@ function React19ActionLab() {
   return <ActionErrorBoundary><React19ActionForm /></ActionErrorBoundary>;
 }
 
-function SlowResults({ query }) {
+const SlowResults = React.memo(function SlowResults({ query }) {
   const deferred = useDeferredValue(query);
   const filtered = useMemo(() => items.filter(item => item.name.toLowerCase().includes(deferred.toLowerCase())), [deferred]);
   return <div aria-busy={query !== deferred}>
     <p role="status">{filtered.length} matching rows{query !== deferred ? ' · updating results' : ''}</p>
     <ul className="results" aria-label="Filtered sample rows">{filtered.slice(0, 40).map(item => <li key={item.id}>{item.name}</li>)}</ul>
   </div>;
-}
+});
 
 function ProfilerLab() {
   const [query, setQuery] = useState('');
@@ -291,9 +326,10 @@ function ProfilerLab() {
     pendingCommits.current = pendingCommits.current.slice(0, 8);
   }
   return <section aria-labelledby="profile-title"><h2 id="profile-title">Profiler and deferred search</h2>
+    <p>The result subtree is wrapped in <code>React.memo</code>. The browser Profiler records commits for the wrapped tree, which can include a parent commit even when a memoized descendant skips rendering. Use the separate RTL memoization check to verify that render decision; use this browser panel to inspect timing fields only. Timings are local development samples.</p>
     <label htmlFor="filter-query">Filter 1,200 rows</label><input id="filter-query" type="search" value={query} onChange={event => setQuery(event.target.value)} />
     <Profiler id="SearchResults" onRender={onRender}><SlowResults query={query} /></Profiler>
-    <button type="button" onClick={() => setCommits(pendingCommits.current)}>Show recorded commits</button>
+    <button type="button" onClick={() => setCommits([...pendingCommits.current])}>Show recorded commits</button>
     <h3>Recent Profiler commits</h3><ol className="commits" aria-label="Recent Profiler commits">{commits.map((entry, index) => <li key={`${entry.commitTime}-${index}`}>{entry.phase}: actual {entry.actualDuration} ms; base {entry.baseDuration} ms (local development sample)</li>)}</ol>
   </section>;
 }
@@ -301,9 +337,10 @@ function ProfilerLab() {
 function App() {
   return <main>
     <header><p className="eyebrow">React 19 · local synthetic data</p><h1>State, Suspense, Forms &amp; Profiling Lab</h1><p>Runnable companion to the React course. No API, account, or remote data is used.</p></header>
-    <nav aria-label="Lab sections"><a href="#snapshot-title">State</a><a href="#suspense-title">Suspense</a><a href="#form-title">Forms</a><a href="#action-form-title">React 19 Actions</a><a href="#profile-title">Profiler</a><a href="./">Optimistic board</a></nav>
+    <nav aria-label="Lab sections"><a href="#snapshot-title">State</a><a href="#identity-title">State identity</a><a href="#suspense-title">Suspense</a><a href="#form-title">Forms</a><a href="#action-form-title">React 19 Actions</a><a href="#profile-title">Profiler</a><a href="./">Optimistic board</a></nav>
     <LabErrorBoundary><Suspense fallback={<p role="status">Loading code-split panel…</p>}><Panel /></Suspense></LabErrorBoundary>
     <StateSnapshotLab />
+    <StateIdentityLab />
     <EffectsLab />
     <EffectRaceLab />
     <SuspenseExamples />
