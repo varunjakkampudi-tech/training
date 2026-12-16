@@ -184,6 +184,7 @@
     <a class="section-title">Senior JS</a>
     <a href="#v8">V8 Internals &amp; Memory</a>
     <a href="#async-adv">Advanced Async Patterns</a>
+    <a href="#async-iteration-lab">Async Iteration Lab</a>
     <a href="#descriptors">Object Descriptors</a>
     <a href="#proxy">Proxy &amp; Reflect</a>
     <a href="#symbols">Symbols</a>
@@ -1050,17 +1051,12 @@ m.<span class="tok-fn">set</span>(<span class="tok-str">"a"</span>, <span class=
     <section id="polyfills">
       <h2><span class="num"></span> Polyfills</h2>
       <p class="lead">A polyfill re-implements a modern API for older environments. Writing <code class="inline">map</code>, <code class="inline">bind</code>, and <code class="inline">Promise</code> polyfills is a common interview task.</p>
-      <div class="code"><div class="code-head"><span>Array.prototype.myMap &amp; bind</span><button class="copy">Copy</button></div><pre>Array.prototype.<span class="tok-fn">myMap</span> = <span class="tok-key">function</span>(cb) {
-  <span class="tok-key">const</span> out = [];
-  <span class="tok-key">for</span> (<span class="tok-key">let</span> i = <span class="tok-num">0</span>; i &lt; this.length; i++)
-    out.<span class="tok-fn">push</span>(<span class="tok-fn">cb</span>(this[i], i, this));
-  <span class="tok-key">return</span> out;
-};
-
-Function.prototype.<span class="tok-fn">myBind</span> = <span class="tok-key">function</span>(ctx, ...pre) {
-  <span class="tok-key">const</span> fn = this;
-  <span class="tok-key">return</span> (...args) =&gt; fn.<span class="tok-fn">apply</span>(ctx, [...pre, ...args]);
-};</pre></div>
+      <p>These interview exercises are about semantic boundaries, not drop-in polyfills. Native <code class="inline">map</code> skips absent array indices and preserves those holes. A loop that reads every index calls the callback for a hole; use <code class="inline">i in source</code> and assign by index to preserve sparse shape. Native <code class="inline">bind</code> also supports constructor calls: an arrow wrapper cannot be constructed. See the runnable bounded teaching versions and tests: <a href="examples/javascript-language-boundaries.mjs">source</a> · <a href="examples/javascript-language-boundaries.test.mjs">tests</a>.</p>
+      <div class="code"><div class="code-head"><span>Sparse-aware map core (not a complete spec polyfill)</span><button class="copy">Copy</button></div><pre><span class="tok-key">const</span> out = <span class="tok-key">new</span> <span class="tok-fn">Array</span>(source.length);
+<span class="tok-key">for</span> (<span class="tok-key">let</span> i = <span class="tok-num">0</span>; i &lt; source.length; i++) {
+  <span class="tok-key">if</span> (i <span class="tok-key">in</span> source) out[i] = callback(source[i], i, source);
+}</pre></div>
+      <div class="callout warn"><b>Do not present a subset as a polyfill:</b> native methods also define receiver checks, length conversion, callback validation, species behavior and other edge semantics. Prefer native methods in application code.</div>
     </section>
 
     <!-- REGEX -->
@@ -1421,19 +1417,13 @@ user.name;      <span class="tok-com">// "&lt;no name&gt;"</span></pre></div>
 }</pre></div>
         </details>
       </div></div>
-      <div class="problem"><div class="p-head">Implement Promise.all <span class="tag">Hard</span></div><div class="p-body">
-        <p class="prompt"><b>Task:</b> Recreate <code class="inline">Promise.all</code>.</p>
+      <div class="problem"><div class="p-head">Promise.all: protocol before implementation <span class="tag">Hard</span></div><div class="p-body">
+        <p class="prompt"><b>Task:</b> Explain why a <code class="inline">forEach</code>-based helper is not a Promise.all implementation. Native <code class="inline">Promise.all</code> accepts sync iterables, including arrays with holes and Sets; it fulfills empty input; it preserves iteration order rather than completion order; and it rejects when an input rejects.</p>
         <details class="solution"><summary>Show solution</summary>
-          <div class="code"><div class="code-head"><span>Solution</span><button class="copy">Copy</button></div><pre><span class="tok-key">function</span> <span class="tok-fn">promiseAll</span>(proms) {
-  <span class="tok-key">return</span> <span class="tok-key">new</span> <span class="tok-fn">Promise</span>((resolve, reject) =&gt; {
-    <span class="tok-key">const</span> res = []; <span class="tok-key">let</span> done = <span class="tok-num">0</span>;
-    proms.<span class="tok-fn">forEach</span>((p, i) =&gt;
-      Promise.<span class="tok-fn">resolve</span>(p).<span class="tok-fn">then</span>(v =&gt; {
-        res[i] = v;
-        <span class="tok-key">if</span> (++done === proms.length) <span class="tok-fn">resolve</span>(res);
-      }, reject));
-  });
-}</pre></div>
+          <div class="code"><div class="code-head"><span>Use the native operation in production</span><button class="copy">Copy</button></div><pre><span class="tok-key">const</span> values = <span class="tok-key">await</span> Promise.<span class="tok-fn">all</span>(iterable);
+<span class="tok-com">// values follow iterable order, not settlement order.</span>
+<span class="tok-com">// Empty iterable fulfills with []; rejection rejects the aggregate.</span></pre></div>
+          <p>There is no custom helper here to mislabel as equivalent. Run <code>node --test examples/javascript-promise-all.test.mjs</code> to inspect empty, sparse, Set, rejection and order cases against the native contract. The ECMAScript algorithm consumes the iterable protocol; <code>forEach</code> only applies to arrays and skips absent indices.</p>
         </details>
       </div></div>
       <div class="problem"><div class="p-head">Deep clone with cycles <span class="tag">Hard</span></div><div class="p-body">
@@ -1565,6 +1555,27 @@ const response = await fetch(previewUrl, { signal });</code></pre>
   <p><strong>Run on Node.js 24:</strong> <code>node --test examples/javascript-composed-abort.test.mjs</code>. <a href="examples/javascript-composed-abort.test.mjs">Open the test</a>. Manually trigger each input without timers, compare the exact reasons, then replace the composed signal with the route signal to see which test fails. The drill exercises the platform signals, not browser Fetch or a real network timeout.</p>
   <details><summary>Interview question: does aborting guarantee an older response never changes the UI?</summary><p>No. An operation can ignore the signal or finish before you abort it. Keep a request or generation identity and check it immediately before updating UI state. Consider whether the server has already received or processed the request; client abort is not a rollback.</p></details>
   <p>Reference: <a href="https://dom.spec.whatwg.org/#dom-abortsignal-any">DOM Standard: AbortSignal.any</a>.</p>
+</section>
+<section id="async-iteration-lab">
+  <h2>Async iteration: stop reading pages when you have enough</h2>
+  <p>A reporting client consumes a synthetic paginated source one page at a time. It should stop after the first matching record and release the source. This is async iteration over a sequence, not a typeahead/request-cancellation exercise: the consumer owns iteration and the iterator's <code>return()</code> is the cleanup handshake.</p>
+  <figure><pre tabindex="0" aria-label="Async iteration and early cleanup flow"><code>page source --next()--> consumer
+     |                       |
+     |  page 1                | for await...of
+     |  page 2                | match → break
+     |&lt;------ return() -------| awaited close
+     | release cursor         | continue after loop</code></pre></figure>
+  <p><strong>Walkthrough:</strong> (1) inspect the fixture's <code>[Symbol.asyncIterator]</code>; (2) each <code>next()</code> returns a promise for one page; (3) record pages as the loop consumes them; (4) break on the matching record; (5) assert the iterator's async <code>return()</code> ran before the function returned. Change the matching ID to one on page three, then to an absent ID and compare fetch counts and closure.</p>
+  <pre><code>for await (const page of source) {
+  const match = page.items.find((item) =&gt; item.id === wantedId);
+  if (match) {
+    found = match;
+    break; // invokes and awaits iterator.return(), when provided
+  }
+}</code></pre>
+  <p>Runnable, offline fixture and regression tests: <a href="examples/javascript-async-iteration.mjs">source</a> · <a href="examples/javascript-async-iteration.test.mjs">tests</a>. Run <code>node --test examples/javascript-async-iteration.test.mjs examples/javascript-language-boundaries.test.mjs examples/javascript-promise-all.test.mjs</code>. The source is synthetic and makes no network, database or browser-stream claim.</p>
+  <details class="qa"><summary>Interview: what does early break guarantee?</summary><div class="ans"><p>For a <code>for await...of</code> loop that exits early, the iterator's <code>return()</code> is called if present, and its result is awaited. The iterator defines what cleanup means; the language does not guarantee a remote server rolled back or stopped work.</p></div></details>
+  <p>Primary references: <a href="https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Statements/for-await...of">MDN for-await-of</a> · <a href="https://tc39.es/ecma262/multipage/abstract-operations.html#sec-asynciteratorclose">ECMAScript AsyncIteratorClose</a>.</p>
 </section>
 </main>
 
