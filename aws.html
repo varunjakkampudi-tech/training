@@ -8615,6 +8615,15 @@ IAM scopes workload identities; CloudWatch records telemetry; VPC routes private
         <p><strong>Troubleshoot:</strong> DNS looks correct in one network but wrong in another: compare answers from the authoritative service and a recursive resolver, TTLs, delegation and public versus private hosted zones.</p>
         <details><summary>Interview check</summary><p>Is 10% weighted DNS an exact 10% of HTTP requests? No. Resolver caching, clients and request volume can skew observed traffic.</p></details>
         <p><a href="https://docs.aws.amazon.com/Route53/latest/DeveloperGuide/Welcome.html">Official Amazon Route 53 documentation</a></p>
+        <section aria-labelledby="route53-rollback-cache-lab">
+          <h4 id="route53-rollback-cache-lab">Workshop: why DNS rollback is not instant</h4>
+          <p><b>Predict:</b> A warm recursive resolver caches the release answer at t=0 with TTL 300 seconds. At t=20 the authoritative answer returns to stable with TTL 30. A cold resolver sees stable immediately in this model. The warm resolver still sees release at t=299 and refreshes at t=300.</p>
+          <p><b>Run:</b> Download the <a href="examples/route53-rollback-cache.test.mjs">DNS cache exercise</a> and run <code class="inline">node --test examples/route53-rollback-cache.test.mjs</code>. The second case shows why lowering the authoritative TTL does not shorten a previously cached answer.</p>
+          <details><summary>Interview answer: how would you plan a DNS cutover?</summary>
+            <p>Lower the TTL before the change, allow time for prior high-TTL answers to age, and keep both routes safe during the overlap. Compare authoritative and recursive answers, then monitor endpoint traffic and errors. A Route 53 <a href="https://docs.aws.amazon.com/Route53/latest/APIReference/API_GetChange.html">GetChange</a> status of <code class="inline">INSYNC</code> confirms propagation to Route 53 authoritative DNS servers, not expiry of recursive caches or a traffic cutoff.</p>
+          </details>
+          <p><b>Scope:</b> A synthetic positive cache only. No DNS traffic or AWS calls. Client caches, serve-stale behavior, chained records, and open connections can differ.</p>
+        </section>
       </article>
       <article class="card" data-searchable>
         <h3 id="core-aws-rds">Amazon RDS</h3>
