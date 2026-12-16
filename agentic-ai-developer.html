@@ -1,0 +1,184 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="description" content="Build and test a bounded synthetic LangChain and LangGraph assistant with state, checkpoints, read-only tools, human approval, RAG and offline evaluations.">
+<title>Agentic AI Developer | Training Library</title>
+<link rel="icon" href="data:,">
+<style>
+:root{color-scheme:light;--ink:#172538;--muted:#4b5d70;--paper:#f3f6fa;--card:#fff;--line:#c5d0dc;--blue:#174f83;--blue-soft:#e8f2fa;--accent:#8b3a13;font:100%/1.68 system-ui,sans-serif;background:var(--paper);color:var(--ink)}
+*{box-sizing:border-box}html{scroll-behavior:smooth}body{margin:0;overflow-wrap:anywhere}a{color:var(--blue);text-underline-offset:.18em}a:focus-visible,summary:focus-visible,pre:focus-visible,.table-scroll:focus-visible{outline:3px solid var(--accent);outline-offset:3px;border-radius:.2rem}.skip{position:absolute;inset-inline-start:1rem;top:0;transform:translateY(-150%);background:white;padding:.5rem;z-index:5}.skip:focus{transform:none}
+.shell{max-width:90rem;margin:auto;display:grid;grid-template-columns:minmax(14rem,19rem) minmax(0,1fr);min-height:100vh}.toc{position:sticky;top:0;align-self:start;height:100vh;overflow:auto;padding:1.25rem;background:#e8eef5;border-inline-end:1px solid var(--line)}.toc h2{font-size:1rem;margin:.8rem 0}.toc ul{padding-inline-start:1.2rem}.toc li{margin:.35rem 0}.toc a{display:inline-block;padding:.12rem 0}.content{min-width:0;padding:clamp(1rem,3vw,2.5rem);max-width:76rem}.topline{color:var(--muted);font-size:.94rem}h1{font:700 clamp(2.2rem,5vw,4rem)/1.08 Georgia,serif;max-width:18ch;margin:.6rem 0}h2{font-size:clamp(1.45rem,3vw,2rem);line-height:1.2;margin:2.4rem 0 .6rem}h3{line-height:1.25;margin:1.6rem 0 .4rem}p{max-width:78ch;margin:.6rem 0}li+li{margin-top:.35rem}
+.callout,figure,.table-scroll,.card{background:var(--card);border:1px solid var(--line);border-radius:.7rem;padding:1rem;margin:1rem 0}.callout{border-inline-start:.35rem solid #22704b}.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,17rem),1fr));gap:.8rem}.grid>*{min-width:0}.diagram{background:#10253a;color:#f1f7ff;border:1px solid #47657f;border-radius:.6rem;padding:1rem;overflow:auto;white-space:pre;overflow-wrap:normal;font:500 .95rem/1.55 ui-monospace,Consolas,monospace}.diagram-text{margin-top:.55rem;color:var(--muted)}pre{max-width:100%;overflow:auto;white-space:pre;padding:1rem;background:#10253a;color:#f1f7ff;border-radius:.6rem;border:1px solid #47657f;font:.92rem/1.55 ui-monospace,Consolas,monospace}code{font-family:ui-monospace,Consolas,monospace;overflow-wrap:anywhere}.table-scroll{overflow:auto}table{border-collapse:collapse;min-width:48rem;width:100%;font-size:.94rem}th,td{text-align:start;vertical-align:top;border:1px solid var(--line);padding:.55rem}th{background:var(--blue-soft)}details{background:var(--card);border:1px solid var(--line);border-radius:.5rem;padding:.7rem 1rem;margin:.65rem 0}summary{cursor:pointer;font-weight:700}.sources li{overflow-wrap:anywhere}.pill{display:inline-block;background:var(--blue-soft);border:1px solid #a9c4db;border-radius:99rem;padding:.15rem .65rem;margin:.15rem;font-size:.88rem}.footer{border-top:1px solid var(--line);margin-top:3rem;padding:1.2rem 0;color:var(--muted)}
+@media(max-width:800px){.shell{display:block}.toc{position:static;height:auto;border-inline-end:0;border-bottom:1px solid var(--line);padding:.8rem 1rem}.toc ul{columns:2;column-gap:1.5rem}.toc li{break-inside:avoid}.content{padding:1rem;max-width:none}table{min-width:44rem}}
+@media(max-width:420px){.toc ul{columns:2;column-gap:1rem}.content{padding:.85rem}pre,.diagram{font-size:.85rem}}
+@media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}*,*::before,*::after{animation-duration:.01ms!important;animation-iteration-count:1!important;transition-duration:.01ms!important}}
+</style>
+</head>
+<body>
+<a class="skip" href="#main">Skip to course content</a>
+<div class="shell">
+<aside class="toc" aria-label="Course contents"><a href="./index.html">Training Library</a><h2>Agentic AI Developer</h2>
+<nav aria-label="On this page"><ul>
+<li><a href="#start">Start here</a></li><li><a href="#matrix">Coverage audit</a></li><li><a href="#concepts">LangChain and LangGraph</a></li><li><a href="#state">State and reducers</a></li><li><a href="#memory">Checkpointing</a></li><li><a href="#tools">Tools and approval</a></li><li><a href="#rag">RAG</a></li><li><a href="#patterns">Agent patterns</a></li><li><a href="#evals">Evaluation</a></li><li><a href="#debug">Debugging labs</a></li><li><a href="#run">Run project and tests</a></li><li><a href="#interview">Interview Q&amp;A</a></li><li><a href="#sources">Sources</a></li>
+</ul></nav></aside>
+<main id="main" class="content" tabindex="-1">
+<header id="start"><p class="topline">Batch 1 · dedicated track · synthetic local labs</p><h1>Agentic AI Developer</h1>
+<p>Design stateful, inspectable AI workflows. Learn when a graph helps, how state moves between nodes, how a checkpoint resumes a paused run, and how to keep a tool inside a small permission and resource boundary.</p>
+<div class="callout"><strong>Course boundary:</strong> executable examples use a fictional local handbook. The project has no model/provider integration, API keys, network calls, shell access, filesystem tool, database, or write-capable action. Approval resumes only a no-side-effect preview.</div>
+<p><strong>Prerequisites:</strong> Python functions, type annotations, JSON and unit tests. Use the <a href="./python-backend-foundations.html">Python foundations guide</a> and existing <a href="./ai-engineering.html">AI foundations and engineering course</a> as refreshers. This dedicated track extends its conceptual bounded-agent section with an executable LangChain/LangGraph graph.</p>
+<p><strong>Outcomes:</strong> define typed graph state; route bounded runs; persist thread state with a checkpointer; use an allowlisted read-only LangChain tool; pause and resume through approval; retrieve cited synthetic evidence; and evaluate retrieval, citations, abstention and tool budgets with tests.</p>
+<p><span class="pill">LangChain Core</span><span class="pill">LangGraph</span><span class="pill">StateGraph</span><span class="pill">Checkpoint</span><span class="pill">RAG</span><span class="pill">Offline evals</span></p></header>
+
+<section id="matrix"><h2>Coverage audit against the existing Training course</h2>
+<p>Inspected upstream baseline: <code>1446e494b5a6f96e9614340a2c03b885bfe30e50</code>. The repository already has <a href="./ai-engineering.html#agentic-workflows">a bounded-agent overview</a>, a simulated read-only MCP catalog lab, general RAG and evaluation lessons, and local deterministic tests. It does not have a dedicated LangChain/LangGraph implementation. The matrix separates existing conceptual coverage from the new track.</p>
+<div class="table-scroll" tabindex="0" role="region" aria-label="Scrollable course coverage comparison"><table><thead><tr><th scope="col">Topic</th><th scope="col">Coursera outline</th><th scope="col">Udemy outline</th><th scope="col">Official docs</th><th scope="col">Existing Training evidence</th><th scope="col">Status and depth added</th></tr></thead><tbody>
+<tr><th scope="row">Agent vs workflow; LangChain vs LangGraph</th><td>Intro; framework comparison</td><td>Framework mental model</td><td><a href="https://docs.langchain.com/oss/python/langgraph/overview">Overview</a></td><td>Agent vs ordinary workflow is explained in <code>ai-engineering.html</code>; no framework distinction.</td><td><strong>Shallow.</strong> Explain roles and show a deterministic runnable graph.</td></tr>
+<tr><th scope="row">Typed state, nodes, edges, reducers</th><td>Shared state, nodes, edges</td><td>State, functions, nodes, edges, MessageState</td><td><a href="https://docs.langchain.com/oss/python/langgraph/graph-api">Graph API</a></td><td>No graph state or reducers in the existing AI course.</td><td><strong>Missing.</strong> TypedDict, partial updates, reducer diagram and tested invariants.</td></tr>
+<tr><th scope="row">Conditional routes, loops, bounded execution</th><td>Iteration and conditional logic</td><td>Routing and multi-step workflows</td><td><a href="https://docs.langchain.com/oss/python/langgraph/graph-api">Graph API</a></td><td>Conceptual state machine with budgets; no graph implementation or step-limit test.</td><td><strong>Shallow.</strong> Conditional edges, input limits, call budget and recursion ceiling.</td></tr>
+<tr><th scope="row">Thread memory, checkpoint and resume</th><td>Memory</td><td>Threads, checkpointers, persistent memory</td><td><a href="https://docs.langchain.com/oss/python/langgraph/persistence">Persistence</a></td><td>No LangGraph checkpointer, thread isolation, or resume lab.</td><td><strong>Missing.</strong> In-memory thread snapshots, isolation and approval-resume tests.</td></tr>
+<tr><th scope="row">Bounded tools and human approval</th><td>Governance and structured tool calls</td><td>Human approval, pause, update and resume</td><td><a href="https://docs.langchain.com/oss/python/langchain/tools">Tools</a> · <a href="https://docs.langchain.com/oss/python/langgraph/interrupts">Interrupts</a></td><td>Read-only catalog boundary and approval principle are conceptual; no LangChain tool or interrupt.</td><td><strong>Shallow.</strong> Exact allowlist, input/result/call caps and approval interrupt; approved path is no-effect.</td></tr>
+<tr><th scope="row">RAG and cited evidence</th><td>Agentic RAG and query routing</td><td>External integrations; RAG detail varies in outline</td><td><a href="https://docs.langchain.com/oss/python/langgraph/agentic-rag">RAG</a></td><td>RAG concepts, retrieval ranking, embeddings and abstention exist; no LangGraph-linked project.</td><td><strong>Shallow.</strong> Ground graph response in local passages, check citations and abstain on misses.</td></tr>
+<tr><th scope="row">Reflection, Reflexion, ReAct, multi-agent routing</th><td>Listed architectures</td><td>Specialist/multi-agent routing</td><td><a href="https://docs.langchain.com/oss/python/langgraph/graph-api">Graph patterns</a></td><td>No executable ReAct, reflection, subgraph or specialist-agent example.</td><td><strong>Missing.</strong> Explain control-flow patterns and their bounds; no autonomous agents in the fixture.</td></tr>
+<tr><th scope="row">Evaluations and regression tests</th><td>Quizzes and guided labs</td><td>Validation/reliability lessons</td><td><a href="https://docs.langchain.com/oss/python/langgraph/test">Graph tests</a> · <a href="https://docs.langchain.com/langsmith/evaluation">LangSmith evals</a></td><td>General eval/release policy and deterministic AI fixture tests exist, not framework-specific.</td><td><strong>Shallow.</strong> Synthetic eval roster measures retrieval, citation, abstention, coverage and call limits.</td></tr>
+<tr><th scope="row">Graph debugging and responsive lesson UI</th><td>Guided graph labs</td><td>Visualization/debugging and mobile course access</td><td><a href="https://docs.langchain.com/oss/python/langgraph/test">Testing patterns</a></td><td>General AI debugging labs and shared reflow CSS; no graph trace or dedicated UI evidence.</td><td><strong>Shallow.</strong> Six stepwise graph failure labs and responsive keyboard-operable page.</td></tr>
+</tbody></table></div>
+<p>Course pages are vendor-published outlines, not independent evidence about private exercise quality. See <a href="#sources">source details</a>.</p>
+</section>
+<section id="concepts"><h2>1. Choose the right control surface</h2>
+<div class="grid"><article class="card"><h3>LangChain Core</h3><p>Provides message and tool contracts. A tool is a typed function presented to a model. The application still checks identity, scope, argument validity, budget and authorization before execution.</p></article><article class="card"><h3>LangGraph</h3><p>Orchestrates work as state plus nodes and edges. Use a graph when explicit branching, cycles, checkpointing or pause/resume matter. A graph is not automatically autonomous; its nodes can be deterministic functions.</p></article></div>
+<figure><pre class="diagram" tabindex="0" aria-label="Graph diagram: input routes to a bounded read path or approval interrupt; the read path retrieves, drafts and validates citations before ending; approval resumes only to a dry-run preview or reject stop.">input → route ── lookup → bounded read tool → draft → citation check → END
+              ├─ invalid ───────────────────────────────→ safe stop
+              └─ prepare preview → [approval interrupt]
+                                      ├─ reject → stop
+                                      └─ approve → dry-run preview → END</pre><figcaption class="diagram-text">Text equivalent: valid questions use one local read, then evidence is checked. Invalid input stops. The preview branch waits for approval; either decision ends without an external side effect.</figcaption></figure>
+<h3>Where does “agent” fit?</h3><p>A model may choose a next step or tool proposal, but the application owns the tool registry and execution policy. This course omits a model so the execution boundary is easy to inspect. Add a model only after tests show that unlisted tools, over-budget calls, unsupported answers and unapproved effects remain blocked.</p>
+</section>
+
+<section id="state"><h2>2. State is the graph’s shared record</h2>
+<p>Each node reads a state snapshot and returns a partial update. A channel without a reducer replaces its prior value. A channel with a reducer combines old state and the new update. This matters for traces: replacing an event list can erase what earlier nodes recorded.</p>
+<pre tabindex="0"><code>class AgentState(TypedDict, total=False):
+    question: str
+    intent: str
+    evidence: list[dict[str, str]]
+    answer: str
+    citations: list[str]
+    tool_calls: int
+    approval_status: str
+    events: Annotated[list[str], operator.add]
+</code></pre>
+<p>In the project, fields such as <code>answer</code> take the newest update. <code>events</code> uses <code>operator.add</code>, so each node appends its event. The graph returns only fields it updates; the reducer controls how those updates merge.</p>
+<figure><pre class="diagram" tabindex="0" aria-label="State update example: empty event list; route adds lookup route; retrieval adds bounded read complete; reducer concatenates into an ordered trace.">Initial events: []
+route returns:    ["lookup_route"]
+retrieve returns: ["bounded_read_complete"]
+Reducer result:   ["lookup_route", "bounded_read_complete"]</pre><figcaption class="diagram-text">Text equivalent: the reducer receives current value on the left and node update on the right. Replacement would keep only the last node’s event.</figcaption></figure>
+<p><strong>Invariant:</strong> cite only IDs present in retrieved evidence, and never exceed one tool call. Partial node updates and tests make these rules visible.</p>
+</section>
+
+<section id="memory"><h2>3. Checkpoints, threads and memory</h2>
+<p>A checkpointer saves graph state at steps associated with a <code>thread_id</code>. Reusing a thread ID resumes that run; a different ID selects separate state. A checkpoint is not a general user profile database. LangGraph stores are a separate option for longer-lived, cross-thread information; this project uses no cross-thread store.</p>
+<div class="grid"><article class="card"><h3>Checkpoint</h3><p>Thread-scoped snapshots for continuity, recovery, inspection and resume. <code>InMemorySaver</code> survives only while its process-local object exists.</p></article><article class="card"><h3>Store</h3><p>Application-defined data that may be shared across threads. Access policy and retention still belong to the application. Not configured in this lab.</p></article></div>
+<p>Approval pauses the graph at an interrupt. Its checkpoint preserves where to resume. The test resumes the same graph and thread ID, then inspects the completed state. This proves in-process continuation, not restart recovery or durable database storage.</p>
+</section>
+
+<section id="tools"><h2>4. A read-only tool and an explicit approval gate</h2>
+<p>LangChain Core’s <code>@tool</code> wrapper gives the local lookup a typed query argument and descriptive schema. The application independently enforces the permission and budget: one exact tool name, a non-empty query up to 180 characters, at most two fixed-corpus results, at most 1,200 serialized bytes, and one call per run. A tool cannot choose its own permissions.</p>
+<pre tabindex="0"><code>ALLOWED_TOOL_NAMES = frozenset({"lookup_synthetic_handbook"})
+MAX_QUERY_CHARS = 180
+MAX_RESULTS = 2
+MAX_RESULT_BYTES = 1200
+MAX_TOOL_CALLS = 1
+
+raw, calls = call_read_only_tool(
+    "lookup_synthetic_handbook", question, calls_used=0
+)
+</code></pre>
+<p>An unlisted name is rejected before invocation. A second call is rejected before execution. The only corpus is a tuple constant in <code>tools.py</code>; no file API or network client exists in the tool.</p>
+<p>The <code>prepare summary</code> branch calls LangGraph <code>interrupt</code> with a JSON payload describing a preview and its no-effect boundary. It resumes only for exactly <code>{"approved": true}</code>. Reject, missing or malformed approval takes a stop route. Even approval yields a message and performs no external action. In a real application, authenticate the approver and bind approval to the exact operation and data.</p>
+</section>
+
+<section id="rag"><h2>5. RAG as retrieve, ground and verify</h2>
+<p>Retrieval-augmented generation supplies selected source passages to an answer step. Production systems also need authorized ingestion, versioned corpora, chunk strategy, access filtering, quality measurement, context limits and a grounding policy. This fixture uses four fixed passages, transparent token-overlap ranking, one-call budget and answer text copied from the top result.</p>
+<figure><pre class="diagram" tabindex="0" aria-label="RAG flow: fixed synthetic handbook is retrieved with a bound; passage and source ID flow to grounded answer and citation check; no relevant result leads to abstention.">Synthetic source → local chunks → bounded retrieval → evidence + source ID
+                                                        ↓
+                                                   grounded answer
+                                                        ↓
+                                              citation membership check
+                       no relevant result ───────────→ abstain</pre><figcaption class="diagram-text">Text equivalent: this graph returns one retrieved sentence with its ID, checks that ID against retrieved evidence, or abstains when retrieval is empty.</figcaption></figure>
+<p>The lexical scorer is not an embedding model. It is small enough to inspect and runs without network access. Its score has no calibrated probability meaning.</p>
+</section>
+
+<section id="patterns"><h2>6. Reflection, ReAct and multi-agent patterns</h2>
+<ul><li><strong>ReAct:</strong> a bounded observe/decide/act loop. Set a hard turn count, tool allowlist and stop route; a proposed next action is not authorization.</li><li><strong>Reflection:</strong> draft, critique, then possibly one revision. Define a measurable defect and cap revisions, or the loop may rewrite without improving.</li><li><strong>Reflexion:</strong> carries feedback between attempts. Define what is retained, for which thread, for how long, and how untrusted content is prevented from becoming policy.</li><li><strong>Multi-agent:</strong> a router assigns a narrow task to one specialist and validates the return. Extra agents add coordination and failure paths; compare against one deterministic graph.</li></ul>
+<p>This project teaches these control-flow ideas without running a model-driven loop or multiple autonomous agents. The fixed <code>route → retrieve → compose → validate</code> path makes the first proof reproducible.</p>
+</section>
+<section id="evals"><h2>7. Evaluation: measure separate failure modes</h2>
+<p>The fixed synthetic evaluator has four answerable cases with known source IDs and one unsupported question. It reports retrieval recall (expected passage appeared), citation accuracy (expected source cited), abstention accuracy for the unsupported query, answer coverage and maximum calls. Tests exercise approval, budgets, thread isolation, invalid input, citations and eval metrics.</p>
+<p>These exact fixture scores check behavior against known examples. They do not estimate general language quality, factuality on new questions, fairness, user satisfaction, production latency or safe access control. A real evaluation needs representative held-out questions, human review, versioned model/prompt/corpus and separate governance review.</p>
+</section>
+
+<section id="debug"><h2>8. Step-by-step debugging labs</h2>
+<ol>
+<li><strong>Reducer erases history.</strong> In a scratch copy, change <code>events</code> to a plain list channel while two nodes return updates. Inspect final state and see the earlier event disappear. Restore <code>Annotated[list[str], add]</code> and run tests.</li>
+<li><strong>Routing never reaches END.</strong> Change a conditional route to return <code>lookup</code> after retrieval. Run the targeted test and inspect the recursion-limit failure. Fix the edge to continue to compose, then assert finite calls.</li>
+<li><strong>Thread state appears shared.</strong> Run an hours question and a loan question on one checkpointer but different thread IDs. Compare evidence IDs. If a citation leaks, inspect every <code>invoke</code> config and assign distinct IDs.</li>
+<li><strong>Approval does not pause.</strong> Temporarily bypass <code>interrupt</code> and run the approval test. It should fail because <code>__interrupt__</code> is absent. Restore pause/resume and verify the preview event exists only after approval.</li>
+<li><strong>Malformed approval is accepted.</strong> Change validation to truthiness and resume with <code>{"approved":"yes"}</code>. The negative test should fail. Require a dictionary with exactly one boolean field set to <code>true</code>.</li>
+<li><strong>RAG cites a missing passage.</strong> In a scratch copy, replace the citation with a made-up ID. The validation node must abstain. Inspect retrieved IDs before tuning ranking thresholds.</li>
+</ol>
+<p>Run a targeted failing case first, restore the implementation, then run the whole suite. Do not weaken a test to make broken behavior pass.</p>
+</section>
+
+<section id="run"><h2>9. Run the project</h2>
+<p>The project pins <code>langchain-core==1.9.5</code> and <code>langgraph==1.3.3</code>, the latest versions observed from PyPI on 2026-12-16. Python 3.11–3.13 is declared. Installation downloads packages; after installation the deterministic demo, tests and evaluator run offline and call no model.</p>
+<pre tabindex="0"><code>cd examples/agentic-ai-developer
+py -3.12 -m venv .venv
+.\.venv\Scripts\python -m pip install -e .
+.\.venv\Scripts\python -m unittest discover -s tests -v
+$env:PYTHONPATH = "src"
+.\.venv\Scripts\python -m agentic_course.evaluate</code></pre>
+<p>Expected fixture result: <code>dataset_cases: 5</code>, retrieval recall, citation accuracy and abstention accuracy each <code>1.0</code>, maximum tool calls per case <code>1</code>. Tests verify these values.</p>
+<p>Review the <a href="./examples/agentic-ai-developer/README.md">project README</a>, <a href="./examples/agentic-ai-developer/src/agentic_course/graph.py">graph</a>, <a href="./examples/agentic-ai-developer/src/agentic_course/tools.py">bounded tool</a>, <a href="./examples/agentic-ai-developer/src/agentic_course/evaluate.py">evaluator</a>, <a href="./examples/agentic-ai-developer/data/eval.json">eval dataset</a> and <a href="./examples/agentic-ai-developer/tests/test_agentic_course.py">tests</a>.</p>
+</section>
+
+<section id="interview"><h2>10. Interview Q&amp;A</h2>
+<details><summary>When choose LangGraph over a linear chain?</summary><p>When explicit state transitions, branches, cycles, checkpoint/resume or interrupt behavior are requirements. For a fixed sequence, a simple function pipeline may be easier to test.</p></details>
+<details><summary>What does a node return?</summary><p>A partial state update. Each channel applies its reducer; without one the new value replaces the prior value. Keep reducers explicit where append or parallel-update behavior matters.</p></details>
+<details><summary>Checkpoint versus long-term store?</summary><p>A checkpoint records one graph thread’s state for continuity, recovery and resume. A store holds application-defined data beyond one thread. Neither automatically provides retention, authorization or identity policy.</p></details>
+<details><summary>Why is thread_id security-sensitive?</summary><p>It selects saved state to resume. A caller must not select another user’s thread without authorization; test isolation and derive access from trusted identity.</p></details>
+<details><summary>Does a tool schema authorize the call?</summary><p>No. It describes an interface. The application enforces allowlists, validates arguments, checks authority and scope, caps calls and output, then decides whether invocation is permitted.</p></details>
+<details><summary>What does “read-only” mean in this fixture?</summary><p>The tool reads a fixed in-memory tuple and returns bounded text. It has no write, network, shell or filesystem capability. Production systems need end-to-end review of wrappers and dependencies.</p></details>
+<details><summary>What does an approval interrupt guarantee?</summary><p>It pauses graph execution and can resume from a thread checkpoint with a response. It does not authenticate the reviewer or prove an effect is safe. This lab’s approved branch is still a no-effect message.</p></details>
+<details><summary>How do you test a graph route?</summary><p>Use a fresh graph and checkpointer; invoke representative states through the graph; assert outputs and side-effect constraints; add a failure-injection case for unexpected branches.</p></details>
+<details><summary>How do you assess RAG?</summary><p>Evaluate retrieval against known relevant source IDs separately from answer grounding and citation validity. Measure abstention when evidence is missing; high recall does not prove answer correctness.</p></details>
+<details><summary>What does the local eval score not prove?</summary><p>It says only how code behaved on five synthetic cases. It estimates neither new-user performance nor behavior across languages, a live corpus, a model or production traffic.</p></details>
+<details><summary>A graph repeats a tool. What do you inspect?</summary><p>Check active node and edge, checkpoint state, counter update/reducer and recursion ceiling. Reproduce one trace, fix the first wrong transition and add a regression test.</p></details>
+<details><summary>Why abstain instead of answering from model memory?</summary><p>If the product requires source-grounded facts, no allowed evidence means that contract cannot be met. Ask for clarification or route to an appropriate human path.</p></details>
+<details><summary>How would you add a real model later?</summary><p>Define a model interface, version prompt and schema, retain this dispatcher as the sole executor, evaluate fixed held-out examples, and review credentials, data flow and retention separately.</p></details>
+</section>
+
+<section id="sources"><h2>Primary and comparison sources</h2>
+<ul class="sources">
+<li>Coursera, IBM: <a href="https://www.coursera.org/learn/agentic-ai-with-langchain-and-langgraph">Agentic AI with LangChain and LangGraph</a> — graph foundations, Reflection/Reflexion/ReAct, multi-agent systems and agentic RAG.</li>
+<li>Udemy: <a href="https://www.udemy.com/course/agentic-ai-langgraph/">Agentic AI with LangGraph: Chatbots &amp; Multi-Agent AI Systems</a> — supplied URL resolves to this course; visible outline covers state, routing, checkpointing, streaming, approval/resume, debugging and specialist routing.</li>
+<li>Official LangChain: <a href="https://docs.langchain.com/oss/python/langgraph/overview">LangGraph overview</a>.</li>
+<li>Official LangChain: <a href="https://docs.langchain.com/oss/python/langgraph/graph-api">Graph API and state</a>.</li>
+<li>Official LangChain: <a href="https://docs.langchain.com/oss/python/langgraph/persistence">Persistence, checkpointers and stores</a>.</li>
+<li>Official LangChain: <a href="https://docs.langchain.com/oss/python/langgraph/interrupts">Interrupts, approval and resume rules</a>.</li>
+<li>Official LangChain: <a href="https://docs.langchain.com/oss/python/langchain/tools">Tools, input schemas and execution</a>.</li>
+<li>Official LangChain: <a href="https://docs.langchain.com/oss/python/langgraph/agentic-rag">RAG concepts and composition</a>.</li>
+<li>Official LangChain: <a href="https://docs.langchain.com/oss/python/langgraph/test">Testing graphs</a>.</li>
+<li>Official LangChain: <a href="https://docs.langchain.com/langsmith/evaluation">LangSmith evaluation workflow</a>; this course does not call LangSmith.</li>
+</ul>
+<p>Vendor outlines and documentation were reviewed on 2026-12-16. Public descriptions can change and do not prove private exercise quality. The existing local course is <a href="./ai-engineering.html">AI foundations and engineering</a>; this page is a separate agentic systems deep dive. It is intentionally not registered in <code>courses.json</code> or generated indexes because shared catalog files are out of scope.</p>
+</section>
+<footer class="footer"><p>Standalone course page for independent review · No catalog entry, merge, push or deployment made.</p><p><a href="#main">Back to top</a> · <a href="./ai-engineering.html">AI foundations course</a></p></footer>
+</main>
+</div>
+</body>
+</html>
+
+
+
+

@@ -1,0 +1,7 @@
+[
+  {"id":"hours-weekdays","question":"What are the weekday hours for the fictional Maple Street Library?","expected_source":"lib-hours-v1"},
+  {"id":"renewal-rule","question":"How long can I renew a borrowed item?","expected_source":"lib-loans-v1"},
+  {"id":"step-free-entry","question":"Does the library have a step-free entrance?","expected_source":"lib-access-v1"},
+  {"id":"tablet-room","question":"Can tablets leave the reading room?","expected_source":"lib-device-v1"},
+  {"id":"unsupported-sports","question":"Who won the city football final in 2026?","expected_source":null}
+]
