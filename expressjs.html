@@ -719,6 +719,18 @@ Close listener -&gt; accepted response completes -&gt; close dependency</code></
         <li><strong>Held-work control:</strong> Do not release. After the socket deadline this proxy reports <code>502</code>; the child reports a forced drain and deliberately exits <code>1</code>. The second write never reaches the handler in either run.</li>
       </ul>
       <p>Installing a <code>SIGTERM</code> listener removes Node’s default POSIX exit behavior; the service must finish teardown and exit. The lab uses a no-op resource close and a synthetic handler. Socket destruction does not cancel arbitrary application work, and this deadline does not bound resource cleanup or the whole process. Use cooperative cancellation and a separate supervisor deadline in production. POSIX results do not establish Windows signal handling, scheduler probes, or real ingress timing. See <a href="https://nodejs.org/docs/latest-v22.x/api/process.html#signal-events">Node process signal events</a>.</p></section>
+    <section id="response-finish-vs-close-lab">
+      <h2>Debug a response that logs 200 but never finishes</h2>
+      <p><strong>Scenario:</strong> A dashboard reports successful HTTP statuses, but a browser sometimes gets an incomplete report. The server can send <code>200</code> and part of the body before its peer disconnects. Status is what the server chose to send, not proof the body was delivered.</p>
+      <figure><pre tabindex="0"><code>Normal:      200 headers → complete body → finish → close
+Interrupted: 200 headers → body prefix  → close before finish</code></pre><figcaption>Both paths can have the same HTTP status. Classify the response lifecycle separately.</figcaption></figure>
+      <p>Express responses use Node’s HTTP response events. Install a response listener in middleware before your routes. At <code>close</code>, record a single outcome using <code>res.writableFinished</code>: <code>completed_write</code> or <code>interrupted</code>. Keep status, elapsed time, and the request ID as separate fields; use a route template and avoid logging bodies, credentials, or raw URLs. A completed write means handoff to the operating system, not receipt by the browser. Behind a proxy this signal describes the application’s connection to that proxy.</p>
+      <p>Run the <a href="./examples/http-response-finish.test.mjs">dependency-free loopback exercise</a>, which uses Node’s HTTP primitives without installing Express:</p>
+      <pre tabindex="0"><code>node --test examples/http-response-finish.test.mjs</code></pre>
+      <p>Both test clients get <code>200</code>. One reads the complete body; the other disconnects after seeing a prefix, and its server-side write is classified as interrupted. As a check, temporarily classify every <code>200</code> as complete: the second test should fail. No external server, gateway, or cloud service is used.</p>
+      <p><strong>Interview:</strong> Should a close event roll back a completed purchase? No. Cancel work that is still request-scoped and safe to stop; do not undo a committed transaction because a connection ended. Diagnose using proxy and app records correlated by request ID. If clients can retry an uncertain write, use an idempotency key and expose the stored outcome.</p>
+      <p>Reference: <a href="https://nodejs.org/api/http.html#class-httpserverresponse">Node.js HTTP response event semantics</a>.</p>
+    </section>
 </main>
 
 <script>
