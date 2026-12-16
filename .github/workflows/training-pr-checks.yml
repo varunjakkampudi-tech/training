@@ -61,6 +61,7 @@ jobs:
           examples/gcp-ratio-alignment.test.mjs
           examples/training-slo-burn-window.test.mjs
           examples/route53-rollback-cache.test.mjs
+          examples/http-response-finish.test.mjs
           examples/kruskal-forest.test.mjs
           examples/maintenance-budget.test.mjs
           examples/maintenance-plan-budget-choice.test.mjs
