@@ -151,6 +151,7 @@
     <a href="#rendering">Rendering &amp; Virtual DOM</a>
     <a href="#conditional">Conditional &amp; Lists</a>
     <a href="#forms">Forms</a>
+    <a href="#react19-form-actions">React 19 form Actions lab</a>
     <a href="#composition">Composition &amp; Lifting</a>
     <a href="#context">Context API</a>
     <a class="section-title">Hooks (Deep Dive)</a>
@@ -168,6 +169,7 @@
     <a href="#portals">Portals</a>
     <a href="#errorboundary">Error Boundaries</a>
     <a href="#lazy">Lazy &amp; Suspense</a>
+    <a href="#suspense-boundaries-lab">Suspense boundaries lab</a>
     <a href="#patterns">HOC &amp; Render Props</a>
     <a class="section-title">Routing &amp; State</a>
     <a href="#router">React Router</a>
@@ -481,6 +483,39 @@ node --test examples/react-system-reload.test.mjs</code></pre>
       <div class="callout tip"><b>Rule:</b> Prefer controlled for validation/live updates; uncontrolled (or libraries like React Hook Form) for large forms to reduce re-renders.</div>
     </section>
 
+    <section id="react19-form-actions" aria-labelledby="react19-form-actions-title">
+      <h2 id="react19-form-actions-title">React 19 form Actions: pending, validation, and recovery</h2>
+      <p>A function passed to <code class="inline">&lt;form action&gt;</code> receives the submitted <code class="inline">FormData</code> and runs as an Action. <code class="inline">useActionState</code> keeps the latest result and pending state. Its action receives <code class="inline">(previousState, formData)</code>. Return expected validation errors as state; throw unexpected failures so the nearest Error Boundary can recover.</p>
+      <figure class="fig">
+        <svg viewBox="0 0 720 190" role="img" aria-label="Form Action flow: submit FormData, show pending and disable submit, return field validation with focus, or route a rejected action to an Error Boundary">
+          <rect x="12" y="60" width="130" height="60" rx="10" class="bxl"/><text x="77" y="84" text-anchor="middle" class="s-lbl" font-size="11">Keyboard submit</text><text x="77" y="102" text-anchor="middle" class="s-sub" font-size="9">Enter / button</text>
+          <rect x="190" y="60" width="135" height="60" rx="10" class="bx"/><text x="257" y="84" text-anchor="middle" class="s-lbl" font-size="11">FormData Action</text><text x="257" y="102" text-anchor="middle" class="s-sub" font-size="9">one guarded request</text>
+          <rect x="373" y="16" width="145" height="60" rx="10" class="bxg"/><text x="445" y="40" text-anchor="middle" class="s-lbl" font-size="11">Pending</text><text x="445" y="58" text-anchor="middle" class="s-sub" font-size="9">disabled + status</text>
+          <rect x="373" y="99" width="145" height="60" rx="10" class="bxr"/><text x="445" y="123" text-anchor="middle" class="s-lbl" font-size="11">Known error</text><text x="445" y="141" text-anchor="middle" class="s-sub" font-size="9">describe + focus field</text>
+          <rect x="565" y="60" width="143" height="60" rx="10" class="bxf"/><text x="636" y="84" text-anchor="middle" class="s-lbl tw" font-size="11">Rejected Action</text><text x="636" y="102" text-anchor="middle" class="s-sub tw" font-size="9">Error Boundary + retry</text>
+          <path d="M142 90h46M325 76l44-31M325 102l44 27M518 45l45 29M518 129l45-28" class="arl"/>
+        </svg>
+        <figcaption>Pending, expected field feedback, and unexpected rejection are separate states. Disabling the submit button improves interaction; an event-time lock also prevents repeated local submission events.</figcaption>
+      </figure>
+      <ul>
+        <li><code class="inline">useActionState(action, initialState)</code> returns <code class="inline">[state, dispatchAction, isPending]</code>. When used as a form Action, React supplies <code class="inline">FormData</code> after the previous state.</li>
+        <li><code class="inline">useFormStatus()</code> must be called in a descendant rendered inside the form. It exposes pending status for that parent form; it does not observe a form rendered by the same component.</li>
+        <li>Use a labeled control, <code class="inline">aria-invalid</code>, a linked error description, and deliberate focus placement for returned field errors. Give thrown failures a separate Error Boundary fallback and keyboard-operable recovery.</li>
+        <li>React may reset uncontrolled fields after a function Action succeeds. Controlled inputs keep their value under application state. A client-side lock is not server idempotency: real writes still need a server-side duplicate/replay policy.</li>
+      </ul>
+      <h3>Run the action and keyboard lab</h3>
+      <ol>
+        <li>Start at the workshop’s <code class="inline">/batch1</code> route and focus Invitation email.</li>
+        <li>Choose Known validation error, enter an address, and press Enter. Observe pending text and disabled submit; when the Action returns, confirm the error is described and focus returns to the field.</li>
+        <li>While pending, press Enter again. The event guard should keep Action runs at one. The disabled control is feedback; the form’s synchronous lock is the local duplicate-submit guard.</li>
+        <li>Choose Rejected async work and submit with Enter. The Error Boundary should announce the failure, focus its recovery button, and return focus to the email field when activated.</li>
+        <li>Choose Success and confirm the live status. Run the browser command below for repeatable keyboard, pending, error, focus, and duplicate assertions.</li>
+      </ol>
+      <pre tabindex="0"><code>npm ci --prefix examples/react-optimistic
+npm run test:batch1-browser --prefix examples/react-optimistic</code></pre>
+      <p><b>Official references:</b> React <a href="https://react.dev/reference/react-dom/components/form">form Actions</a>, <a href="https://react.dev/reference/react/useActionState">useActionState</a>, <a href="https://react.dev/reference/react-dom/hooks/useFormStatus">useFormStatus</a>, and <a href="https://react.dev/reference/react/Component#catching-rendering-errors-with-an-error-boundary">Error Boundaries</a>. This local example uses synthetic delayed outcomes, not a Server Function or a production API.</p>
+    </section>
+
     <!-- COMPOSITION -->
     <section id="composition">
       <h2><span class="num"></span> Composition &amp; Lifting State</h2>
@@ -708,6 +743,44 @@ node --test examples/react-optimistic/external-store.test.mjs</code></pre>
   <span class="tok-tag">&lt;Dashboard/&gt;</span>
 <span class="tok-tag">&lt;/Suspense&gt;</span></pre></div>
       <div class="callout tip"><b>Benefit:</b> Splits the bundle so routes/heavy components load on demand — faster initial load.</div>
+    </section>
+
+    <section id="suspense-boundaries-lab" aria-labelledby="suspense-boundaries-title">
+      <h2 id="suspense-boundaries-title">Suspense boundaries: reveal groups and error ownership</h2>
+      <p><code class="inline">lazy</code> loading is one Suspense source, not the whole boundary model. A boundary can coordinate supported work that suspends while rendering, including the workshop’s stable cached-promise reader. Nested boundaries let the page shell, profile, and recommendations become visible in separate stages.</p>
+      <figure class="fig">
+        <svg viewBox="0 0 720 210" role="img" aria-label="Outer Suspense boundary groups profile content; nested boundary gives recommendations their own fallback; a nearby Error Boundary handles rejected work">
+          <rect x="12" y="18" width="696" height="176" rx="14" class="bxl"/><text x="360" y="43" text-anchor="middle" class="s-lbl" font-size="12">Outer Suspense boundary · profile reveal group</text>
+          <rect x="42" y="64" width="250" height="94" rx="10" class="bxg"/><text x="167" y="91" text-anchor="middle" class="s-lbl" font-size="11">Profile</text><text x="167" y="115" text-anchor="middle" class="s-sub" font-size="9">fallback until profile is ready</text>
+          <rect x="326" y="58" width="348" height="108" rx="12" class="bx"/><text x="500" y="83" text-anchor="middle" class="s-lbl" font-size="11">Error Boundary · rejected work</text>
+          <rect x="353" y="98" width="294" height="52" rx="8" class="bxr"/><text x="500" y="120" text-anchor="middle" class="s-lbl" font-size="10">Nested Suspense · recommendations fallback</text><text x="500" y="137" text-anchor="middle" class="s-sub" font-size="9">only this region waits or fails</text>
+        </svg>
+        <figcaption>Suspense chooses loading UI for supported pending work. Error Boundaries own render and rejected Action failures. A fallback is not an error handler.</figcaption>
+      </figure>
+      <ol>
+        <li>At <code class="inline">/batch1</code>, predict what the outer fallback hides and what stays visible when only recommendations suspend. Compare the loading and revealed states.</li>
+        <li>After Ada and recommendations are visible, load Grace. The update is a Transition, so the revealed tree remains while the new profile resolves.</li>
+        <li>Open <code class="inline">/batch1?reject=1</code> to reject recommendation work and <code class="inline">/batch1?fail=1</code> to reject the lazy import. Identify the nearest Error Boundary and retry.</li>
+        <li>Run <code class="inline">npm run test:batch1-browser --prefix examples/react-optimistic</code> to exercise progressive reveal, retained content during transition, both rejection paths, and recovery.</li>
+      </ol>
+      <p><b>Limits:</b> Suspense does not detect ordinary Effect or event-handler fetching. The fixture is client-only and uses deterministic synthetic promises; it does not demonstrate Server Components, streaming SSR, hydration, or a production data cache. See the current React <a href="https://react.dev/reference/react/Suspense">Suspense reference</a>.</p>
+    </section>
+
+    <section id="react-batch1-audit" aria-labelledby="react-batch1-audit-title">
+      <h2 id="react-batch1-audit-title">React batch 1 outline comparison</h2>
+      <p>This matrix compares the exact baseline at <code class="inline">9f7f523e8db2968db1db9e5beb35878f44b4fccc</code> with published outline summaries and the current official React references. “Shallow” means the baseline mentions the topic but lacks the requested action or boundary exercise. Outline summaries do not establish that a course teaches every production detail.</p>
+      <div class="lesson-table-scroll" tabindex="0" role="region" aria-label="React forms and Suspense coverage comparison"><table>
+        <thead><tr><th>Topic</th><th>Baseline guide</th><th>Public outline evidence</th><th>Batch 1 result and remaining depth</th></tr></thead><tbody>
+          <tr><td>Controlled forms and input validation</td><td>Covered at a basic controlled/uncontrolled level</td><td>Coursera Learn React controlled components/forms; Advanced React controlled form and registration exercise; W3Schools form, select, checkbox and radio lessons</td><td>Retained the existing form lesson. The new action exercise adds async field feedback, accessible description, focus recovery, and keyboard behavior.</td></tr>
+          <tr><td>Function-valued form Actions and useActionState</td><td>Missing</td><td>Coursera Learn React publishes “Forms &amp; form actions” in its topic list, without specifying this React 19 hook; other outlines emphasize form components and input handling.</td><td>Added a runnable FormData action with returned field errors and action state. Server Functions, pre-hydration progressive enhancement and permalink behavior remain unimplemented.</td></tr>
+          <tr><td>Pending state, useFormStatus, duplicate attempts</td><td>Missing</td><td>Public outlines cover form handling and testing broadly; they do not establish React 19 useFormStatus or duplicate-request guarantees.</td><td>Nested submit control displays pending and disables itself; a synchronous event lock rejects repeat submits. Browser coverage checks keyboard repeat during pending. Production server idempotency remains a separate requirement.</td></tr>
+          <tr><td>Async validation, rejection and focus recovery</td><td>Shallow: generic form validation and a separate Error Boundary lesson</td><td>Coursera registration/form work and accessibility outcomes; Advanced React form exercise and React Testing Library outcome</td><td>Known validation returns action state and moves focus to the described field; rejected async work reaches an Error Boundary and a keyboard retry path. Screen-reader announcement behavior is not manually certified.</td></tr>
+          <tr><td>Suspense beyond React.lazy</td><td>Shallow: a single lazy component and fallback</td><td>W3Schools syllabus lists React Suspense and Transitions; public Coursera summaries emphasize effects/data fetching and projects rather than boundary placement.</td><td>Added nested boundaries around stable cached-promise profile and recommendations; tests progressive reveal and retained content during a Transition.</td></tr>
+          <tr><td>Error handling around suspended work</td><td>Shallow: generic Error Boundary</td><td>Official React Suspense docs distinguish fallback behavior from rejected/render failures; W3Schools syllabus includes Suspense.</td><td>Lazy import and rejected recommendation cases route to an Error Boundary and retry successfully. Server streaming, hydration and framework data-cache semantics remain unverified.</td></tr>
+        </tbody></table></div>
+      <p><b>Public outlines reviewed 2026-12-16:</b> <a href="https://www.coursera.org/learn/learn-react">Coursera Learn React</a> (published topics include controlled forms, form actions, side effects, cleanup, capstone projects and accessibility); <a href="https://www.coursera.org/learn/advanced-react">Coursera Advanced React</a> (controlled/uncontrolled forms, registration exercise, hooks, testing and ungraded labs); <a href="https://www.w3schools.com/react/react_syllabus.asp">W3Schools React syllabus</a> (form, select, checkbox/radio, Suspense, transitions, hooks and memo). These are public curriculum outlines, not a review of gated lesson content.</p>
+      <p><b>Official documentation reviewed 2026-12-16:</b> React <a href="https://react.dev/reference/react-dom/components/form">form</a>, <a href="https://react.dev/reference/react/useActionState">useActionState</a>, <a href="https://react.dev/reference/react-dom/hooks/useFormStatus">useFormStatus</a>, <a href="https://react.dev/reference/react/Suspense">Suspense</a>, <a href="https://react.dev/reference/react/Component#catching-rendering-errors-with-an-error-boundary">Error Boundaries</a>, and <a href="https://react.dev/reference/react-dom/components/input">input</a>.</p>
+      <p><b>Still out of scope:</b> Server Functions and real persistence, server-side duplicate/idempotency handling, progressive enhancement before JavaScript loads, streaming SSR and hydration behavior, manual screen-reader testing, and production concurrency/performance claims.</p>
     </section>
 
     <!-- PATTERNS -->
