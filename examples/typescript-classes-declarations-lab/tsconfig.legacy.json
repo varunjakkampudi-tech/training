@@ -1,0 +1,12 @@
+{
+  "extends": "./tsconfig.base.json",
+  "compilerOptions": {
+    "outDir": "dist/legacy",
+    "experimentalDecorators": true,
+    "emitDecoratorMetadata": false
+  },
+  "exclude": [
+    "src/decorators/standard-example.ts",
+    "type-tests/decorator-compatibility.contracts.ts"
+  ]
+}
