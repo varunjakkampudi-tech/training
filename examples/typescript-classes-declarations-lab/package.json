@@ -1,0 +1,14 @@
+{
+  "name": "typescript-classes-declarations-lab",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "typecheck": "tsc -p tsconfig.standard.json --noEmit && tsc -p tsconfig.legacy.json --noEmit",
+    "build": "tsc -p tsconfig.standard.json && tsc -p tsconfig.legacy.json",
+    "test": "npm run build && node --test tests/*.test.mjs",
+    "check": "npm run typecheck && npm test"
+  },
+  "devDependencies": {
+    "typescript": "5.9.3"
+  }
+}
