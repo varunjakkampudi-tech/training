@@ -16,6 +16,7 @@
   }
   * { box-sizing: border-box; margin: 0; padding: 0; }
   html { scroll-behavior: smooth; }
+  @media (prefers-reduced-motion: reduce) { html { scroll-behavior: auto; } }
   body { font-family: "Segoe UI", system-ui, -apple-system, sans-serif; background: var(--bg); color: var(--text); line-height: 1.65; display: flex; }
   a { color: var(--blue-dark); text-decoration: none; }
   main :where(p, li, dd, td, .callout) a[href] { text-decoration: underline; text-underline-offset: 0.15em; }
@@ -116,6 +117,9 @@
   footer { padding: 30px 48px; color: var(--muted); font-size: 0.85rem; border-top: 1px solid var(--border); background: var(--light-blue-2); }
   footer b { color: var(--blue-dark); }
   .menu-btn { display: none; }
+  .skip-link { position: fixed; z-index: 100; top: 12px; left: 12px; transform: translateY(calc(-100% - 16px)); padding: 10px 14px; border: 2px solid var(--blue-dark); border-radius: 8px; background: #fff; color: var(--blue-dark); font-weight: 700; box-shadow: var(--shadow); }
+  .skip-link:focus { transform: translateY(0); }
+  #main-content:focus { outline: 3px solid var(--blue-mid); outline-offset: -3px; }
   @media (max-width: 900px) {
     body { flex-direction: column; }
     #sidebar { position: fixed; z-index: 50; transform: translateX(-100%); transition: transform 0.25s; box-shadow: var(--shadow-lg); }
@@ -136,7 +140,8 @@
 </head>
 <body>
 
-<button class="menu-btn" id="menuBtn" aria-label="Toggle menu">☰</button>
+<a class="skip-link" href="#main-content">Skip to main content</a>
+<button class="menu-btn" id="menuBtn" aria-label="Toggle menu" aria-controls="sidebar" aria-expanded="false">☰</button>
 
 <aside id="sidebar">
   <div class="brand">⚛️ React Guide</div>
@@ -151,6 +156,7 @@
     <a href="#rendering">Rendering &amp; Virtual DOM</a>
     <a href="#conditional">Conditional &amp; Lists</a>
     <a href="#forms">Forms</a>
+    <a href="#react19-form-actions">React 19 form Actions lab</a>
     <a href="#composition">Composition &amp; Lifting</a>
     <a href="#context">Context API</a>
     <a class="section-title">Hooks (Deep Dive)</a>
@@ -167,7 +173,10 @@
     <a href="#refs">Refs &amp; forwardRef</a>
     <a href="#portals">Portals</a>
     <a href="#errorboundary">Error Boundaries</a>
+    <a href="#class-lifecycle-lab">Class lifecycle migration lab</a>
+    <a href="#sass-lab">Sass styling lab</a>
     <a href="#lazy">Lazy &amp; Suspense</a>
+    <a href="#suspense-boundaries-lab">Suspense boundaries lab</a>
     <a href="#patterns">HOC &amp; Render Props</a>
     <a class="section-title">Routing &amp; State</a>
     <a href="#router">React Router</a>
@@ -178,6 +187,7 @@
     <a href="#performance">Performance</a>
     <a href="#architecture">Architecture</a>
     <a href="#testing">Testing</a>
+    <a href="#react-project-sequence">Six-project practice path</a>
     <a href="#a11y">Accessibility</a>
     <a href="#independent-root-hydration">Lab: Accessible IDs across React roots</a>
     <a class="section-title">Interview</a>
@@ -189,7 +199,7 @@
   </nav>
 </aside>
 
-<main>
+<main id="main-content" tabindex="-1">
   <header class="hero">
     <h1>The Complete <span class="g">React</span> Hands-On Guide</h1>
     <p>JSX, components, every hook + custom hooks, React Router, Redux Toolkit, RTK Query, performance, patterns, architecture, testing, machine coding, and 100+ interview questions — the full frontend interview handbook.</p>
@@ -213,7 +223,7 @@
       <ul>
         <li><b>Declarative</b> — UI = f(state). Describe the result, not the steps.</li>
         <li><b>Component-based</b> — compose small, reusable pieces.</li>
-        <li><b>Virtual DOM + reconciliation</b> — diff and update only what changed.</li>
+        <li><b>Reconciliation</b> — compare the next React element tree with the previous one, using element type and keys to decide what to update.</li>
         <li><b>Unidirectional data flow</b> — props down, events up.</li>
       </ul>
       <h3>In plain English (start here if you're new)</h3>
@@ -238,7 +248,7 @@ btn.<span class="tok-fn">addEventListener</span>(<span class="tok-str">"click"</
     <!-- JSX -->
     <section id="jsx">
       <h2><span class="num"></span> JSX</h2>
-      <p class="lead">JSX is syntax sugar for <code class="inline">React.createElement</code>. It lets you write HTML-like markup in JavaScript.</p>
+      <p class="lead">JSX is a JavaScript syntax for describing UI with HTML-like markup. Your build tool transforms it using the configured JSX runtime; modern React toolchains commonly use the automatic runtime, so JSX does not always become an explicit <code class="inline">React.createElement</code> call.</p>
       <div class="code"><div class="code-head"><span>JSX compiles to createElement</span><button class="copy">Copy</button></div><pre><span class="tok-com">// JSX</span>
 <span class="tok-key">const</span> el = <span class="tok-tag">&lt;h1</span> className=<span class="tok-str">"title"</span><span class="tok-tag">&gt;</span>Hello {name}<span class="tok-tag">&lt;/h1&gt;</span>;
 
@@ -302,7 +312,7 @@ btn.<span class="tok-fn">addEventListener</span>(<span class="tok-str">"click"</
   <span class="tok-key">const</span> [count, setCount] = <span class="tok-fn">useState</span>(<span class="tok-num">0</span>);
   <span class="tok-key">return</span> <span class="tok-tag">&lt;button</span> onClick={() =&gt; <span class="tok-fn">setCount</span>(c =&gt; c + <span class="tok-num">1</span>)}<span class="tok-tag">&gt;</span>{count}<span class="tok-tag">&lt;/button&gt;</span>;
 }</pre></div>
-      <div class="callout warn"><b>State updates are async &amp; batched.</b> Use the functional updater <code class="inline">setCount(c =&gt; c + 1)</code> when the next value depends on the previous.</div>
+      <div class="callout warn"><b>A state setter queues an update; it does not change this render's snapshot.</b> React batches updates in an event handler and renders with the queued result afterward. Use <code class="inline">setCount(c =&gt; c + 1)</code> when the next value depends on the previous state. A setter is not a Promise and cannot be awaited for the new value. See React's <a href="https://react.dev/learn/state-as-a-snapshot">state snapshot</a> and <a href="https://react.dev/learn/queueing-a-series-of-state-updates">update queue</a> explanations.</div>
       <h3>The mental model: state is “memory that triggers a re-render”</h3>
       <p>A normal variable inside a component is reset to its starting value every render, and changing it does <b>not</b> update the screen. <b>State</b> is special: React remembers it between renders, and calling the setter (1) saves the new value and (2) schedules a re-render so the UI reflects it.</p>
       <div class="code"><div class="code-head"><span>Why a plain variable doesn't work</span><button class="copy">Copy</button></div><pre><span class="tok-key">function</span> <span class="tok-fn">Broken</span>() {
@@ -313,7 +323,7 @@ btn.<span class="tok-fn">addEventListener</span>(<span class="tok-str">"click"</
   <span class="tok-key">const</span> [count, setCount] = <span class="tok-fn">useState</span>(<span class="tok-num">0</span>); <span class="tok-com">// ✅ remembered + re-renders</span>
   <span class="tok-key">return</span> <span class="tok-tag">&lt;button</span> onClick={() =&gt; <span class="tok-fn">setCount</span>(count + <span class="tok-num">1</span>)}<span class="tok-tag">&gt;</span>{count}<span class="tok-tag">&lt;/button&gt;</span>;
 }</pre></div>
-      <div class="callout warn"><b>Never mutate state directly.</b> React detects changes by comparing references. Push into a new array/object instead: <code class="inline">setItems([...items, x])</code>, not <code class="inline">items.push(x)</code>. Mutating won't re-render.</div>
+      <div class="callout warn"><b>Never mutate state directly.</b> Replace arrays and objects instead: <code class="inline">setItems([...items, x])</code>, not <code class="inline">items.push(x)</code>. Mutating and passing the same object identity back can be skipped because React compares the next state with the current state using <code class="inline">Object.is</code>.</div>
       <div class="callout tip" id="optimistic-recovery-lab"><b>Runnable React exercise: optimistic update, rejection, and recovery.</b> Use Node.js 22+ and a local clone. Look at the <a href="./examples/react-optimistic/app.jsx">React board</a>, <a href="./examples/react-optimistic/model.mjs">state model</a>, <a href="./examples/react-optimistic/model.test.mjs">regression tests</a> and <a href="./examples/react-optimistic/package-lock.json">pinned dependency lock</a>.</div>
       <pre tabindex="0"><code>cd examples/react-optimistic
 npm ci --ignore-scripts
@@ -429,22 +439,22 @@ node --test examples/react-system-reload.test.mjs</code></pre>
     <!-- RENDERING -->
     <section id="rendering">
       <h2><span class="num"></span> Rendering &amp; the Virtual DOM</h2>
-      <p class="lead">React keeps a lightweight copy of the DOM (Virtual DOM). On state/prop change it re-renders, diffs the new tree against the old (<b>reconciliation</b>), and applies the minimal real-DOM updates.</p>
+      <p class="lead">React calls components to calculate the next UI, reconciles that output with the previous tree, then commits the host changes it determines are needed. Reconciliation uses heuristics such as element type and keys; it does not promise a globally minimal set of DOM operations.</p>
       <figure class="fig">
         <svg viewBox="0 0 680 170" role="img" aria-label="React render and reconciliation pipeline">
           <defs><marker id="amRe" markerWidth="9" markerHeight="9" refX="7" refY="3" orient="auto"><path class="arh" d="M0,0 L7,3 L0,6 Z"/></marker></defs>
           <rect x="8" y="56" width="116" height="62" rx="10" class="bxl"/><text x="66" y="82" text-anchor="middle" class="s-lbl" font-size="11">state / props</text><text x="66" y="99" text-anchor="middle" class="s-sub" font-size="9.5">change</text>
           <rect x="146" y="56" width="126" height="62" rx="10" class="bx"/><text x="209" y="80" text-anchor="middle" class="s-lbl" font-size="11">Re-render</text><text x="209" y="98" text-anchor="middle" class="s-sub" font-size="9">new Virtual DOM</text>
           <rect x="294" y="56" width="140" height="62" rx="10" class="bxf"/><text x="364" y="80" text-anchor="middle" class="s-lbl tw" font-size="11">Diff / Reconcile</text><text x="364" y="98" text-anchor="middle" class="s-sub tw" font-size="9">Fiber · keys match</text>
-          <rect x="456" y="56" width="126" height="62" rx="10" class="bx"/><text x="519" y="80" text-anchor="middle" class="s-lbl" font-size="11">Commit</text><text x="519" y="98" text-anchor="middle" class="s-sub" font-size="9">minimal DOM ops</text>
+          <rect x="456" y="56" width="126" height="62" rx="10" class="bx"/><text x="519" y="80" text-anchor="middle" class="s-lbl" font-size="11">Commit</text><text x="519" y="98" text-anchor="middle" class="s-sub" font-size="9">required host changes</text>
           <rect x="604" y="56" width="68" height="62" rx="10" class="bxg"/><text x="638" y="84" text-anchor="middle" class="s-lbl" font-size="10" fill="#166534">Browser</text><text x="638" y="100" text-anchor="middle" class="s-sub" font-size="9" fill="#166534">paints</text>
           <path d="M124,87 L144,87" class="arl" marker-end="url(#amRe)"/>
           <path d="M272,87 L292,87" class="arl" marker-end="url(#amRe)"/>
           <path d="M434,87 L454,87" class="arl" marker-end="url(#amRe)"/>
           <path d="M582,87 L602,87" class="arl" marker-end="url(#amRe)"/>
-          <text x="340" y="38" text-anchor="middle" class="s-sub" font-size="9.5">only the parts that actually changed reach the real DOM</text>
+          <text x="340" y="38" text-anchor="middle" class="s-sub" font-size="9.5">reconciliation heuristics select host changes to commit</text>
         </svg>
-        <figcaption>A state/props change re-renders to a new Virtual DOM; React diffs it against the previous tree (reconciliation, via Fiber) and commits only the minimal set of real-DOM mutations — which is why unnecessary re-renders are cheap but not free.</figcaption>
+        <figcaption>A state/props change can run component code even when the resulting DOM is unchanged. Reconciliation decides which host changes to commit; it is not a globally minimal edit search. Render work still costs time, so measure before optimizing.</figcaption>
       </figure>
       <ul>
         <li>A component re-renders when its <b>state</b> or <b>props</b> change, or its <b>parent</b> re-renders.</li>
@@ -454,6 +464,17 @@ node --test examples/react-system-reload.test.mjs</code></pre>
       <div class="callout"><b>Reconciliation heuristics:</b> different element types → replace subtree; same type → update props; lists → matched by key.</div>
     </section>
 
+    <section id="state-identity-lab" aria-labelledby="state-identity-title">
+      <h2 id="state-identity-title">Debugging lab: state position, identity, and list keys</h2>
+      <p>React preserves state by component type and position in the render tree. A key changes how React matches an item across list updates; it does not store the item''s state itself. Compare position keys with stable data keys in the local async profile studio.</p>
+      <ol>
+        <li>Start <code class="inline">npm start --prefix examples/react-optimistic</code> and open the printed <code class="inline">/batch1</code> route.</li>
+        <li>In both lists, increment item A twice. Before reordering, both A counters should show 2.</li>
+        <li>Activate <b>Reverse item order</b>. In the index-key list, the count 2 stays in the first tree position and now appears next to B. In the stable-key list, A keeps 2 and B stays 0.</li>
+        <li>Run <code class="inline">npm run test:batch1-browser --prefix examples/react-optimistic</code> and inspect the test assertions for both identity rules.</li>
+      </ol>
+      <p><b>Why it matters:</b> index keys can associate input state with the wrong record after insertion, deletion, or reorder. Choose stable keys from the data identity. See React''s <a href="https://react.dev/learn/preserving-and-resetting-state">preserving and resetting state</a> explanation.</p>
+    </section>
     <!-- CONDITIONAL -->
     <section id="conditional">
       <h2><span class="num"></span> Conditional Rendering &amp; Lists</h2>
@@ -479,6 +500,39 @@ node --test examples/react-system-reload.test.mjs</code></pre>
         </div>
       </div>
       <div class="callout tip"><b>Rule:</b> Prefer controlled for validation/live updates; uncontrolled (or libraries like React Hook Form) for large forms to reduce re-renders.</div>
+    </section>
+
+    <section id="react19-form-actions" aria-labelledby="react19-form-actions-title">
+      <h2 id="react19-form-actions-title">React 19 form Actions: pending, validation, and recovery</h2>
+      <p>A function passed to <code class="inline">&lt;form action&gt;</code> receives the submitted <code class="inline">FormData</code> and runs as an Action. <code class="inline">useActionState</code> keeps the latest result and pending state. Its action receives <code class="inline">(previousState, formData)</code>. Return expected validation errors as state; throw unexpected failures so the nearest Error Boundary can recover.</p>
+      <figure class="fig">
+        <svg viewBox="0 0 720 190" role="img" aria-label="Form Action flow: submit FormData, show pending and disable submit, return field validation with focus, or route a rejected action to an Error Boundary">
+          <rect x="12" y="60" width="130" height="60" rx="10" class="bxl"/><text x="77" y="84" text-anchor="middle" class="s-lbl" font-size="11">Keyboard submit</text><text x="77" y="102" text-anchor="middle" class="s-sub" font-size="9">Enter / button</text>
+          <rect x="190" y="60" width="135" height="60" rx="10" class="bx"/><text x="257" y="84" text-anchor="middle" class="s-lbl" font-size="11">FormData Action</text><text x="257" y="102" text-anchor="middle" class="s-sub" font-size="9">one guarded request</text>
+          <rect x="373" y="16" width="145" height="60" rx="10" class="bxg"/><text x="445" y="40" text-anchor="middle" class="s-lbl" font-size="11">Pending</text><text x="445" y="58" text-anchor="middle" class="s-sub" font-size="9">disabled + status</text>
+          <rect x="373" y="99" width="145" height="60" rx="10" class="bxr"/><text x="445" y="123" text-anchor="middle" class="s-lbl" font-size="11">Known error</text><text x="445" y="141" text-anchor="middle" class="s-sub" font-size="9">describe + focus field</text>
+          <rect x="565" y="60" width="143" height="60" rx="10" class="bxf"/><text x="636" y="84" text-anchor="middle" class="s-lbl tw" font-size="11">Rejected Action</text><text x="636" y="102" text-anchor="middle" class="s-sub tw" font-size="9">Error Boundary + retry</text>
+          <path d="M142 90h46M325 76l44-31M325 102l44 27M518 45l45 29M518 129l45-28" class="arl"/>
+        </svg>
+        <figcaption>Pending, expected field feedback, and unexpected rejection are separate states. Disabling the submit button improves interaction; an event-time lock also prevents repeated local submission events.</figcaption>
+      </figure>
+      <ul>
+        <li><code class="inline">useActionState(action, initialState)</code> returns <code class="inline">[state, dispatchAction, isPending]</code>. When used as a form Action, React supplies <code class="inline">FormData</code> after the previous state.</li>
+        <li><code class="inline">useFormStatus()</code> must be called in a descendant rendered inside the form. It exposes pending status for that parent form; it does not observe a form rendered by the same component.</li>
+        <li>Use a labeled control, <code class="inline">aria-invalid</code>, a linked error description, and deliberate focus placement for returned field errors. Give thrown failures a separate Error Boundary fallback and keyboard-operable recovery.</li>
+        <li>A function Action that resolves resets uncontrolled fields, even if its returned state describes an expected validation error. Controlled fields keep their value under application state; test both behaviors before choosing what a learner must re-enter. A client-side lock is not server idempotency: real writes still need a server-side duplicate/replay policy.</li>
+      </ul>
+      <h3>Run the action and keyboard lab</h3>
+      <ol>
+        <li>Start at the workshop’s <code class="inline">/batch1</code> route and focus Invitation email.</li>
+        <li>Choose Known validation error, enter an address and a reference code, then press Enter. Observe pending text and disabled submit; when the Action returns, confirm the error is described, focus returns to the field, the controlled email remains, and the uncontrolled reference code resets even though the returned state reports a validation error.</li>
+        <li>While pending, press Enter again. The event guard should keep Action runs at one. The disabled control is feedback; the form’s synchronous lock is the local duplicate-submit guard.</li>
+        <li>Choose Rejected async work and submit with Enter. The Error Boundary should announce the failure, focus its recovery button, and return focus to the email field when activated.</li>
+        <li>Choose Success and confirm the live status. Run the browser command below for repeatable keyboard, pending, error, focus, duplicate, and controlled-versus-uncontrolled reset assertions.</li>
+      </ol>
+      <pre tabindex="0"><code>npm ci --prefix examples/react-optimistic
+npm run test:batch1-browser --prefix examples/react-optimistic</code></pre>
+      <p><b>Official references:</b> React <a href="https://react.dev/reference/react-dom/components/form">form Actions</a>, <a href="https://react.dev/reference/react/useActionState">useActionState</a>, <a href="https://react.dev/reference/react-dom/hooks/useFormStatus">useFormStatus</a>, and <a href="https://react.dev/reference/react/Component#catching-rendering-errors-with-an-error-boundary">Error Boundaries</a>. This local example uses synthetic delayed outcomes, not a Server Function or a production API.</p>
     </section>
 
     <!-- COMPOSITION -->
@@ -520,35 +574,46 @@ node --test examples/react-system-reload.test.mjs</code></pre>
     <section id="usestate">
       <h2><span class="num"></span> useState</h2>
       <p><b>What:</b> declares local state. <b>Why:</b> trigger re-render on change. <b>How:</b> returns <code class="inline">[value, setValue]</code>.</p>
-      <div class="code"><div class="code-head"><span>Lazy init &amp; functional updates</span><button class="copy">Copy</button></div><pre><span class="tok-key">const</span> [state, setState] = <span class="tok-fn">useState</span>(() =&gt; <span class="tok-fn">expensiveInit</span>()); <span class="tok-com">// lazy init runs once</span>
+      <div class="code"><div class="code-head"><span>Lazy init &amp; functional updates</span><button class="copy">Copy</button></div><pre><span class="tok-key">const</span> [state, setState] = <span class="tok-fn">useState</span>(() =&gt; <span class="tok-fn">expensiveInit</span>()); <span class="tok-com">// avoids recalculating on re-renders</span>
 <span class="tok-fn">setState</span>(prev =&gt; ({ ...prev, count: prev.count + <span class="tok-num">1</span> }));    <span class="tok-com">// merge objects yourself</span></pre></div>
-      <div class="callout warn"><b>Mistakes:</b> mutating state directly; relying on state immediately after <code class="inline">setState</code> (it's async); forgetting objects/arrays need new references.</div>
+      <p>A lazy initializer avoids recalculating the initial value on ordinary re-renders. Keep it pure: in development Strict Mode React may call it twice to detect accidental side effects, ignoring one result. Do not put subscriptions, writes, or one-time external work here; initialize those with a correctly cleaned-up Effect or outside render as appropriate. See <a href="https://react.dev/reference/react/useState#my-initializer-or-updater-function-runs-twice">React useState troubleshooting</a>.</p>
+      <div class="callout warn"><b>Mistakes:</b> mutating state directly; expecting a setter to change the current render's snapshot; forgetting objects/arrays need new references.</div>
     </section>
 
     <!-- useEffect -->
     <section id="useeffect">
       <h2><span class="num"></span> useEffect</h2>
-      <p><b>What:</b> run side effects (data fetch, subscriptions, timers) after render. <b>Why:</b> sync component with external systems.</p>
+      <p><b>What:</b> run side effects (data fetch, subscriptions, timers) after a commit. <b>Why:</b> synchronize a component with external systems.</p>
       <div class="code"><div class="code-head"><span>Effect with cleanup &amp; deps</span><button class="copy">Copy</button></div><pre><span class="tok-fn">useEffect</span>(() =&gt; {
   <span class="tok-key">const</span> id = <span class="tok-fn">setInterval</span>(tick, <span class="tok-num">1000</span>);
   <span class="tok-key">return</span> () =&gt; <span class="tok-fn">clearInterval</span>(id); <span class="tok-com">// cleanup on unmount / before re-run</span>
-}, [dep]); <span class="tok-com">// [] = mount only; none = every render</span></pre></div>
+}, [dep]); <span class="tok-com">// [] = setup on mount; omitted deps = after every commit</span></pre></div>
       <div class="lesson-table-scroll" tabindex="0" role="group" aria-label="Scrollable table 1"><table>
         <tr><th>Deps</th><th>Runs</th></tr>
-        <tr><td>None</td><td>After every render</td></tr>
-        <tr><td><code>[]</code></td><td>Once on mount</td></tr>
-        <tr><td><code>[a, b]</code></td><td>When a or b changes</td></tr>
+        <tr><td>Omitted</td><td>After every commit</td></tr>
+        <tr><td><code>[]</code></td><td>Setup on mount; cleanup on unmount (development StrictMode may add a setup/cleanup cycle)</td></tr>
+        <tr><td><code>[a, b]</code></td><td>After a commit where a or b differs by Object.is</td></tr>
       </table></div>
       <div class="callout warn"><b>Mistakes:</b> missing dependencies (stale closures), infinite loops (setting state without deps), not cleaning up subscriptions/timers.</div>
       <h3>Understanding the dependency array (the #1 useEffect confusion)</h3>
-      <p>The array at the end tells React <b>when to re-run the effect</b>: after render, React compares each dependency to its previous value; if any changed, it runs cleanup (if any) then the effect again. Read it as “run this effect again whenever these values change.”</p>
+      <p>The array at the end tells React <b>when to re-run the effect</b>: after a commit, React compares each dependency to its previous value with <code class="inline">Object.is</code>; if any changed, it runs cleanup (if any) then the effect again. Read it as “run this effect again whenever these values change.” Every reactive value used by the effect belongs in the dependency list.</p>
       <div class="code"><div class="code-head"><span>Fetch on mount, re-fetch when id changes</span><button class="copy">Copy</button></div><pre><span class="tok-fn">useEffect</span>(() =&gt; {
-  <span class="tok-key">let</span> active = <span class="tok-key">true</span>;                 <span class="tok-com">// guard against race conditions</span>
+  <span class="tok-key">let</span> active = <span class="tok-key">true</span>;                 <span class="tok-com">// ignore stale results</span>
   <span class="tok-fn">fetch</span>(<span class="tok-str">`/api/users/${id}`</span>)
-    .<span class="tok-fn">then</span>(r =&gt; r.<span class="tok-fn">json</span>())
-    .<span class="tok-fn">then</span>(data =&gt; { <span class="tok-key">if</span> (active) <span class="tok-fn">setUser</span>(data); });
+    .<span class="tok-fn">then</span>(r =&gt; { <span class="tok-key">if</span> (!r.ok) <span class="tok-key">throw new</span> <span class="tok-fn">Error</span>(<span class="tok-str">"Request failed"</span>); <span class="tok-key">return</span> r.<span class="tok-fn">json</span>(); })
+    .<span class="tok-fn">then</span>(data =&gt; { <span class="tok-key">if</span> (active) <span class="tok-fn">setUser</span>(data); })
+    .<span class="tok-fn">catch</span>(error =&gt; { <span class="tok-key">if</span> (active) <span class="tok-fn">setError</span>(error); });
   <span class="tok-key">return</span> () =&gt; { active = <span class="tok-key">false</span>; }; <span class="tok-com">// cleanup: ignore a stale response</span>
 }, [id]);  <span class="tok-com">// re-run only when `id` changes</span></pre></div>
+      <p class="small">This compact example demonstrates dependency-based synchronization and stale-result protection. It assumes <code class="inline">setUser</code> and <code class="inline">setError</code> are stable state setters and error state is defined. It does not cancel the request, model loading state, cache results, or replace a framework data loader.</p>
+      <h3>Debugging lab: ignore a stale response or abort pending work</h3>
+      <p>Open <code class="inline">/batch1</code> in the local workshop. The race fixture provides two cleanup strategies so you can compare their contracts directly.</p>
+      <ol>
+        <li>Choose <strong>Ignore obsolete response</strong>, then select record B before slow request A completes. B should become the displayed record; A later logs that its result was ignored.</li>
+        <li>Choose <strong>Abort pending request</strong>, then select B. Cleanup aborts A's synthetic timer using <code class="inline">AbortController</code>; the trace reports the cancellation and B becomes the result.</li>
+        <li>Run <code class="inline">npm run test:batch1-browser --prefix examples/react-optimistic</code>. The test waits for the request trace and confirms the selected result stays B after A's original delay.</li>
+      </ol>
+      <p>The fixture aborts a local timer, not an HTTP request. With real <code class="inline">fetch</code>, pass the signal to the request and handle <code class="inline">AbortError</code>; client cancellation does not prove a server never received or committed a write. See React's <a href="https://react.dev/reference/react/useEffect">Effect cleanup guidance</a> and MDN's <a href="https://developer.mozilla.org/en-US/docs/Web/API/AbortController/abort">AbortController.abort()</a>.</p>
       <div class="callout warn"><b>Infinite loop trap:</b> setting state inside an effect that has no dependency array (or depends on the value it sets) re-renders → runs the effect → sets state → forever. Give it the right deps, or move the update into an event handler.</div>
       <div class="callout tip"><b>Rule of thumb:</b> effects are for <em>synchronizing with the outside world</em> (network, timers, subscriptions, the DOM). If you're only computing a value from props/state, do it during render instead — you don't need an effect.</div>
     </section>
@@ -579,10 +644,13 @@ node --test examples/react-system-reload.test.mjs</code></pre>
     <!-- useMemo -->
     <section id="usememo">
       <h2><span class="num"></span> useMemo &amp; useCallback</h2>
-      <p><code class="inline">useMemo</code> memoizes a <b>value</b>; <code class="inline">useCallback</code> memoizes a <b>function</b>. Both avoid unnecessary recomputation/re-creation across renders.</p>
-      <div class="code"><div class="code-head"><span>Memoization</span><button class="copy">Copy</button></div><pre><span class="tok-key">const</span> sorted = <span class="tok-fn">useMemo</span>(() =&gt; items.<span class="tok-fn">sort</span>(cmp), [items]);   <span class="tok-com">// expensive calc</span>
-<span class="tok-key">const</span> onClick = <span class="tok-fn">useCallback</span>(() =&gt; <span class="tok-fn">doX</span>(id), [id]);     <span class="tok-com">// stable fn for memo children</span></pre></div>
-      <div class="callout warn"><b>Don't over-memoize.</b> These have a cost. Use when a computation is expensive or a stable reference is needed by a memoized child / effect dependency.</div>
+      <p><code class="inline">useMemo</code> caches a calculation result; <code class="inline">useCallback</code> caches a function identity. They are performance optimizations, not state or correctness guarantees. In compiler-enabled projects, <a href="https://react.dev/learn/react-compiler">React Compiler</a> can automatically memoize many values and functions.</p>
+      <div class="code"><div class="code-head"><span>Memoization without mutating input</span><button class="copy">Copy</button></div><pre><span class="tok-key">const</span> sorted = <span class="tok-fn">useMemo</span>(
+  () =&gt; [...items].<span class="tok-fn">sort</span>((a, b) =&gt; a.name.<span class="tok-fn">localeCompare</span>(b.name)),
+  [items]
+); <span class="tok-com">// sort a copy; keep the calculation pure</span>
+<span class="tok-key">const</span> onClick = <span class="tok-fn">useCallback</span>(() =&gt; <span class="tok-fn">doX</span>(id), [doX, id]); <span class="tok-com">// include every reactive dependency</span></pre></div>
+      <div class="callout warn"><b>Don't over-memoize.</b> First measure or identify a concrete need, such as caching an expensive calculation or keeping a prop stable for a memoized child. Include every reactive dependency; do not use a cache as durable state. See React's <a href="https://react.dev/reference/react/useMemo">useMemo</a> and <a href="https://react.dev/reference/react/useCallback">useCallback</a> caveats.</div>
     </section>
 
     <!-- useReducer -->
@@ -670,8 +738,9 @@ node --test examples/react-optimistic/external-store.test.mjs</code></pre>
     <!-- REFS -->
     <section id="refs">
       <h2><span class="num"></span> Refs, forwardRef &amp; useImperativeHandle</h2>
-      <div class="code"><div class="code-head"><span>Expose an imperative API</span><button class="copy">Copy</button></div><pre><span class="tok-key">const</span> Input = <span class="tok-fn">forwardRef</span>((props, ref) =&gt; {
-  <span class="tok-key">const</span> inner = <span class="tok-fn">useRef</span>();
+      <p class="small">In React 19, a function component can receive <code class="inline">ref</code> as a prop. <code class="inline">forwardRef</code> remains useful when supporting earlier React versions; the React reference says it will be deprecated in a future release. This example shows the compatibility pattern.</p>
+      <div class="code"><div class="code-head"><span>Expose an imperative API (compatibility pattern)</span><button class="copy">Copy</button></div><pre><span class="tok-key">const</span> Input = <span class="tok-fn">forwardRef</span>((props, ref) =&gt; {
+  <span class="tok-key">const</span> inner = <span class="tok-fn">useRef</span>(<span class="tok-key">null</span>);
   <span class="tok-fn">useImperativeHandle</span>(ref, () =&gt; ({ focus: () =&gt; inner.current.<span class="tok-fn">focus</span>() }));
   <span class="tok-key">return</span> <span class="tok-tag">&lt;input</span> ref={inner} {...props}<span class="tok-tag">/&gt;</span>;
 });</pre></div>
@@ -708,6 +777,149 @@ node --test examples/react-optimistic/external-store.test.mjs</code></pre>
   <span class="tok-tag">&lt;Dashboard/&gt;</span>
 <span class="tok-tag">&lt;/Suspense&gt;</span></pre></div>
       <div class="callout tip"><b>Benefit:</b> Splits the bundle so routes/heavy components load on demand — faster initial load.</div>
+    </section>
+
+    <section id="suspense-boundaries-lab" aria-labelledby="suspense-boundaries-title">
+      <h2 id="suspense-boundaries-title">Suspense boundaries: reveal groups and error ownership</h2>
+      <p><code class="inline">lazy</code> loading is one Suspense source, not the whole boundary model. A boundary can coordinate supported work that suspends while rendering, including the workshop’s stable cached-promise reader. Nested boundaries let the page shell, profile, and recommendations become visible in separate stages.</p>
+      <figure class="fig">
+        <svg viewBox="0 0 720 210" role="img" aria-label="Outer Suspense boundary groups profile content; nested boundary gives recommendations their own fallback; a nearby Error Boundary handles rejected work">
+          <rect x="12" y="18" width="696" height="176" rx="14" class="bxl"/><text x="360" y="43" text-anchor="middle" class="s-lbl" font-size="12">Outer Suspense boundary · profile reveal group</text>
+          <rect x="42" y="64" width="250" height="94" rx="10" class="bxg"/><text x="167" y="91" text-anchor="middle" class="s-lbl" font-size="11">Profile</text><text x="167" y="115" text-anchor="middle" class="s-sub" font-size="9">fallback until profile is ready</text>
+          <rect x="326" y="58" width="348" height="108" rx="12" class="bx"/><text x="500" y="83" text-anchor="middle" class="s-lbl" font-size="11">Error Boundary · rejected work</text>
+          <rect x="353" y="98" width="294" height="52" rx="8" class="bxr"/><text x="500" y="120" text-anchor="middle" class="s-lbl" font-size="10">Nested Suspense · recommendations fallback</text><text x="500" y="137" text-anchor="middle" class="s-sub" font-size="9">only this region waits or fails</text>
+        </svg>
+        <figcaption>Suspense chooses loading UI for supported pending work. Error Boundaries own render and rejected Action failures. A fallback is not an error handler.</figcaption>
+      </figure>
+      <ol>
+        <li>At <code class="inline">/batch1</code>, predict what the outer fallback hides and what stays visible when only recommendations suspend. Compare the loading and revealed states.</li>
+        <li>After Ada and recommendations are visible, load Grace. The update is a Transition, so the revealed tree remains while the new profile resolves.</li>
+        <li>Open <code class="inline">/batch1?reject=1</code> to reject recommendation work and <code class="inline">/batch1?fail=1</code> to reject the lazy import. Identify the nearest Error Boundary, confirm neighboring profile/form content stays available, and retry.</li>
+        <li>Run <code class="inline">npm run test:batch1-browser --prefix examples/react-optimistic</code> to exercise progressive reveal, retained content during transition, both rejection paths, and recovery.</li>
+      </ol>
+      <p><b>Limits:</b> Suspense does not detect ordinary Effect or event-handler fetching. The fixture is client-only and uses deterministic synthetic promises; it does not demonstrate Server Components, streaming SSR, hydration, or a production data cache. See the current React <a href="https://react.dev/reference/react/Suspense">Suspense reference</a>.</p>
+    </section>
+
+    <section id="react-batch1-audit" aria-labelledby="react-batch1-audit-title">
+      <h2 id="react-batch1-audit-title">React batch 1 outline comparison</h2>
+      <p>This matrix compares the exact baseline at <code class="inline">9f7f523e8db2968db1db9e5beb35878f44b4fccc</code> with published outline summaries and current official React references. <b>Covered</b> means the baseline has a clear lesson or runnable evidence; <b>Shallow</b> means it names or illustrates the topic without enough practice or depth for the stated outcome; <b>Missing</b> means no corresponding baseline lesson was found. The final column records this batch's additions and remaining depth. Public outlines do not establish what gated lessons teach or prove production readiness.</p>
+      <div class="lesson-table-scroll" tabindex="0" role="region" aria-label="React course topic-by-topic coverage comparison" aria-describedby="react-coverage-scroll-help"><table>
+        <thead><tr><th>Topic</th><th>Baseline guide</th><th>Public outline evidence</th><th>Batch 1 result and remaining depth</th></tr></thead><tbody>
+          <tr><td>React purpose, JSX, elements, fragments, components</td><td><b>Covered:</b> fundamentals, JSX syntax, component creation, composition and fragments</td><td>Coursera Learn React Sections 1–2; W3Schools intro, render, JSX and components</td><td>Retained. The guide explains declarative rendering and includes common JSX mistakes; no missing foundational lab identified.</td></tr>
+          <tr><td>Props, reusable components, mapped data, keys</td><td><b>Covered:</b> props, composition, lists and stable keys</td><td>Coursera Learn React Section 2; Advanced React component and efficient list outcomes; W3Schools props, lists and keys</td><td>Retained. Existing guide includes component examples and list reconciliation explanations. The new runnable paired-counter exercise tests how index keys preserve state by position while stable keys preserve it with the item.</td></tr>
+          <tr><td>Events, conditional rendering, dynamic styles</td><td><b>Covered:</b> handlers, conditions, event-driven state and styling</td><td>Coursera Learn React Section 3; W3Schools events, conditionals and CSS styling</td><td>Added a runnable render-snapshot and updater-queue exercise with tests; UI results and event logs are observed in Chromium.</td></tr>
+          <tr><td>State, props, lifting state, context and reducers</td><td><b>Covered:</b> state, state sharing, Context and useReducer</td><td>Coursera Learn React state module; Advanced React lifting and Context outcomes; W3Schools state, useState, useContext and useReducer</td><td>Retained existing optimistic update, rollback and conflict exercises. React state labs distinguish render snapshots from queued functional updates.</td></tr>
+          <tr><td>Effects, data fetching, dependencies, cleanup and refs</td><td><b>Covered:</b> useEffect lifecycle, dependency guidance, refs and data-fetch examples</td><td>Coursera Learn React Section 4; W3Schools useEffect and useRef</td><td>Subscription cleanup, deliberate missing cleanup, ignored stale responses and AbortController cancellation are runnable. The cancellation fixture uses a local timer; external service behavior and remote write rollback are outside scope.</td></tr>
+          <tr><td>Built-in and custom Hooks</td><td><b>Covered:</b> useState, useEffect, useContext, useRef, useReducer, memo hooks and custom hooks</td><td>Advanced React advanced/custom Hooks outcomes; W3Schools Hook list</td><td>Retained. Hook behavior is exercised where it affects the included state, effect, form, Suspense and profiling scenarios.</td></tr>
+          <tr><td>Routing and navigation</td><td><b>Covered:</b> declarative and data routers, loaders, actions, errors and navigation state</td><td>W3Schools React Router; Coursera Advanced React mentions framework integrations without naming React Router in its public outline</td><td>Retained. Course examples distinguish route loaders/actions from React 19 form Actions.</td></tr>
+          <tr><td>Styling React components</td><td><b>Shallow:</b> CSS, CSS Modules, utility classes, CSS-in-JS and component libraries are surveyed; Sass lacks a runnable lesson</td><td>Coursera Learn React classes; W3Schools CSS and Sass styling topics</td><td>Added an isolated Sass-to-CSS build and responsive React task board. Existing course screens and workshop routes keep their current styling.</td></tr>
+          <tr><td>Portals, refs and forwardRef</td><td><b>Covered:</b> portal use, forwarded refs and imperative handles</td><td>W3Schools Portals and Forward Ref; Advanced React components and composition</td><td>Retained. The course explains DOM placement and ref ownership; no new portal runtime fixture was required for this batch.</td></tr>
+          <tr><td>Class components and lifecycle APIs</td><td><b>Shallow:</b> class Error Boundaries are shown, but there is no lifecycle migration lesson</td><td>W3Schools React Class; Coursera Advanced React discusses component types in its public description</td><td>Added a runnable class-to-function timer migration comparison with interval changes and verified unmount cleanup. Error Boundaries remain class-based; broader lifecycle APIs are not all interchangeable with Effects.</td></tr>
+          <tr><td>Composition patterns: HOC and render props</td><td><b>Covered:</b> comparative examples and use cases</td><td>Coursera Advanced React names HOC and Render Props; W3Schools lists HOC</td><td>Retained. This topic is a reference comparison rather than a runnable project.</td></tr>
+          <tr><td>Automated React testing</td><td><b>Shallow:</b> testing principles and browser checks, without React Testing Library</td><td>Coursera Advanced React explicitly names React Testing Library and tests; W3Schools offers exercises and quizzes</td><td>Added a runnable React Testing Library + Vitest exercise with jsdom and user-event. It tests user-facing labels, accessible status and form behavior; the separate Chromium suite still covers real-browser keyboard and layout behavior.</td></tr>
+          <tr><td>Accessibility</td><td><b>Shallow:</b> semantic controls, labels, keyboard and focus guidance; no manual assistive-technology evidence</td><td>Coursera Learn React states an accessibility outcome; W3Schools public syllabus does not name accessibility</td><td>Keyboard tests cover associated field errors, recovery focus, first-Tab skip navigation, the mobile menu's expanded state, inert closed links and Escape focus return, plus arrow-key scrolling through the wide topic matrix. Manual screen-reader behavior and conformance remain unverified.</td></tr>
+          <tr><td>Performance and profiling</td><td><b>Shallow:</b> memoization and optimization guidance, without a tested profiler workflow</td><td>W3Schools lists React Memo; the Coursera public outlines reviewed do not explicitly name profiling</td><td>The workshop captures React Profiler commit samples while filtering a fixed local dataset. A separate RTL test verifies that React.memo skips a child render when only parent state changes and props stay equal. A Profiler commit is not evidence that every descendant rendered; timings are fixture observations, not benchmarks or production claims.</td></tr>
+          <tr><td>React Compiler (W3Schools exercise listing)</td><td><b>Missing:</b> no runnable compiler adoption or diagnostics exercise</td><td>W3Schools links a React Compiler exercise; current React docs describe installation, incremental adoption and troubleshooting</td><td>Added a pinned Babel compiler transform for one isolated fixture, asserted generated runtime/memoization code, and exercised the compiled fixture in Chromium. The other workshop routes remain esbuild-only; no DevTools badge or real-project rollout was claimed.</td></tr>
+          <tr><td>Guided projects and API integration</td><td><b>Covered as practice, shallow as a linear curriculum:</b> multiple runnable scenarios, but no sequence of six portfolio capstones</td><td>Coursera Learn React advertises six projects and 170+ challenges; Advanced React includes an API-consuming app; W3Schools provides exercises and sandbox practice</td><td>Added a six-step sequence linking runnable local fixtures to focused tests, plus a request/response debugging lab for real loopback HTTP calls. These are progressive workshop projects, not six integrated portfolio capstones or a third-party API integration.</td></tr>
+          <tr><td>React Server Components and streaming</td><td><b>Shallow:</b> architecture overview only; no runnable Server Component or streaming setup</td><td>Coursera Advanced React mentions framework integrations; W3Schools syllabus lists React Server among its exercise links</td><td>The hydration exercises cover independent roots and matching snapshots, not framework Server Components or streamed server rendering.</td></tr>
+          <tr><td>Controlled forms and input validation</td><td>Covered at a basic controlled/uncontrolled level</td><td>Coursera Learn React controlled components/forms; Advanced React controlled form and registration exercise; W3Schools form, select, checkbox and radio lessons</td><td>Retained the existing form lesson. The new action exercise adds async field feedback, accessible description, focus recovery, and keyboard behavior.</td></tr>
+          <tr><td>Function-valued form Actions and useActionState</td><td>Missing</td><td>Coursera Learn React publishes “Forms &amp; form actions” in its topic list, without specifying this React 19 hook; other outlines emphasize form components and input handling.</td><td>Added a runnable FormData action with returned field errors, action state, and a tested controlled/uncontrolled reset comparison. Server Functions, pre-hydration progressive enhancement and permalink behavior remain unimplemented.</td></tr>
+          <tr><td>Pending state, useFormStatus, duplicate attempts</td><td>Missing</td><td>Public outlines cover form handling and testing broadly; they do not establish React 19 useFormStatus or duplicate-request guarantees.</td><td>Nested submit control displays pending and disables itself; a synchronous event lock rejects repeat submits. Browser coverage checks keyboard repeat during pending. Production server idempotency remains a separate requirement.</td></tr>
+          <tr><td>Async validation, rejection and focus recovery</td><td>Shallow: generic form validation and a separate Error Boundary lesson</td><td>Coursera registration/form work and accessibility outcomes; Advanced React form exercise and React Testing Library outcome</td><td>Known validation returns action state and moves focus to the described field; rejected async work reaches an Error Boundary and a keyboard retry path. Screen-reader announcement behavior is not manually certified.</td></tr>
+          <tr><td>Suspense beyond React.lazy</td><td>Shallow: a single lazy component and fallback</td><td>W3Schools syllabus lists React Suspense and Transitions; public Coursera summaries emphasize effects/data fetching and projects rather than boundary placement.</td><td>Added nested boundaries around stable cached-promise profile and recommendations; tests progressive reveal and retained content during a Transition.</td></tr>
+          <tr><td>Error handling around suspended work</td><td>Shallow: generic Error Boundary</td><td>Official React Suspense docs distinguish fallback behavior from rejected/render failures; W3Schools syllabus includes Suspense.</td><td>Lazy import and rejected recommendation cases route to their Error Boundaries; browser assertions confirm neighboring content remains and retry succeeds. Server streaming, hydration and framework data-cache semantics remain unverified.</td></tr>
+        </tbody></table></div>
+      <p id="react-coverage-scroll-help" class="small">On narrow screens, focus this table region and use the Left and Right arrow keys to move across its columns.</p>
+      <p><b>Public outlines reviewed 2026-12-17:</b> <a href="https://www.coursera.org/learn/learn-react">Coursera Learn React</a> (public outline covers JSX, reusable components, data mapping, state, forms/actions, effects, cleanup, refs, accessibility and six projects); <a href="https://www.coursera.org/learn/advanced-react">Coursera Advanced React</a> (hooks, custom hooks, forms, Context, API data, React Testing Library, HOC and Render Props); <a href="https://www.w3schools.com/react/react_syllabus.asp">W3Schools React syllabus</a> (JSX, components/classes, props, events, conditions, lists, forms, Router, Hooks, memo, CSS/Sass, portals, Suspense, transitions and HOC). This comparison uses public summaries and named topic lists, not gated lesson content or a judgment of instructional quality.</p>
+      <p><b>Official React documentation reviewed 2026-12-17:</b> <a href="https://react.dev/learn">Quick Start</a>, <a href="https://react.dev/learn/state-as-a-snapshot">state snapshots</a>, <a href="https://react.dev/learn/preserving-and-resetting-state">preserving and resetting state</a>, <a href="https://react.dev/reference/react/useState">useState initialization and updater purity</a>, <a href="https://react.dev/learn/queueing-a-series-of-state-updates">queued updates</a>, <a href="https://react.dev/learn/synchronizing-with-effects">Effects</a>, <a href="https://react.dev/learn/you-might-not-need-an-effect">when an Effect is unnecessary</a>, <a href="https://react.dev/reference/react/StrictMode">StrictMode</a>, <a href="https://react.dev/reference/react-dom/components/form">form</a>, <a href="https://react.dev/reference/react/useActionState">useActionState</a>, <a href="https://react.dev/reference/react-dom/hooks/useFormStatus">useFormStatus</a>, <a href="https://react.dev/reference/react/Suspense">Suspense</a>, <a href="https://react.dev/reference/react/Component#catching-rendering-errors-with-an-error-boundary">Error Boundaries</a>, <a href="https://react.dev/reference/react/useMemo">useMemo</a>, <a href="https://react.dev/reference/react/useCallback">useCallback</a>, <a href="https://react.dev/reference/react/memo">memo</a>, <a href="https://react.dev/reference/react/Profiler">Profiler</a> and <a href="https://react.dev/learn/react-compiler">React Compiler</a>.</p>
+      <p><b>Still out of scope:</b> Server Functions and real persistence, server-side duplicate/idempotency handling, progressive enhancement before JavaScript loads, and streaming SSR. The workshop separately tests client hydration of matching snapshots, independent roots and external-store updates; it does not test streamed HTML or framework hydration. Manual screen-reader testing and production concurrency/performance claims also remain open.</p>
+      <h3 id="react-project-sequence">Six-project React practice sequence</h3>
+      <p>Start the local workshop with <code class="inline">npm start --prefix examples/react-optimistic</code>; the terminal prints its available loopback routes. Work through the projects in order. Each one links a runnable fixture, source to inspect, an exact verification command, and an interview prompt. The fixtures are local and synthetic; this sequence does not claim six production capstones or an external API integration.</p>
+      <ol>
+        <li><b>Responsive task board.</b> Open <code class="inline">/sass</code>. Modify <a href="./examples/react-optimistic/sass-lab.jsx">sass-lab.jsx</a> and <a href="./examples/react-optimistic/sass-lab.scss">sass-lab.scss</a> to add a task state without losing label, focus and narrow-screen behavior. Verify with <code class="inline">npm run test:sass --prefix examples/react-optimistic</code>. <details class="qa"><summary>Interview: what is Sass responsible for after compilation?</summary><div class="ans"><p>The browser receives CSS. Sass variables, mixins and nesting are build-time authoring tools; they do not add runtime React behavior.</p></div></details></li>
+        <li><b>Optimistic support queue.</b> Open <code class="inline">/</code> and inspect <a href="./examples/react-optimistic/app.jsx">app.jsx</a> plus <a href="./examples/react-optimistic/model.mjs">model.mjs</a>. Trace a confirmed update, one rejected write, and concurrent operations on separate rows. Verify reducer behavior with <code class="inline">node --test examples/react-optimistic/model.test.mjs</code>. <details class="qa"><summary>Interview: why does rollback need an operation identity?</summary><div class="ans"><p>A late completion must only settle the operation that still owns that row; otherwise an old result can overwrite a newer confirmed state.</p></div></details></li>
+        <li><b>Draft recovery desk.</b> Open <code class="inline">/drafts</code> and <code class="inline">/cross-tab</code>. Compare <a href="./examples/react-optimistic/draft-app.jsx">draft-app.jsx</a> and <a href="./examples/react-optimistic/cross-tab-app.jsx">cross-tab-app.jsx</a>; observe draft isolation, explicit copy/discard, and stale revisions. Run <code class="inline">npm run test:drafts --prefix examples/react-optimistic</code>. <details class="qa"><summary>Interview: what does this browser storage boundary not prove?</summary><div class="ans"><p>It proves behavior for one browser origin/profile fixture. It does not prove account isolation, durable server storage, cross-device synchronization or authorization.</p></div></details></li>
+        <li><b>Versioned shared-note editor.</b> Open <code class="inline">/conflict</code> and <code class="inline">/receipt</code>. Read <a href="./examples/react-optimistic/conflict-app.jsx">conflict-app.jsx</a> and <a href="./examples/react-optimistic/receipt-app.jsx">receipt-app.jsx</a>; distinguish a version conflict from a save that committed but lost its reply. Run <code class="inline">npm run test:versioned --prefix examples/react-optimistic</code>. <details class="qa"><summary>Interview: why is retrying a timed-out write unsafe?</summary><div class="ans"><p>The first request may have committed. Check an idempotent receipt or canonical server state before choosing a retry; a timeout alone does not establish that no write happened.</p></div></details></li>
+        <li><b>Hydrated inventory and subscription dashboard.</b> Inspect <a href="./examples/react-optimistic/external-store.mjs">external-store.mjs</a> and <a href="./examples/react-optimistic/subscription-owner-app.jsx">subscription-owner-app.jsx</a>. Use <code class="inline">npm run test:hydration --prefix examples/react-optimistic</code> to check matching server snapshots, live store updates, cleanup, and state ownership. These tests host their own local browser fixtures rather than adding routes to the shared workshop server. <details class="qa"><summary>Interview: why is a correct final count insufficient evidence of hydration?</summary><div class="ans"><p>Inspect the initial snapshot, retained DOM identity, recoverable errors, subsequent store update and unsubscribe behavior. A recovered client render can show the right final count after replacing server markup.</p></div></details></li>
+        <li><b>Async profile studio.</b> Open <code class="inline">/batch1</code>. Work through the React 19 form Action, pending state, nested Suspense, transitions and Profiler in <a href="./examples/react-optimistic/batch1-lab.jsx">batch1-lab.jsx</a>. Run <code class="inline">npm run test:batch1-browser --prefix examples/react-optimistic</code>. The tests use deterministic local fixtures; profile timings are development samples, not benchmarks. <details class="qa"><summary>Interview: what does a Suspense fallback own?</summary><div class="ans"><p>It presents pending UI for supported work that suspends while rendering. It does not catch ordinary Effect/event fetching or replace an Error Boundary for rejected work.</p></div></details></li>
+      </ol>
+      <p><b>Full local verification:</b> Run <code class="inline">npm run test:course --prefix examples/react-optimistic</code> to execute the React unit, RTL, Chromium, compiler, Sass, draft, versioned-write, and hydration suites in order. The browser suite checks the guide and async workshop at 320, 390, 768, and 1280 pixels, along with the Sass board. Passing local fixtures does not certify screen-reader behavior or production service guarantees.</p>
+      <p><b>Portfolio extension:</b> choose one project and add a real server/API, persistence and error contract only after defining authorization, validation, retries, idempotency and data retention. The current local fixture tests do not validate those production properties.</p>
+      <h3 id="api-debugging-lab">Step-by-step API request debugging lab</h3>
+      <p>The versioned editor uses actual HTTP requests to a loopback fixture, so you can inspect status codes, headers and bodies instead of treating <code class="inline">fetch</code> as a black box. It simulates a service contract locally; it is not a third-party API or production backend.</p>
+      <ol>
+        <li>Start <code class="inline">npm start --prefix examples/react-optimistic</code> and open <code class="inline">/conflict</code> in two tabs. In DevTools Network, find <code class="inline">GET /api/versioned-note</code>. Record the JSON revision and <code class="inline">ETag</code> header used as the editor’s current version.</li>
+        <li>In both tabs, change the note. Save in the first tab, then save in the second. Inspect each <code class="inline">PUT</code>: it sends <code class="inline">If-Match</code> from that editor’s loaded ETag. The second request receives <code class="inline">412 Precondition Failed</code> and the current canonical note; the client preserves the second draft for an explicit resolution.</li>
+        <li>Trace the response handling in <a href="./examples/react-optimistic/conflict-app.jsx">conflict-app.jsx</a> and the server contract in <a href="./examples/react-optimistic/versioned-note.mjs">versioned-note.mjs</a>. Distinguish network failure, non-success HTTP status, invalid response shape, and a version conflict. A successful fetch promise alone does not mean the HTTP status is successful.</li>
+        <li>Run <code class="inline">npm run test:versioned --prefix examples/react-optimistic</code>. The tests check concurrent writers, 412 behavior and invalid/oversized bodies, then use Chromium to simulate a write that commits while its reply is lost.</li>
+        <li>Open <code class="inline">/receipt</code>, enable “Simulate a lost reply on save”, and save a sample. Inspect that the client retains the draft, queries <code class="inline">GET /api/receipted-note/receipt?id=…</code>, validates the receipt, and does not send another write to discover whether the first one committed.</li>
+        <li>Read <a href="./examples/react-optimistic/receipt-app.jsx">receipt-app.jsx</a> and <a href="./examples/react-optimistic/receipt-note.mjs">receipt-note.mjs</a>. Follow the test’s failed-lookup path: the UI must keep the outcome uncertain and the draft intact. Only an exact matching receipt confirms the write; a later canonical revision remains visible.</li>
+      </ol>
+      <h3 id="controlled-vs-action-form-lab">Debugging lab: choose controlled inputs or a form Action</h3>
+      <p>Both patterns are valid. Pick the one that matches the state the interface must own, then verify keyboard submission, pending feedback, field preservation, and the no-JavaScript behavior you actually provide.</p>
+      <figure class="fig"><pre tabindex="0" aria-label="Decision diagram for controlled form input versus an Action form"><code>Does another part of the UI need the current value on every keystroke?
+  ├─ yes → controlled input (value + onChange)
+  │         React state owns each edit; decide when a successful submit clears it.
+  └─ no  → named input + &lt;form action={action}&gt;
+            FormData carries the submitted value; successful Actions reset uncontrolled fields.
+
+Need submission status?
+  └─ useActionState in the form owner, or useFormStatus in a child inside that form.
+
+Need submission to work before JavaScript loads?
+  └─ a client-only Action is not proof; use a Server Function/framework path and verify it.</code></pre><figcaption>Choose ownership from the interaction contract. An Action does not make every form uncontrolled, and controlled state does not provide server-side persistence.</figcaption></figure>
+      <ol>
+        <li>In <a href="./examples/react-optimistic/batch1-lab.jsx">the async profile studio</a>, inspect the controlled validation form and the FormData Action form. For each, identify who owns the current text and what a successful submit resets.</li>
+        <li>Temporarily remove the nested submit component and place <code class="inline">useFormStatus()</code> in the component that renders the <code class="inline">&lt;form&gt;</code>. Explain why it cannot observe that same component's form; restore the child component afterward.</li>
+        <li>Turn off JavaScript and submit the client fixture. Record the observed result, then explain why this does not establish progressive enhancement for a Server Function or permalink.</li>
+        <li>Restore JavaScript, submit by keyboard, and run <code class="inline">npm run test:batch1-browser --prefix examples/react-optimistic</code>. Check pending state, field-error association, focus recovery, repeat submission and success behavior.</li>
+      </ol>
+      <details class="qa"><summary>Interview: when would you keep a form controlled if it uses a React Action?</summary><div class="ans"><p>When the UI needs the current value during typing—for example, live formatting, dependent fields, or derived feedback. An Action can still receive submitted FormData; controlled state owns the interactive value and must define whether to retain or clear it after success.</p></div></details>
+      <details class="qa"><summary>Interview: what proves progressive enhancement for a form?</summary><div class="ans"><p>A client-only browser test after hydration is insufficient. Verify the server-rendered form target, the Server Function or framework submission path before JavaScript loads, returned state and errors after navigation, and hydration with the same action/permalink contract.</p></div></details>
+      <p><b>Official references:</b> React <a href="https://react.dev/reference/react-dom/components/form">form Actions and uncontrolled reset behavior</a>, <a href="https://react.dev/reference/react/useActionState#useactionstateaction-initialstate-permalink">useActionState permalink</a>, <a href="https://react.dev/reference/react-dom/hooks/useFormStatus">useFormStatus parent-form scope</a>, <a href="https://react.dev/reference/react-dom/client/hydrateRoot">hydrateRoot matching markup</a> and <a href="https://react.dev/reference/react-dom/server/renderToPipeableStream">streaming server rendering</a>. This exercise uses client-only synthetic forms and does not claim pre-hydration submission support.</p>
+      <p><b>Debugging prompt:</b> A user reports “Save failed,” but the server may have committed. What evidence distinguishes a rejected write from a lost reply? Which request is safe to repeat, what identity makes receipt lookup precise, and which text must remain available while the result is uncertain?</p>
+      <p><b>Limits:</b> the fixture uses loopback HTTP and in-memory records/receipts. It demonstrates request contracts and controlled failure paths, not TLS, authentication, distributed persistence, service-specific rate limits, real network partitions or production idempotency guarantees.</p>
+      <h3>Step-by-step React Testing Library lab</h3>
+      <p>The guide already has browser tests for responsive layout and keyboard behavior. This smaller component test asks whether a learner can find the email field by its visible label, type into it, submit it and observe an accessible status. It checks the rendered DOM through the same roles and labels a user encounters; it does not inspect React internals.</p>
+      <ol>
+        <li>From the repository root, install the pinned workshop dependencies with <code class="inline">npm ci --prefix examples/react-optimistic</code>.</li>
+        <li>Run <code class="inline">npm run test:rtl --prefix examples/react-optimistic</code>. The component stays in <a href="./examples/react-optimistic/rtl-component.jsx">rtl-component.jsx</a>; the tests are in <a href="./examples/react-optimistic/rtl-component.test.jsx">rtl-component.test.jsx</a>.</li>
+        <li>Read each query aloud as a user: find the textbox by its label, find the submit button by its name, and find feedback by the status role. Then change the visible label or remove the status role and observe which user-facing assertions fail.</li>
+        <li>Compare with the Playwright browser suite: RTL + jsdom gives fast DOM-level component feedback, while Chromium is needed for browser layout, responsive reflow, actual keyboard focus, navigation and browser integration behavior.</li>
+      </ol>
+      <p><b>Limits:</b> jsdom does not implement browser layout, a full accessibility tree, or screen-reader behavior. The lab does not prove WCAG conformance, production form submission or assistive-technology announcements. See the official <a href="https://testing-library.com/docs/react-testing-library/intro/">React Testing Library introduction</a> and <a href="https://testing-library.com/docs/user-event/intro/">user-event guide</a>.</p>
+      <h3 id="class-lifecycle-lab">Step-by-step class lifecycle migration lab</h3>
+      <p>Compare a class timer that starts on mount, restarts when its interval prop changes, and clears on unmount with a function component whose Effect owns that timer. This is a concrete migration of one external-system subscription; lifecycle methods do not all map one-to-one to Hooks.</p>
+      <ol>
+        <li>Read <a href="./examples/react-optimistic/lifecycle-migration.jsx">lifecycle-migration.jsx</a>. Trace the class’s <code class="inline">componentDidMount</code>, guarded <code class="inline">componentDidUpdate</code>, and <code class="inline">componentWillUnmount</code> alongside the function component’s Effect setup and cleanup.</li>
+        <li>Run <code class="inline">npm run test:rtl --prefix examples/react-optimistic</code>. Two tests use fake timers to prove each version ticks, switches from 100ms to 200ms without leaving the old interval active, and removes its timer on unmount.</li>
+        <li>Change the update condition or remove cleanup in one implementation, then rerun the tests. Predict whether the failure is an early/late tick, duplicate work, or a timer that survives unmount.</li>
+        <li>For a real migration, first identify the external system and its lifetime. Keep render-derived values out of Effects; use setup/cleanup for synchronization. Preserve class Error Boundaries where needed because ordinary function components still do not provide an equivalent boundary API.</li>
+      </ol>
+      <p><b>Interview:</b> Why is a guarded <code class="inline">componentDidUpdate</code> needed in this class? Which previous-props comparison disappears into the Effect dependency array? Why would copying every lifecycle method into a separate Effect sometimes preserve accidental sequencing instead of describing one synchronization process?</p>
+      <p><b>Limits:</b> fake timers validate this component’s timer ownership and prop-change behavior, not browser scheduling precision, long-running drift, visibility pausing or a production clock. See React’s <a href="https://react.dev/reference/react/Component">Component reference</a> and <a href="https://react.dev/reference/react/useEffect">useEffect reference</a>.</p>
+      <h3 id="compiler-debugging-lab">Debug an optimization claim before adopting React Compiler</h3>
+      <p>React Compiler is a build-time transform, not a runtime switch. The main workshop still uses esbuild. For this isolated exercise, a pinned Babel compiler plugin runs first on a single fixture, then esbuild bundles the transformed output. This demonstrates a real compiler pass without changing how the other workshop routes are built.</p>
+      <ol>
+        <li>Run the Profiler exercise above and record which subtree and update phase you observed. Do not optimize a component just because it rendered; first identify repeated work that matters to the user.</li>
+        <li>Read the official <a href="https://react.dev/learn/react-compiler/introduction">compiler introduction</a>. Compare its plain component with the manual <code class="inline">useMemo</code>, <code class="inline">useCallback</code> and <code class="inline">memo</code> version. Notice that a new inline callback can defeat a memoized child even when a nearby callback uses <code class="inline">useCallback</code>.</li>
+        <li>Run <code class="inline">npm run test:compiler --prefix examples/react-optimistic</code>. Read <a href="./examples/react-optimistic/compiler-fixture.jsx">compiler-fixture.jsx</a>, the transform plus browser assertions in <a href="./examples/react-optimistic/compiler.test.mjs">compiler.test.mjs</a>, and the isolated Babel-before-esbuild step in <a href="./examples/react-optimistic/serve.mjs">serve.mjs</a>.</li>
+        <li>In the test, confirm the Babel output imports <code class="inline">react/compiler-runtime</code> and contains memoization cache code. Then follow the browser test: increment state, observe a derived value, and invoke a child callback. The Node assertion proves the transform emitted compiler code; the Chromium assertions prove this fixture's compiled behavior still works.</li>
+        <li>For a real Vite or Babel application, follow the current <a href="https://react.dev/learn/react-compiler/installation">installation guide</a> for that build tool and exact plugin version. Integrate only in an isolated app, keep the compiler first in the Babel plugin list, and verify the configured compiler with React DevTools or documented build output.</li>
+        <li>When behavior changes, first compare compiled and uncompiled behavior on a minimal reproduction. Audit Rules of React, especially mutation and effects that rely on reference stability. Temporarily add <code class="inline">"use no memo"</code> to isolate the component; remove it after fixing the underlying issue. A compiler skip diagnostic means that component was not optimized, not that it ran incorrectly.</li>
+        <li>Record the React/compiler/build-tool versions, the minimal example, the observed difference, and the verification evidence before proposing wider rollout. Adopt incrementally and profile the same user interaction again.</li>
+      </ol>
+      <p><b>Practice:</b> Explain why an Error Boundary cannot catch a compiler syntax error at build time, why a successful build does not prove a component was optimized, and what evidence you need before comparing profiler timings. Distinguish build failures, optimization skips and runtime behavior bugs.</p>
+      <p><b>Limits:</b> Only the lab fixture is passed through Babel; the workshop routes remain uncompiled by React Compiler. This test does not verify the DevTools “Memo” badge, compiler ESLint diagnostics, production build integration or application-wide coverage. The Profiler numbers remain local development samples, not production benchmarks. See official <a href="https://react.dev/learn/react-compiler/debugging">debugging guidance</a> and <a href="https://react.dev/learn/react-compiler/incremental-adoption">incremental adoption guidance</a>.</p>
+      <h3 id="sass-lab">Step-by-step Sass styling project</h3>
+      <p>This small task board turns Sass variables, a mixin, nesting, BEM-style component selectors, and a mobile breakpoint into a separate compiled stylesheet. Sass helps organize source styles; the browser receives ordinary CSS.</p>
+      <ol>
+        <li>Read <a href="./examples/react-optimistic/sass-lab.scss">sass-lab.scss</a> and identify the palette variables, focus-ring mixin, nested selectors, status modifiers and 38rem breakpoint. Compare them with the React component in <a href="./examples/react-optimistic/sass-lab.jsx">sass-lab.jsx</a>.</li>
+        <li>Run <code class="inline">npm run test:sass --prefix examples/react-optimistic</code>. The server compiles Sass before serving <code class="inline">/sass.css</code>; the Chromium test checks compiled CSS, task filtering and layout at 320, 390, 768 and 1280 pixels.</li>
+        <li>Change the breakpoint or one design token, rerun the test, and inspect the computed layout. Explain which rule is the shared Sass source and which CSS the browser receives.</li>
+        <li>Keep component styles scoped under <code class="inline">.sass-lab</code>. Test keyboard-visible focus and narrow layouts whenever selectors or spacing change.</li>
+      </ol>
+      <p><b>Limits:</b> this is a local Sass build and browser fixture, not a production CSS architecture comparison or a Sass performance benchmark. See the official <a href="https://sass-lang.com/guide/">Sass Basics guide</a>.</p>
     </section>
 
     <!-- PATTERNS -->
@@ -957,8 +1169,8 @@ axios.interceptors.request.<span class="tok-fn">use</span>(cfg =&gt; {
       <h2><span class="num"></span> Performance Optimization</h2>
       <div class="lesson-table-scroll" tabindex="0" role="group" aria-label="Scrollable table 4"><table>
         <tr><th>Technique</th><th>Fixes</th></tr>
-        <tr><td><code>React.memo</code></td><td>Skip re-render if props unchanged</td></tr>
-        <tr><td><code>useMemo</code> / <code>useCallback</code></td><td>Stable values/functions for memoized children</td></tr>
+        <tr><td><code>React.memo</code></td><td>Usually skip a parent-triggered render when props are unchanged; state/context updates still render, and memoization is not a guarantee</td></tr>
+        <tr><td><code>useMemo</code> / <code>useCallback</code></td><td>Cache a calculation or function identity for a measured need; React Compiler may handle many cases automatically</td></tr>
         <tr><td>List virtualization (react-window)</td><td>Render only visible rows</td></tr>
         <tr><td>Code splitting + lazy</td><td>Smaller initial bundle</td></tr>
         <tr><td>Stable keys</td><td>Correct list reconciliation</td></tr>
@@ -966,6 +1178,16 @@ axios.interceptors.request.<span class="tok-fn">use</span>(cfg =&gt; {
         <tr><td>useTransition / useDeferredValue</td><td>Keep UI responsive during heavy updates</td></tr>
       </table></div>
       <div class="callout tip"><b>Measure first:</b> Use the React Profiler and "Highlight updates" to find what re-renders before optimizing.</div>
+      <h3>Step-by-step debugging lab: read a Profiler sample</h3>
+      <p>The existing <a href="#react-batch1-audit">batch 1 workshop</a> includes a Profiler around a search over 1,200 fixed local rows. It records React's <code class="inline">actualDuration</code> and <code class="inline">baseDuration</code> callback fields and uses <code class="inline">useDeferredValue</code> so urgent typing and displayed results can be observed separately. A Profiler callback describes a commit in its wrapped tree; it does not prove that every descendant rendered. The separate RTL memoization test checks whether a child function ran when its parent state changed but the child's prop stayed equal.</p>
+      <ol>
+        <li>From the repository root, install the locked fixture dependencies with <code class="inline">npm ci --prefix examples/react-optimistic</code> (Node.js 22+).</li>
+        <li>Run <code class="inline">npm start --prefix examples/react-optimistic</code>, open the printed loopback URL, and use the workshop's Profiler section.</li>
+        <li>Type <code class="inline">Sample 0001</code>, observe the matching row and pending indicator, then select <b>Show recorded commits</b>.</li>
+        <li>Read each commit's phase, <code class="inline">actualDuration</code> for that update, and <code class="inline">baseDuration</code> as React's estimate for rendering the subtree without optimizations. Repeat with another query; compare only within the same local session.</li>
+        <li>Run <code class="inline">npm run test:batch1-browser --prefix examples/react-optimistic</code>. The browser check requires numeric callback samples and a filtered result. Then run <code class="inline">npm run test:rtl --prefix examples/react-optimistic</code>; the memo test expects one child render across an unrelated parent-state update.</li>
+      </ol>
+      <p><b>Limits:</b> Profiler overhead is added, and these development-build timings use synthetic local data. This is a callback-reading exercise, not a before/after optimization benchmark or a production performance claim. See the official React <a href="https://react.dev/reference/react/Profiler">Profiler reference</a>.</p>
     </section>
 
     <!-- ARCHITECTURE -->
@@ -1015,6 +1237,8 @@ axios.interceptors.request.<span class="tok-fn">use</span>(cfg =&gt; {
         <li>Manage focus on route change &amp; modal open/close; trap focus in dialogs.</li>
         <li>Use <code class="inline">useId</code> for associating labels and controls. For server-rendered independent widgets, <a href="#independent-root-hydration">verify each root’s ID prefix</a>.</li>
         <li>Ensure keyboard operability and visible focus states.</li>
+        <li>When repeated navigation precedes the main content, provide an early skip link that moves keyboard focus to main. This page's first-Tab link is checked by the <a href="./examples/react-optimistic/react-batch1.test.mjs">local browser regression</a>; consult W3C's <a href="https://www.w3.org/WAI/WCAG22/Understanding/bypass-blocks.html">Bypass Blocks guidance</a>. Browser checks do not certify screen-reader output.</li>
+        <li>For a responsive navigation drawer, expose <code class="inline">aria-expanded</code> and <code class="inline">aria-controls</code> on its toggle, make closed links inert, and support Escape with focus returned to the toggle. The mobile menu check above exercises each state by keyboard.</li>
       </ul>
     </section>
 
@@ -1106,14 +1330,16 @@ node examples/react-error-scope-server.mjs</code></pre></div>
     <!-- INTERVIEW -->
     <section id="interview">
       <h2><span class="num"></span> Top Interview Questions</h2>
-      <details class="qa"><summary>What is the Virtual DOM and reconciliation?</summary><div class="ans"><p>An in-memory tree of elements. On update, React builds a new tree, diffs it against the old (reconciliation) using type + key heuristics, and applies minimal real-DOM changes.</p></div></details>
-      <details class="qa"><summary>Why are keys important in lists?</summary><div class="ans"><p>Keys let React match elements across renders to preserve state and minimize DOM ops. Use stable unique IDs; index keys break on reorder/insert/delete.</p></div></details>
-      <details class="qa"><summary>useEffect vs useLayoutEffect?</summary><div class="ans"><p><code class="inline">useEffect</code> runs asynchronously after paint; <code class="inline">useLayoutEffect</code> runs synchronously before paint (use to measure/adjust DOM to avoid flicker).</p></div></details>
-      <details class="qa"><summary>What causes a component to re-render?</summary><div class="ans"><p>State change, prop change, parent re-render, or context value change. Use <code class="inline">React.memo</code>/<code class="inline">useMemo</code>/<code class="inline">useCallback</code> to prevent unnecessary ones.</p></div></details>
+      <details class="qa"><summary>What is the Virtual DOM and reconciliation?</summary><div class="ans"><p>“Virtual DOM” is a common name for React's element description of UI. React calls components to calculate the next description, then reconciles it with the previous one using rules such as element type and list keys. The commit phase applies the required host changes; this is heuristic reconciliation, not a promise of a globally minimal DOM edit sequence.</p></div></details>
+      <details class="qa"><summary>Why are keys important in lists?</summary><div class="ans"><p>React associates state with a component type and position in the render tree. Within a list, a stable key lets React match a logical item across reorder; an index key matches the position and can attach input or child state to the wrong record after insert, delete, or reorder. A changed key creates a new identity and resets that component state. Keys help reconciliation; they do not store state themselves. Use stable unique IDs.</p></div></details>
+      <details class="qa"><summary>useEffect vs useLayoutEffect?</summary><div class="ans"><p><code class="inline">useEffect</code> runs after a commit and usually lets the browser paint first; after an interaction it may run before paint. <code class="inline">useLayoutEffect</code> runs after the DOM commit but before repaint and blocks painting, so reserve it for layout measurement or visual correction that would otherwise flicker.</p></div></details>
+      <details class="qa"><summary>Why must a lazy state initializer be pure?</summary><div class="ans"><p>Strict Mode may call it twice in development and ignore one result to reveal accidental side effects. A pure initializer returns the same initial value for the same inputs; it does not subscribe, write externally or mutate shared data.</p></div></details>
+      <details class="qa"><summary>What causes a component to re-render?</summary><div class="ans"><p>Its state or consumed context can change, or its parent can render again. First identify the work that is costly. <code class="inline">memo</code> can usually skip some parent-triggered renders when props are unchanged, but it is not a guarantee; React Compiler can reduce the need for manual memoization in configured projects.</p></div></details>
       <details class="qa"><summary>Controlled vs uncontrolled components?</summary><div class="ans"><p>Controlled: value driven by React state (predictable, validatable). Uncontrolled: DOM holds the value, read via ref (less re-render, simpler for big forms).</p></div></details>
       <details class="qa"><summary>What is a custom hook?</summary><div class="ans"><p>A reusable function starting with <code class="inline">use</code> that composes built-in hooks to share stateful logic between components without HOCs/render props.</p></div></details>
       <details class="qa"><summary>Context vs Redux?</summary><div class="ans"><p>Context passes data without prop-drilling but re-renders all consumers on change — best for low-frequency global state. Redux offers structured, debuggable, high-frequency state management with middleware and selectors.</p></div></details>
-      <details class="qa"><summary>What does React.memo do?</summary><div class="ans"><p>Memoizes a component so it skips re-render when props are shallow-equal. Pair with <code class="inline">useCallback</code>/<code class="inline">useMemo</code> so prop references stay stable.</p></div></details>
+      <details class="qa"><summary>What do Profiler actualDuration and baseDuration mean?</summary><div class="ans"><p><code class="inline">actualDuration</code> is React's rendering time for the profiled subtree on this commit. <code class="inline">baseDuration</code> estimates rendering that subtree without memoization optimizations, using recent component render durations. Compare repeated samples under the same conditions; neither number alone measures input-to-paint latency or proves a user-visible performance gain. Use React DevTools Profiler to inspect component-level work.</p></div></details>
+      <details class="qa"><summary>What does React.memo do?</summary><div class="ans"><p>It returns a memoized component that will usually skip a render caused by its parent while props compare equal. Its own state and consumed context still update, memoization is not guaranteed, and the React Compiler can automatically apply equivalent optimization in configured projects. Use it only for a measured performance need.</p></div></details>
       <details class="qa"><summary>Explain the rules of hooks.</summary><div class="ans"><p>Only call hooks at the top level (not in loops/conditions) and only from React functions/custom hooks — so React can track hook order reliably.</p></div></details>
       <details class="qa"><summary>How does React Router handle protected routes?</summary><div class="ans"><p>Wrap routes in a component that checks auth and renders children or redirects with <code class="inline">&lt;Navigate&gt;</code>. Combine with loaders for data-aware guarding.</p></div></details>
       <details class="qa"><summary>createBrowserRouter vs BrowserRouter?</summary><div class="ans"><p><code class="inline">BrowserRouter</code> + JSX <code class="inline">&lt;Routes&gt;</code> is the classic API. <code class="inline">createBrowserRouter</code> is the data router: object-based routes with <b>loaders</b>, <b>actions</b>, <code class="inline">errorElement</code>, and built-in pending/error states — used with <code class="inline">&lt;RouterProvider&gt;</code>.</p></div></details>
@@ -1180,8 +1406,41 @@ node examples/react-error-scope-server.mjs</code></pre></div>
       l.style.display = l.textContent.toLowerCase().includes(q) ? "" : "none"; });
   });
   const sidebar = document.getElementById("sidebar");
-  document.getElementById("menuBtn").addEventListener("click", () => sidebar.classList.toggle("open"));
-  document.querySelectorAll("#nav a[href^='#']").forEach(a => a.addEventListener("click", () => sidebar.classList.remove("open")));
+  const menuBtn = document.getElementById("menuBtn");
+  const mobileNav = window.matchMedia("(max-width: 900px)");
+  function setMenuOpen(open) {
+    sidebar.classList.toggle("open", open);
+    menuBtn.setAttribute("aria-expanded", String(open));
+    if (mobileNav.matches) sidebar.toggleAttribute("inert", !open);
+  }
+  function syncMenuViewport() {
+    if (mobileNav.matches) {
+      const open = sidebar.classList.contains("open");
+      menuBtn.setAttribute("aria-expanded", String(open));
+      sidebar.toggleAttribute("inert", !open);
+    } else {
+      sidebar.removeAttribute("inert");
+      sidebar.classList.remove("open");
+      menuBtn.setAttribute("aria-expanded", "false");
+    }
+  }
+  menuBtn.addEventListener("click", () => setMenuOpen(!sidebar.classList.contains("open")));
+  document.addEventListener("keydown", event => {
+    if (event.key === "Escape" && mobileNav.matches && sidebar.classList.contains("open")) {
+      setMenuOpen(false);
+      menuBtn.focus();
+    }
+  });
+  mobileNav.addEventListener("change", syncMenuViewport);
+  syncMenuViewport();
+  document.querySelectorAll("#nav a[href^='#']").forEach(a => a.addEventListener("click", () => setMenuOpen(false)));
+  document.querySelectorAll(".lesson-table-scroll[tabindex='0']").forEach(region => {
+    region.addEventListener("keydown", event => {
+      if (event.key !== "ArrowLeft" && event.key !== "ArrowRight") return;
+      event.preventDefault();
+      region.scrollBy({left: event.key === "ArrowRight" ? 80 : -80, behavior: "auto"});
+    });
+  });
 </script>
 </body>
 </html>
