@@ -1,0 +1,83 @@
+<!doctype html>
+<html lang="en" data-theme="light">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="color-scheme" content="light dark">
+  <title>Design token release bench</title>
+  <link rel="stylesheet" href="lab.css">
+</head>
+<body>
+  <main class="shell">
+    <header class="masthead">
+      <p class="eyebrow">Frontend system design lab</p>
+      <h1>Design token release bench</h1>
+      <p class="intro">Follow a color from primitive to semantic role, then check both themes before promoting a version.</p>
+    </header>
+    <section class="toolbar panel" aria-labelledby="theme-heading">
+      <div>
+        <h2 id="theme-heading">Theme context</h2>
+        <p class="muted">The same component reads semantic roles in either theme.</p>
+      </div>
+      <div class="theme-picker" role="group" aria-label="Preview theme">
+        <button type="button" class="theme-button" data-theme-choice="light" aria-pressed="true">Light</button>
+        <button type="button" class="theme-button" data-theme-choice="dark" aria-pressed="false">Dark</button>
+      </div>
+    </section>
+    <div class="workspace">
+      <section class="preview panel" aria-labelledby="preview-heading">
+        <div class="section-heading">
+          <div><p class="eyebrow">Consumer preview</p><h2 id="preview-heading">Release status</h2></div>
+          <span class="badge"><span class="status-dot" aria-hidden="true"></span>All systems normal</span>
+        </div>
+        <p class="muted">Semantic tokens keep component code stable while each theme supplies its own values.</p>
+        <div class="summary-card">
+          <p class="summary-label">Current release</p>
+          <p class="summary-value">Version <strong id="stable-version">1.2.0</strong></p>
+          <p class="muted">Candidate <span id="candidate-version">1.3.0</span> adds one semantic alias.</p>
+        </div>
+        <div class="button-row">
+          <button type="button" class="primary-action" id="focus-preview">Keyboard focus preview</button>
+          <button type="button" class="secondary-action" id="sample-action">View accessibility notes</button>
+        </div>
+        <p class="assistive-note" id="preview-status" role="status" aria-live="polite">Light theme loaded. Use Tab to inspect the visible focus ring.</p>
+      </section>
+      <section class="audit panel" aria-labelledby="audit-heading">
+        <div class="section-heading">
+          <div><p class="eyebrow">Regression checks</p><h2 id="audit-heading">Theme contrast</h2></div>
+          <span class="badge badge-quiet">WCAG 2.2 criteria</span>
+        </div>
+        <p class="muted">Text checks use 4.5:1. Focus ring checks use 3:1 against both surfaces and a visible 3px outline.</p>
+        <div id="theme-results" class="theme-results" aria-live="polite"></div>
+      </section>
+    </div>
+    <section class="release panel" aria-labelledby="release-heading">
+      <div class="section-heading">
+        <div><p class="eyebrow">Local release rehearsal</p><h2 id="release-heading">Canary, promote, or roll back</h2></div>
+        <span class="badge badge-quiet">No package is published</span>
+      </div>
+      <p class="muted">A candidate advances only when token resolution, text contrast, focus contrast, and keyboard-focus checks pass in both theme contexts.</p>
+      <div class="release-actions">
+        <button type="button" class="primary-action" id="run-canary">Run passing canary</button>
+        <button type="button" class="secondary-action" id="fail-dark-canary">Simulate dark-theme regression</button>
+      </div>
+      <div class="decision" id="release-result" role="status" aria-live="polite">Release gate is ready. Run either scenario to inspect its decision.</div>
+      <details><summary>Why the version changes</summary><p id="contract-summary">The candidate keeps existing token names and adds a semantic role; the sample policy treats that as a minor release.</p></details>
+    </section>
+    <section class="debug panel" aria-labelledby="debug-heading">
+      <p class="eyebrow">Debugging path</p>
+      <h2 id="debug-heading">Find the broken edge</h2>
+      <ol>
+        <li>Edit a semantic alias in tokens.json to point at a missing primitive. Run the tests and read the failing path.</li>
+        <li>Make two aliases point to each other. Confirm the cycle chain, then repair the incorrect edge.</li>
+        <li>Lower a focus color's contrast in one theme. Run both theme checks; trace the semantic focus role to the primitive and restore the contrast gate.</li>
+        <li>Remove an existing public contract token without increasing the major version. Confirm the release gate rejects the candidate.</li>
+        <li>Simulate a dark-theme canary failure. Confirm the stable version stays active and the candidate is not promoted.</li>
+      </ol>
+      <p class="muted">These checks cover this fixture and its stated policy. They do not certify a design system, WCAG conformance, a real package registry, or production rollback.</p>
+    </section>
+    <footer><span>Built with local fictional tokens.</span><a href="README.md">Lab guide and syllabus map</a></footer>
+  </main>
+  <script type="module" src="lab.js"></script>
+</body>
+</html>

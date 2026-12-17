@@ -35,7 +35,7 @@
 <p>Inspected upstream baseline: <code>1446e494b5a6f96e9614340a2c03b885bfe30e50</code>. The repository already has <a href="./ai-engineering.html#agentic-workflows">a bounded-agent overview</a>, a simulated read-only MCP catalog lab, general RAG and evaluation lessons, and local deterministic tests. It does not have a dedicated LangChain/LangGraph implementation. The matrix separates existing conceptual coverage from the new track.</p>
 <div class="table-scroll" tabindex="0" role="region" aria-label="Scrollable course coverage comparison"><table><thead><tr><th scope="col">Topic</th><th scope="col">Coursera outline</th><th scope="col">Udemy outline</th><th scope="col">Official docs</th><th scope="col">Existing Training evidence</th><th scope="col">Status and depth added</th></tr></thead><tbody>
 <tr><th scope="row">Agent vs workflow; LangChain vs LangGraph</th><td>Intro; framework comparison</td><td>Framework mental model</td><td><a href="https://docs.langchain.com/oss/python/langgraph/overview">Overview</a></td><td>Agent vs ordinary workflow is explained in <code>ai-engineering.html</code>; no framework distinction.</td><td><strong>Shallow.</strong> Explain roles and show a deterministic runnable graph.</td></tr>
-<tr><th scope="row">Typed state, nodes, edges, reducers</th><td>Shared state, nodes, edges</td><td>State, functions, nodes, edges, MessageState</td><td><a href="https://docs.langchain.com/oss/python/langgraph/graph-api">Graph API</a></td><td>No graph state or reducers in the existing AI course.</td><td><strong>Missing.</strong> TypedDict, partial updates, reducer diagram and tested invariants.</td></tr>
+<tr><th scope="row">Typed state, nodes, edges, reducers</th><td>Shared state, nodes, edges</td><td>State, functions, nodes, edges, MessageState</td><td><a href="https://docs.langchain.com/oss/python/langgraph/graph-api">Graph API</a></td><td>No graph state or reducers in the existing AI course.</td><td><strong>Missing.</strong> TypedDict, partial updates, request-state lifecycle diagram and tested invariants.</td></tr>
 <tr><th scope="row">Conditional routes, loops, bounded execution</th><td>Iteration and conditional logic</td><td>Routing and multi-step workflows</td><td><a href="https://docs.langchain.com/oss/python/langgraph/graph-api">Graph API</a></td><td>Conceptual state machine with budgets; no graph implementation or step-limit test.</td><td><strong>Shallow.</strong> Conditional edges, input limits, call budget and recursion ceiling.</td></tr>
 <tr><th scope="row">Thread memory, checkpoint and resume</th><td>Memory</td><td>Threads, checkpointers, persistent memory</td><td><a href="https://docs.langchain.com/oss/python/langgraph/persistence">Persistence</a></td><td>No LangGraph checkpointer, thread isolation, or resume lab.</td><td><strong>Missing.</strong> In-memory thread snapshots, isolation and approval-resume tests.</td></tr>
 <tr><th scope="row">Bounded tools and human approval</th><td>Governance and structured tool calls</td><td>Human approval, pause, update and resume</td><td><a href="https://docs.langchain.com/oss/python/langchain/tools">Tools</a> · <a href="https://docs.langchain.com/oss/python/langgraph/interrupts">Interrupts</a></td><td>Read-only catalog boundary and approval principle are conceptual; no LangChain tool or interrupt.</td><td><strong>Shallow.</strong> Exact allowlist, input/result/call caps and approval interrupt; approved path is no-effect.</td></tr>
@@ -43,6 +43,7 @@
 <tr><th scope="row">Reflection, Reflexion, ReAct, multi-agent routing</th><td>Listed architectures</td><td>Specialist/multi-agent routing</td><td><a href="https://docs.langchain.com/oss/python/langgraph/graph-api">Graph patterns</a></td><td>No executable ReAct, reflection, subgraph or specialist-agent example.</td><td><strong>Missing.</strong> Explain control-flow patterns and their bounds; no autonomous agents in the fixture.</td></tr>
 <tr><th scope="row">Evaluations and regression tests</th><td>Quizzes and guided labs</td><td>Validation/reliability lessons</td><td><a href="https://docs.langchain.com/oss/python/langgraph/test">Graph tests</a> · <a href="https://docs.langchain.com/langsmith/evaluation">LangSmith evals</a></td><td>General eval/release policy and deterministic AI fixture tests exist, not framework-specific.</td><td><strong>Shallow.</strong> Synthetic eval roster measures retrieval, citation, abstention, coverage and call limits.</td></tr>
 <tr><th scope="row">Graph debugging and responsive lesson UI</th><td>Guided graph labs</td><td>Visualization/debugging and mobile course access</td><td><a href="https://docs.langchain.com/oss/python/langgraph/test">Testing patterns</a></td><td>General AI debugging labs and shared reflow CSS; no graph trace or dedicated UI evidence.</td><td><strong>Shallow.</strong> Six stepwise graph failure labs and responsive keyboard-operable page.</td></tr>
+<tr><th scope="row">Streaming, retry/validation, applied integrations</th><td>Stepwise labs and external-data integration</td><td>Streaming; retries/regeneration; validation; weather, arXiv and CSV projects</td><td><a href="https://docs.langchain.com/oss/python/langgraph/graph-api">Graph API control flow</a> and <a href="https://docs.langchain.com/oss/python/langgraph/test">graph tests</a></td><td>General reliability and data-integration concepts, no LangGraph streaming project.</td><td><strong>Shallow.</strong> This track adds deterministic validation/debugging but intentionally uses only offline synthetic data and does not claim streaming, live APIs or applied agent projects.</td></tr>
 </tbody></table></div>
 <p>Course pages are vendor-published outlines, not independent evidence about private exercise quality. See <a href="#sources">source details</a>.</p>
 </section>
@@ -57,7 +58,7 @@
 </section>
 
 <section id="state"><h2>2. State is the graph’s shared record</h2>
-<p>Each node reads a state snapshot and returns a partial update. A channel without a reducer replaces its prior value. A channel with a reducer combines old state and the new update. This matters for traces: replacing an event list can erase what earlier nodes recorded.</p>
+<p>Each node reads a state snapshot and returns a partial update. A channel without a reducer replaces its prior value; this lab explicitly appends each node’s event to the current request trace, then returns the accumulated list. A new ask resets the trace to an empty list along with other transient fields.</p>
 <pre tabindex="0"><code>class AgentState(TypedDict, total=False):
     question: str
     intent: str
@@ -66,20 +67,30 @@
     citations: list[str]
     tool_calls: int
     approval_status: str
-    events: Annotated[list[str], operator.add]
+    events: list[str]
 </code></pre>
-<p>In the project, fields such as <code>answer</code> take the newest update. <code>events</code> uses <code>operator.add</code>, so each node appends its event. The graph returns only fields it updates; the reducer controls how those updates merge.</p>
-<figure><pre class="diagram" tabindex="0" aria-label="State update example: empty event list; route adds lookup route; retrieval adds bounded read complete; reducer concatenates into an ordered trace.">Initial events: []
-route returns:    ["lookup_route"]
-retrieve returns: ["bounded_read_complete"]
-Reducer result:   ["lookup_route", "bounded_read_complete"]</pre><figcaption class="diagram-text">Text equivalent: the reducer receives current value on the left and node update on the right. Replacement would keep only the last node’s event.</figcaption></figure>
-<p><strong>Invariant:</strong> cite only IDs present in retrieved evidence, and never exceed one tool call. Partial node updates and tests make these rules visible.</p>
+<p>A new ask supplies a complete fresh state: empty evidence, citations, answer and events; zero tool calls; and pending approval status. Within that run, <code>_append_events(state, event)</code> returns the existing request trace followed by the node’s event. This uses a plain replacement channel and makes the append step explicit.</p>
+<figure><pre class="diagram" tabindex="0" aria-label="State lifecycle: completed request state is reset for next ask; request-local nodes build a fresh event trace; pending interrupt is resumed instead of reset.">Completed lookup state
+  evidence=[hours], citations=[hours], calls=1
+             │ new ask: replace request state
+             ▼
+Fresh lookup state
+  evidence=[], citations=[], calls=0, events=[]
+             │ route then read
+             ▼
+Request-local trace:
+  [lookup_route, bounded_read_complete,
+   answer_grounded_to_fixture, citation_validation_passed]
+
+Pending interrupt ──resume decision──▶ finish that request</pre><figcaption class="diagram-text">Text equivalent: completed conversation threads can be reused safely for a new request because transient fields reset. An outstanding interrupt is checked first and must be approved or rejected before a new ask begins.</figcaption></figure>
+<p>A reducer is useful when node updates must merge, such as appending messages within one graph execution. Official LangGraph guidance notes that returning an empty value does not clear a reducer-managed channel; use the documented <code>Overwrite</code> mechanism when a reducer field itself must be reset. This fixture avoids reducer reset semantics: each node explicitly copies the current request events and appends its own event, and a new ask starts with an empty list.</p>
+<p><strong>Invariant:</strong> cite only IDs present in current retrieved evidence, never carry approval to a new request, and never exceed one tool call per request. Regression tests reuse one thread after lookup, approval and cancellation.</p>
 </section>
 
 <section id="memory"><h2>3. Checkpoints, threads and memory</h2>
-<p>A checkpointer saves graph state at steps associated with a <code>thread_id</code>. Reusing a thread ID resumes that run; a different ID selects separate state. A checkpoint is not a general user profile database. LangGraph stores are a separate option for longer-lived, cross-thread information; this project uses no cross-thread store.</p>
+<p>A checkpointer saves graph state at steps associated with a <code>thread_id</code>. A thread identifies checkpoint history, not permission to reuse prior transient state for every new user message. This project checks whether a graph task is still pending: unresolved approval must be resumed or rejected first. Once resolved, a new ask supplies complete fresh state rather than carrying forward old evidence, citations, answer, tool count or approval status. A checkpoint is not a general user profile database. LangGraph stores are a separate option for longer-lived, cross-thread information; this project uses no cross-thread store.</p>
 <div class="grid"><article class="card"><h3>Checkpoint</h3><p>Thread-scoped snapshots for continuity, recovery, inspection and resume. <code>InMemorySaver</code> survives only while its process-local object exists.</p></article><article class="card"><h3>Store</h3><p>Application-defined data that may be shared across threads. Access policy and retention still belong to the application. Not configured in this lab.</p></article></div>
-<p>Approval pauses the graph at an interrupt. Its checkpoint preserves where to resume. The test resumes the same graph and thread ID, then inspects the completed state. This proves in-process continuation, not restart recovery or durable database storage.</p>
+<p>Approval pauses the graph at an interrupt. Its checkpoint preserves where to resume, and the pending interrupt is the one state that must remain resumable. Do not start a fresh ask on that thread until the decision resolves it. After resume, regression tests begin another ask on the same conversation and verify that approval and old evidence are gone. This proves in-process continuation, not restart recovery or durable database storage.</p>
 </section>
 
 <section id="tools"><h2>4. A read-only tool and an explicit approval gate</h2>
@@ -120,7 +131,7 @@ raw, calls = call_read_only_tool(
 
 <section id="debug"><h2>8. Step-by-step debugging labs</h2>
 <ol>
-<li><strong>Reducer erases history.</strong> In a scratch copy, change <code>events</code> to a plain list channel while two nodes return updates. Inspect final state and see the earlier event disappear. Restore <code>Annotated[list[str], add]</code> and run tests.</li>
+<li><strong>Request trace loses earlier steps.</strong> In a scratch copy, change one node to return only <code>["my_event"]</code> instead of calling <code>_append_events(state, "my_event")</code>. Run the exact trace assertion and see earlier events disappear. Restore the helper call; verify a full lookup trace and that resumed approval finishes with the complete approval trace.</li>
 <li><strong>Routing never reaches END.</strong> Change a conditional route to return <code>lookup</code> after retrieval. Run the targeted test and inspect the recursion-limit failure. Fix the edge to continue to compose, then assert finite calls.</li>
 <li><strong>Thread state appears shared.</strong> Run an hours question and a loan question on one checkpointer but different thread IDs. Compare evidence IDs. If a citation leaks, inspect every <code>invoke</code> config and assign distinct IDs.</li>
 <li><strong>Approval does not pause.</strong> Temporarily bypass <code>interrupt</code> and run the approval test. It should fail because <code>__interrupt__</code> is absent. Restore pause/resume and verify the preview event exists only after approval.</li>
@@ -163,7 +174,7 @@ $env:PYTHONPATH = "src"
 <li>Coursera, IBM: <a href="https://www.coursera.org/learn/agentic-ai-with-langchain-and-langgraph">Agentic AI with LangChain and LangGraph</a> — graph foundations, Reflection/Reflexion/ReAct, multi-agent systems and agentic RAG.</li>
 <li>Udemy: <a href="https://www.udemy.com/course/agentic-ai-langgraph/">Agentic AI with LangGraph: Chatbots &amp; Multi-Agent AI Systems</a> — supplied URL resolves to this course; visible outline covers state, routing, checkpointing, streaming, approval/resume, debugging and specialist routing.</li>
 <li>Official LangChain: <a href="https://docs.langchain.com/oss/python/langgraph/overview">LangGraph overview</a>.</li>
-<li>Official LangChain: <a href="https://docs.langchain.com/oss/python/langgraph/graph-api">Graph API and state</a>.</li>
+<li>Official LangChain: <a href="https://docs.langchain.com/oss/python/langgraph/graph-api">Graph API and state</a>, including reducer overwrite/reset behavior.</li>
 <li>Official LangChain: <a href="https://docs.langchain.com/oss/python/langgraph/persistence">Persistence, checkpointers and stores</a>.</li>
 <li>Official LangChain: <a href="https://docs.langchain.com/oss/python/langgraph/interrupts">Interrupts, approval and resume rules</a>.</li>
 <li>Official LangChain: <a href="https://docs.langchain.com/oss/python/langchain/tools">Tools, input schemas and execution</a>.</li>

@@ -1,0 +1,23 @@
+{
+  "stableVersion": "1.2.0",
+  "candidateVersion": "1.3.0",
+  "baselineContract": {
+    "color.surface.canvas": "color",
+    "color.text.primary": "color",
+    "color.action.primary.background": "color",
+    "focus.ring": "color",
+    "focus.width": "dimension"
+  },
+  "candidateContract": {
+    "color.surface.canvas": "color",
+    "color.text.primary": "color",
+    "color.action.primary.background": "color",
+    "focus.ring": "color",
+    "focus.width": "dimension",
+    "color.text.secondary": "color"
+  },
+  "themes": {
+    "light": { "tokenResolution": true, "textContrast": true, "focusContrast": true, "keyboardFocus": true },
+    "dark": { "tokenResolution": true, "textContrast": true, "focusContrast": true, "keyboardFocus": true }
+  }
+}

@@ -58,13 +58,24 @@ class GraphBehaviorTests(unittest.TestCase):
         self.assertEqual(result["citations"], ["lib-hours-v1"])
         self.assertEqual(result["tool_calls"], 1)
         self.assertIn("09:00 to 17:00", result["answer"])
-        self.assertIn("citation_validation_passed", result["events"])
+        self.assertEqual(result["events"], [
+            "lookup_route",
+            "bounded_read_complete",
+            "answer_grounded_to_fixture",
+            "citation_validation_passed",
+        ])
 
     def test_unsupported_question_abstains_without_inventing_a_citation(self) -> None:
         result = invoke_question(build_graph(), "football final 2026", "unsupported-1")
         self.assertEqual(result["evidence"], [])
         self.assertEqual(result["citations"], [])
         self.assertIn("abstain", result["answer"])
+        self.assertEqual(result["events"], [
+            "lookup_route",
+            "bounded_read_complete",
+            "abstained_no_evidence",
+            "citation_validation_failed",
+        ])
 
     def test_invalid_input_stops_before_tool_use(self) -> None:
         result = invoke_question(build_graph(), "x" * 401, "invalid-1")
@@ -76,7 +87,7 @@ class GraphBehaviorTests(unittest.TestCase):
         result = invoke_question(build_graph(), "q" * (MAX_QUERY_CHARS + 1), "oversize-tool-query")
         self.assertEqual(result["intent"], "invalid")
         self.assertEqual(result["tool_calls"], 0)
-        self.assertIn("tool_query_budget_rejected", result["events"])
+        self.assertEqual(result["events"], ["tool_query_budget_rejected", "safe_stop"])
 
     def test_checkpointed_threads_do_not_share_evidence(self) -> None:
         saver = InMemorySaver()
@@ -86,6 +97,70 @@ class GraphBehaviorTests(unittest.TestCase):
         self.assertEqual(hours["citations"], ["lib-hours-v1"])
         self.assertEqual(loans["citations"], ["lib-loans-v1"])
         self.assertNotIn("lib-hours-v1", {item["id"] for item in loans["evidence"]})
+
+    def test_same_thread_new_lookup_replaces_prior_evidence_and_citations(self) -> None:
+        graph = build_graph(checkpointer=InMemorySaver())
+        first = invoke_question(graph, "library weekday hours", "same-thread")
+        second = invoke_question(graph, "loan renewal days", "same-thread")
+        self.assertEqual(first["citations"], ["lib-hours-v1"])
+        self.assertEqual(second["citations"], ["lib-loans-v1"])
+        self.assertEqual({item["id"] for item in second["evidence"]}, {"lib-loans-v1"})
+        self.assertNotIn("lib-hours-v1", second["citations"])
+        self.assertEqual(second["tool_calls"], 1)
+        self.assertEqual(second["approval_status"], "pending")
+        self.assertEqual(second["events"], [
+            "lookup_route",
+            "bounded_read_complete",
+            "answer_grounded_to_fixture",
+            "citation_validation_passed",
+        ])
+
+    def test_same_thread_approved_preview_cannot_authorize_or_ground_next_ask(self) -> None:
+        graph = build_graph(checkpointer=InMemorySaver())
+        pending = invoke_question(graph, "prepare summary", "same-approved-thread")
+        self.assertIn("__interrupt__", pending)
+        approved = resume_approval(graph, "same-approved-thread", approved=True)
+        self.assertEqual(approved["approval_status"], "approved")
+        followup = invoke_question(graph, "loan renewal days", "same-approved-thread")
+        self.assertEqual(followup["approval_status"], "pending")
+        self.assertEqual(followup["citations"], ["lib-loans-v1"])
+        self.assertEqual({item["id"] for item in followup["evidence"]}, {"lib-loans-v1"})
+        self.assertNotIn("dry_run_preview_only", followup["events"])
+        self.assertEqual(followup["events"], [
+            "lookup_route",
+            "bounded_read_complete",
+            "answer_grounded_to_fixture",
+            "citation_validation_passed",
+        ])
+
+    def test_pending_approval_must_be_resolved_before_a_new_ask(self) -> None:
+        graph = build_graph(checkpointer=InMemorySaver())
+        invoke_question(graph, "prepare summary", "same-pending-thread")
+        with self.assertRaisesRegex(RuntimeError, "pending graph task"):
+            invoke_question(graph, "loan renewal days", "same-pending-thread")
+        rejected = resume_approval(graph, "same-pending-thread", approved=False)
+        self.assertEqual(rejected["approval_status"], "rejected")
+        self.assertNotIn("dry_run_preview_only", rejected["events"])
+        next_ask = invoke_question(graph, "loan renewal days", "same-pending-thread")
+        self.assertEqual(next_ask["citations"], ["lib-loans-v1"])
+
+    def test_same_thread_cancelled_approval_cannot_leak_status_or_evidence(self) -> None:
+        graph = build_graph(checkpointer=InMemorySaver())
+        pending = invoke_question(graph, "prepare summary", "same-cancel-thread")
+        self.assertIn("__interrupt__", pending)
+        cancelled = resume_approval(graph, "same-cancel-thread", approved=False)
+        self.assertEqual(cancelled["approval_status"], "rejected")
+        followup = invoke_question(graph, "step-free entry", "same-cancel-thread")
+        self.assertEqual(followup["approval_status"], "pending")
+        self.assertEqual(followup["citations"], ["lib-access-v1"])
+        self.assertEqual({item["id"] for item in followup["evidence"]}, {"lib-access-v1"})
+        self.assertNotIn("stopped_without_approval", followup["events"])
+        self.assertEqual(followup["events"], [
+            "lookup_route",
+            "bounded_read_complete",
+            "answer_grounded_to_fixture",
+            "citation_validation_passed",
+        ])
 
     def test_approval_pauses_before_preview_and_reject_stops(self) -> None:
         graph = build_graph(checkpointer=InMemorySaver())
@@ -97,6 +172,11 @@ class GraphBehaviorTests(unittest.TestCase):
         self.assertIn("stopped_without_approval", rejected["events"])
         self.assertNotIn("dry_run_preview_only", rejected["events"])
         self.assertIn("Nothing was prepared", rejected["answer"])
+        self.assertEqual(rejected["events"], [
+            "approval_route",
+            "approval_rejected",
+            "stopped_without_approval",
+        ])
 
     def test_approval_resume_is_checkpointed_and_still_has_no_side_effect(self) -> None:
         graph = build_graph(checkpointer=InMemorySaver())
@@ -108,6 +188,11 @@ class GraphBehaviorTests(unittest.TestCase):
         self.assertIn("no file, network, or external service was changed", approved["answer"])
         resumed_state = graph.get_state({"configurable": {"thread_id": "approval-approve"}}).values
         self.assertEqual(resumed_state["approval_status"], "approved")
+        self.assertEqual(approved["events"], [
+            "approval_route",
+            "approval_recorded",
+            "dry_run_preview_only",
+        ])
 
     def test_non_boolean_approval_is_not_authorized(self) -> None:
         graph = build_graph(checkpointer=InMemorySaver())
@@ -118,6 +203,11 @@ class GraphBehaviorTests(unittest.TestCase):
             config={"configurable": {"thread_id": "approval-invalid"}},
         )
         self.assertEqual(result["approval_status"], "rejected")
+        self.assertEqual(result["events"], [
+            "approval_route",
+            "approval_rejected",
+            "stopped_without_approval",
+        ])
 
 
 class EvaluationTests(unittest.TestCase):

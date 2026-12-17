@@ -8,6 +8,8 @@ This project is a deterministic **LangChain + LangGraph** exercise. It uses a fi
 - It reads four hard-coded fictional entries. Limits: 180-character input, at most two results, 1,200 output bytes and one tool call per run.
 - The graph has an 8-step recursion limit. Invalid input and missing evidence stop or abstain.
 - `prepare summary` pauses at an approval interrupt. Reject is the default. Approval unlocks a display-only dry-run message; it changes no file and calls no network, database, shell, account or external service.
+- A completed thread can accept a new ask: its evidence, citation, answer, approval status, tool counter and event trace are reset for that request. During a run, each node explicitly appends its event to the current trace through `_append_events`; lookup and approval tests assert the complete ordered trace. An unresolved interrupt cannot be overwritten by a new ask; explicitly resume it with approval or rejection first.
+- Expected successful lookup trace: `lookup_route → bounded_read_complete → answer_grounded_to_fixture → citation_validation_passed`. Approval traces are `approval_route → approval_recorded → dry_run_preview_only` or `approval_route → approval_rejected → stopped_without_approval`. A follow-up ask after either outcome starts a fresh lookup trace.
 - Do not add tools or credentials to this fixture. It is not a production authorization example.
 
 ## Run on Python 3.11–3.13
@@ -40,8 +42,8 @@ Expected evaluation fixture: five cases; retrieval, citation and abstention scor
 ## Layout
 
 - `src/agentic_course/tools.py`: LangChain tool, synthetic corpus, allowlist and budget checks.
-- `src/agentic_course/graph.py`: typed state, graph, checkpoint and interrupt/resume.
+- `src/agentic_course/graph.py`: typed state, graph, checkpoint and interrupt/resume; `_append_events` accumulates a request-local ordered trace in a plain replacement channel.
 - `src/agentic_course/evaluate.py`: deterministic local evaluator.
 - `data/eval.json`: synthetic evaluation cases.
-- `tests/test_agentic_course.py`: tool bounds, grounding, abstention, thread isolation, approval and eval tests.
-- Learner guide: `../../agentic-ai-developer.html`.
+- `tests/test_agentic_course.py`: tool bounds, exact ordered lookup/approval traces, grounding, abstention, same-thread request reset, thread isolation, pending/cancelled/approved interrupt handling and eval tests.
+- Learner guide: `../../agentic-ai-developer.html`.

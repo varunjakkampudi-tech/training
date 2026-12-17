@@ -1,8 +1,7 @@
 """A small real LangGraph: route -> read -> ground, or pause for approval."""
 from __future__ import annotations
 
-from operator import add
-from typing import Annotated, Literal, TypedDict
+from typing import Literal, TypedDict
 import json
 
 from langgraph.checkpoint.memory import InMemorySaver
@@ -23,18 +22,23 @@ class AgentState(TypedDict, total=False):
     citations: list[str]
     tool_calls: int
     approval_status: str
-    events: Annotated[list[str], add]
+    events: list[str]
+
+
+def _append_events(state: AgentState, *new_events: str) -> list[str]:
+    """Append this node's trace entries to the current request-local history."""
+    return [*state.get("events", []), *new_events]
 
 
 def _route(state: AgentState) -> dict[str, object]:
     question = state.get("question", "")
     if not isinstance(question, str) or not question.strip() or len(question) > MAX_QUESTION_CHARS:
-        return {"intent": "invalid", "events": ["input_rejected"]}
+        return {"intent": "invalid", "events": _append_events(state, "input_rejected")}
     if question.strip().casefold() == "prepare summary":
-        return {"intent": "prepare_preview", "events": ["approval_route"]}
+        return {"intent": "prepare_preview", "events": _append_events(state, "approval_route")}
     if len(question) > MAX_QUERY_CHARS:
-        return {"intent": "invalid", "events": ["tool_query_budget_rejected"]}
-    return {"intent": "lookup", "events": ["lookup_route"]}
+        return {"intent": "invalid", "events": _append_events(state, "tool_query_budget_rejected")}
+    return {"intent": "lookup", "events": _append_events(state, "lookup_route")}
 
 
 def _choose_path(state: AgentState) -> Literal["lookup", "approval", "invalid"]:
@@ -54,7 +58,7 @@ def _retrieve(state: AgentState) -> dict[str, object]:
         ToolPolicy(),
     )
     rows = json.loads(raw)["hits"]
-    return {"evidence": rows, "tool_calls": calls, "events": ["bounded_read_complete"]}
+    return {"evidence": rows, "tool_calls": calls, "events": _append_events(state, "bounded_read_complete")}
 
 
 def _compose(state: AgentState) -> dict[str, object]:
@@ -63,13 +67,13 @@ def _compose(state: AgentState) -> dict[str, object]:
         return {
             "answer": "I cannot support an answer from the synthetic handbook, so I will abstain.",
             "citations": [],
-            "events": ["abstained_no_evidence"],
+            "events": _append_events(state, "abstained_no_evidence"),
         }
     first = evidence[0]
     return {
         "answer": first["text"],
         "citations": [first["id"]],
-        "events": ["answer_grounded_to_fixture"],
+        "events": _append_events(state, "answer_grounded_to_fixture"),
     }
 
 
@@ -80,9 +84,9 @@ def _validate(state: AgentState) -> dict[str, object]:
         return {
             "answer": "I cannot verify a supported answer from the retrieved synthetic evidence, so I will abstain.",
             "citations": [],
-            "events": ["citation_validation_failed"],
+            "events": _append_events(state, "citation_validation_failed"),
         }
-    return {"events": ["citation_validation_passed"]}
+    return {"events": _append_events(state, "citation_validation_passed")}
 
 
 def _approval(state: AgentState) -> dict[str, object]:
@@ -100,7 +104,7 @@ def _approval(state: AgentState) -> dict[str, object]:
     )
     return {
         "approval_status": "approved" if approved else "rejected",
-        "events": ["approval_recorded" if approved else "approval_rejected"],
+        "events": _append_events(state, "approval_recorded" if approved else "approval_rejected"),
     }
 
 
@@ -112,19 +116,19 @@ def _preview(state: AgentState) -> dict[str, object]:
     # Deliberately no side effect: approval unlocks only a displayed dry-run message.
     return {
         "answer": "Approval recorded. A local summary preview is ready; no file, network, or external service was changed.",
-        "events": ["dry_run_preview_only"],
+        "events": _append_events(state, "dry_run_preview_only"),
     }
 
 
 def _reject_approval(state: AgentState) -> dict[str, object]:
     return {
         "answer": "No approval was recorded. Nothing was prepared or changed.",
-        "events": ["stopped_without_approval"],
+        "events": _append_events(state, "stopped_without_approval"),
     }
 
 
 def _invalid(state: AgentState) -> dict[str, object]:
-    return {"answer": "Input is empty or exceeds the course input limit; the run stopped.", "events": ["safe_stop"]}
+    return {"answer": "Input is empty or exceeds the course input limit; the run stopped.", "events": _append_events(state, "safe_stop")}
 
 
 def build_graph(*, checkpointer: object | None = None):
@@ -158,14 +162,32 @@ def build_graph(*, checkpointer: object | None = None):
 
 
 def invoke_question(graph, question: str, thread_id: str) -> AgentState:
-    """Invoke with a per-run thread key and a bounded graph recursion limit."""
-    return graph.invoke(
-        {"question": question, "events": [], "tool_calls": 0},
-        config={
-            "configurable": {"thread_id": thread_id},
-            "recursion_limit": MAX_GRAPH_STEPS,
-        },
-    )
+    """Start a fresh ask in a thread, preserving only an outstanding interrupt.
+
+    LangGraph resumes a checkpoint automatically when input is None, so new
+    asks must supply a complete per-request state. Pending approval is the sole
+    case where the caller should use ``resume_approval`` instead.
+    """
+    config = {
+        "configurable": {"thread_id": thread_id},
+        "recursion_limit": MAX_GRAPH_STEPS,
+    }
+    snapshot = graph.get_state(config)
+    if snapshot.values and snapshot.next:
+        raise RuntimeError(
+            "thread has a pending graph task; resume or reject its approval before a new ask"
+        )
+    initial_state: AgentState = {
+        "question": question,
+        "intent": "",
+        "evidence": [],
+        "answer": "",
+        "citations": [],
+        "tool_calls": 0,
+        "approval_status": "pending",
+        "events": [],
+    }
+    return graph.invoke(initial_state, config=config)
 
 
 def resume_approval(graph, thread_id: str, *, approved: bool) -> AgentState:

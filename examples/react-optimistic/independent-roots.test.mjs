@@ -3,7 +3,7 @@ import {createServer} from 'node:http';
 import {test} from 'node:test';
 import {fileURLToPath} from 'node:url';
 import {build} from 'esbuild';
-import {chromium} from '../mui-settings/node_modules/playwright-core/index.mjs';
+import {chromium} from 'playwright-core';
 import {createElement, useEffect, useId, useState} from 'react';
 import {renderToString} from 'react-dom/server';
 

@@ -1,0 +1,81 @@
+$ink: #173447;
+$brand: #075985;
+$surface: #ffffff;
+$page: #eff7f8;
+$line: #c4d9df;
+
+@mixin focus-ring {
+  outline: 3px solid #075985;
+  outline-offset: 3px;
+}
+
+.sass-lab {
+  min-height: 100vh;
+  padding: clamp(1rem, 4vw, 3rem);
+  color: $ink;
+  background: $page;
+  font: 1rem/1.55 system-ui, sans-serif;
+
+  * { box-sizing: border-box; }
+  h1, h2, h3, p { margin-block: 0 .6rem; }
+  button:focus-visible { @include focus-ring; }
+
+  &__header, &__board {
+    max-width: 62rem;
+    margin-inline: auto;
+  }
+
+  &__header {
+    padding: clamp(1rem, 3vw, 2rem);
+    border: 1px solid $line;
+    border-radius: 1rem;
+    background: linear-gradient(140deg, #dff5fa, $surface);
+
+    h1 { color: $brand; font-size: clamp(1.8rem, 5vw, 3rem); line-height: 1.1; }
+  }
+
+  &__eyebrow { color: $brand; font-weight: 700; letter-spacing: .04em; }
+
+  &__board {
+    margin-block: 1rem;
+    padding: clamp(1rem, 3vw, 1.5rem);
+    border: 1px solid $line;
+    border-radius: .8rem;
+    background: $surface;
+  }
+
+  &__board-heading, &__task {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 1rem;
+  }
+
+  &__filters { display: flex; flex-wrap: wrap; gap: .5rem; }
+
+  button {
+    min-height: 2.75rem;
+    padding: .5rem .8rem;
+    border: 1px solid $brand;
+    border-radius: .45rem;
+    color: $brand;
+    background: $surface;
+    font: inherit;
+    cursor: pointer;
+
+    &[aria-pressed="true"] { color: $surface; background: $brand; }
+  }
+
+  &__list { display: grid; gap: .7rem; padding: 0; list-style: none; }
+  &__task { padding: 1rem; border: 1px solid $line; border-radius: .6rem; }
+  &__status { padding: .2rem .6rem; border-radius: 999px; font-size: .875rem; font-weight: 700; }
+  &__status--open { color: #814000; background: #fff0d5; }
+  &__status--done { color: #155b38; background: #e0f5e9; }
+  &__footer { max-width: 62rem; margin: 1rem auto; color: #4b6875; }
+
+  @media (max-width: 38rem) {
+    &__board-heading, &__task { align-items: flex-start; flex-direction: column; }
+    &__filters { width: 100%; }
+    &__filters button { flex: 1; }
+  }
+}
