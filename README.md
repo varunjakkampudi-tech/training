@@ -1,147 +1,189 @@
-# 📚 Tech Learning Library
+# 📚 Training Library
 
-A self-contained **study & interview-prep library** of in-depth technical guides — covering frontend, backend, web & APIs, and cloud/DevOps. Guides combine reference material with scenarios, exercises, and interview practice. The learner evidence checklist records which examples have been run and what remains unverified.
+**Learn from scratch. Get ready for senior-level interviews.**
+
+A complete, hands-on engineering library: **34 courses** across DSA,
+frontend, backend, databases, system design, cloud/DevOps, debugging, and
+Agentic AI — each with clear topic-by-topic explanations, runnable examples,
+diagrams, step-by-step debugging, real-world projects, and interview Q&A,
+readable on mobile and desktop.
+
+[![Live site](https://img.shields.io/badge/live-GitHub%20Pages-2ea44f)](https://varunjakkampudi-tech.github.io/training/)
+[![Courses](https://img.shields.io/badge/courses-34-blue)](#course-catalog)
+[![Reviewed](https://img.shields.io/badge/individually%20reviewed-7%20of%2034-orange)](docs/PRODUCTION_CHECKLIST.md)
+[![License: MIT](https://img.shields.io/badge/license-MIT-yellow.svg)](LICENSE)
 
 🔗 **Live site:** https://varunjakkampudi-tech.github.io/training/
+🚀 **Start here:** [Full-stack learning path](https://varunjakkampudi-tech.github.io/training/learning-path.html) ·
+🧪 [Practice labs](https://varunjakkampudi-tech.github.io/training/practice.html) ·
+🎤 [Interview prep](https://varunjakkampudi-tech.github.io/training/interview-practice.html) ·
+🗺️ [Syllabus audit](https://varunjakkampudi-tech.github.io/training/syllabus-audit.html)
 
-**Start here:** [Full-stack learning path](./learning-path.html). Follow a four-week plan, practice with a browser-based idempotency lab, and explain a production-oriented task board in a senior interview. The path complements the existing reference guides without changing which guides the catalog publishes.
+> **Honest progress:** 7 of 34 courses have been individually reviewed
+> against external syllabi and deployed (Git, Backend System Design, DSA,
+> AI Engineering, Agentic AI, Linux, AWS). The remaining 27 are live as
+> reference guides and are being completed one by one to the same standard.
+> See the [production checklist](docs/PRODUCTION_CHECKLIST.md) — progress is
+> counted per verified course, never inflated.
 
-**Track your practice:** Use the [live practice index](https://varunjakkampudi-tech.github.io/training/practice.html) to find a bounded lab, then record manual or hosted verification separately in the [learner evidence checklist](./LEARNER-EVIDENCE.md). The [coverage matrix](./CURRICULUM.md) maps foundations, runnable practice and the next professional checkpoint for each catalog entry. The [scratch-to-professional syllabus audit](./syllabus-audit.html) sets explicit learning targets and remaining work for all 31 listed public courses. The validator checks 33 catalog routes in total, including the two unlisted entries.
+## ✨ What every completed course includes
 
----
+- **Complete syllabus** — every topic and subtopic, cross-verified against
+  Udemy/Coursera public syllabi, W3Schools, JavaTpoint, YouTube walkthroughs,
+  and official documentation ([method](docs/SYLLABUS_VERIFICATION.md))
+- **Simple first, then advanced** — plain-language explanations, common
+  mistakes, best practices, and production trade-offs
+- **Runnable code** — examples and labs you can execute, with expected
+  results and recorded verification evidence
+- **Step-by-step debugging** — symptom → hypothesis → evidence → fix
+- **Diagrams and flowcharts** — with text equivalents for accessibility
+- **Real-world project** — a capstone with acceptance checks
+- **Interview preparation** — conceptual, scenario, and senior-level
+  trade-off questions with model answers
+- **Beautiful reader** — shared responsive course design, searchable
+  contents, keyboard accessible, verified at mobile and desktop widths
 
-## 🌐 Selected guides
+## 📖 Course catalog
 
-The live catalog reads `courses.json`; the table below is a quick reference, not a publication inventory.
+### Algorithms and Testing
 
-| # | Guide | Category | Highlights |
-|---|-------|----------|-----------|
-| 1 | [JavaScript](https://varunjakkampudi-tech.github.io/training/javascript.html) | Frontend | Core language, async, closures, event loop |
-| 2 | [React](https://varunjakkampudi-tech.github.io/training/react.html) | Frontend | Hooks, context, Router (loaders/actions), auth |
-| 3 | [Material UI](https://varunjakkampudi-tech.github.io/training/materialui.html) | Frontend | Theming, components, styling patterns |
-| 4 | [MongoDB](https://varunjakkampudi-tech.github.io/training/mongodb.html) | Backend | Gold-standard guide — CRUD, aggregation, indexing, design |
-| 5 | [Node.js](https://varunjakkampudi-tech.github.io/training/nodejs.html) | Backend | Event loop, streams, V8/GC, production architecture |
-| 6 | [Express.js](https://varunjakkampudi-tech.github.io/training/expressjs.html) | Backend | Middleware, lifecycle, streaming, resilience |
-| 7 | [FastAPI](https://varunjakkampudi-tech.github.io/training/fastapi.html) | Backend | Async, Pydantic, dependency injection |
-| 8 | [REST API](https://varunjakkampudi-tech.github.io/training/restapi.html) | Web & APIs | HTTP internals, conditional requests, webhooks |
-| 9 | [SEO](https://varunjakkampudi-tech.github.io/training/seo.html) | Web & APIs | Technical SEO, Core Web Vitals, structured data |
-| 10 | [Accessibility](https://varunjakkampudi-tech.github.io/training/accessibility.html) | Web & APIs | WCAG, ARIA, keyboard & screen-reader support |
-| 11 | [Cross-Browser](https://varunjakkampudi-tech.github.io/training/crossbrowser.html) | Web & APIs | Compatibility, feature detection, testing |
-| 12 | [AWS](https://varunjakkampudi-tech.github.io/training/aws.html) | Cloud & DevOps | 12 modules + hands-on Lambda & API Gateway serverless |
-| 13 | [Linux Administration](https://varunjakkampudi-tech.github.io/training/linux.html) | Cloud & DevOps | Permissions, systemd, networking, scripting, hardening |
-| 14 | [Docker](https://varunjakkampudi-tech.github.io/training/docker.html) | Cloud & DevOps | Multi-stage builds, Compose, React/FastAPI/Express |
-| 15 | [Frontend System Design](https://varunjakkampudi-tech.github.io/training/frontend-system-design.html) | System Design | Rendering, data flow, and UI scaling |
-| 16 | [Backend System Design](https://varunjakkampudi-tech.github.io/training/backend-system-design.html) | System Design | Architecture, storage, availability, and scaling |
-| 17 | [Redis](https://varunjakkampudi-tech.github.io/training/redis.html) | System Design | Cache patterns, persistence, replication, and operations |
-| 18 | [Multi-tenant SaaS Design](https://varunjakkampudi-tech.github.io/training/multitenant-saas.html) | System Design | Tenant isolation, authorization boundaries, RLS, jobs, caches, and migrations |
+| Course | What you will learn | Status |
+| --- | --- | --- |
+| [DSA and Testing](https://varunjakkampudi-tech.github.io/training/dsa-testing.html) | Trace binary search, practice 20 JavaScript interview patterns and test solutions for routing, text search and job scheduling. | ✅ Reviewed & live |
 
----
+### Frontend
 
-## ✨ Features
+| Course | What you will learn | Status |
+| --- | --- | --- |
+| [Next.js](https://varunjakkampudi-tech.github.io/training/nextjs.html) | App Router, Server & Client Components, SSR/SSG/ISR/PPR, caching, Server Actions, streaming, middleware, auth, deployment. | 🔒 Hidden until review |
+| [JavaScript](https://varunjakkampudi-tech.github.io/training/javascript.html) | Engine internals, closures, prototypes, async, event loop, patterns, machine coding. | 📖 Live, review pending |
+| [TypeScript](https://varunjakkampudi-tech.github.io/training/typescript.html) | Strict types, unknown JSON, runtime narrowing, discriminated unions, and a tested API-boundary lab. | 🛠️ In progress |
+| [React](https://varunjakkampudi-tech.github.io/training/react.html) | JSX, hooks, custom hooks, Router, Redux Toolkit, RTK Query, performance, patterns. | 📖 Live, review pending |
+| [Material UI](https://varunjakkampudi-tech.github.io/training/materialui.html) | Components, theming, sx/styled, responsive layouts, dark mode, accessibility. | 📖 Live, review pending |
 
-- **📱 Responsive layouts** — many guides have collapsible navigation, reflowing grids, and scrollable code or diagrams. Browser and assistive-technology evidence is tracked separately.
-- **🔎 Searchable sidebar** — filter topics instantly within each guide.
-- **📋 Copy-to-clipboard** code blocks with syntax highlighting.
-- **🌍 Real-world scenarios** and hands-on labs, not just theory.
-- **❓ Interview Q&A** and scenario questions in every guide.
-- **🎨 Distinct theme** per guide for quick visual recognition.
-- **⚡ Zero build step** — pure HTML/CSS/JS, hosted free on GitHub Pages.
+### Backend
 
----
+| Course | What you will learn | Status |
+| --- | --- | --- |
+| [MongoDB](https://varunjakkampudi-tech.github.io/training/mongodb.html) | CRUD, aggregation, indexing, data modeling, transactions, sharding, system design. | 📖 Live, review pending |
+| [Node.js](https://varunjakkampudi-tech.github.io/training/nodejs.html) | Event loop, streams, cluster, worker threads, security, scaling, Docker. | 📖 Live, review pending |
+| [Express.js](https://varunjakkampudi-tech.github.io/training/expressjs.html) | Routing, middleware, MVC, validation, auth, error handling, security. | 📖 Live, review pending |
+| [FastAPI](https://varunjakkampudi-tech.github.io/training/fastapi.html) | Pydantic, dependency injection, async, SQLAlchemy, JWT, background tasks. | 📖 Live, review pending |
 
-## 🚀 Running Locally
+### Web & APIs
 
-No install or build is required to browse the static pages. Serve the repository over HTTP so the homepage can fetch `courses.json`; the learning path and practice index also work without JavaScript. Individual exercises may require the runtimes, pinned tools, or downloads documented in their guides.
+| Course | What you will learn | Status |
+| --- | --- | --- |
+| [REST API](https://varunjakkampudi-tech.github.io/training/restapi.html) | Principles, HTTP, status codes, versioning, auth, caching, pagination, OpenAPI. | 📖 Live, review pending |
+| [SEO](https://varunjakkampudi-tech.github.io/training/seo.html) | Technical SEO, meta tags, sitemaps, structured data, Core Web Vitals, React/Next SEO. | 📖 Live, review pending |
+| [Accessibility](https://varunjakkampudi-tech.github.io/training/accessibility.html) | ARIA, screen readers, keyboard nav, semantic HTML, WCAG, focus management. | 📖 Live, review pending |
+| [Cross-Browser](https://varunjakkampudi-tech.github.io/training/crossbrowser.html) | Rendering engines, polyfills, vendor prefixes, feature detection, responsive design. | 📖 Live, review pending |
 
-```bash
-# Clone
-git clone https://github.com/varunjakkampudi-tech/training.git
-cd training
-python -m http.server 8000 --bind 127.0.0.1
-# Visit http://localhost:8000/
-```
+### Cloud & DevOps
 
----
+| Course | What you will learn | Status |
+| --- | --- | --- |
+| [AWS](https://varunjakkampudi-tech.github.io/training/aws.html) | Foundations, compute, messaging, serverless, containers, IaC, region strategy, interview recap. | ✅ Reviewed & live |
+| [Linux Administration](https://varunjakkampudi-tech.github.io/training/linux.html) | Permissions, processes, systemd, networking, storage, scripting, cron, SSH, hardening. | ✅ Reviewed & live |
+| [Docker](https://varunjakkampudi-tech.github.io/training/docker.html) | Images, Dockerfile, multi-stage, volumes, networks, Compose, real-world React/FastAPI/Express. | 📖 Live, review pending |
 
-## Hands-on workshops and AWS DevOps track
+### System Design & Data Infrastructure
 
-Nine in-progress additions are listed separately in the catalog: eight subject workshops and a 12–16 week AWS DevOps study track. Start with Web Platform and Git, then exercise persistence and Python. The operations sequence covers CI/CD, Kubernetes, observability, and defensive application design. Use the [curriculum matrix](./CURRICULUM.md) to choose what to study next and to see what still needs verification.
+| Course | What you will learn | Status |
+| --- | --- | --- |
+| [Frontend System Design](https://varunjakkampudi-tech.github.io/training/frontend-system-design.html) | RADIO framework, rendering pipeline, state/data architecture, pagination, infinite scroll, virtualization, code splitting, CDN, micro-frontends, case studies. | 📖 Live, review pending |
+| [Backend System Design](https://varunjakkampudi-tech.github.io/training/backend-system-design.html) | Architecture styles, REST/GraphQL/gRPC/queues, caching, SQL/NoSQL, CAP, replication, sharding, load balancing, API gateway, K8s, HA/DR, case studies. | ✅ Reviewed & live |
+| [Redis](https://varunjakkampudi-tech.github.io/training/redis.html) | In-memory model, all data types, persistence (RDB/AOF), replication, Sentinel, Cluster, caching patterns, locks, rate limiting, leaderboards, queues, case studies. | 📖 Live, review pending |
+| [Apache Kafka](https://varunjakkampudi-tech.github.io/training/kafka.html) | The commit log, partitions & replication, producers & consumer groups, delivery guarantees, exactly-once, Schema Registry, Connect, Streams, patterns, case studies. | 🔒 Hidden until review |
+| [Multi-tenant SaaS Design](https://varunjakkampudi-tech.github.io/training/multitenant-saas.html) | Tenant isolation, trusted context, PostgreSQL RLS, caches, jobs, migrations, and security testing. | 🛠️ In progress |
 
-From the repository root:
+### Hands-on Workshops and Cloud Operations
 
-```sh
-python examples/check_training.py
-node --test examples/dsa-pattern-bridges.test.mjs examples/kruskal-forest.test.mjs
-python -m unittest discover -s examples -p "test_*.py"
-python examples/git-team-workflow.py
-```
+| Course | What you will learn | Status |
+| --- | --- | --- |
+| [Web Platform Foundations](https://varunjakkampudi-tech.github.io/training/web-platform-foundations.html) | A reservation form has to work at a busy shop even on slow devices and failed JavaScript downloads. | 🛠️ In progress |
+| [CI/CD and Infrastructure as Code](https://varunjakkampudi-tech.github.io/training/cicd-infrastructure.html) | A ticket API deploy starts failing its smoke test while the previous service is still healthy. | 🛠️ In progress |
+| [Kubernetes and Orchestration](https://varunjakkampudi-tech.github.io/training/kubernetes-orchestration.html) | A revision starts but never becomes ready, while the stable pods still need to serve traffic. | 🛠️ In progress |
+| [Observability and Site Reliability Engineering](https://varunjakkampudi-tech.github.io/training/observability-sre.html) | A booking service passes health checks but spends half its monthly error budget on slow requests. | 🛠️ In progress |
+| [GCP Cloud Logging, Monitoring and Incident Debugging](https://varunjakkampudi-tech.github.io/training/gcp-observability.html) | Trace Cloud Run-shaped request failures through structured logs, metrics, and a synthetic deployment incident. | 🛠️ In progress |
+| [Application Security and Privacy](https://varunjakkampudi-tech.github.io/training/application-security-privacy.html) | A help desk offers project-scoped customer tickets to agents and supervisors, with a limited retention policy. | 🛠️ In progress |
+| [Git and Collaborative Engineering](https://varunjakkampudi-tech.github.io/training/git-team-workflows.html) | Resolve a conflict, verify a reviewed release SHA, and revert a regression safely. | ✅ Reviewed & live |
+| [SQL and PostgreSQL](https://varunjakkampudi-tech.github.io/training/postgresql-booking.html) | Build a booking schema, test concurrent writes, and rehearse a database restore. | 🛠️ In progress |
+| [Python Backend Foundations](https://varunjakkampudi-tech.github.io/training/python-backend-foundations.html) | Parse, validate, and replay incident events with a tested CLI. | 🛠️ In progress |
+| [AWS DevOps Study Track](https://varunjakkampudi-tech.github.io/training/aws-devops-track.html) | A 12–16 week study plan and incident API capstone with local release gates. | 🛠️ In progress |
 
-Pull requests run [Training PR checks](.github/workflows/training-pr-checks.yml) on Linux and Windows. They validate the catalog and generated indexes, run the Python unittest suite, and run a named sample of JavaScript tests without installing project packages. Optional browser, Docker and cloud labs are separate checks.
+### AI Engineering
 
-The PostgreSQL lab requires local PostgreSQL binaries, and creates and stops a disposable loopback cluster. The Terraform sample and live Kubernetes drill require their own tools and are not covered by the automated suite. No AWS resources are created by these checks.
+| Course | What you will learn | Status |
+| --- | --- | --- |
+| [AI Foundations and Engineering](https://varunjakkampudi-tech.github.io/training/ai-engineering.html) | Learn model foundations, grounded answers and bounded tool workflows with a synthetic Python lab. | ✅ Reviewed & live |
+| [Agentic AI with LangChain and LangGraph](https://varunjakkampudi-tech.github.io/training/agentic-ai-developer.html) | Build a library assistant with graph state, approval, retrieval, debugging and offline evaluations. | ✅ Reviewed & live |
 
-
-## Maintain the catalog
-
-The homepage reads [courses.json](courses.json). To add or revise a guide, edit its HTML page and catalog entry together. Use a repository-relative `href`; `live: false` hides the entry from the homepage catalog, while `status` describes the state of the material. A guide's absence from the catalog does not make its direct URL private on a static site.
-
-After changing the catalog or learner evidence, regenerate the static practice page with `python -B examples/build_practice_index.py`. The link checker rejects stale output. Before publishing, serve the repository over HTTP. Check that the JSON parses, the intended entry appears on the homepage, its relative links open, and run the [public-course reflow regression](./COURSE-DELIVERY-AUDIT.md) for the narrow viewport and keyboard checks. Changes to the learning path should also be checked from [learning-path.html](learning-path.html).
-
-## Static publishing flow
+## 🧭 How the library is organised
 
 ```mermaid
 flowchart LR
-  C["courses.json"] --> H["Homepage catalog"]
-  C --> P["Practice index generator"]
-  E["Learner evidence"] --> P
-  C --> S["Syllabus index generator"]
-  D["Syllabus audit and checkpoints"] --> S
-  P --> PI["practice.html"]
-  S --> SI["syllabus-audit.html"]
-  C --> V["Training PR checks"]
-  PI --> V
-  SI --> V
-  L["Guide HTML and linked examples"] --> V
-  V --> M["Reviewed main branch"]
-  M --> G["GitHub Pages"]
+  C["courses.json<br/>catalog"] --> H["Library home<br/>search & filter"]
+  C --> P["Practice index"]
+  C --> I["Interview index"]
+  C --> S["Syllabus audit"]
+  G["Course guides<br/>34 HTML lessons"] --> R["Shared course reader"]
+  E["examples/<br/>runnable labs & tests"] --> G
+  V["Validator + CI"] --> M["main → GitHub Pages"]
+  D["develop<br/>all work happens here"] --> V
 ```
 
-The generators write the checked-in indexes; CI verifies they are current and checks guide links. GitHub Pages publishes from `main`; it does not run the lab environments.
+| Path | Purpose |
+| --- | --- |
+| `index.html` | Library home — search, filter, course catalog |
+| `learning-path.html` | Guided full-stack path with capstone |
+| `practice.html` / `interview-practice.html` | Generated practice and interview indexes |
+| `syllabus-audit.html` | Scratch-to-professional syllabus targets per course |
+| `*.html` (root) | One self-contained guide per course |
+| `courses.json` | Catalog: titles, descriptions, visibility, status |
+| `examples/` | Runnable labs, exercises, validators, and tests |
+| `CURRICULUM.md` | Coverage matrix and professional checkpoints |
+| `LEARNER-EVIDENCE.md` | Lab commands and what each result does/does not prove |
+| `docs/` | Production checklist and syllabus verification method |
 
-## 📂 Structure
+## 🚀 Run locally
 
-```
-index.html          # Library hub (lists published guides)
-practice.html       # Static generated exercise index for listed guides
-learning-path.html  # Four-week path, capstone, and study lab
-learning-lab.js     # Deterministic browser simulation
-typescript.html     # Strict data-boundary lab
-dsa-testing.html    # Binary search and test design lab
-examples/           # Downloadable TypeScript/Node exercises
-courses.json        # Catalog and publication status
-javascript.html     # Frontend guides
-react.html
-materialui.html
-mongodb.html        # Backend guides
-nodejs.html
-expressjs.html
-fastapi.html
-restapi.html        # Web & APIs guides
-seo.html
-accessibility.html
-crossbrowser.html
-aws.html            # Cloud & DevOps guides
-linux.html
-docker.html
-README.md
+No install or build step — pure HTML/CSS/JavaScript.
+
+```bash
+git clone https://github.com/varunjakkampudi-tech/training.git
+cd training
+git checkout develop
+python -m http.server 8000 --bind 127.0.0.1
+# Open http://localhost:8000/
 ```
 
----
+## ✅ Verify
 
-## 🛠️ Tech
+```bash
+python -B examples/check_training.py
+python -B -m unittest discover -s examples -p "test_*.py"
+node --test examples/dsa-pattern-bridges.test.mjs examples/kruskal-forest.test.mjs
+```
 
-The guides use **HTML, CSS and vanilla JavaScript**, with shared reading, navigation and practice tools. GitHub Pages serves the static source from `main` without an app build. Executable exercises have their own requirements: follow the linked guide for optional browser tooling, language runtimes, containers or provider access.
+The validator checks the catalog, generated indexes, and guide links
+(currently **34 routes, 32 listed, 2,105 links**). Pull requests run the same
+checks on Linux and Windows; optional browser/Docker/cloud labs are separate
+and documented in each guide. No paid cloud resources are created by tests.
 
----
+## 🌿 Branch and release model
 
-_Built as a comprehensive study & interview resource. Contributions and suggestions welcome._
+All work happens directly on **`develop`**. Courses are completed and
+verified one at a time, then synced to **`main`**, which GitHub Pages
+publishes. Only verified changes reach the live site.
+
+## 🤝 Contributing
+
+See [CONTRIBUTING.md](CONTRIBUTING.md) for the definition of a complete
+course and the verification workflow. Security reports:
+[SECURITY.md](SECURITY.md).
+
+## 📄 License
+
+[MIT](LICENSE) © Training Library contributors. External syllabus sources
+are references for topic coverage only; all course content here is original.

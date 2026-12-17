@@ -1,0 +1,93 @@
+# Production Checklist — Training Library
+
+Goal: every course 100% complete, production-ready, and verified. Progress is
+counted per course against the definition below — never by page size, heading
+count, or build status alone.
+
+**Current state (17 Dec 2026): 7 of 34 courses individually reviewed and
+deployed; 27 pending individual review. 32 courses are live, 2 hidden
+(Next.js, Kafka) until their review passes.**
+
+## Definition of 100% for one course
+
+- [ ] Topic and subtopic syllabus cross-verified against Udemy and Coursera
+      public syllabi, W3Schools, JavaTpoint, and YouTube walkthroughs
+      (references only, nothing copied), plus the project topic list
+- [ ] Every topic explained simple-first, then advanced, with common
+      mistakes and best practices
+- [ ] Correctness confirmed against official documentation for the version
+      taught, with version notes where behaviour changed
+- [ ] Runnable examples/code for core topics, executed with recorded results
+- [ ] Step-by-step debugging section: symptom → hypothesis → evidence → fix
+- [ ] Diagrams/flowcharts for material flows, each with a text equivalent
+- [ ] At least one real-world project/capstone with acceptance checks
+- [ ] Interview Q&A: conceptual, scenario, and senior-level trade-off
+      questions with model answers
+- [ ] Exercises with expected results and a revision/checkpoint section
+- [ ] Course reader UI matches the shared reference design; verified on
+      mobile (320/390px) and desktop, keyboard accessible, no page-wide
+      horizontal overflow
+- [ ] Catalog, curriculum, learner-evidence, syllabus-audit, practice and
+      interview indexes updated together; validator passes
+- [ ] Deployed: synced from `develop` to `main` and verified live
+
+## Repository / app quality
+
+- [x] Premium README with full course catalog and honest progress
+- [x] MIT LICENSE, CONTRIBUTING, SECURITY, CODE_OF_CONDUCT, CHANGELOG
+- [x] Unwanted/unsafe files removed (public admin page with a printed
+      default password and token-paste flow; unreferenced raw notes file)
+- [x] Catalog validator green: 34 routes, 32 listed, 2,105 guide links
+- [ ] CI on `develop` pushes as well as pull requests
+- [ ] Lighthouse/accessibility budget gate for the library and course reader
+- [ ] Stale remote branches cleaned up (about 310; keep `main` + `develop`)
+- [ ] Sitemap, social preview image, and structured data for the live site
+- [ ] Final independent audit: re-verify the 7 reviewed courses, all links,
+      live pages on real mobile/desktop, and this checklist
+
+## Course status
+
+| Course | Category | Visibility | Review status |
+| --- | --- | --- | --- |
+| DSA and Testing | Algorithms and Testing | Live | Reviewed 17 Dec 2026 (re-verify at final audit) |
+| Next.js | Frontend | Hidden | Pending individual review |
+| JavaScript | Frontend | Live | Pending individual review |
+| TypeScript | Frontend | Live | Pending individual review |
+| React | Frontend | Live | Pending individual review |
+| Material UI | Frontend | Live | Pending individual review |
+| MongoDB | Backend | Live | Pending individual review |
+| Node.js | Backend | Live | Pending individual review |
+| Express.js | Backend | Live | Pending individual review |
+| FastAPI | Backend | Live | Pending individual review |
+| REST API | Web & APIs | Live | Pending individual review |
+| SEO | Web & APIs | Live | Pending individual review |
+| Accessibility | Web & APIs | Live | Pending individual review |
+| Cross-Browser | Web & APIs | Live | Pending individual review |
+| AWS | Cloud & DevOps | Live | Reviewed 17 Dec 2026 (re-verify at final audit) |
+| Linux Administration | Cloud & DevOps | Live | Reviewed 17 Dec 2026 (re-verify at final audit) |
+| Docker | Cloud & DevOps | Live | Pending individual review |
+| Frontend System Design | System Design & Data Infrastructure | Live | Pending individual review |
+| Backend System Design | System Design & Data Infrastructure | Live | Reviewed 17 Dec 2026 (re-verify at final audit) |
+| Redis | System Design & Data Infrastructure | Live | Pending individual review |
+| Apache Kafka | System Design & Data Infrastructure | Hidden | Pending individual review |
+| Multi-tenant SaaS Design | System Design & Data Infrastructure | Live | Pending individual review |
+| Web Platform Foundations | Hands-on Workshops and Cloud Operations | Live | Pending individual review |
+| CI/CD and Infrastructure as Code | Hands-on Workshops and Cloud Operations | Live | Pending individual review |
+| Kubernetes and Orchestration | Hands-on Workshops and Cloud Operations | Live | Pending individual review |
+| Observability and Site Reliability Engineering | Hands-on Workshops and Cloud Operations | Live | Pending individual review |
+| GCP Cloud Logging, Monitoring and Incident Debugging | Hands-on Workshops and Cloud Operations | Live | Pending individual review |
+| Application Security and Privacy | Hands-on Workshops and Cloud Operations | Live | Pending individual review |
+| Git and Collaborative Engineering | Hands-on Workshops and Cloud Operations | Live | Reviewed 17 Dec 2026 (re-verify at final audit) |
+| SQL and PostgreSQL | Hands-on Workshops and Cloud Operations | Live | Pending individual review |
+| Python Backend Foundations | Hands-on Workshops and Cloud Operations | Live | Pending individual review |
+| AWS DevOps Study Track | Hands-on Workshops and Cloud Operations | Live | Pending individual review |
+| AI Foundations and Engineering | AI Engineering | Live | Reviewed 17 Dec 2026 (re-verify at final audit) |
+| Agentic AI with LangChain and LangGraph | AI Engineering | Live | Reviewed 17 Dec 2026 (re-verify at final audit) |
+
+## Working rules
+
+- Work directly on `develop`; no other branches.
+- Complete one course at a time; report after each; deploy it to `main`.
+- Only verified changes are synced to `main`.
+- If an external syllabus source is blocked, record it and use the
+  maintainer's subscribed-platform screenshots instead of guessing.
