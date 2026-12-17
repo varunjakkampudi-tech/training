@@ -20,10 +20,17 @@ export function sortNumbersWithoutMutating(values) {
 }
 
 export function exactIntegerBoundary() {
+  const maxSafe = Number.MAX_SAFE_INTEGER;
+  const minSafe = Number.MIN_SAFE_INTEGER;
   return {
-    maxSafe: Number.MAX_SAFE_INTEGER,
-    nextIsSafe: Number.isSafeInteger(Number.MAX_SAFE_INTEGER + 1),
-    bigintNext: BigInt(Number.MAX_SAFE_INTEGER) + 1n,
+    minSafe,
+    maxSafe,
+    lowerIsSafe: Number.isSafeInteger(minSafe - 1),
+    upperIsSafe: Number.isSafeInteger(maxSafe + 1),
+    positiveNeighborCollision: maxSafe + 1 === maxSafe + 2,
+    negativeNeighborCollision: minSafe - 1 === minSafe - 2,
+    bigintPositiveNeighborsDiffer: BigInt(maxSafe) + 1n !== BigInt(maxSafe) + 2n,
+    bigintNegativeNeighborsDiffer: BigInt(minSafe) - 1n !== BigInt(minSafe) - 2n,
   };
 }
 

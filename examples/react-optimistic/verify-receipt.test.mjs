@@ -4,7 +4,7 @@ import {once} from 'node:events';
 import {createInterface} from 'node:readline';
 import {test} from 'node:test';
 import {fileURLToPath} from 'node:url';
-import {chromium} from '../mui-settings/node_modules/playwright-core/index.mjs';
+import {chromium} from 'playwright-core';
 
 test('reconcile lost commit reply, survive failed lookup, preserve newer server version',
   {timeout:30000}, async (t) => {

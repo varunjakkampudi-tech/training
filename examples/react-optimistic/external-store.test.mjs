@@ -5,7 +5,7 @@ import {fileURLToPath} from 'node:url';
 import {build} from 'esbuild';
 import {createElement} from 'react';
 import {renderToString} from 'react-dom/server';
-import {chromium} from '../mui-settings/node_modules/playwright-core/index.mjs';
+import {chromium} from 'playwright-core';
 import {Inventory, makeStore} from './external-store.mjs';
 
 test('snapshot identity changes only for a real store update', () => {

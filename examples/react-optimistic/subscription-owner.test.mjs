@@ -4,7 +4,7 @@ import {createServer} from 'node:http';
 import {fileURLToPath} from 'node:url';
 import {test} from 'node:test';
 import {build} from 'esbuild';
-import {chromium} from '../mui-settings/node_modules/playwright-core/index.mjs';
+import {chromium} from 'playwright-core';
 
 async function withFixture(browser, omitCleanup, verify) {
   const directory=fileURLToPath(new URL('.',import.meta.url));

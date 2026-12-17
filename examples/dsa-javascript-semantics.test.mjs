@@ -28,9 +28,14 @@ test('numeric sorting uses a comparator and leaves the input array unchanged', (
 
 test('Number safe-integer boundary and BigInt arithmetic stay explicit', () => {
   assert.deepEqual(exactIntegerBoundary(), {
+    minSafe: -9007199254740991,
     maxSafe: 9007199254740991,
-    nextIsSafe: false,
-    bigintNext: 9007199254740992n,
+    lowerIsSafe: false,
+    upperIsSafe: false,
+    positiveNeighborCollision: true,
+    negativeNeighborCollision: true,
+    bigintPositiveNeighborsDiffer: true,
+    bigintNegativeNeighborsDiffer: true,
   });
   assert.throws(() => 1n + 1, TypeError);
 });

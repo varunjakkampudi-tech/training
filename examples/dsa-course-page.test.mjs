@@ -16,14 +16,21 @@ test('DSA source audit, language lab and retained course anchors are present', (
   for (const topic of [
     'Complexity', 'Recursion', 'Trees and traversals', 'BST balancing',
     'Heaps and priority queues', 'Graphs and traversal', 'Dynamic programming',
+    'Tries and exact pattern matching', 'Advanced algorithms', 'W3Schools DSA',
   ]) assert.ok(page.includes(topic), `missing audit row: ${topic}`);
   for (const url of [
     'https://www.udemy.com/course/js-algorithms-and-data-structures-masterclass/',
-    'https://www.coursera.org/specializations/data-structures-algorithms',
+    'https://www.coursera.org/learn/data-structures/',
+    'https://www.coursera.org/learn/algorithms-graphs-data-structures',
+    'https://www.coursera.org/learn/algorithms-on-strings',
+    'https://www.w3schools.com/dsa/dsa_syllabus.php',
     'https://tc39.es/ecma262/2026/',
     'https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/Map',
     'https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/Set',
   ]) assert.ok(page.includes(url), `missing source URL ${url}`);
+  assert.match(page, /safe-integer range is inclusive/);
+  assert.match(page, /2<sup>53<\/sup> === 2<sup>53<\/sup> \+ 1/);
+  assert.match(page, /Number\.isSafeInteger/);
 });
 
 test('all DSA-page fragment links resolve to an id on the same page', () => {

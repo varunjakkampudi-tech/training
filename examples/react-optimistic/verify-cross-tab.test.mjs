@@ -4,7 +4,7 @@ import { once } from 'node:events';
 import { createInterface } from 'node:readline';
 import { test } from 'node:test';
 import { fileURLToPath } from 'node:url';
-import { chromium } from '../mui-settings/node_modules/playwright-core/index.mjs';
+import { chromium } from 'playwright-core';
 
 const fixture = fileURLToPath(new URL('./serve.mjs', import.meta.url));
 const editor = (page) => page.getByRole('textbox');
