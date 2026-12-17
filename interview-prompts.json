@@ -7,11 +7,11 @@
     "answer": "Sort by finish, find each compatible prefix by binary search, compare take versus skip, and record predecessor and decision. Earliest finish earns 7; the optimal pair earns 12. Test against a small exhaustive oracle."
   },
   "javascript": {
-    "scenario": "A slow search request finishes after a more recent request for a different term.",
-    "foundation": "Aborting transport and deciding whether to commit a result solve different problems.",
-    "practice": "Hold the first promise, resolve the second, and release the first; run the existing typeahead exercise to check the displayed term.",
-    "question": "Why keep a monotonically increasing request ID if the browser already supports AbortController?",
-    "answer": "A transport or continuation can ignore or outlive cancellation. Commit only the current sequence and handle genuine errors separately from aborts. Reconcile client states without resetting a newer result."
+    "scenario": "A search box fires fetch on every keystroke and stale results sometimes paint over newer ones.",
+    "foundation": "Debounce input, cancel superseded requests with AbortController or sequence tokens, check response.ok, render with textContent, and keep loading/empty/error states explicit.",
+    "practice": "Run the capstone tests, then explain the event-loop order of sync code, a resolved promise, and setTimeout(0) without executing it.",
+    "question": "Why do microtasks run before timers, and how does that affect UI updates?",
+    "answer": "After each task the engine drains the microtask queue before rendering and before the next macrotask, so promise reactions run before setTimeout callbacks; long microtask chains can starve rendering."
   },
   "typescript": {
     "scenario": "An external API response satisfies a TypeScript type assertion but omits a required field.",

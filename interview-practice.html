@@ -158,11 +158,11 @@ footer { padding-block:1rem } .skip { position:absolute; left:1rem; top:0; trans
 <section id="frontend" aria-labelledby="frontend-title"><h2 id="frontend-title">Frontend</h2>
 <article id="interview-javascript">
 <h3>JavaScript</h3>
-<p><strong>Scenario:</strong> A slow search request finishes after a more recent request for a different term.</p>
-<p><strong>Beginner:</strong> Aborting transport and deciding whether to commit a result solve different problems.</p>
-<p><strong>Practice:</strong> Hold the first promise, resolve the second, and release the first; run the existing typeahead exercise to check the displayed term.</p>
-<p><strong>Interview question:</strong> Why keep a monotonically increasing request ID if the browser already supports AbortController?</p>
-<details><summary>Compare your answer</summary><p>A transport or continuation can ignore or outlive cancellation. Commit only the current sequence and handle genuine errors separately from aborts. Reconcile client states without resetting a newer result.</p></details>
+<p><strong>Scenario:</strong> A search box fires fetch on every keystroke and stale results sometimes paint over newer ones.</p>
+<p><strong>Beginner:</strong> Debounce input, cancel superseded requests with AbortController or sequence tokens, check response.ok, render with textContent, and keep loading/empty/error states explicit.</p>
+<p><strong>Practice:</strong> Run the capstone tests, then explain the event-loop order of sync code, a resolved promise, and setTimeout(0) without executing it.</p>
+<p><strong>Interview question:</strong> Why do microtasks run before timers, and how does that affect UI updates?</p>
+<details><summary>Compare your answer</summary><p>After each task the engine drains the microtask queue before rendering and before the next macrotask, so promise reactions run before setTimeout callbacks; long microtask chains can starve rendering.</p></details>
 <p><a href="./javascript.html">Read the JavaScript guide</a> · <a href="./practice.html#practice-javascript">Find its runnable lab</a></p>
 </article>
 <article id="interview-typescript">
