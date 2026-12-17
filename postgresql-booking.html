@@ -241,6 +241,56 @@ python -B examples/postgresql-pitr.py</code></pre>
 <li>Try a null guest reference and then deleting a parent with bookings. Expect <code>not_null_violation</code> and <code>foreign_key_violation</code> respectively, and verify the parent survives. A nonblank check and a not-null requirement protect different cases.</li>
 </ol>
 <p>This is a synthetic local constraint and rollback exercise, not a concurrency or backup guarantee. See the PostgreSQL documentation on <a href="https://www.postgresql.org/docs/17/plpgsql-control-structures.html#PLPGSQL-ERROR-TRAPPING">trapping errors and rolling back block changes</a>.</p></section>
+<section id="complete-syllabus">
+<h2>Complete syllabus check (verified 17 December 2026)</h2>
+<p>Cross-verified against Udemy/Coursera public SQL/PostgreSQL syllabi, W3Schools SQL/PostgreSQL, Tpoint PostgreSQL, official PostgreSQL docs, and YouTube outlines. Teach against installed major; version claims verify live. Coverage references only; content original.</p>
+<figure><svg viewBox="0 0 720 160" role="img" aria-labelledby="sql-title sql-desc" style="width:100%;height:auto"><title id="sql-title">Query execution order</title><desc id="sql-desc">FROM JOIN WHERE GROUP BY HAVING SELECT ORDER BY LIMIT.</desc><g font-family="system-ui" font-size="13" text-anchor="middle"><rect x="5" y="50" width="95" height="60" rx="10" fill="#e7f2ff" stroke="#0855a0"/><text x="52" y="85">FROM/JOIN</text><rect x="110" y="50" width="95" height="60" rx="10" fill="#e6f7ef" stroke="#08776f"/><text x="157" y="85">WHERE</text><rect x="215" y="50" width="95" height="60" rx="10" fill="#fff4e0" stroke="#b36b00"/><text x="262" y="85">GROUP BY</text><rect x="320" y="50" width="95" height="60" rx="10" fill="#efe7ff" stroke="#5b3ea8"/><text x="367" y="85">HAVING</text><rect x="425" y="50" width="95" height="60" rx="10" fill="#fde8e8" stroke="#b3261e"/><text x="472" y="85">SELECT</text><rect x="530" y="50" width="95" height="60" rx="10" fill="#e7f2ff" stroke="#0855a0"/><text x="577" y="85">ORDER BY</text><rect x="635" y="50" width="80" height="60" rx="10" fill="#e6f7ef" stroke="#08776f"/><text x="675" y="85">LIMIT</text></g></svg><figcaption>Logical order explains alias and aggregate filter mistakes.</figcaption></figure>
+<h3>1. Foundations and schema design</h3>
+<p><strong>What:</strong> relational model, keys, normalization 1NF-3NF/BCNF, types identity/UUID/JSONB/arrays, constraints FK actions/check/unique, ER modelling. <strong>Mistake:</strong> money as float; timezone-naive timestamps.</p>
+<h3>2. SQL core</h3>
+<p><strong>What:</strong> SELECT logical order, NULL handling, joins fan-out trap, aggregation GROUP BY/HAVING/FILTER, set ops, CASE/COALESCE, INSERT RETURNING/ON CONFLICT upsert, keyset pagination. <strong>Mistake:</strong> OFFSET deep pagination; COUNT inflated by join duplication.</p>
+<h3>3. Advanced SQL</h3>
+<p><strong>What:</strong> CTE recursive, window ROW_NUMBER/RANK/LAG frames, grouping sets, views/materialized, functions/triggers PL/pgSQL, JSONB/full-text GIN. <strong>Mistake:</strong> trigger hiding business logic untraceably.</p>
+<h3>4. Transactions and concurrency</h3>
+<p><strong>What:</strong> ACID, isolation levels anomalies, MVCC, FOR UPDATE/SKIP LOCKED queues, advisory locks, deadlocks, optimistic locking. <strong>Mistake:</strong> read-then-write race without lock/version.</p>
+<h3>5. Performance</h3>
+<p><strong>What:</strong> B-tree composite order, partial/expression/covering INCLUDE, GIN/GiST/BRIN, EXPLAIN ANALYZE, statistics, N+1, pooling PgBouncer. <strong>Mistake:</strong> index every column; function on indexed column killing index use.</p>
+<h3>6. Administration and operations</h3>
+<p><strong>What:</strong> roles/RLS, pg_hba/SSL, pg_dump/restore drills, WAL PITR, replication/failover, pg_stat_statements, vacuum/bloat, partitioning, upgrades. <strong>Mistake:</strong> backup never restore-tested.</p>
+<h3>7. Application integration</h3>
+<p><strong>What:</strong> parameterized queries injection defence, ORM vs raw SQL, batching, idempotent writes, expand-contract migrations CREATE INDEX CONCURRENTLY, outbox. <strong>Mistake:</strong> string-concatenated SQL.</p>
+<h3>8. Senior design patterns</h3>
+<p><strong>What:</strong> multi-tenant RLS vs schema, audit/history, soft-delete trade-offs, UUID vs bigint PK, read replica lag, sharding vs partitioning. <strong>Mistake:</strong> sharding before indexes/pooling exhausted.</p>
+</section>
+<section id="sql-debugging">
+<h2>Debugging playbook</h2>
+<ol>
+<li><strong>Slow query.</strong> EXPLAIN ANALYZE, seq scan reason, stats stale, index selectivity, N+1.</li>
+<li><strong>Duplicate rows.</strong> Join fan-out; aggregate before join or COUNT DISTINCT deliberately.</li>
+<li><strong>Deadlock.</strong> Lock ordering consistent, shorter transactions, retry.</li>
+<li><strong>Table bloat.</strong> Autovacuum lag, long transactions blocking cleanup.</li>
+</ol>
+</section>
+<section id="sql-capstone">
+<h2>Capstone project: booking schema queries</h2>
+<p>Run <a href="./examples/sql-capstone/schema.sql">examples/sql-capstone/schema.sql</a> tests: <code>python3 -m unittest discover -s examples/sql-capstone</code> — join aggregate, window/keyset, constraints/parameterized. Extend on PostgreSQL with EXPLAIN, RLS, PITR drill.</p>
+</section>
+<section id="sql-interview-qa">
+<h2>Interview Q&amp;A</h2>
+<details><summary>WHERE vs HAVING?</summary><p>WHERE filters rows pre-group; HAVING filters groups post-aggregate.</p></details>
+<details><summary>Composite index order?</summary><p>Equality columns first, then range/sort; leftmost prefix usable.</p></details>
+<details><summary>MVCC benefit?</summary><p>Readers do not block writers; versions visible per snapshot.</p></details>
+<details><summary>Keyset vs OFFSET?</summary><p>Keyset seeks by last key stable/fast; OFFSET scans/discards and shifts.</p></details>
+</section>
+<section id="sql-revision">
+<h2>Revision checklist and sources</h2>
+<ul>
+<li>Can design schema, write advanced queries, tune with EXPLAIN.</li>
+<li>Can handle transactions/locking/backup/restore.</li>
+<li>Capstone tests pass.</li>
+</ul>
+<p>Primary reference: <a href="https://www.postgresql.org/docs/devel/index.html">PostgreSQL documentation</a>. Coverage compared 17 December 2026; paywalled/in-video detail not verified or claimed.</p>
+</section>
 <section id="sources"><h2>Official PostgreSQL 17 references</h2><ul>
 <li><a href="https://www.postgresql.org/docs/17/ddl-constraints.html">Constraints</a> and <a href="https://www.postgresql.org/docs/17/tutorial-window.html">window functions</a></li>
 <li><a href="https://www.postgresql.org/docs/17/transaction-iso.html">Transaction isolation</a> and <a href="https://www.postgresql.org/docs/17/using-explain.html">reading EXPLAIN</a></li>

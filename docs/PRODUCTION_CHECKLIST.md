@@ -4,8 +4,8 @@ Goal: every course 100% complete, production-ready, and verified. Progress is
 counted per course against the definition below — never by page size, heading
 count, or build status alone.
 
-**Current state (17 Dec 2026): 28 of 34 courses individually reviewed and
-deployed; 6 pending individual review. 32 courses are live, 2 hidden
+**Current state (17 Dec 2026): 32 of 34 courses individually reviewed and
+deployed; 2 pending individual review. 32 courses are live, 2 hidden
 (Next.js, Kafka) until their review passes.**
 
 ## Definition of 100% for one course
@@ -74,11 +74,11 @@ deployed; 6 pending individual review. 32 courses are live, 2 hidden
 | Web Platform Foundations (HTML & CSS) | Hands-on Workshops and Cloud Operations | Live | Reviewed 17 Dec 2026 (re-verify at final audit) |
 | CI/CD and Infrastructure as Code | Hands-on Workshops and Cloud Operations | Live | Reviewed 17 Dec 2026 (re-verify at final audit) |
 | Kubernetes and Orchestration | Hands-on Workshops and Cloud Operations | Live | Reviewed 17 Dec 2026 (re-verify at final audit) |
-| Observability and Site Reliability Engineering | Hands-on Workshops and Cloud Operations | Live | Pending individual review |
-| GCP Cloud Logging, Monitoring and Incident Debugging | Hands-on Workshops and Cloud Operations | Live | Pending individual review |
-| Application Security and Privacy | Hands-on Workshops and Cloud Operations | Live | Pending individual review |
+| Observability and Site Reliability Engineering | Hands-on Workshops and Cloud Operations | Live | Reviewed 17 Dec 2026 (re-verify at final audit) |
+| GCP Cloud Logging, Monitoring and Incident Debugging | Hands-on Workshops and Cloud Operations | Live | Reviewed 17 Dec 2026 (re-verify at final audit) |
+| Application Security and Privacy | Hands-on Workshops and Cloud Operations | Live | Reviewed 17 Dec 2026 (re-verify at final audit) |
 | Git and Collaborative Engineering | Hands-on Workshops and Cloud Operations | Live | Reviewed 17 Dec 2026 (re-verify at final audit) |
-| SQL and PostgreSQL | Hands-on Workshops and Cloud Operations | Live | Pending individual review |
+| SQL and PostgreSQL | Hands-on Workshops and Cloud Operations | Live | Reviewed 17 Dec 2026 (re-verify at final audit) |
 | Python Backend Foundations | Hands-on Workshops and Cloud Operations | Live | Pending individual review |
 | AWS DevOps Study Track | Hands-on Workshops and Cloud Operations | Live | Pending individual review |
 | AI Foundations and Engineering | AI Engineering | Live | Reviewed 17 Dec 2026 (re-verify at final audit) |

@@ -410,6 +410,56 @@ Same event window at 127s → event present in the fixture</code></pre>
   <p>During triage, record the first query's time and resource filters, then rerun the same event-time range. Compare the two clocks for late entries without treating their difference as precise transport latency: clock skew and buffering also matter. Cross-check request metrics before claiming that no errors occurred. Reception is a visibility proxy in this local model, not a Cloud Logging query-availability guarantee.</p>
   <p><strong>Interview:</strong> Why not widen the event interval as the first response? You would change the population and could pull in unrelated failures instead of measuring late arrival. See the <a href="https://docs.cloud.google.com/logging/docs/reference/v2/rest/v2/LogEntry">official LogEntry field definitions</a>.</p>
 </section>
+<section id="complete-syllabus">
+<h2>Complete syllabus check (verified 17 December 2026)</h2>
+<p>Cross-verified against Coursera Google Cloud observability syllabi, official Cloud Logging/Monitoring/Error Reporting docs, and YouTube outlines. W3Schools has no GCP material; Stackdriver naming obsolete. Pricing/retention verify live. Coverage references only; content original.</p>
+<figure><svg viewBox="0 0 720 160" role="img" aria-labelledby="gcp-title gcp-desc" style="width:100%;height:auto"><title id="gcp-title">Incident correlation flow</title><desc id="gcp-desc">Alert to metric to logs to error group to trace to audit change.</desc><g font-family="system-ui" font-size="14" text-anchor="middle"><rect x="5" y="50" width="130" height="60" rx="10" fill="#fde8e8" stroke="#b3261e"/><text x="70" y="85">Alert</text><rect x="150" y="50" width="130" height="60" rx="10" fill="#e7f2ff" stroke="#0855a0"/><text x="215" y="85">Metric chart</text><rect x="295" y="50" width="130" height="60" rx="10" fill="#e6f7ef" stroke="#08776f"/><text x="360" y="85">Logs Explorer</text><rect x="440" y="50" width="130" height="60" rx="10" fill="#fff4e0" stroke="#b36b00"/><text x="505" y="85">Error group</text><rect x="585" y="50" width="130" height="60" rx="10" fill="#efe7ff" stroke="#5b3ea8"/><text x="650" y="85">Trace + Audit</text></g></svg><figcaption>Debugging flow: symptom alert, metric scope, correlated logs, grouped error, trace waterfall, who changed what.</figcaption></figure>
+<h3>1. Foundations</h3>
+<p><strong>What:</strong> observability suite map Logging/Monitoring/Error Reporting/Trace/Profiler, golden signals, scoping project/metrics scope, IAM roles. <strong>Mistake:</strong> monitoring wrong project scope, missing service.</p>
+<h3>2. Cloud Logging core</h3>
+<p><strong>What:</strong> entry anatomy, structured JSON special fields severity/message/trace/spanId, Logs Explorer query language, Log Analytics SQL. <strong>Mistake:</strong> unstructured text logs, no trace correlation.</p>
+<h3>3. Routing, storage, cost</h3>
+<p><strong>What:</strong> Log Router sinks/exclusions, _Required vs _Default buckets, retention, log views IAM, ingestion cost governance. <strong>Mistake:</strong> health-check/debug logs ingested at full cost.</p>
+<h3>4. Audit and security logs</h3>
+<p><strong>What:</strong> Admin Activity/System Event/Data Access/Policy Denied, enable Data Access for IAM/KMS/Secret Manager, VPC/firewall logs, SIEM export. <strong>Mistake:</strong> assuming Data Access on by default.</p>
+<h3>5. Cloud Monitoring core</h3>
+<p><strong>What:</strong> metric sources Ops Agent/custom/Prometheus managed, data model cardinality, Metrics Explorer, dashboards as code, PromQL. <strong>Mistake:</strong> high-cardinality custom metric labels.</p>
+<h3>6. Alerting, uptime, SLOs</h3>
+<p><strong>What:</strong> alert policies/channels/runbooks, log-based metrics/alerts, uptime/synthetic checks, SLO burn-rate alerting. <strong>Mistake:</strong> alert without runbook/documentation.</p>
+<h3>7. Error Reporting and incident debugging</h3>
+<p><strong>What:</strong> error grouping/triage states, correlation flow, declare/mitigate/communicate/postmortem, service-specific Cloud Run/GKE/SQL failures. <strong>Mistake:</strong> fixing before mitigating user impact.</p>
+<h3>8. Senior platform</h3>
+<p><strong>What:</strong> multi-project centralized logging, aggregated sinks, Terraform observability as code, cost chargeback, alert fatigue tuning. <strong>Mistake:</strong> per-project siloed logs, no org view.</p>
+</section>
+<section id="gcp-debugging">
+<h2>Debugging playbook</h2>
+<ol>
+<li><strong>Cloud Run 5xx spike.</strong> Revision metric, logs severity&gt;=ERROR, error group, trace, recent deploy audit.</li>
+<li><strong>Missing logs.</strong> IAM Logs Viewer, bucket/view scope, exclusion filter, Ops Agent running.</li>
+<li><strong>Alert never fires.</strong> Condition duration, metric absence vs threshold, notification channel verified.</li>
+<li><strong>Log bill exploding.</strong> Ingestion by log name, exclusions health/debug, retention tiering.</li>
+</ol>
+</section>
+<section id="gcp-capstone">
+<h2>Capstone project: structured log + query core</h2>
+<p>Run <a href="./examples/gcp-capstone/query.mjs">examples/gcp-capstone/query.mjs</a> — verified by <code>node --test examples/gcp-capstone.test.mjs</code>. Extend in real project: sink, log-based metric, alert, SLO dashboard via Terraform.</p>
+</section>
+<section id="gcp-interview-qa">
+<h2>Interview Q&amp;A</h2>
+<details><summary>_Required vs _Default bucket?</summary><p>Required: audit/system 400 days free immutable; Default: app logs 30 days billable.</p></details>
+<details><summary>Exclusion vs sink export?</summary><p>Exclusion stops ingestion charge; export still ingests then routes.</p></details>
+<details><summary>Structured logging trace field?</summary><p>logging.googleapis.com/trace projects/PROJECT/traces/TRACE_ID correlates logs to trace.</p></details>
+<details><summary>Data Access audit default?</summary><p>Off except BigQuery; enable for high-value services.</p></details>
+</section>
+<section id="gcp-revision">
+<h2>Revision checklist and sources</h2>
+<ul>
+<li>Can query/correlate logs, metrics, errors, traces, audit.</li>
+<li>Can design sinks/retention/alerts/SLOs with cost control.</li>
+<li>Capstone tests pass.</li>
+</ul>
+<p>Primary references: <a href="https://cloud.google.com/logging">Cloud Logging</a>, <a href="https://docs.cloud.google.com/monitoring/docs/monitoring-overview">Cloud Monitoring overview</a>. Coverage compared 17 December 2026; paywalled/in-video detail not verified or claimed.</p>
+</section>
 <section id="interview"><h2>9. Interview practice by level</h2>
   <dl>
     <dt><b>Foundation: What changes when you switch project, resource or revision?</b></dt><dd>Different telemetry can enter the denominator. Take a snapshot of scope and time before comparing charts.</dd>
