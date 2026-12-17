@@ -198,7 +198,12 @@
     <a href="#machine">Machine Coding</a>
     <a href="#scenario">Scenario Questions</a>
     <a href="#production">Production Problems</a>
-    <a href="#interview">Interview Questions</a>
+    <a href="#complete-syllabus">Complete syllabus</a>
+        <a href="#dom-browser">DOM &amp; browser APIs</a>
+        <a href="#modules-modern">Modules &amp; modern JS</a>
+        <a href="#js-debugging">Debugging playbook</a>
+        <a href="#js-capstone">Capstone project</a>
+        <a href="#interview">Interview Questions</a>
     <a href="#cheatsheet">Cheat Sheet</a>
   </nav>
 </aside>
@@ -1475,7 +1480,80 @@ user.name;      <span class="tok-com">// "&lt;no name&gt;"</span></pre></div>
     </section>
 
     <!-- INTERVIEW -->
-    <section id="interview">
+    <section id="complete-syllabus">
+<h2>Complete syllabus check (verified 17 December 2026)</h2>
+<p>This course was cross-verified against Udemy and Coursera public JavaScript syllabi, W3Schools and JavaTpoint/Tpoint Tech indexes, MDN Curriculum, javascript.info's table of contents, and YouTube full-course outlines (Namaste JavaScript, freeCodeCamp, Bro Code). Sources were coverage references only; explanations and code here are original. The deep sections below cover engine internals, closures, prototypes, and async; this supplement closes the remaining syllabus gaps: beginner completeness, DOM/browser APIs, modules and testing, modern ECMAScript, security, and a capstone project.</p>
+<figure><svg viewBox="0 0 720 190" role="img" aria-labelledby="el-title el-desc" style="width:100%;height:auto"><title id="el-title">JavaScript event loop</title><desc id="el-desc">Synchronous code runs on the call stack. Promise reactions queue as microtasks and run before the next macrotask such as a timer. Rendering happens between tasks.</desc><defs><marker id="elarr" markerWidth="8" markerHeight="8" refX="7" refY="3" orient="auto"><path d="M0 0L7 3L0 6z" fill="#0855a0"/></marker></defs><g font-family="system-ui" font-size="15" text-anchor="middle"><rect x="20" y="60" width="140" height="70" rx="10" fill="#e7f2ff" stroke="#0855a0"/><text x="90" y="90">Call stack</text><text x="90" y="112" font-size="13">sync code</text><rect x="220" y="20" width="180" height="60" rx="10" fill="#e6f7ef" stroke="#08776f"/><text x="310" y="45">Microtask queue</text><text x="310" y="65" font-size="13">promises, queueMicrotask</text><rect x="220" y="110" width="180" height="60" rx="10" fill="#fff4e0" stroke="#b36b00"/><text x="310" y="135">Macrotask queue</text><text x="310" y="155" font-size="13">timers, I/O, events</text><rect x="470" y="60" width="150" height="70" rx="10" fill="#f3e8ff" stroke="#6b21a8"/><text x="545" y="90">Event loop</text><text x="545" y="112" font-size="13">+ rendering</text><path d="M160 80h55M160 115h55M400 50h65v40M400 140h65v-40M470 95H165" stroke="#0855a0" stroke-width="2" fill="none" marker-end="url(#elarr)"/></g></svg><figcaption>Event loop: finish the current task, drain all microtasks, render if needed, then take the next macrotask. That ordering explains most “why did this log first?” interview questions.</figcaption></figure>
+<h3>Beginner completeness: types, operators, control flow</h3>
+<p>Types: <code>number</code> (IEEE-754 double; <code>0.1 + 0.2 !== 0.3</code>), <code>bigint</code> for exact large integers, <code>string</code>, <code>boolean</code>, <code>null</code> (intentional absence), <code>undefined</code> (not yet assigned), <code>symbol</code> (unique keys), and objects. <code>typeof null === "object"</code> is a historical bug; check <code>value === null</code>. Coercion: prefer explicit <code>Number()</code>/<code>String()</code>/<code>Boolean()</code> and strict equality <code>===</code>; know truthy/falsy (falsy: <code>false, 0, -0, 0n, "", null, undefined, NaN</code>), <code>??</code> for nullish defaults, <code>?.</code> for safe access, logical assignment <code>&amp;&amp;= ||= ??=</code>, and <code>Object.is</code> for <code>NaN</code>/<code>-0</code> edge cases. Operators: arithmetic (incl. <code>**</code>), assignment, comparison, logical, ternary, bitwise, <code>in</code>, <code>instanceof</code>, <code>typeof</code>, <code>delete</code>, spread/rest. Control flow: <code>if/else</code> with guard clauses, <code>switch</code> (strict comparison, fall-through needs <code>break</code>), <code>while</code>, <code>do…while</code>, <code>for</code>, <code>for…of</code> (values of iterables), <code>for…in</code> (keys, including inherited — rarely right for arrays), <code>break/continue</code>, labels, and recursion with a base case.</p>
+<h3>Core data in depth</h3>
+<p><strong>Numbers:</strong> <code>Number.isNaN/isFinite/isSafeInteger</code>, <code>parseInt</code> with radix, <code>Math</code> (round/floor/ceil/trunc, min/max, random), <code>toFixed</code> returns a string, money belongs in integer minor units. <strong>Strings:</strong> template literals, tagged templates, search/slice/replace/split/pad/repeat, Unicode code points vs graphemes, <code>isWellFormed()</code>. <strong>Arrays:</strong> mutating vs non-mutating methods, <code>map/filter/reduce/find/some/every/flat/flatMap</code>, sort comparator pitfalls (default is string sort), change-by-copy <code>toSorted/toReversed/toSpliced/with</code>, <code>findLast</code>, destructuring, <code>Array.from</code>, sparse arrays. <strong>Objects:</strong> computed keys, shorthand, destructuring with defaults/renaming, copying (spread is shallow; <code>structuredClone</code> deep-copies data), descriptors, getters/setters, freeze/seal. <strong>Collections:</strong> <code>Map/Set</code> (any key type, insertion order), <code>WeakMap/WeakSet</code> (GC-friendly metadata), ES2025 Set methods (<code>union/intersection/difference</code>), <code>Object.groupBy/Map.groupBy</code>. <strong>Date/Intl:</strong> timestamps, parsing pitfalls (prefer ISO with timezone), <code>Intl.DateTimeFormat/NumberFormat/Collator/Segmenter</code>; Temporal is upcoming — verify support before teaching it as standard. <strong>JSON:</strong> parse/stringify, replacer/reviver, what is dropped (functions, undefined, symbols), circular-structure errors. <strong>RegExp:</strong> patterns, flags (<code>gimsuy</code> and the <code>v</code> flag), groups/named groups, lookahead, <code>test/match/replace</code>, <code>RegExp.escape</code>, and ReDoS awareness with untrusted patterns.</p>
+<h3>Functions, classes, errors</h3>
+<p>Declarations, expressions, arrow functions (lexical <code>this</code>, no <code>arguments</code>, cannot be constructors), default/rest parameters, first-class and higher-order functions, callbacks, IIFE, currying/partial application, composition, memoization, debounce/throttle. <code>this</code> binding: default, implicit (method call), explicit (<code>call/apply/bind</code>), <code>new</code>, arrow lexical. Classes: constructor, methods, getters/setters, static members, private <code>#</code> fields/methods, <code>extends/super</code>, mixins, composition over inheritance, factory functions. Errors: <code>try/catch/finally</code>, <code>throw</code> real <code>Error</code> objects, custom error classes, <code>cause</code> chaining, global handlers (<code>window.onerror</code>, <code>unhandledrejection</code>) feeding observability, never swallowing errors silently.</p>
+</section>
+<section id="dom-browser">
+<h2>DOM, events, forms, storage, and browser APIs</h2>
+<p>Select with <code>querySelector/querySelectorAll</code>; distinguish attributes (HTML) from properties (live DOM state); create nodes with <code>createElement</code> and <code>textContent</code> (safe) instead of <code>innerHTML</code> with untrusted data (XSS). <code>classList</code>, dataset, element size/scroll APIs, and layout thrash (batch reads before writes). Events: capture → target → bubble, <code>addEventListener</code> options (<code>once</code>, <code>passive</code>, <code>signal</code> for removal), delegation on a stable ancestor, <code>preventDefault</code> vs <code>stopPropagation</code>, custom events, keyboard/pointer/scroll events, drag-and-drop basics. Forms: <code>FormData</code>, constraint validation API, focus management, <code>input/change/submit</code> timing. Loading: <code>defer</code> vs <code>async</code> vs modules (deferred by default), <code>DOMContentLoaded</code> vs <code>load</code>. Network: <code>fetch</code> with <code>response.ok</code> checks, <code>AbortController</code> cancellation and timeouts, retries only for idempotent operations, CORS awareness, WebSocket and Server-Sent Events for push. Storage: cookies (attributes, <code>HttpOnly/Secure/SameSite</code> set by server), <code>localStorage/sessionStorage</code> (synchronous, origin-readable — never secrets), IndexedDB for structured data. Observers and platform APIs: <code>IntersectionObserver</code>, <code>MutationObserver</code>, <code>ResizeObserver</code>, <code>requestAnimationFrame</code>, Web Workers for CPU work, Canvas for pixel graphics, Geolocation/Notifications with permission, service workers for offline (depth in the web platform course), Web Components (custom elements, shadow DOM, template/slot), binary data (<code>ArrayBuffer</code>, typed arrays, <code>Blob</code>, <code>TextEncoder/Decoder</code>). BOM: <code>window</code>, <code>location</code>, <code>history</code> (pushState routing), <code>navigator</code>, <code>screen</code>.</p>
+<pre tabindex="0"><code>const controller = new AbortController();
+const timer = setTimeout(() =&gt; controller.abort(), 8000);
+try {
+  const res = await fetch("/api/items", { signal: controller.signal });
+  if (!res.ok) throw new Error(`HTTP ${res.status}`);
+  const items = await res.json();
+  list.replaceChildren(...items.map(item =&gt; {
+    const li = document.createElement("li");
+    li.textContent = item.name; // textContent: no HTML injection
+    return li;
+  }));
+} catch (err) {
+  if (err.name !== "AbortError") showRetry(err);
+} finally { clearTimeout(timer); }</code></pre>
+</section>
+<section id="modules-modern">
+<h2>Modules, tooling, testing, modern ECMAScript, security</h2>
+<p><strong>ES modules:</strong> named/default exports, renaming, dynamic <code>import()</code> for code-splitting, top-level await, JSON modules with import attributes, live bindings, strict mode by default. CommonJS (<code>require</code>) vs ESM differences in Node. Bundlers/transpilers/polyfills: what Parcel/Vite/Babel solve, tree-shaking needs static ESM, source maps for production debugging. <strong>Testing:</strong> unit tests with Node's test runner or Jest, assertions, mocking boundaries (network/time/random), testing async code and error paths, coverage as a signal not a target. <strong>Modern ECMAScript:</strong> ES2023 change-by-copy array methods and <code>findLast</code>; ES2024 <code>groupBy</code>, <code>Promise.withResolvers</code>, regex <code>v</code> flag, <code>isWellFormed</code>; ES2025 Set methods, iterator helpers (<code>map/filter/take/toArray</code>), <code>Promise.try</code>, <code>RegExp.escape</code>, import attributes. Upcoming (verify support): Temporal, explicit resource management (<code>using</code>), <code>Array.fromAsync</code>. <strong>Security:</strong> XSS via <code>innerHTML</code>/unsafe URLs, sanitization, CSP awareness, prototype pollution when merging untrusted objects (guard <code>__proto__</code> keys), safe JSON handling, never <code>eval</code>/<code>new Function</code> on input. <strong>Performance:</strong> profile before optimizing, avoid long tasks (chunk work, workers), debounce/throttle input handlers, memoize pure hot functions, watch bundle size and code-split routes, remove listeners/observers to prevent leaks, <code>WeakRef</code> only with a clear ownership story.</p>
+</section>
+<section id="js-debugging">
+<h2>Debugging playbook</h2>
+<ol>
+<li><strong>“Cannot read properties of undefined.”</strong> Log the value and its shape at the boundary; use optional chaining only where absence is legitimate, otherwise fix the producer. Check async timing — data may not have arrived yet.</li>
+<li><strong>this is undefined/wrong.</strong> Identify the call site: detached method, callback, arrow vs function. Fix with arrow, <code>bind</code>, or explicit receiver — not global hacks.</li>
+<li><strong>Loop prints the final value.</strong> Classic <code>var</code> + closure; use <code>let</code> per-iteration binding or capture the value.</li>
+<li><strong>Promise never resolves / unhandled rejection.</strong> Trace every path: missing return in <code>then</code>, swallowed catch, executor that never calls resolve/reject. Add <code>unhandledrejection</code> reporting.</li>
+<li><strong>Fetch “succeeds” on 404/500.</strong> <code>fetch</code> rejects only on network failure; check <code>response.ok</code> and status explicitly.</li>
+<li><strong>Stale UI after fast typing.</strong> Race condition: cancel with <code>AbortController</code> or sequence-token checks so only the latest response paints (see the typeahead labs).</li>
+<li><strong>Object mutation surprises.</strong> Spread copies one level; nested objects are shared. Use immutable updates or <code>structuredClone</code> for data.</li>
+<li><strong>Memory grows.</strong> Detached DOM nodes, forgotten listeners/intervals/observers, unbounded caches. Profile heap snapshots; clean up in teardown.</li>
+</ol>
+</section>
+<section id="js-capstone">
+<h2>Capstone project: tested task engine</h2>
+<p>Build and run <a href="./examples/javascript-capstone/tasks.mjs">examples/javascript-capstone/tasks.mjs</a>: a dependency-free task engine using classes with private fields, Map/Set, groupBy-style grouping, immutable updates, custom errors with <code>cause</code>, async batch import with <code>Promise.allSettled</code>, and iterator helpers — verified by <code>node --test examples/javascript-capstone.test.mjs</code>. Extend it with a DOM UI using event delegation and <code>textContent</code> rendering, localStorage persistence, and a fetch sync layer with abort/timeout; each extension must keep the tests green and add its own.</p>
+</section>
+<section id="js-interview-qa">
+<h2>Interview Q&amp;A (rapid fire)</h2>
+<details><summary>var vs let vs const?</summary><p>var is function-scoped and hoisted with undefined; let/const are block-scoped with a temporal dead zone; const prevents rebinding, not mutation. Default to const, then let.</p></details>
+<details><summary>== vs ===?</summary><p>=== compares without coercion. == coerces with surprising rules ("" == 0). Use ===, with the one idiom value == null to check null-or-undefined if your style guide allows.</p></details>
+<details><summary>Closures?</summary><p>A function retaining access to its lexical scope after the outer function returns. Uses: privacy, factories, memoization, event handlers. Cost: retained memory.</p></details>
+<details><summary>Event loop order?</summary><p>Sync task → all microtasks (promises) → render → next macrotask (timers/I/O). setTimeout(0) still waits for microtasks and the current task.</p></details>
+<details><summary>Promise combinators?</summary><p>all: fail-fast, all values. allSettled: every outcome. race: first settled. any: first fulfilled, AggregateError if all reject.</p></details>
+<details><summary>Prototypes vs classes?</summary><p>Classes are syntax over prototypes. Lookup walks the prototype chain; methods live on the prototype, fields on instances. Composition often beats deep inheritance.</p></details>
+<details><summary>Debounce vs throttle?</summary><p>Debounce waits for quiet (search input). Throttle caps rate (scroll/resize). Both need cleanup and leading/trailing decisions.</p></details>
+<details><summary>How do you prevent XSS in DOM code?</summary><p>textContent over innerHTML, validate URLs, sanitize rich HTML with a proven sanitizer, CSP as defense in depth, never eval input.</p></details>
+<details><summary>Shallow vs deep copy?</summary><p>Spread/Object.assign copy one level. structuredClone deep-copies data (not functions/class instances). JSON round-trip drops undefined/functions and breaks Dates/Maps.</p></details>
+<details><summary>Modules: ESM vs CommonJS?</summary><p>ESM is static, async-capable, tree-shakeable, strict mode; CJS is dynamic synchronous require. Interop pitfalls: default export shapes, __dirname in ESM.</p></details>
+</section>
+<section id="js-revision">
+<h2>Revision checklist and sources</h2>
+<ul>
+<li>Can predict output of hoisting/TDZ, closure, this, and event-loop snippets without running them.</li>
+<li>Can implement debounce, throttle, memoize, deep clone (data), flatten, event emitter, and a Promise combinator from scratch.</li>
+<li>Can build a DOM feature with delegation, safe rendering, fetch + abort, and error/empty/loading states.</li>
+<li>Capstone tests pass; can explain every modern feature used and its fallback.</li>
+</ul>
+<p>Primary references: <a href="https://developer.mozilla.org/en-US/docs/Web/JavaScript">MDN JavaScript</a>, <a href="https://javascript.info/">javascript.info</a>, <a href="https://tc39.es/ecma262/">ECMAScript specification</a>. Coverage compared against Udemy/Coursera public syllabi, W3Schools, JavaTpoint/Tpoint Tech, and YouTube outlines on 17 December 2026; paywalled lecture detail and in-video depth were not verified and are not claimed.</p>
+</section>
+<section id="interview">
       <h2><span class="num"></span> Top Interview Questions</h2>
       <p class="lead">JavaScript interview questions with concise answers.</p>
       <details class="qa"><summary>Explain closures with a use case.</summary><div class="ans"><p>A closure is a function bundled with references to its lexical scope, so it remembers outer variables after the outer function returns. Used for data privacy, function factories, memoization, and debounce/throttle.</p></div></details>

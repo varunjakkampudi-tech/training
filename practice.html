@@ -67,9 +67,9 @@
       <article id="practice-javascript" data-course="javascript">
         <h3>JavaScript</h3>
         <p class="scope">Local evidence</p>
-        <p><strong>Run:</strong> <a href="./javascript.html#typeahead-lab">Typeahead</a>: <code>node --test examples/cancelled-typeahead.test.mjs</code>; <a href="./javascript.html#typeahead-http-combobox">HTTP combobox</a>: <code>python -B examples/verify-typeahead-http.py</code> after browser setup; <a href="./javascript.html#worker-buffer-ownership">worker buffer ownership</a>: <code>node --test examples/worker-buffer-transfer.test.mjs</code> after browser setup</p>
-        <p><strong>Check:</strong> Stale-result guard, real canceled HTTP, keyboard navigation, 503/empty states, narrow layout and <a href="./javascript.html#closure-ownership-lab">closure lifetime</a>; worker transfer detaches sender aliases while cloning preserves the original</p>
-        <p class="limit"><strong>Still to prove:</strong> Hosted transport, manual assistive technology, and mobile/IME</p>
+        <p><strong>Run:</strong> <a href="./javascript.html#js-capstone">Capstone</a>: <code>node --test examples/javascript-capstone.test.mjs</code>; <a href="./javascript.html#typeahead-lab">typeahead</a> and async labs in the guide</p>
+        <p><strong>Check:</strong> Capstone private fields/Map/Set/groupBy/iterator helpers/allSettled verified (4 tests); cancellation and async-iteration labs verified locally</p>
+        <p class="limit"><strong>Still to prove:</strong> Real-browser matrix, hosted API and production error-tracking evidence</p>
       </article>
       <article id="practice-typescript" data-course="typescript">
         <h3>TypeScript</h3>

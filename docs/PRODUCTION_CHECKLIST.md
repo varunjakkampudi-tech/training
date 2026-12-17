@@ -4,8 +4,8 @@ Goal: every course 100% complete, production-ready, and verified. Progress is
 counted per course against the definition below — never by page size, heading
 count, or build status alone.
 
-**Current state (17 Dec 2026): 8 of 34 courses individually reviewed and
-deployed; 26 pending individual review. 32 courses are live, 2 hidden
+**Current state (17 Dec 2026): 9 of 34 courses individually reviewed and
+deployed; 25 pending individual review. 32 courses are live, 2 hidden
 (Next.js, Kafka) until their review passes.**
 
 ## Definition of 100% for one course
@@ -51,7 +51,7 @@ deployed; 26 pending individual review. 32 courses are live, 2 hidden
 | --- | --- | --- | --- |
 | DSA and Testing | Algorithms and Testing | Live | Reviewed 17 Dec 2026 (re-verify at final audit) |
 | Next.js | Frontend | Hidden | Pending individual review |
-| JavaScript | Frontend | Live | Pending individual review |
+| JavaScript | Frontend | Live | Reviewed 17 Dec 2026 (re-verify at final audit) |
 | TypeScript | Frontend | Live | Pending individual review |
 | React | Frontend | Live | Pending individual review |
 | Material UI | Frontend | Live | Pending individual review |
