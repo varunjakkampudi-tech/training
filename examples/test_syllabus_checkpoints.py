@@ -28,12 +28,16 @@ class SubtopicEvidenceTests(unittest.TestCase):
         self.assertIn('href="./gcp-observability.html#gcp-incident-lab"', result)
         self.assertIn('href="./postgresql-booking.html#point-in-time-recovery"', result)
         self.assertIn('href="./cicd-infrastructure.html#release-provenance-lab"', result)
-        self.assertNotIn('data-course="nextjs"', result)
+        self.assertIn('data-course="nextjs"', result)
 
     def test_hidden_and_unrecognized_course_ids_are_rejected(self):
+        # Synthetic hidden fixture: every catalog course is currently listed.
+        catalog = deepcopy(self.catalog)
+        next(course for section in catalog["sections"] for course in section["courses"]
+             if course["id"] == "nextjs")["live"] = False
         for slug in ("nextjs", "unknown", "../private"):
             with self.subTest(slug=slug), self.assertRaisesRegex(ValueError, "listed public"):
-                checkpoint_groups(self.catalog, {slug: self.data["react"]})
+                checkpoint_groups(catalog, {slug: self.data["react"]})
 
     def test_only_verified_statuses_may_use_a_valid_evidence_anchor(self):
         for status, anchor in (("verified-local", None), ("verified-local", "../a"),

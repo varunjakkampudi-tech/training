@@ -1259,5 +1259,83 @@
     ["professional", "Define release evidence and a responsible failure policy", "verified-local", "release-evidence-lab", "Fixed synthetic paired cases verify evidence holds and reviewer eligibility; production monitoring and rollback remain untested.", "python -B -m unittest discover -s examples -p test_ai_release_policy.py -v"],
     ["professional", "Select an abstention threshold before measuring held-out results", "verified-local", "abstention-threshold-lab", "Fixed fictional labels and scores separate threshold selection from held-out evaluation and compare coverage, false-supported answers and missed answerable cases. No real model, safety, calibration or release proof.", "python -B -m unittest discover -s examples -p test_ai_thresholds.py -v"],
     ["professional", "Compare recall and reciprocal rank on a fixed retrieval benchmark", "verified-local", "retrieval-ranking-lab", "A synthetic fixed-roster benchmark compares macro recall and first-hit rank at the same cutoff, preserves misses and rejects lost queries or duplicate IDs. No live retrieval, provider or model quality evidence.", "python -B -m unittest discover -s examples -p test_ai_retrieval_ranking.py -v"]
+  ],
+  "nextjs": [
+    [
+      "foundation",
+      "Choose static, ISR or dynamic rendering per route",
+      "verified-local",
+      "next-capstone",
+      "Capstone cache-policy tests verify rendering decisions locally; no deployed app or Web Vitals evidence.",
+      "node --test examples/nextjs-capstone.test.mjs"
+    ],
+    [
+      "build",
+      "Plan explicit tag invalidation for cached data",
+      "verified-local",
+      "next-capstone",
+      "Tag invalidation planning is tested in the capstone core; real CDN and revalidation behavior are separate.",
+      "node --test examples/nextjs-capstone.test.mjs"
+    ],
+    [
+      "professional",
+      "Keep personalized routes dynamic and no-store",
+      "verified-local",
+      "next-capstone",
+      "Personalized or fresh routes resolve to dynamic no-store in tests; production auth and deployment remain unverified.",
+      "node --test examples/nextjs-capstone.test.mjs"
+    ]
+  ],
+  "kafka": [
+    [
+      "foundation",
+      "Route the same key to the same partition",
+      "verified-local",
+      "kafka-capstone",
+      "Capstone consumer tests verify key routing locally; no real broker or rebalance evidence.",
+      "node --test examples/kafka-capstone.test.mjs"
+    ],
+    [
+      "build",
+      "Process duplicate delivery once in the consumer core",
+      "verified-local",
+      "kafka-capstone",
+      "Dedup and offset handling are tested offline; broker transactions and exactly-once delivery are separate.",
+      "node --test examples/kafka-capstone.test.mjs"
+    ],
+    [
+      "professional",
+      "Dead-letter poison records without blocking the partition",
+      "verified-local",
+      "kafka-capstone",
+      "Poison-record DLQ behavior is tested locally; KRaft cluster operations remain unverified.",
+      "node --test examples/kafka-capstone.test.mjs"
+    ]
+  ],
+  "agentic-ai-developer": [
+    [
+      "foundation",
+      "Bound a read-only tool inside typed graph state",
+      "verified-local",
+      "run",
+      "Offline lab verifies bounded tool use on synthetic data; no real model or provider calls.",
+      "From examples/agentic-ai-developer after installing pinned packages: .venv/bin/python -m unittest discover -s tests -v"
+    ],
+    [
+      "build",
+      "Pause for approval and resume a graph run",
+      "verified-local",
+      "run",
+      "Approval interrupt and resume are verified offline; hosted checkpoint durability is separate.",
+      "From examples/agentic-ai-developer after installing pinned packages: .venv/bin/python -m unittest discover -s tests -v"
+    ],
+    [
+      "professional",
+      "Ground answers with citations and abstain without evidence",
+      "verified-local",
+      "run",
+      "Deterministic five-case eval checks citation and abstention; production authorization, cost and latency remain unverified.",
+      "From examples/agentic-ai-developer after installing pinned packages: .venv/bin/python -m unittest discover -s tests -v"
+    ]
   ]
 }

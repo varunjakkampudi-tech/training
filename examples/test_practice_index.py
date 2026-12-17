@@ -1,3 +1,4 @@
+from copy import deepcopy
 import json
 import unittest
 
@@ -32,8 +33,12 @@ class PracticeIndexTests(unittest.TestCase):
     def test_duplicate_and_hidden_evidence_drift_stops_generation(self):
         with self.assertRaisesRegex(ValueError, "duplicate"):
             get_rows(f"{SEPARATOR}\n| alpha | Local | run | result | limit |\n| alpha | Local | run | result | limit |")
+        # Synthetic hidden fixture: every catalog course is currently listed.
+        catalog = deepcopy(self.catalog)
+        next(course for section in catalog["sections"] for course in section["courses"]
+             if course["id"] == "nextjs")["live"] = False
         with self.assertRaisesRegex(ValueError, "Visibility mismatch"):
-            document(self.catalog, self.evidence.replace("| nextjs | Hidden |", "| nextjs | Local |"))
+            document(catalog, self.evidence)
 
     def test_listed_local_evidence_requires_reproduction_link(self):
         lines = self.evidence.splitlines()
