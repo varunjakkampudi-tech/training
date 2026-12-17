@@ -587,6 +587,29 @@ node --test examples/maintenance-plan-budget-choice.test.mjs</code></pre>
 </tbody></table></div>
 <p><strong>Public outlines</strong> <a href="https://www.udemy.com/course/js-algorithms-and-data-structures-masterclass/">Colt Steele’s Udemy masterclass</a> publicly lists Big O, arrays/objects, recursion, search/sort, trees/heaps, graphs, Dijkstra and dynamic programming; absence claims above mean “not listed in the public outline checked,” not “never mentioned in private course material.” Coursera’s <a href="https://www.coursera.org/learn/data-structures/">Data Structures</a>, <a href="https://www.coursera.org/learn/algorithms-graphs-data-structures">Graph Search, Shortest Paths, and Data Structures</a>, and <a href="https://www.coursera.org/learn/algorithms-on-strings">Algorithms on Strings</a> course outlines cover the comparison topics including red-black trees, tries, KMP, suffix structures and BWT. The <a href="https://www.w3schools.com/dsa/dsa_syllabus.php">W3Schools DSA syllabus</a> and <a href="https://www.w3schools.com/dsa/">topic index</a> list AVL trees, graph traversal, max-flow, Huffman, and DP topics; its DSA examples use Python, C and Java, so they inform topic coverage rather than JavaScript runtime behavior. The source list is a topic comparison, not a claim that the courses use identical depth or programming language.</p>
 </section>
+<section id="teacher-deep-lessons">
+<h2>Teacher-style deep lessons (retrofit)</h2>
+<p>Each lesson: simple idea first, why it matters, worked example, common mistake, practice. All in JavaScript.</p>
+<h3>Lesson 1: Complexity is growth, not speed</h3>
+<p>Big-O describes scaling. <code>O(n log n)</code> sort beats <code>O(n²)</code> nested at 100k. <strong>Mistake:</strong> optimizing constant before algorithm. <strong>Practice:</strong> count operations for two-sum brute vs Map.</p>
+<h3>Lesson 2: Arrays and two pointers</h3>
+<p>Sorted array pair sum: left/right move inward O(n). Sliding window for subarray conditions. <strong>Example:</strong> longest substring without repeat with Map of last index. <strong>Mistake:</strong> window shrink condition wrong.</p>
+<h3>Lesson 3: Hash maps and sets</h3>
+<p>Trade memory for O(1) lookup: frequency, grouping anagrams, prefix sums. <strong>Mistake:</strong> object key coercion; use Map for non-string keys.</p>
+<h3>Lesson 4: Stack, queue, linked list</h3>
+<p>Stack LIFO parentheses/monotonic stack next-greater; queue BFS levels; linked list pointer reversal dummy node. <strong>Practice:</strong> reverse list iterative + recursive, state invariant.</p>
+<h3>Lesson 5: Binary search on answer</h3>
+<p>Search monotonic predicate, not only array: capacity, speed, days. Invariant lo infeasible hi feasible. <strong>Mistake:</strong> off-by-one infinite loop; use half-open range.</p>
+<h3>Lesson 6: Trees and graphs BFS/DFS</h3>
+<p>DFS recursion depth, BFS shortest unweighted; visited set prevents cycles; topological sort Kahn. <strong>Practice:</strong> course schedule cycle detection.</p>
+<h3>Lesson 7: Heap and priority</h3>
+<p>Top-K with size-K min-heap O(n log k); merge K lists. JS has no built-in heap — implement or sort consciously. <strong>Mistake:</strong> sorting whole stream for top 10.</p>
+<h3>Lesson 8: Dynamic programming</h3>
+<p>Define state, transition, base, order. Coin change, LIS, edit distance, knapsack. Memo recursion → tabulation → space optimize. <strong>Mistake:</strong> coding before state definition.</p>
+<h3>Lesson 9: Backtracking and greedy proof</h3>
+<p>Choose/explore/unchoose with pruning: subsets, permutations, N-Queens. Greedy needs exchange argument: interval scheduling earliest finish. <strong>Practice:</strong> prove or find counterexample.</p>
+</section>
+
 </main><footer><p>Continue with the <a href="./learning-path.html">four-week learning path</a> and the <a href="./typescript.html">TypeScript boundary lab</a>.</p></footer>
 <script>
 const toggle = document.querySelector('#contents')

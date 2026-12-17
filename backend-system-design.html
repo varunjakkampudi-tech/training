@@ -1694,6 +1694,29 @@ Read my booking  → reached commit position? → replica if yes; writer/wait ot
     <p>🏗️ <b>Backend System Design — The Complete Zero-to-Staff Guide</b> · Part of the Tech Learning Library. Architecture styles, communication, data &amp; scaling, traffic &amp; edge, security, observability, delivery, reliability, case studies, and interview prep.</p>
     <p style="margin-top:6px;"><a href="./index.html">← Back to Library</a></p>
   </footer>
+<section id="teacher-deep-lessons">
+<h2>Teacher-style deep lessons (retrofit)</h2>
+<p>Each lesson: simple idea first, why it matters, worked example, common mistake, practice.</p>
+<h3>Lesson 1: Requirements before boxes</h3>
+<p>Functional + non-functional: scale, latency, availability, consistency, cost. <strong>Example:</strong> URL shortener 100M reads/day vs 1M writes — read-heavy shapes cache. <strong>Mistake:</strong> drawing microservices before numbers. <strong>Practice:</strong> estimate QPS/storage for chat app.</p>
+<h3>Lesson 2: Load balancing and stateless services</h3>
+<p>Stateless app servers scale horizontally; state in DB/cache/object store. Health checks remove bad nodes. <strong>Mistake:</strong> session in server memory breaking scale-out. <strong>Practice:</strong> design sticky vs token session.</p>
+<h3>Lesson 3: Caching layers</h3>
+<p>Browser/CDN/app/DB cache; cache-aside, TTL, invalidation, stampede guard. <strong>Example:</strong> hot key expiry thundering herd — lock + stale-while-revalidate. <strong>Mistake:</strong> caching without invalidation plan. <strong>Practice:</strong> pick TTLs for product vs price.</p>
+<h3>Lesson 4: Database scaling</h3>
+<p>Indexes first, read replicas, partitioning/sharding by key, denormalize read models. <strong>Mistake:</strong> sharding before query/index fixes. <strong>Practice:</strong> shard key choice for tenant app, hotspot analysis.</p>
+<h3>Lesson 5: Consistency models</h3>
+<p>Strong vs eventual; read-your-writes, monotonic reads. CAP during partition choose availability or consistency per feature. <strong>Example:</strong> payments strong, likes eventual. <strong>Mistake:</strong> one model for whole system.</p>
+<h3>Lesson 6: Queues and async work</h3>
+<p>Queue absorbs spikes, workers scale, retries with backoff + DLQ, idempotent consumers. <strong>Mistake:</strong> retry non-idempotent payment. <strong>Practice:</strong> design email pipeline failure modes.</p>
+<h3>Lesson 7: Rate limiting and backpressure</h3>
+<p>Token bucket per user/IP/API key; shed load before collapse; timeouts everywhere, circuit breakers. <strong>Mistake:</strong> unbounded retries amplifying outage.</p>
+<h3>Lesson 8: Search, feed, notification patterns</h3>
+<p>Fan-out on write vs read by follower count; search index separate from DB; notification dedup/preferences. <strong>Practice:</strong> celebrity feed hybrid fan-out.</p>
+<h3>Lesson 9: Observability and failure design</h3>
+<p>Golden signals, SLO/error budget, multi-AZ, graceful degradation, game days. <strong>Mistake:</strong> HA diagram never failure-tested. <strong>Practice:</strong> kill one dependency on paper, trace user impact.</p>
+</section>
+
 </main>
 
 <script>

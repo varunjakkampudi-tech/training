@@ -438,6 +438,29 @@ tsc -b tsconfig.json
 <p><strong>Proof boundary:</strong> the test verifies one clean local two-project graph, declaration and map output, runtime loading, and a no-change build. It does not measure build-time improvement, run watch mode or editor redirects, or certify arbitrary monorepos. Read the official <a href="https://www.typescriptlang.org/docs/handbook/project-references.html">Project References Handbook</a>, the <a href="https://www.typescriptlang.org/tsconfig/references.html"><code>references</code> option</a>, and the <a href="https://www.typescriptlang.org/tsconfig/composite.html"><code>composite</code> option</a>.</p>
 </section>
 
+<section id="teacher-deep-lessons">
+<h2>Teacher-style deep lessons (retrofit)</h2>
+<p>Each lesson: simple idea first, why it matters, common mistake, practice.</p>
+<h3>Lesson 1: Types as contracts</h3>
+<p>Annotations erased runtime; validate external data separately. <strong>Mistake:</strong> Trusting API JSON as typed. <strong>Practice:</strong> write a minimal example, break it deliberately, explain fix aloud.</p>
+<h3>Lesson 2: Unions and narrowing</h3>
+<p>Discriminated unions, typeof/in guards, exhaustive never check. <strong>Mistake:</strong> Optional fields everywhere instead of union. <strong>Practice:</strong> write a minimal example, break it deliberately, explain fix aloud.</p>
+<h3>Lesson 3: Generics</h3>
+<p>Type parameters preserve relationship input-output; constraints extends. <strong>Mistake:</strong> any in generic utility. <strong>Practice:</strong> write a minimal example, break it deliberately, explain fix aloud.</p>
+<h3>Lesson 4: Utility and mapped types</h3>
+<p>Partial/Pick/Record, mapped modifiers, template literal types. <strong>Mistake:</strong> Over-clever types unreadable. <strong>Practice:</strong> write a minimal example, break it deliberately, explain fix aloud.</p>
+<h3>Lesson 5: tsconfig strictness</h3>
+<p>strict, noUncheckedIndexedAccess, exactOptionalPropertyTypes trade-offs. <strong>Mistake:</strong> strict off in new project. <strong>Practice:</strong> write a minimal example, break it deliberately, explain fix aloud.</p>
+<h3>Lesson 6: Modules and declarations</h3>
+<p>Declaration files, moduleResolution bundler/node16, paths. <strong>Mistake:</strong> Types package version mismatch. <strong>Practice:</strong> write a minimal example, break it deliberately, explain fix aloud.</p>
+<h3>Lesson 7: React and Node typing</h3>
+<p>Props, events, refs; Express request augmentation carefully. <strong>Mistake:</strong> React.FC default props confusion. <strong>Practice:</strong> write a minimal example, break it deliberately, explain fix aloud.</p>
+<h3>Lesson 8: Runtime validation boundary</h3>
+<p>Zod/schema parse at edge, infer type from schema. <strong>Mistake:</strong> Type assertion as validation. <strong>Practice:</strong> write a minimal example, break it deliberately, explain fix aloud.</p>
+<h3>Lesson 9: Migration strategy</h3>
+<p>allowJs gradual, strict per folder, fix any hotspots first. <strong>Mistake:</strong> Big-bang rewrite. <strong>Practice:</strong> write a minimal example, break it deliberately, explain fix aloud.</p>
+</section>
+
 </main>
 <footer><p>Read the <a href="https://www.typescriptlang.org/docs/handbook/2/narrowing.html">TypeScript handbook on narrowing</a>. Review <a href="./javascript.html">JavaScript fundamentals</a> if you need a refresher.</p></footer>
 </body>

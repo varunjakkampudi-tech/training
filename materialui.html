@@ -690,6 +690,29 @@ node verify-forced-colors.mjs</code></pre>
 <p><strong>Limits:</strong> This is local Chromium and a bounded pre-hydration paint observation, not a video of all rendered frames or an assertion about field FCP speed. It does not test streaming, CSP, persistent post-click toggles, system-mode policy, forced colors, assistive technology, or shared production caching. This sample uses the existing pinned MUI 7 dependencies, not new APIs from the current documentation release.</p>
 <p><strong>Interview:</strong> Why does visually correct server paint not guarantee hydration correctness? Where would you resolve a visitor's default preference, and what must a CDN or framework cache vary on? See <a href="https://mui.com/material-ui/guides/server-rendering/">Material UI server rendering</a>, <a href="https://react.dev/reference/react-dom/client/hydrateRoot">React hydration</a>, and the <a href="https://w3c.github.io/paint-timing/#sec-terminology">Paint Timing specification</a>.</p>
 </section>
+<section id="teacher-deep-lessons">
+<h2>Teacher-style deep lessons (retrofit)</h2>
+<p>Each lesson: simple idea first, why it matters, common mistake, practice.</p>
+<h3>Lesson 1: Theme first</h3>
+<p>Palette/typography/spacing tokens drive components; dark mode via color schemes. <strong>Mistake:</strong> Hardcoded colors per component. <strong>Practice:</strong> minimal example, break deliberately, explain fix.</p>
+<h3>Lesson 2: sx vs styled</h3>
+<p>sx one-off, styled reusable, theme overrides global. <strong>Mistake:</strong> sx object recreated causing perf noise in lists. <strong>Practice:</strong> minimal example, break deliberately, explain fix.</p>
+<h3>Lesson 3: Layout system</h3>
+<p>Box/Stack/Grid responsive props, container breakpoints. <strong>Mistake:</strong> Nested grids fighting. <strong>Practice:</strong> minimal example, break deliberately, explain fix.</p>
+<h3>Lesson 4: Forms</h3>
+<p>TextField controlled, validation helper text, accessible labels. <strong>Mistake:</strong> Placeholder as label. <strong>Practice:</strong> minimal example, break deliberately, explain fix.</p>
+<h3>Lesson 5: Data display</h3>
+<p>Table vs DataGrid virtualization, server pagination/sorting. <strong>Mistake:</strong> Client paging 100k rows. <strong>Practice:</strong> minimal example, break deliberately, explain fix.</p>
+<h3>Lesson 6: Feedback</h3>
+<p>Dialog focus trap, Snackbar queue, Skeleton loading. <strong>Mistake:</strong> Toast for critical error only. <strong>Practice:</strong> minimal example, break deliberately, explain fix.</p>
+<h3>Lesson 7: Customization layers</h3>
+<p>Tokens → theme → variants → sx; document design system. <strong>Mistake:</strong> Forking component copy-paste. <strong>Practice:</strong> minimal example, break deliberately, explain fix.</p>
+<h3>Lesson 8: SSR and Next</h3>
+<p>Emotion cache, hydration mismatch avoidance, verify MUI major. <strong>Mistake:</strong> Style flash FOUC. <strong>Practice:</strong> minimal example, break deliberately, explain fix.</p>
+<h3>Lesson 9: Accessibility and testing</h3>
+<p>Roles/labels, keyboard, contrast tokens, Testing Library queries. <strong>Mistake:</strong> Icon button no aria-label. <strong>Practice:</strong> minimal example, break deliberately, explain fix.</p>
+</section>
+
 </main>
 
 <script>

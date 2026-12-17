@@ -12791,6 +12791,29 @@ Return  Query DB
           <p>☁️ <b>AWS — The Complete Study Guide</b> · Part of the Tech Learning Library. Cloud foundations, compute, storage, networking, databases, security, serverless, cost, architecture, and interview recap.</p>
           <p style="margin-top:6px;"><a href="./index.html">← Back to Library</a></p>
         </footer>
+<section id="teacher-deep-lessons">
+<h2>Teacher-style deep lessons (retrofit)</h2>
+<p>Each lesson: simple idea first, why it matters, worked example, common mistake, practice. Verify current service limits/pricing live.</p>
+<h3>Lesson 1: IAM is the front door</h3>
+<p>Users/groups/roles/policies; least privilege, MFA, roles for services not keys. <strong>Mistake:</strong> AdministratorAccess for app.</p>
+<h3>Lesson 2: VPC networking</h3>
+<p>Subnets public/private, route tables, NAT, security groups stateful vs NACL stateless. <strong>Debug:</strong> private instance no internet → NAT/route.</p>
+<h3>Lesson 3: Compute choices</h3>
+<p>EC2 control, ECS/Fargate containers, Lambda event, Beanstalk managed. Choose by ops burden. <strong>Mistake:</strong> EC2 for cron job Lambda fits.</p>
+<h3>Lesson 4: Storage</h3>
+<p>S3 objects/versioning/lifecycle, EBS block, EFS shared. Block public access, encryption default.</p>
+<h3>Lesson 5: Databases</h3>
+<p>RDS relational managed, DynamoDB key-value scale, ElastiCache cache. Backup/PITR drills.</p>
+<h3>Lesson 6: Load balancing and scaling</h3>
+<p>ALB layer7, NLB layer4, ASG health checks, target tracking. Stateless app tier.</p>
+<h3>Lesson 7: Messaging</h3>
+<p>SQS queue decouple + DLQ, SNS pub/sub, EventBridge routing, Kinesis streaming. Idempotent consumers.</p>
+<h3>Lesson 8: Observability and cost</h3>
+<p>CloudWatch metrics/logs/alarms, CloudTrail audit, budgets/tagging, right-sizing. <strong>Mistake:</strong> no billing alarm.</p>
+<h3>Lesson 9: Well-Architected review</h3>
+<p>Operational excellence, security, reliability, performance, cost, sustainability trade-offs per workload.</p>
+</section>
+
 </main>
 
     <script type="text/plain" data-legacy-spa>

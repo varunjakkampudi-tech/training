@@ -1657,6 +1657,29 @@ const response = await fetch(previewUrl, { signal });</code></pre>
   <details class="qa"><summary>Interview: what does early break guarantee?</summary><div class="ans"><p>For a <code>for await...of</code> loop that exits early, the iterator's <code>return()</code> is called if present, and its result is awaited. The iterator defines what cleanup means; the language does not guarantee a remote server rolled back or stopped work.</p></div></details>
   <p>Primary references: <a href="https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Statements/for-await...of">MDN for-await-of</a> · <a href="https://tc39.es/ecma262/multipage/abstract-operations.html#sec-asynciteratorclose">ECMAScript AsyncIteratorClose</a>.</p>
 </section>
+<section id="teacher-deep-lessons">
+<h2>Teacher-style deep lessons (retrofit)</h2>
+<p>Each lesson: simple idea first, why it matters, common mistake, practice.</p>
+<h3>Lesson 1: Values and equality</h3>
+<p>Primitives vs references; === always; NaN !== NaN use Number.isNaN. <strong>Mistake:</strong> == coercion surprises. <strong>Practice:</strong> write a minimal example, break it deliberately, explain fix aloud.</p>
+<h3>Lesson 2: Scope, closures, hoisting</h3>
+<p>let/const block scope; closure captures variables not values; TDZ. <strong>Mistake:</strong> var in loop async callback. <strong>Practice:</strong> write a minimal example, break it deliberately, explain fix aloud.</p>
+<h3>Lesson 3: this and prototypes</h3>
+<p>this by call site; arrow inherits; prototype chain lookup. <strong>Mistake:</strong> Extracting method losing this. <strong>Practice:</strong> write a minimal example, break it deliberately, explain fix aloud.</p>
+<h3>Lesson 4: Arrays and objects</h3>
+<p>map/filter/reduce, destructuring, spread shallow copy, Map/Set. <strong>Mistake:</strong> Mutating nested shared object. <strong>Practice:</strong> write a minimal example, break it deliberately, explain fix aloud.</p>
+<h3>Lesson 5: Async and event loop</h3>
+<p>Call stack, microtasks before macrotasks; Promise states; async/await error handling. <strong>Mistake:</strong> await in loop serializing parallel work. <strong>Practice:</strong> write a minimal example, break it deliberately, explain fix aloud.</p>
+<h3>Lesson 6: DOM and events</h3>
+<p>Event delegation, preventDefault, forms, storage limits. <strong>Mistake:</strong> innerHTML with user data XSS. <strong>Practice:</strong> write a minimal example, break it deliberately, explain fix aloud.</p>
+<h3>Lesson 7: Modules and tooling</h3>
+<p>ESM import/export, bundling, tree-shaking, source maps. <strong>Mistake:</strong> Circular imports undefined. <strong>Practice:</strong> write a minimal example, break it deliberately, explain fix aloud.</p>
+<h3>Lesson 8: Errors and debugging</h3>
+<p>Stack traces, breakpoints, structured logging, unhandled rejection. <strong>Mistake:</strong> catch swallow empty. <strong>Practice:</strong> write a minimal example, break it deliberately, explain fix aloud.</p>
+<h3>Lesson 9: Performance and memory</h3>
+<p>Avoid layout thrash, debounce, leak via listeners/closures. <strong>Mistake:</strong> Retaining large arrays in closure. <strong>Practice:</strong> write a minimal example, break it deliberately, explain fix aloud.</p>
+</section>
+
 </main>
 
 <script>

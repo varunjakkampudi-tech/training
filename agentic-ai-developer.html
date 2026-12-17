@@ -177,6 +177,29 @@ python3 -m venv .venv
 <details><summary>How would you add a real model later?</summary><p>Define a model interface, version prompt and schema, retain this dispatcher as the sole executor, evaluate fixed held-out examples, and review credentials, data flow and retention separately.</p></details>
 </section>
 
+<section id="teacher-deep-lessons">
+<h2>Teacher-style deep lessons (retrofit)</h2>
+<p>Each lesson: simple idea first, why it matters, worked example, common mistake, practice.</p>
+<h3>Lesson 1: Agent = model + tools + loop</h3>
+<p>Observe, decide, act, observe result, repeat until done or budget exhausted. <strong>Mistake:</strong> agent where single prompt suffices. <strong>Practice:</strong> trace one tool-call loop on paper.</p>
+<h3>Lesson 2: Tool design</h3>
+<p>Small typed tools, clear descriptions, idempotent writes, error returns model can recover from. <strong>Mistake:</strong> god-tool with free-form SQL.</p>
+<h3>Lesson 3: LangChain building blocks</h3>
+<p>Models, prompts, chains, retrievers, memory; compose deterministic steps around model calls. Verify installed version APIs.</p>
+<h3>Lesson 4: LangGraph state machines</h3>
+<p>Nodes, edges, conditional routing, shared state, checkpointing, human-in-loop interrupt. <strong>Example:</strong> draft → review → approve → send graph. <strong>Mistake:</strong> unbounded loop no max steps.</p>
+<h3>Lesson 5: Memory</h3>
+<p>Short-term thread state, long-term store, summarization; privacy/retention per user. <strong>Mistake:</strong> dumping all history into context.</p>
+<h3>Lesson 6: Multi-agent patterns</h3>
+<p>Supervisor/worker, handoffs, parallel research then synthesis. Cost/latency multiply — justify each agent.</p>
+<h3>Lesson 7: Guardrails and approval</h3>
+<p>Read tools auto, write/send/spend tools need approval; sandbox code execution; audit every action.</p>
+<h3>Lesson 8: Evaluation and tracing</h3>
+<p>Task success rate, tool-call accuracy, cost per task, trace inspection, regression dataset. <strong>Mistake:</strong> demo works once = production.</p>
+<h3>Lesson 9: Failure handling</h3>
+<p>Timeouts, retry with backoff, fallback model/tool, partial-result honesty, stop conditions.</p>
+</section>
+
 <section id="sources"><h2>Primary and comparison sources</h2>
 <ul class="sources">
 <li>Coursera, IBM: <a href="https://www.coursera.org/learn/agentic-ai-with-langchain-and-langgraph">Agentic AI with LangChain and LangGraph</a> — graph foundations, Reflection/Reflexion/ReAct, multi-agent systems and agentic RAG.</li>
