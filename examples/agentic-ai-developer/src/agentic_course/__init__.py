@@ -1,0 +1,1 @@
+"""Offline-first Agentic AI Developer course project."""
