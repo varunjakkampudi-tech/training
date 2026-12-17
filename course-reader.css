@@ -1,0 +1,72 @@
+/* Shared reading rhythm. Keep diagrams, source code and wide tables locally scrollable. */
+html:has(.reading-course){scroll-behavior:auto}
+body.reading-course{overflow-wrap:anywhere}
+.reading-course .reader-old-outline,.reading-course main .next[href]{display:none}
+.reading-course main{min-width:0}
+.reading-course main :where(p,li){max-inline-size:70ch;line-height:1.78}
+.reading-course main section > p{margin-block:1rem;font-size:1.045rem;text-wrap:pretty}
+.reading-course main section > :is(ul,ol) li+li{margin-top:.55rem}
+.reading-course main section h2{line-height:1.24;letter-spacing:-.025em;text-wrap:balance}
+.reading-course main section h3{line-height:1.4;margin-block:1.7rem .65rem}
+.reading-course main :is(pre,figure,table,textarea,svg,img){max-inline-size:100%}
+.reading-course main pre{overflow:auto;line-height:1.65}
+.reading-course main :is(h2,h3,h4,section,[id]),.reader-bar{scroll-margin-block-start:1rem}
+.reading-course .reader-bar,.reading-course .reader-pager{
+  display:flex;align-items:center;gap:.9rem;font:600 .91rem/1.4 system-ui,sans-serif;
+  box-sizing:border-box;position:relative;min-width:0;flex-wrap:wrap;max-width:100%
+}
+.reading-course .reader-bar{color:#344860;background:#f3f7fb;border:1px solid #d5e1ed;border-radius:14px;padding:.85rem 1rem 1rem;margin:1rem 0 1.4rem}
+.reader-bar select,.reader-bar button,.reader-pager a{
+  appearance:auto;box-sizing:border-box;color:#163654;background:white;border:1px solid #b7c9d9;
+  border-radius:9px;min-height:44px;padding:.6rem .8rem;font:inherit;cursor:pointer;
+  max-width:100%;text-align:left;color-scheme:light;text-decoration:none
+}
+.reader-bar select{flex:1 1 10rem;min-width:0;text-overflow:ellipsis}
+.reader-bar button:hover,.reader-pager a:hover{background:#e1eef6;text-decoration:underline}
+.reader-bar progress{position:absolute;left:1rem;bottom:0;width:calc(100% - 2rem);height:4px;accent-color:#08776f;border:0;background:#d9e6ed}
+.reader-bar progress::-webkit-progress-bar{background:#d9e6ed}
+.reader-bar progress::-webkit-progress-value{background:#08776f}
+.reader-pager{justify-content:space-between;margin:2rem 0 3rem}
+.reader-pager a:last-child{background:#086b63;color:white;border:1px solid #086b63}
+.reader-pager a:last-child:hover{background:#06554f}
+.reader-pager[hidden],.reader-bar progress[hidden]{display:none}
+.reading-course :is(.reader-bar,.reader-pager) :focus-visible{outline:3px solid #2873ba;outline-offset:3px}
+.reading-course main section:focus{outline:none}
+.reading-course #sidebar ~ main > header.hero{padding-block:2rem;background:#10263d;color:white}
+.reading-course #sidebar ~ main > header.hero h1{font-size:clamp(1.7rem,3vw,2.5rem);letter-spacing:-.035em;color:white}
+.reading-course #sidebar ~ main > header.hero h1 .g{color:#91ead7;background:none;-webkit-text-fill-color:currentColor}
+.reading-course #sidebar ~ main > header.hero p{font-size:1rem;line-height:1.65;color:#e0ebf3}
+.reading-course #sidebar ~ main > header.hero .badges{display:none}
+.reading-course #sidebar ~ main .content{max-inline-size:62rem;margin-inline:auto}
+.reading-course #sidebar ~ main .content > section{padding-block-start:1rem}
+.reading-course #sidebar nav a{font-size:.91rem;padding-block:.54rem;line-height:1.45}
+.reading-course #sidebar nav a.section-title{font-size:.74rem}
+.reading-course #sidebar nav a.active{box-shadow:inset 3px 0 currentColor}
+.reading-course:has(#chapters){display:block;max-width:55rem}
+.reading-course:has(#chapters) .hero{margin-top:1rem;padding:1.55rem}
+.reading-course:has(#chapters) .hero svg{width:25%}
+.reading-course:has(#chapters) .hero h1{font-size:clamp(1.85rem,4vw,2.55rem)}
+.reading-course:has(#chapters) main section{padding-top:.55rem;border:none}
+.reading-course:has(#chapters) .lesson{display:none}
+@media screen{
+  .reading-course main section.reader-away{display:none!important}
+}
+@media(max-width:900px){
+  .reading-course #sidebar ~ main > header.hero{padding-block-start:4.5rem}
+  .reading-course #sidebar ~ main :is(.reader-bar,[id]){scroll-margin-block-start:4.5rem}
+  .reading-course #menuBtn{box-shadow:0 0 0 .2rem #fff8}
+}
+@media(max-width:620px){
+  .reading-course .reader-bar{justify-content:space-between;gap:.55rem;padding:.65rem .8rem .9rem}
+  .reader-bar select{order:3;flex-basis:100%;font-size:1rem;width:100%}
+  .reader-bar button{padding:.4rem .7rem}
+  .reader-pager a{width:100%}
+  .reading-course main section > p{font-size:1rem}
+  .reading-course:has(#chapters) .hero{padding:1rem}
+}
+@media print{.reader-bar,.reader-pager{display:none!important}}
+.reading-course main h2 .num{display:none}
+@media(max-width:800px){.reading-course .shell .toc{height:auto;padding:.75rem}.reading-course .shell .toc :is(h2,nav){display:none}}
+.reading-course #sidebar ~ main section > p{color:var(--text)}
+.reading-course #sidebar nav a:not(.section-title){color:var(--text)}
+.reading-course #sidebar nav a.active{font-weight:700}
