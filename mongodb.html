@@ -1796,7 +1796,51 @@ productSchema.<span class="tok-fn">virtual</span>(<span class="tok-str">"priceWi
     </section>
 
     <!-- INTERVIEW -->
-    <section id="interview">
+    <section id="complete-syllabus">
+<h2>Complete syllabus check (verified 17 December 2026)</h2>
+<p>Cross-verified against Udemy/Coursera public MongoDB syllabi, W3Schools and JavaTpoint/Tpoint Tech indexes, MongoDB University paths and official docs, and YouTube outlines. Coverage references only; content original. Verify version/product-status claims (Atlas services, search availability) against current official docs.</p>
+<figure><svg viewBox="0 0 720 160" role="img" aria-labelledby="mg-title mg-desc" style="width:100%;height:auto"><title id="mg-title">Aggregation pipeline</title><desc id="mg-desc">Match early to use indexes, then group, sort and limit; lookup joins only after filtering.</desc><defs><marker id="mgarr" markerWidth="8" markerHeight="8" refX="7" refY="3" orient="auto"><path d="M0 0L7 3L0 6z" fill="#0855a0"/></marker></defs><g font-family="system-ui" font-size="15" text-anchor="middle"><rect x="10" y="50" width="130" height="60" rx="10" fill="#e6f7ef" stroke="#08776f"/><text x="75" y="77">$match</text><text x="75" y="97" font-size="13">index first</text><rect x="185" y="50" width="130" height="60" rx="10" fill="#e7f2ff" stroke="#0855a0"/><text x="250" y="77">$group</text><text x="250" y="97" font-size="13">accumulators</text><rect x="360" y="50" width="130" height="60" rx="10" fill="#fff4e0" stroke="#b36b00"/><text x="425" y="77">$sort</text><text x="425" y="97" font-size="13">then $limit</text><rect x="535" y="50" width="170" height="60" rx="10" fill="#f3e8ff" stroke="#6b21a8"/><text x="620" y="77">$lookup last</text><text x="620" y="97" font-size="13">join filtered set</text><path d="M140 80h40M315 80h40M490 80h40" stroke="#0855a0" stroke-width="2" marker-end="url(#mgarr)"/></g></svg><figcaption>Filter early, group, sort, limit, join last. Stage order decides whether indexes help.</figcaption></figure>
+<h3>Foundations, CRUD, modeling</h3>
+<p>Document model, BSON types, ObjectId, 16MB document limit, mongosh/Compass/Atlas, connection strings. CRUD with query/update operators, array queries (<code>$elemMatch</code>), projection, upsert, bulkWrite, keyset pagination over skip. Modeling is workload-first: identify queries, then embed vs reference by relationship cardinality (one-to-few embed, one-to-many reference, one-to-squillions parent-reference), patterns (subset, bucket, computed, extended reference, polymorphic, schema versioning) and anti-patterns (unbounded arrays, bloated documents). Schema validation with <code>$jsonSchema</code>.</p>
+<h3>Indexes, aggregation, transactions</h3>
+<p>Compound indexes with the ESR rule (Equality, Sort, Range), prefix rule, multikey/text/geospatial/TTL/partial/unique/wildcard, covered queries, <code>explain()</code> executionStats (COLLSCAN vs IXSCAN, docs examined vs returned), profiler and slow-query triage, unused-index governance. Aggregation stages and expressions, memory limits, views, <code>$merge</code>; Atlas Search/Vector Search awareness with availability caveats. Single-document atomicity first; multi-document transactions with sessions, retry semantics, read/write concerns, causal consistency — and when transactions signal a modeling problem.</p>
+<h3>Scaling, operations, application</h3>
+<p>Replica sets (elections, oplog, read preference, failover testing), sharding (shard-key cardinality/distribution/targeting, hashed vs ranged, resharding, when not to shard), change streams with resume tokens, time-series collections. Backup/restore drills with RPO/RTO, monitoring, upgrades, security (auth, RBAC, TLS, network access, encryption, auditing, secrets rotation). Node driver pooling and Mongoose trade-offs, duplicate-key and transient-error handling, retryable writes, ephemeral Mongo in CI, index creation in deploys, migration strategy. Database selection: Mongo vs PostgreSQL vs Redis by access pattern, not fashion.</p>
+</section>
+<section id="mongo-debugging">
+<h2>Debugging playbook</h2>
+<ol>
+<li><strong>Slow query.</strong> explain() first: COLLSCAN? docs examined ≫ returned? Fix index shape (ESR) before adding hardware.</li>
+<li><strong>Aggregation memory error.</strong> Match/sort earlier, project fewer fields, allowDiskUse as last resort, check $lookup input size.</li>
+<li><strong>Duplicate key errors.</strong> Unique index doing its job; handle as domain conflict, check case/collation expectations.</li>
+<li><strong>Stale reads.</strong> Read preference secondary + replication lag; use majority/primary for read-your-writes paths.</li>
+<li><strong>Transaction aborts.</strong> Write conflicts, timeouts, oversized transactions; shrink scope, retry with withTransaction, remodel to single-document atomicity.</li>
+<li><strong>Hot shard.</strong> Monotonic shard key; choose high-cardinality, well-distributed key aligned to queries.</li>
+</ol>
+</section>
+<section id="mongo-capstone">
+<h2>Capstone project: aggregation and pagination core</h2>
+<p>Run <a href="./examples/mongodb-capstone/pipeline.mjs">examples/mongodb-capstone/pipeline.mjs</a>: match/group/sort/limit sales aggregation and stable keyset pagination, verified by <code>node --test examples/mongodb-capstone.test.mjs</code>. Port it to a real collection: create the ESR index, compare explain() before/after, add schema validation and a transaction-guarded checkout.</p>
+</section>
+<section id="mongo-interview-qa">
+<h2>Interview Q&amp;A</h2>
+<details><summary>Embed vs reference?</summary><p>By access pattern and cardinality: embed bounded, read-together data; reference unbounded or independently-queried data. Unbounded arrays are the classic anti-pattern.</p></details>
+<details><summary>ESR rule?</summary><p>Compound index fields ordered Equality, then Sort, then Range so one index serves filter, order, and range.</p></details>
+<details><summary>When transactions?</summary><p>Multi-document invariants that cannot be modeled into one document. Prefer single-document atomicity; transactions cost performance and complexity.</p></details>
+<details><summary>Shard key choice?</summary><p>High cardinality, even distribution, present in queries for targeting. Monotonic keys hotspot; random keys scatter-gather.</p></details>
+<details><summary>skip vs keyset pagination?</summary><p>Skip scans and discards; keyset uses an indexed range cursor — stable under inserts and fast at depth.</p></details>
+<details><summary>Mongo vs PostgreSQL?</summary><p>Document access patterns, flexible schema, horizontal scale vs relational integrity, joins, strict consistency. Choose by workload evidence.</p></details>
+</section>
+<section id="mongo-revision">
+<h2>Revision checklist and sources</h2>
+<ul>
+<li>Can model from queries, design ESR indexes, and prove with explain().</li>
+<li>Can write aggregation pipelines with correct stage order and limits.</li>
+<li>Capstone tests pass; can defend consistency, sharding, and backup choices.</li>
+</ul>
+<p>Primary references: <a href="https://www.mongodb.com/docs/manual/">MongoDB Manual</a>, <a href="https://learn.mongodb.com/">MongoDB University</a>. Coverage compared against Udemy/Coursera public syllabi, W3Schools, JavaTpoint/Tpoint Tech, and YouTube outlines on 17 December 2026; paywalled/in-video detail not verified or claimed.</p>
+</section>
+<section id="interview">
       <h2><span class="num">23</span> Top 50+ Interview Questions</h2>
       <p class="lead">60+ of the most frequently asked MongoDB questions with concise, interview-ready answers. Click any question to reveal the answer.</p>
 

@@ -5,6 +5,8 @@ All notable changes to the Training Library are recorded here. Work lands on
 
 ## 2026-12-17
 
+- Completed MongoDB as course 14 of 34: syllabus cross-verified, modeling/index/aggregation/transactions supplement, pipeline diagram, debugging playbook, capstone aggregation core with tests, interview Q&A.
+
 - Completed Material UI as course 13 of 34: syllabus cross-verified, theming/dark-mode/MUI X supplement, customization-layers diagram, debugging playbook, capstone theme-token core with tests, interview Q&A.
 
 - Completed and published Next.js as course 12 of 34 (33 listed): syllabus cross-verified, caching/security supplement, request-flow diagram, debugging playbook, capstone cache core with tests, interview Q&A.
