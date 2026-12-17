@@ -820,7 +820,68 @@ TRAINING_PG_BIN=/absolute/path/to/pg17/bin node --test examples/node-pg-cursor/v
       <p><a href="https://nodejs.org/docs/latest-v24.x/api/test.html#class-mocktimers">Primary reference: Node.js 24 MockTimers</a>. The lab verifies a synchronous callback using fake time, not real-time latency or delivery guarantees.</p>
     </section>
 
-    <section id="interview">
+    <section id="complete-syllabus">
+<h2>Complete syllabus check (verified 17 December 2026)</h2>
+<p>Cross-verified against Udemy/Coursera public Node.js syllabi, W3Schools and JavaTpoint/Tpoint Tech indexes, official Node.js Learn/API docs, and YouTube outlines. Coverage references only; content original. Each topic below is taught teacher-style: what it is, why it matters, an example, and the common mistake.</p>
+<figure><svg viewBox="0 0 720 170" role="img" aria-labelledby="nd-title nd-desc" style="width:100%;height:auto"><title id="nd-title">Node.js event loop</title><desc id="nd-desc">JavaScript runs on one thread; timers, poll for I/O, check for setImmediate, close callbacks, with nextTick and promise microtasks drained between callbacks. Libuv thread pool handles file, DNS lookup and some crypto work.</desc><defs><marker id="ndarr" markerWidth="8" markerHeight="8" refX="7" refY="3" orient="auto"><path d="M0 0L7 3L0 6z" fill="#0855a0"/></marker></defs><g font-family="system-ui" font-size="15" text-anchor="middle"><rect x="10" y="55" width="120" height="60" rx="10" fill="#e7f2ff" stroke="#0855a0"/><text x="70" y="90">Timers</text><rect x="175" y="55" width="120" height="60" rx="10" fill="#e6f7ef" stroke="#08776f"/><text x="235" y="82">Poll (I/O)</text><text x="235" y="102" font-size="13">network, fs</text><rect x="340" y="55" width="130" height="60" rx="10" fill="#fff4e0" stroke="#b36b00"/><text x="405" y="90">Check</text><rect x="515" y="55" width="190" height="60" rx="10" fill="#f3e8ff" stroke="#6b21a8"/><text x="610" y="82">Microtasks between</text><text x="610" y="102" font-size="13">nextTick, then promises</text><path d="M130 85h40M295 85h40M470 85h40" stroke="#0855a0" stroke-width="2" marker-end="url(#ndarr)"/></g></svg><figcaption>One JS thread, phased loop, microtasks drained between callbacks; libuv pool (default 4) handles fs/DNS-lookup/some crypto.</figcaption></figure>
+
+<h3>1. What Node.js is</h3>
+<p><strong>What:</strong> JavaScript runtime = V8 engine + libuv + core libraries, outside the browser. <strong>Why:</strong> one language for frontend and backend, excellent at I/O-heavy APIs. <strong>Example:</strong> a server handling 10,000 mostly-idle connections works because waiting costs almost nothing. <strong>Mistake:</strong> CPU-heavy loops (image processing, huge JSON parse) block every request — move those to worker threads or another service.</p>
+<h3>2. Modules: CommonJS and ESM</h3>
+<p><strong>What:</strong> CommonJS uses <code>require/module.exports</code> (synchronous, cached); ESM uses <code>import/export</code> (static, top-level await). <strong>Why:</strong> code organization and npm ecosystem. <strong>Example:</strong> <code>import { readFile } from "node:fs/promises"</code> — always use the <code>node:</code> prefix for built-ins. <strong>Mistake:</strong> mixing systems without understanding <code>"type": "module"</code> in package.json; circular imports returning half-initialized exports.</p>
+<h3>3. npm and package.json</h3>
+<p><strong>What:</strong> dependencies vs devDependencies, scripts, lockfile for reproducible installs, semver ranges. <strong>Why:</strong> supply-chain safety and identical builds. <strong>Example:</strong> <code>npm ci</code> in CI installs exactly the lockfile. <strong>Mistake:</strong> committing node_modules, ignoring audit warnings, unpinned global installs.</p>
+<h3>4. Async: callbacks, promises, async/await</h3>
+<p><strong>What:</strong> error-first callbacks → promises → async/await syntax over promises. <strong>Why:</strong> non-blocking I/O without threads per request. <strong>Example:</strong> <code>const [a,b] = await Promise.all([fetchA(), fetchB()])</code> runs both concurrently. <strong>Mistake:</strong> awaiting in a loop when calls are independent (slow), or unbounded Promise.all over 10,000 items (overload) — use bounded concurrency like the capstone.</p>
+<h3>5. Event loop, nextTick, setImmediate</h3>
+<p><strong>What:</strong> phases timers → poll → check → close; microtask queues (nextTick first, then promises) drain between callbacks. <strong>Why:</strong> explains ordering bugs and blocking. <strong>Example:</strong> inside an I/O callback, <code>setImmediate</code> runs before <code>setTimeout(0)</code>. <strong>Mistake:</strong> recursive nextTick starving I/O; sync fs/crypto on the hot path.</p>
+<h3>6. Core modules</h3>
+<p><strong>What:</strong> fs (promises API), path, url, events/EventEmitter, buffer/encodings, crypto, os, timers, dns, util, readline. <strong>Why:</strong> most backend needs without dependencies. <strong>Example:</strong> <code>path.join</code> instead of string concatenation for cross-platform paths. <strong>Mistake:</strong> path traversal from user input — resolve and verify the final path stays inside the allowed directory.</p>
+<h3>7. HTTP server by hand, then frameworks</h3>
+<p><strong>What:</strong> node:http request/response cycle, headers, body reading, routing; Express/Fastify add middleware and structure. <strong>Why:</strong> understanding the layer frameworks hide. <strong>Example:</strong> stream the request body instead of buffering unbounded uploads. <strong>Mistake:</strong> no body-size limit, no timeout — slow-loris and memory exhaustion.</p>
+<h3>8. Streams and backpressure</h3>
+<p><strong>What:</strong> Readable/Writable/Duplex/Transform; <code>pipeline()</code> handles errors and cleanup. <strong>Why:</strong> process files/responses larger than memory. <strong>Example:</strong> file → zlib gzip → HTTP response via pipeline. <strong>Mistake:</strong> ignoring <code>write()</code> returning false — memory grows until crash; respect drain.</p>
+<h3>9. Errors and graceful shutdown</h3>
+<p><strong>What:</strong> operational errors (expected: timeouts, validation) vs programmer errors (bugs). <strong>Why:</strong> production behavior under failure. <strong>Example:</strong> on SIGTERM stop accepting, finish in-flight, close DB, exit. <strong>Mistake:</strong> swallowing unhandledRejection and running in unknown state; no shutdown handler so deploys drop requests.</p>
+<h3>10. Scaling: cluster, workers, child processes</h3>
+<p><strong>What:</strong> cluster = multiple processes sharing a port; worker threads = CPU JS with own event loop; child processes = external programs/IPC. <strong>Why:</strong> use all cores and isolate work. <strong>Example:</strong> API in cluster/containers, image resize in worker pool. <strong>Mistake:</strong> workers for I/O (pointless), spawn-per-request (overhead), shell injection via exec with user input — use execFile with args.</p>
+<h3>11. Testing, debugging, profiling</h3>
+<p><strong>What:</strong> built-in <code>node:test</code> + assert + mocking, inspector debugging, heap snapshots, event-loop lag monitoring. <strong>Why:</strong> find leaks and blocking before users do. <strong>Example:</strong> compare two heap snapshots to find retained objects. <strong>Mistake:</strong> only console.log debugging; no load test before launch.</p>
+<h3>12. Security and production</h3>
+<p><strong>What:</strong> env-based secrets, input validation, dependency audit, permission model awareness, AsyncLocalStorage for request context, structured logging, health checks, memory limits. <strong>Why:</strong> senior production readiness. <strong>Example:</strong> request-id in every log line via AsyncLocalStorage. <strong>Mistake:</strong> secrets in code, prototype pollution from merging user JSON, ReDoS regex on user input.</p>
+</section>
+<section id="node-debugging">
+<h2>Debugging playbook</h2>
+<ol>
+<li><strong>Server hangs under load.</strong> Event-loop lag: sync work, huge JSON, ReDoS. Profile CPU, move CPU work to workers.</li>
+<li><strong>Memory grows forever.</strong> Heap snapshot diff; look for caches without eviction, listeners never removed, closures retaining buffers.</li>
+<li><strong>Unhandled rejection crash.</strong> Missing await/catch; add policy: log, alert, graceful exit for programmer errors.</li>
+<li><strong>EMFILE / socket exhaustion.</strong> Unclosed connections, no keep-alive agent tuning, unbounded concurrency.</li>
+<li><strong>Slow file/DNS operations.</strong> Libuv pool saturation (default 4); measure before raising UV_THREADPOOL_SIZE.</li>
+</ol>
+</section>
+<section id="node-capstone">
+<h2>Capstone project: bounded concurrency, timeout, retry core</h2>
+<p>Run <a href="./examples/nodejs-capstone/concurrency.mjs">examples/nodejs-capstone/concurrency.mjs</a>: mapLimit, withTimeout, exponential-backoff retry — verified by <code>node --test examples/nodejs-capstone.test.mjs</code>. Build the service on top: HTTP API with validation, structured logs, graceful shutdown, health checks, and load test evidence.</p>
+</section>
+<section id="node-interview-qa">
+<h2>Interview Q&amp;A</h2>
+<details><summary>Single-threaded yet concurrent — how?</summary><p>JS runs on one thread; I/O is delegated to OS/libuv and completions queue as callbacks. Concurrency without parallel JS execution.</p></details>
+<details><summary>nextTick vs promise vs setImmediate?</summary><p>nextTick queue first, then promise microtasks, both between callbacks; setImmediate runs in the check phase after poll.</p></details>
+<details><summary>Cluster vs worker threads?</summary><p>Cluster: separate processes/memory for serving scale and isolation. Workers: threads for CPU-bound JS sharing memory via SharedArrayBuffer when needed.</p></details>
+<details><summary>Backpressure?</summary><p>Producer faster than consumer: write() returns false, pause until drain; pipeline manages this for streams.</p></details>
+<details><summary>Graceful shutdown steps?</summary><p>Signal → stop new connections → drain in-flight with deadline → close DB/queues → exit; force-exit after timeout.</p></details>
+</section>
+<section id="node-revision">
+<h2>Revision checklist and sources</h2>
+<ul>
+<li>Can explain event loop phases and diagnose blocking/leaks.</li>
+<li>Can build a production API: validation, timeouts, bounded concurrency, shutdown, logs, tests.</li>
+<li>Capstone tests pass; can defend cluster/worker/framework choices.</li>
+</ul>
+<p>Primary references: <a href="https://nodejs.org/learn">Node.js Learn</a>, <a href="https://nodejs.org/api/">Node.js API docs</a>. Coverage compared against Udemy/Coursera public syllabi, W3Schools, JavaTpoint/Tpoint Tech, and YouTube outlines on 17 December 2026; paywalled/in-video detail not verified or claimed.</p>
+</section>
+<section id="interview">
       <h2><span class="num"></span> Top Interview Questions</h2>
       <details class="qa"><summary>Is Node.js single-threaded?</summary><div class="ans"><p>Your JS runs on a single thread with an event loop, but libuv uses a background thread pool for some async I/O (fs, crypto, DNS). CPU work should go to worker threads.</p></div></details>
       <details class="qa"><summary>Explain the event loop phases.</summary><div class="ans"><p>timers → pending callbacks → poll → check (<code class="inline">setImmediate</code>) → close. <code class="inline">process.nextTick</code> and promise microtasks run between phases, nextTick first.</p></div></details>

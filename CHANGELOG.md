@@ -5,6 +5,8 @@ All notable changes to the Training Library are recorded here. Work lands on
 
 ## 2026-12-17
 
+- Completed Node.js as course 15 of 34 teacher-style: 12 taught topics with examples/mistakes, event-loop diagram, debugging playbook, capstone concurrency core with tests, interview Q&A. Teaching standard clarified: full teacher-style lessons for every topic; earlier courses get depth retrofit in final audit.
+
 - Completed MongoDB as course 14 of 34: syllabus cross-verified, modeling/index/aggregation/transactions supplement, pipeline diagram, debugging playbook, capstone aggregation core with tests, interview Q&A.
 
 - Completed Material UI as course 13 of 34: syllabus cross-verified, theming/dark-mode/MUI X supplement, customization-layers diagram, debugging playbook, capstone theme-token core with tests, interview Q&A.

@@ -112,9 +112,9 @@
       <article id="practice-nodejs" data-course="nodejs">
         <h3>Node.js</h3>
         <p class="scope">Local evidence</p>
-        <p><strong>Run:</strong> <a href="./nodejs.html#stream-backpressure-lab">Backpressure</a>: <code>node --test examples/stream-backpressure.test.mjs</code>; <a href="./nodejs.html#staged-file-export-lab">staged file export</a>: <code>node --test examples/file-export.test.mjs</code>; <a href="./nodejs.html#http-drain-lab">HTTP drain</a>: <code>node --test examples/http-drain.test.mjs</code>; <a href="./nodejs.html#async-request-context">request context</a>: <code>node --test examples/async-request-context.test.mjs</code></p>
-        <p><strong>Check:</strong> Queue bounds, staged file cleanup and preserved output, accepted HTTP response before dependency close, forced socket deadline, and two request IDs recovered across a detached callback drain; <a href="./nodejs.html#buffer-cache-ownership">Buffer cache ownership</a> compares retained backing stores and copy isolation</p>
-        <p class="limit"><strong>Still to prove:</strong> Process signals, production ingress/data, power-loss durability, competing writers, or GC timing</p>
+        <p><strong>Run:</strong> <a href="./nodejs.html#node-capstone">Capstone</a>: <code>node --test examples/nodejs-capstone.test.mjs</code></p>
+        <p><strong>Check:</strong> Bounded concurrency, timeout, retry verified (3 tests)</p>
+        <p class="limit"><strong>Still to prove:</strong> Load test, heap profile, graceful-shutdown drill evidence</p>
       </article>
       <article id="practice-expressjs" data-course="expressjs">
         <h3>Express.js</h3>
