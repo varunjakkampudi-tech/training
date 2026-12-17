@@ -214,11 +214,11 @@ footer { padding-block:1rem } .skip { position:absolute; left:1rem; top:0; trans
 </article>
 <article id="interview-nodejs">
 <h3>Node.js</h3>
-<p><strong>Scenario:</strong> A worker reads parts faster than a slow destination can store them.</p>
-<p><strong>Beginner:</strong> Backpressure is a cooperative signal; queueing everything moves the problem into memory.</p>
-<p><strong>Practice:</strong> Compare accepted objects before a held writable drains, then abort a run and check both endpoints close.</p>
-<p><strong>Interview question:</strong> What does highWaterMark guarantee about total process memory or a remote cursor?</p>
-<details><summary>Compare your answer</summary><p>It is a buffering threshold, not a heap cap or remote cancellation contract. Bound object size, queue depth, producer behavior and downstream resources, and test slow or failing peers.</p></details>
+<p><strong>Scenario:</strong> API latency spikes for all users whenever one request uploads a large file.</p>
+<p><strong>Beginner:</strong> Stream instead of buffering, respect backpressure, bound concurrency, set body limits/timeouts, move CPU work to workers, monitor event-loop lag.</p>
+<p><strong>Practice:</strong> Run the capstone tests and explain mapLimit ordering.</p>
+<p><strong>Interview question:</strong> Cluster vs worker threads — when each?</p>
+<details><summary>Compare your answer</summary><p>Cluster for multi-core serving/isolation; workers for CPU-bound JS. Neither helps I/O-bound work.</p></details>
 <p><a href="./nodejs.html">Read the Node.js guide</a> · <a href="./practice.html#practice-nodejs">Find its runnable lab</a></p>
 </article>
 <article id="interview-expressjs">

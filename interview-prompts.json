@@ -42,11 +42,11 @@
     "answer": "Access pattern and cardinality: embed bounded read-together data, reference unbounded/independent data; avoid unbounded arrays."
   },
   "nodejs": {
-    "scenario": "A worker reads parts faster than a slow destination can store them.",
-    "foundation": "Backpressure is a cooperative signal; queueing everything moves the problem into memory.",
-    "practice": "Compare accepted objects before a held writable drains, then abort a run and check both endpoints close.",
-    "question": "What does highWaterMark guarantee about total process memory or a remote cursor?",
-    "answer": "It is a buffering threshold, not a heap cap or remote cancellation contract. Bound object size, queue depth, producer behavior and downstream resources, and test slow or failing peers."
+    "scenario": "API latency spikes for all users whenever one request uploads a large file.",
+    "foundation": "Stream instead of buffering, respect backpressure, bound concurrency, set body limits/timeouts, move CPU work to workers, monitor event-loop lag.",
+    "practice": "Run the capstone tests and explain mapLimit ordering.",
+    "question": "Cluster vs worker threads — when each?",
+    "answer": "Cluster for multi-core serving/isolation; workers for CPU-bound JS. Neither helps I/O-bound work."
   },
   "expressjs": {
     "scenario": "Two requests interleave while one returns a validation error behind a proxy.",
