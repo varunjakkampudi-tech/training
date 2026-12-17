@@ -35,11 +35,11 @@
     "answer": "Theme for global defaults, styled for reusable variants, sx for one-off layout. That order prevents specificity debt."
   },
   "mongodb": {
-    "scenario": "A list by tenant and status gets slow even though a single-field index exists.",
-    "foundation": "A compound index's key order should support actual filters and sorting.",
-    "practice": "Compare explain output on the same deterministic dataset before and after one index; retain examined and returned counts.",
-    "question": "Why not keep both every candidate index and the new compound index?",
-    "answer": "Indexes consume storage and update work; compare representative selectivity and sort plans before pruning. Preserve a rollback path and separately prove recovery and replication behavior."
+    "scenario": "A dashboard aggregation takes 20s and memory-errors under load.",
+    "foundation": "Match/sort early for index use, project fewer fields, shrink $lookup input, check explain() docs examined, precompute with computed pattern if read-heavy.",
+    "practice": "Run the capstone tests and explain stage order.",
+    "question": "Embed vs reference — how do you decide?",
+    "answer": "Access pattern and cardinality: embed bounded read-together data, reference unbounded/independent data; avoid unbounded arrays."
   },
   "nodejs": {
     "scenario": "A worker reads parts faster than a slow destination can store them.",

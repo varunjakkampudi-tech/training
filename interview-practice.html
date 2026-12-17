@@ -205,11 +205,11 @@ footer { padding-block:1rem } .skip { position:absolute; left:1rem; top:0; trans
 <section id="backend" aria-labelledby="backend-title"><h2 id="backend-title">Backend</h2>
 <article id="interview-mongodb">
 <h3>MongoDB</h3>
-<p><strong>Scenario:</strong> A list by tenant and status gets slow even though a single-field index exists.</p>
-<p><strong>Beginner:</strong> A compound index&#x27;s key order should support actual filters and sorting.</p>
-<p><strong>Practice:</strong> Compare explain output on the same deterministic dataset before and after one index; retain examined and returned counts.</p>
-<p><strong>Interview question:</strong> Why not keep both every candidate index and the new compound index?</p>
-<details><summary>Compare your answer</summary><p>Indexes consume storage and update work; compare representative selectivity and sort plans before pruning. Preserve a rollback path and separately prove recovery and replication behavior.</p></details>
+<p><strong>Scenario:</strong> A dashboard aggregation takes 20s and memory-errors under load.</p>
+<p><strong>Beginner:</strong> Match/sort early for index use, project fewer fields, shrink $lookup input, check explain() docs examined, precompute with computed pattern if read-heavy.</p>
+<p><strong>Practice:</strong> Run the capstone tests and explain stage order.</p>
+<p><strong>Interview question:</strong> Embed vs reference — how do you decide?</p>
+<details><summary>Compare your answer</summary><p>Access pattern and cardinality: embed bounded read-together data, reference unbounded/independent data; avoid unbounded arrays.</p></details>
 <p><a href="./mongodb.html">Read the MongoDB guide</a> · <a href="./practice.html#practice-mongodb">Find its runnable lab</a></p>
 </article>
 <article id="interview-nodejs">
