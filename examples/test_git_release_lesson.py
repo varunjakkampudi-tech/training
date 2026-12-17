@@ -3,12 +3,14 @@ import html
 from pathlib import Path
 import re
 import subprocess
+import sys
 import tempfile
 import unittest
 
 from command_workshop_env import workshop_env
 
 
+@unittest.skipUnless(sys.platform.startswith("linux"), "Bash command workshops require Linux or WSL")
 class ReleaseLesson(unittest.TestCase):
     def test_first_commit_through_hotfix(self):
         page = (Path(__file__).resolve().parents[1] / "git-team-workflows.html").read_text()
