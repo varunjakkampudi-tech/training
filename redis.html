@@ -1170,7 +1170,59 @@ Why: durable, at-least-once delivery with retries — via BullMQ/Sidekiq/Celery<
     </section>
 
     <!-- 41 -->
-    <section id="interview">
+    <section id="complete-syllabus">
+<h2>Complete syllabus check (verified 17 December 2026)</h2>
+<p>Cross-verified against Udemy/Coursera public Redis syllabi, Tpoint Redis index, official Redis docs, and YouTube outlines. W3Schools has no Redis index. Redis 8 built-in JSON/Search/Vector changes are version-gated — verify installed major. Coverage references only; content original.</p>
+<figure><svg viewBox="0 0 720 160" role="img" aria-labelledby="rd-title rd-desc" style="width:100%;height:auto"><title id="rd-title">Cache aside</title><desc id="rd-desc">App checks cache, on miss loads database and fills cache with TTL; writes delete cache key.</desc><defs><marker id="rdarr" markerWidth="8" markerHeight="8" refX="7" refY="3" orient="auto"><path d="M0 0L7 3L0 6z" fill="#0855a0"/></marker></defs><g font-family="system-ui" font-size="15" text-anchor="middle"><rect x="10" y="50" width="130" height="60" rx="10" fill="#e7f2ff" stroke="#0855a0"/><text x="75" y="85">App</text><rect x="210" y="50" width="160" height="60" rx="10" fill="#e6f7ef" stroke="#08776f"/><text x="290" y="77">Redis cache</text><text x="290" y="97" font-size="13">TTL + jitter</text><rect x="440" y="50" width="160" height="60" rx="10" fill="#fff4e0" stroke="#b36b00"/><text x="520" y="85">Database</text><path d="M140 70h65M370 70h65" stroke="#0855a0" stroke-width="2" marker-end="url(#rdarr)"/><text x="172" y="60" font-size="13">get</text><text x="402" y="60" font-size="13">miss: load</text></g></svg><figcaption>Cache-aside: delete-on-write invalidation, stampede guard, negative caching.</figcaption></figure>
+<h3>1. Foundations</h3>
+<p><strong>What:</strong> in-memory data-structure server, single-threaded command execution, atomic commands, SCAN not KEYS, key naming, TTL. <strong>Mistake:</strong> KEYS in production blocking server.</p>
+<h3>2. Core data types by access pattern</h3>
+<p><strong>What:</strong> strings/counters, hashes/objects, lists/queues, sets/uniqueness, sorted sets/leaderboards, streams/consumer groups, bitmap/HLL/geo. <strong>Mistake:</strong> JSON blob string when per-field hash updates needed.</p>
+<h3>3. Caching patterns and failure modes</h3>
+<p><strong>What:</strong> cache-aside, delete-on-write, TTL jitter, negative caching, stampede/penetration/avalanche, hot/big keys, eviction policies/maxmemory. <strong>Mistake:</strong> same TTL for all keys expiring together.</p>
+<h3>4. Coordination</h3>
+<p><strong>What:</strong> sessions, rate limiting fixed vs sliding, distributed lock SET NX EX with fencing limits, idempotency keys, job queues. <strong>Mistake:</strong> lock without expiry/token — deadlock or unsafe unlock.</p>
+<h3>5. Messaging</h3>
+<p><strong>What:</strong> Pub/Sub at-most-once vs Streams at-least-once consumer groups/pending/claim vs Lists. <strong>Mistake:</strong> Pub/Sub for work that must not be lost.</p>
+<h3>6. Atomicity</h3>
+<p><strong>What:</strong> pipelining (not atomic), MULTI/EXEC, WATCH optimistic, Lua/Functions atomic with cluster slot limits. <strong>Mistake:</strong> long Lua script blocking single thread.</p>
+<h3>7. Search, JSON, vectors (Redis 8)</h3>
+<p><strong>What:</strong> Query Engine indexes, JSONPath documents, vector HNSW/kNN hybrid, semantic cache/RAG. <strong>Mistake:</strong> using module commands on older server without version check.</p>
+<h3>8. Persistence, HA, scaling</h3>
+<p><strong>What:</strong> RDB vs AOF trade-offs, async replication data-loss window, Sentinel quorum, Cluster 16384 slots/hash tags/MOVED-ASK. <strong>Mistake:</strong> multi-key operation across cluster slots.</p>
+<h3>9. Production operations</h3>
+<p><strong>What:</strong> ACL/TLS/protected mode, INFO/SLOWLOG/latency, memory/fragmentation, backup/restore, client pooling/timeouts, failover drills. <strong>Mistake:</strong> unauthenticated Redis exposed to internet.</p>
+</section>
+<section id="redis-debugging">
+<h2>Debugging playbook</h2>
+<ol>
+<li><strong>Latency spikes.</strong> SLOWLOG, big keys, KEYS/FLUSH, fork during BGSAVE, eviction pressure.</li>
+<li><strong>Cache hit rate low.</strong> TTL too short, key cardinality, evictions, cold start.</li>
+<li><strong>Memory growing.</strong> No TTL keys, big keys, fragmentation, maxmemory policy.</li>
+<li><strong>Failover lost writes.</strong> Async replication window; min-replicas guard, client retry/idempotency.</li>
+</ol>
+</section>
+<section id="redis-capstone">
+<h2>Capstone project: cache-aside core</h2>
+<p>Run <a href="./examples/redis-capstone/cache.mjs">examples/redis-capstone/cache.mjs</a> — stampede guard, negative caching, TTL jitter, sliding-window limiter, verified by <code>node --test examples/redis-capstone.test.mjs</code>. Extend against real Redis with node-redis.</p>
+</section>
+<section id="redis-interview-qa">
+<h2>Interview Q&amp;A</h2>
+<details><summary>Cache stampede defense?</summary><p>Single-flight load, TTL jitter, stale-while-revalidate, negative caching.</p></details>
+<details><summary>Sentinel vs Cluster?</summary><p>Sentinel HA failover for one dataset; Cluster sharding for scale plus HA.</p></details>
+<details><summary>RDB vs AOF?</summary><p>Snapshot compact/fast restart vs append log lower data loss, fsync policy trade-off.</p></details>
+<details><summary>Pub/Sub vs Streams?</summary><p>Fire-and-forget fan-out vs durable log with consumer groups/ack/reclaim.</p></details>
+</section>
+<section id="redis-revision">
+<h2>Revision checklist and sources</h2>
+<ul>
+<li>Can choose data type by access pattern and design cache failure defenses.</li>
+<li>Can operate persistence/HA/cluster with security and observability.</li>
+<li>Capstone tests pass.</li>
+</ul>
+<p>Primary reference: <a href="https://redis.io/docs/latest/">Redis documentation</a>. Coverage compared 17 December 2026; paywalled/in-video detail not verified or claimed.</p>
+</section>
+<section id="interview">
       <h2><span class="num"></span> Interview Questions</h2>
       <h3>🟢 Fundamentals</h3>
       <details class="qa"><summary>Why is Redis so fast?</summary><div class="ans"><p>Data lives entirely in RAM (microsecond access), the command loop is single-threaded (no locks/contention, inherently atomic), it uses efficient data structures and an event-driven I/O model, and the RESP protocol is lightweight. It's typically network- or memory-bound, not CPU-bound.</p></div></details>

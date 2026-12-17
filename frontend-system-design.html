@@ -1356,7 +1356,57 @@ Video:       Browser → CDN(HLS/DASH segments) → adaptive bitrate
     </section>
 
     <!-- 35 -->
-    <section id="interview">
+    <section id="complete-syllabus">
+<h2>Complete syllabus check (verified 17 December 2026)</h2>
+<p>Cross-verified against Udemy/Coursera public syllabi (no strong standalone frontend SD course), web.dev rendering/CWV/PWA, MDN, React docs state guidance, RADIO framework mirrors, and YouTube outlines. W3Schools/Tpoint have no frontend system design material. Coverage references only; content original.</p>
+<figure><svg viewBox="0 0 720 160" role="img" aria-labelledby="fsd-title fsd-desc" style="width:100%;height:auto"><title id="fsd-title">RADIO framework</title><desc id="fsd-desc">Requirements, Architecture, Data model, Interface, Optimizations.</desc><defs><marker id="fsdarr" markerWidth="8" markerHeight="8" refX="7" refY="3" orient="auto"><path d="M0 0L7 3L0 6z" fill="#0855a0"/></marker></defs><g font-family="system-ui" font-size="14" text-anchor="middle"><rect x="5" y="50" width="130" height="60" rx="10" fill="#e7f2ff" stroke="#0855a0"/><text x="70" y="85">Requirements</text><rect x="150" y="50" width="130" height="60" rx="10" fill="#e6f7ef" stroke="#08776f"/><text x="215" y="85">Architecture</text><rect x="295" y="50" width="130" height="60" rx="10" fill="#fff4e0" stroke="#b36b00"/><text x="360" y="85">Data model</text><rect x="440" y="50" width="130" height="60" rx="10" fill="#f3e8ff" stroke="#6b21a8"/><text x="505" y="85">Interface</text><rect x="585" y="50" width="130" height="60" rx="10" fill="#e7f2ff" stroke="#0855a0"/><text x="650" y="85">Optimizations</text><path d="M135 80h12M280 80h12M425 80h12M570 80h12" stroke="#0855a0" stroke-width="2" marker-end="url(#fsdarr)"/></g></svg><figcaption>Interview and real design both start from requirements and non-functional constraints, not components.</figcaption></figure>
+<h3>1. Design process</h3>
+<p><strong>What:</strong> RADIO, functional + non-functional (performance/a11y/i18n/offline/SEO), out-of-scope, trade-off communication. <strong>Mistake:</strong> jumping to component tree before constraints.</p>
+<h3>2. Rendering architecture</h3>
+<p><strong>What:</strong> CSR/SSR/SSG/ISR/streaming per route, hydration cost/INP, islands/RSC boundaries, SPA vs MPA, code splitting, prefetch/bfcache. <strong>Mistake:</strong> SSR everything then hydrate everything.</p>
+<h3>3. Component architecture</h3>
+<p><strong>What:</strong> page/feature/UI/primitive boundaries, composition, component API design, design-system tokens/governance, folder-by-domain, monorepo/micro-frontends when justified. <strong>Mistake:</strong> micro-frontends for one small team.</p>
+<h3>4. State and data</h3>
+<p><strong>What:</strong> local/shared/server-cache/URL/form state taxonomy, stale-while-revalidate, invalidation, optimistic rollback, normalized entities, cancellation/dedupe/races, BFF. <strong>Mistake:</strong> server data copied into global store and manually synced.</p>
+<h3>5. Real-time and offline</h3>
+<p><strong>What:</strong> polling/SSE/WebSocket choice, reconnect backoff, ordering/IDs, offline queue/sync/conflicts, service-worker cache strategies. <strong>Mistake:</strong> WebSocket for data that changes hourly.</p>
+<h3>6. Performance as architecture</h3>
+<p><strong>What:</strong> CWV budgets per route in CI, bundle analysis, virtualization, image/font, caching layers, third-party governance, RUM. <strong>Mistake:</strong> lab score only, no field budget gate.</p>
+<h3>7. Quality cross-cutting</h3>
+<p><strong>What:</strong> accessibility patterns, XSS/CSP/token storage, error/empty/loading states, observability, feature flags, testing strategy. <strong>Mistake:</strong> happy-path-only design.</p>
+<h3>8. Worked designs</h3>
+<p><strong>What:</strong> autocomplete, news feed, chat, video player, collaborative editor, e-commerce listing, design system — each via RADIO. <strong>Mistake:</strong> memorizing one design, failing changed constraints.</p>
+</section>
+<section id="fsd-debugging">
+<h2>Debugging playbook</h2>
+<ol>
+<li><strong>Slow INP.</strong> Long tasks, hydration, re-render storms; profile interaction, yield/split.</li>
+<li><strong>Stale UI after mutation.</strong> Cache invalidation key mismatch; optimistic rollback missing.</li>
+<li><strong>Race overwrites fresh data.</strong> Abort/sequence guard, dedupe.</li>
+<li><strong>Bundle grows silently.</strong> Budget gate, analyze imports, lazy routes.</li>
+</ol>
+</section>
+<section id="fsd-capstone">
+<h2>Capstone project: autocomplete controller</h2>
+<p>Run <a href="./examples/frontend-system-design-capstone/autocomplete.mjs">examples/frontend-system-design-capstone/autocomplete.mjs</a> — debounce, abort, LRU cache, race guard, verified by <code>node --test examples/frontend-system-design-capstone.test.mjs</code>. Extend with combobox ARIA pattern and keyboard model.</p>
+</section>
+<section id="fsd-interview-qa">
+<h2>Interview Q&amp;A</h2>
+<details><summary>Design autocomplete?</summary><p>Debounce, abort stale, cache, combobox a11y, highlight, empty/error states, analytics.</p></details>
+<details><summary>SSR vs CSR?</summary><p>SEO/first paint/personalization vs interactivity cost; choose per route.</p></details>
+<details><summary>State taxonomy?</summary><p>Local, shared client, server cache, URL, form — place each deliberately.</p></details>
+<details><summary>Micro-frontends when?</summary><p>Multiple teams needing independent deploy; otherwise monolith with boundaries.</p></details>
+</section>
+<section id="fsd-revision">
+<h2>Revision checklist and sources</h2>
+<ul>
+<li>Can run RADIO on feed/chat/autocomplete/checkout under changed constraints.</li>
+<li>Can defend rendering/state/performance trade-offs with budgets.</li>
+<li>Capstone tests pass.</li>
+</ul>
+<p>Primary references: <a href="https://web.dev/articles/rendering-on-the-web">web.dev Rendering</a>, <a href="https://react.dev/learn/managing-state">React Managing State</a>. Coverage compared 17 December 2026; paywalled/in-video detail not verified or claimed.</p>
+</section>
+<section id="interview">
       <h2><span class="num"></span> Interview Questions</h2>
       <h3>🟢 Fundamentals</h3>
       <details class="qa"><summary>How does the browser render a page (pixel pipeline)?</summary><div class="ans"><p>Parse HTML→DOM and CSS→CSSOM, combine into the render tree, run Layout (geometry), Paint (pixels), then Composite (GPU layers). Layout is most expensive; compositing (transform/opacity) is cheapest.</p></div></details>

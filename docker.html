@@ -649,7 +649,58 @@ volumes:
     </section>
 
     <!-- INTERVIEW -->
-    <section id="interview">
+    <section id="complete-syllabus">
+<h2>Complete syllabus check (verified 17 December 2026)</h2>
+<p>Cross-verified against Udemy/Coursera public Docker syllabi, Tpoint Docker index, official Docker docs, and YouTube outlines. W3Schools has no Docker index; legacy material (Docker Machine, Compose v1/links, Swarm-first) flagged outdated. Coverage references only; content original. Verify version claims against installed Docker.</p>
+<figure><svg viewBox="0 0 720 160" role="img" aria-labelledby="dk-title dk-desc" style="width:100%;height:auto"><title id="dk-title">Image to container</title><desc id="dk-desc">Dockerfile builds layered image, registry stores it, containers run it isolated by namespaces and cgroups.</desc><defs><marker id="dkarr" markerWidth="8" markerHeight="8" refX="7" refY="3" orient="auto"><path d="M0 0L7 3L0 6z" fill="#0855a0"/></marker></defs><g font-family="system-ui" font-size="15" text-anchor="middle"><rect x="10" y="50" width="150" height="60" rx="10" fill="#e7f2ff" stroke="#0855a0"/><text x="85" y="85">Dockerfile</text><rect x="210" y="50" width="150" height="60" rx="10" fill="#e6f7ef" stroke="#08776f"/><text x="285" y="77">Image layers</text><text x="285" y="97" font-size="13">immutable, digest</text><rect x="410" y="50" width="150" height="60" rx="10" fill="#fff4e0" stroke="#b36b00"/><text x="485" y="85">Registry</text><rect x="600" y="50" width="110" height="60" rx="10" fill="#f3e8ff" stroke="#6b21a8"/><text x="655" y="85">Container</text><path d="M160 80h45M360 80h45M560 80h35" stroke="#0855a0" stroke-width="2" marker-end="url(#dkarr)"/></g></svg><figcaption>Containers share host kernel; isolation is namespaces + cgroups, not a VM.</figcaption></figure>
+<h3>1. Foundations</h3>
+<p><strong>What:</strong> containers vs VMs, image/container/registry, Engine/CLI/daemon/containerd/runc, OCI. <strong>Mistake:</strong> treating container as lightweight VM with own kernel.</p>
+<h3>2. Running containers</h3>
+<p><strong>What:</strong> lifecycle, ports, env, logs/exec/inspect/stats, restart policies, healthchecks, resource limits, PID 1 signals/graceful shutdown. <strong>Mistake:</strong> shell-form CMD swallowing SIGTERM.</p>
+<h3>3. Images and Dockerfile</h3>
+<p><strong>What:</strong> instructions, CMD vs ENTRYPOINT, layers/cache ordering, .dockerignore, pinned minimal bases, multi-stage, non-root, tags vs digests. <strong>Mistake:</strong> COPY . . before dependencies; latest tag in production.</p>
+<h3>4. Data and networking</h3>
+<p><strong>What:</strong> volumes vs bind mounts vs tmpfs, persistence/backup, bridge/host/overlay, service-name DNS, localhost trap. <strong>Mistake:</strong> database data in container writable layer.</p>
+<h3>5. Compose</h3>
+<p><strong>What:</strong> services/networks/volumes, health-gated depends_on, env files, profiles/overrides, Watch dev sync. <strong>Mistake:</strong> depends_on without health condition = race on startup.</p>
+<h3>6. Registries and CI/CD</h3>
+<p><strong>What:</strong> Hub/private registries, promotion by digest, build-test-scan-push-deploy, CI cache, Docker socket risk. <strong>Mistake:</strong> rebuilding per environment instead of promoting same image.</p>
+<h3>7. Security and production</h3>
+<p><strong>What:</strong> rootless, capabilities, read-only FS, secrets never in image, scanning, SBOM/provenance/signing, logging rotation, pruning, rebuild cadence. <strong>Mistake:</strong> secret in ENV/ARG — visible in image history.</p>
+<h3>8. Senior: BuildKit and orchestration awareness</h3>
+<p><strong>What:</strong> cache/secret/SSH mounts, Bake, multi-platform amd64/arm64, Swarm awareness, where Kubernetes takes over. <strong>Mistake:</strong> single-arch image deployed to ARM hosts.</p>
+</section>
+<section id="docker-debugging">
+<h2>Debugging playbook</h2>
+<ol>
+<li><strong>Container exits immediately.</strong> logs, exit code, CMD foreground process, PID 1.</li>
+<li><strong>Cannot connect service.</strong> Same network? Service name not localhost, port published vs exposed.</li>
+<li><strong>Build slow every time.</strong> Layer order, .dockerignore, cache mounts.</li>
+<li><strong>Disk full.</strong> docker system df, prune images/volumes/logs rotation.</li>
+<li><strong>Permission denied volume.</strong> UID/GID mismatch non-root user vs host files.</li>
+</ol>
+</section>
+<section id="docker-capstone">
+<h2>Capstone project: Dockerfile production lint</h2>
+<p>Run <a href="./examples/docker-capstone/lint.mjs">examples/docker-capstone/lint.mjs</a> — verified by <code>node --test examples/docker-capstone.test.mjs</code>. Extend: multi-stage app + Compose web/DB/cache with healthchecks, scan, push by digest.</p>
+</section>
+<section id="docker-interview-qa">
+<h2>Interview Q&amp;A</h2>
+<details><summary>Image vs container?</summary><p>Image immutable layered template; container running instance with writable layer.</p></details>
+<details><summary>CMD vs ENTRYPOINT?</summary><p>ENTRYPOINT fixed executable; CMD default args, overridable.</p></details>
+<details><summary>Volume vs bind mount?</summary><p>Volume Docker-managed persistence; bind mount host path, dev-friendly, host-coupled.</p></details>
+<details><summary>Tag vs digest?</summary><p>Tag mutable pointer; digest immutable content address — deploy by digest.</p></details>
+</section>
+<section id="docker-revision">
+<h2>Revision checklist and sources</h2>
+<ul>
+<li>Can build small, pinned, non-root, multi-stage images.</li>
+<li>Can run Compose stacks with healthchecks and debug networking/volumes.</li>
+<li>Capstone tests pass.</li>
+</ul>
+<p>Primary reference: <a href="https://docs.docker.com/compose/gettingstarted">Docker Compose docs</a>. Coverage compared 17 December 2026; paywalled/in-video detail not verified or claimed.</p>
+</section>
+<section id="interview">
       <h2><span class="num"></span> Top Interview Questions</h2>
       <details class="qa"><summary>Image vs container?</summary><div class="ans"><p>An image is a read-only template (layers); a container is a running instance of an image with a writable top layer.</p></div></details>
       <details class="qa"><summary>Container vs VM?</summary><div class="ans"><p>Containers share the host kernel (lightweight, fast, MBs); VMs run a full guest OS (heavy, slower, GBs). Containers isolate at the process level.</p></div></details>

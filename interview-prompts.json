@@ -84,11 +84,11 @@
     "answer": "Native HTML first; ARIA only where HTML falls short, with full keyboard behavior."
   },
   "crossbrowser": {
-    "scenario": "A dialog works in three automation engines but a production Safari phone reports a keyboard issue.",
-    "foundation": "Engine coverage, browser brand and device behavior are distinct scopes.",
-    "practice": "Exercise dialog fallbacks and keyboard order on each available local engine and record their versions.",
-    "question": "Can Playwright WebKit coverage substitute for an iPhone and real Safari?",
-    "answer": "No. It detects engine differences, not native Safari release packaging, mobile viewport, virtual keyboard or OS assistive technology behavior. Keep the supported device matrix explicit."
+    "scenario": "Checkout works in Chrome but submit is dead on iPhone Safari.",
+    "foundation": "Reproduce real device, console/API support, date/storage quirks, feature-detect fork, regression across matrix.",
+    "practice": "Run capstone tests and explain Baseline rule.",
+    "question": "Transpile vs polyfill?",
+    "answer": "Syntax rewrite vs runtime API addition with bundle cost."
   },
   "aws": {
     "scenario": "An inventory reader lists S3 objects in multiple pages and stops after the first response.",
@@ -105,18 +105,18 @@
     "answer": "Investigate the failing dependency or startup invariant first. A restart is appropriate only with evidence and a bounded rollback plan; a readiness failure need not imply a crashed process."
   },
   "docker": {
-    "scenario": "Replacing a container restores the process but the exported state does not match expectations.",
-    "foundation": "An image, writable container layer and named volume have different lifetimes.",
-    "practice": "Use a synthetic named volume, replace a non-root container, then verify exported bytes before a separate restore.",
-    "question": "Does archiving a live volume guarantee a transactional database backup?",
-    "answer": "No. Generic file copying does not prove a database-consistent snapshot. Use engine-native consistent backup or quiescence, validate restore and track retention and off-site policies."
+    "scenario": "Production image is 2GB, runs as root, secret found in history.",
+    "foundation": "Multi-stage minimal pinned base, non-root, BuildKit secret mounts, scan/SBOM, rotate leaked secret, deploy by digest.",
+    "practice": "Run capstone lint and explain layer cache order.",
+    "question": "Tag vs digest?",
+    "answer": "Tag mutable; digest immutable content address."
   },
   "frontend-system-design": {
-    "scenario": "New events arrive while a user scrolls through a large activity feed.",
-    "foundation": "Stable ordering and cursors prevent some paging defects; they do not automatically freeze a dataset.",
-    "practice": "Run the bounded feed and retained-snapshot fixtures; record the DOM row bound and what a cursor guarantees.",
-    "question": "What tradeoff does a retained snapshot introduce when a user leaves a feed open for hours?",
-    "answer": "It stabilizes ordering and membership but needs an expiry, bounded storage and a usable restart path. Validate scale and keyboard/focus behavior independently of in-memory evidence."
+    "scenario": "Design a news feed for 10M daily users on low-end Android.",
+    "foundation": "RADIO: cursor pagination, virtualization, image budgets, optimistic actions, offline cache, CWV gates, a11y.",
+    "practice": "Run capstone tests and design autocomplete aloud.",
+    "question": "State taxonomy?",
+    "answer": "Local, shared client, server cache, URL, form."
   },
   "backend-system-design": {
     "scenario": "An order commits and the publisher crashes before emitting an event.",
@@ -126,11 +126,11 @@
     "answer": "A stable message ID plus a deduplication check and effect in the same consumer transaction can prevent repeat effects within the retained scope. Test crashes and retention separately."
   },
   "redis": {
-    "scenario": "A popular cache key expires while the origin is already close to capacity.",
-    "foundation": "A hit, local coalescing and a cross-process lease protect different paths.",
-    "practice": "Expire one key under concurrent clients; compare origin work, lease expiry and errors with the pinned local lab.",
-    "question": "When is it safe to serve stale data rather than retry immediately?",
-    "answer": "Only for data whose declared freshness budget permits it; make age visible, cap retries and reason about lease expiry. Origin load, network partitions and replicated failover need separate checks."
+    "scenario": "Cache expiry at peak causes database meltdown.",
+    "foundation": "TTL jitter, single-flight stampede guard, negative caching, stale-while-revalidate, hot-key handling, load shed.",
+    "practice": "Run capstone tests and explain Sentinel vs Cluster.",
+    "question": "Pub/Sub vs Streams?",
+    "answer": "At-most-once fan-out vs durable consumer-group log."
   },
   "multitenant-saas": {
     "scenario": "Two tenants both have a record named monthly-report.",

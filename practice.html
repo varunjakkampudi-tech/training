@@ -157,9 +157,9 @@
       <article id="practice-crossbrowser" data-course="crossbrowser">
         <h3>Cross-Browser</h3>
         <p class="scope">Local evidence</p>
-        <p><strong>Run:</strong> <a href="./crossbrowser.html#reservation-dialog-lab">Dialog matrix</a>: <code>node examples/verify-reservation-dialog.mjs</code> after pinned setup; <a href="./crossbrowser.html#grid-intrinsic-overflow">Intrinsic grid overflow</a>: <code>node examples/verify-grid-intrinsic-overflow.mjs chromium firefox</code></p>
-        <p><strong>Check:</strong> Dialog tested in three engines; grid lab tested in Chromium and Firefox with local log scrolling and a failing page overflow control</p>
-        <p class="limit"><strong>Still to prove:</strong> WebKit grid lab, native Safari/iOS and manual assistive tech</p>
+        <p><strong>Run:</strong> <a href="./crossbrowser.html#cb-capstone">Capstone</a>: <code>node --test examples/cross-browser-capstone.test.mjs</code></p>
+        <p><strong>Check:</strong> Baseline decisions + feature detection verified (2 tests)</p>
+        <p class="limit"><strong>Still to prove:</strong> Playwright + real Safari evidence</p>
       </article>
     </section>
     <section id="cloud-devops" aria-labelledby="cloud-devops-title">
@@ -181,9 +181,9 @@
       <article id="practice-docker" data-course="docker">
         <h3>Docker</h3>
         <p class="scope">Local evidence</p>
-        <p><strong>Run:</strong> <a href="./docker.html#volume-replacement-lab">Volume replacement</a>: <code>./examples/docker-volume-replacement/verify.ps1</code>; <a href="./docker.html#volume-restore-lab">backup and restore</a>: <code>python -B examples/docker-volume-restore.py</code></p>
-        <p><strong>Check:</strong> Non-root runtime and preserved volume; digest match and checksum rejection before extraction; <a href="./docker.html#active-writer-backup">active-writer PostgreSQL</a> verifies original balances in a fresh restore and a failing mixed-time control</p>
-        <p class="limit"><strong>Still to prove:</strong> Physical backup, remote storage, permissions and production recovery timing</p>
+        <p><strong>Run:</strong> <a href="./docker.html#docker-capstone">Capstone</a>: <code>node --test examples/docker-capstone.test.mjs</code></p>
+        <p><strong>Check:</strong> Dockerfile lint verified (2 tests)</p>
+        <p class="limit"><strong>Still to prove:</strong> Real build/run/scan evidence</p>
       </article>
     </section>
     <section id="system-design" aria-labelledby="system-design-title">
@@ -191,9 +191,9 @@
       <article id="practice-frontend-system-design" data-course="frontend-system-design">
         <h3>Frontend System Design</h3>
         <p class="scope">Local evidence</p>
-        <p><strong>Run:</strong> <a href="./frontend-system-design.html#bounded-feed-lab">Bounded feed</a>: <code>node --test examples/bounded-feed.test.mjs</code>, then browser drill; <a href="./frontend-system-design.html#stable-activity-cursor-lab">stable server cursor</a>: <code>node --test examples/stable-activity-cursor.test.mjs</code>; <a href="./frontend-system-design.html#layout-shift-reservation-lab">image layout stability</a>: after the browser setup in the guide, <code>node --test examples/frontend-layout-shift.test.mjs</code></p>
-        <p><strong>Check:</strong> Bounded elements, keyboard paging, tied timestamps, filter/snapshot scope and expiry over real loopback HTTP; <a href="./frontend-system-design.html#durable-activity-cursor-lab">durable cursors</a> continue a retained SQLite snapshot after process restart; <a href="./frontend-system-design.html#stock-performance-lab">stock cache timing</a> verifies Chrome asset caching, conditional revalidation and local click-to-DOM; <a href="./frontend-system-design.html#variable-height-anchor-lab">variable-height anchor</a> preserves a measured anchor and active item for a single preceding resize; <a href="./frontend-system-design.html#semantic-rendering-boundary">semantic rendering</a> verifies native route and client fallback across three local engines; Chromium checks paragraph position while the same image loads late; <a href="./frontend-system-design.html#stream-record-boundaries">stream record framing</a> verifies split UTF-8, bounded pending text and cancellation in local Web Streams</p>
-        <p class="limit"><strong>Still to prove:</strong> Field CLS, resize batches, native or manual assistive technology, shared production storage, browser restart UI and field INP</p>
+        <p><strong>Run:</strong> <a href="./frontend-system-design.html#fsd-capstone">Capstone</a>: <code>node --test examples/frontend-system-design-capstone.test.mjs</code></p>
+        <p><strong>Check:</strong> Debounce/abort/LRU/race guard verified (2 tests)</p>
+        <p class="limit"><strong>Still to prove:</strong> Timed mock interview evidence</p>
       </article>
       <article id="practice-backend-system-design" data-course="backend-system-design">
         <h3>Backend System Design</h3>
@@ -205,9 +205,9 @@
       <article id="practice-redis" data-course="redis">
         <h3>Redis</h3>
         <p class="scope">Local evidence</p>
-        <p><strong>Run:</strong> <a href="./redis.html#cache-fallback-lab">Cache fallback</a>: <code>python -B examples/redis-cache-fallback.py</code></p>
-        <p><strong>Check:</strong> Eviction, refill and outage fallback; <a href="./redis.html#cache-singleflight-lab">single-flight lab</a> proves 16 versus 1 in-process; <a href="./redis.html#redis-lease-lab">cross-worker lease</a> proves 6 versus 1 on real single-node Redis, timeout and stale owner rejection; <a href="./redis.html#stream-pending-recovery">stream recovery</a> reassigns a pending job and acknowledges it without duplicating a committed SQLite effect</p>
-        <p class="limit"><strong>Still to prove:</strong> Cross-host network, real origin load, replicated failover</p>
+        <p><strong>Run:</strong> <a href="./redis.html#redis-capstone">Capstone</a>: <code>node --test examples/redis-capstone.test.mjs</code></p>
+        <p><strong>Check:</strong> Stampede/negative-cache/rate-limit verified (3 tests)</p>
+        <p class="limit"><strong>Still to prove:</strong> Live Redis + failover drill evidence</p>
       </article>
       <article id="practice-multitenant-saas" data-course="multitenant-saas">
         <h3>Multi-tenant SaaS Design</h3>
