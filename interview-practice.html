@@ -194,11 +194,11 @@ footer { padding-block:1rem } .skip { position:absolute; left:1rem; top:0; trans
 </article>
 <article id="interview-materialui">
 <h3>Material UI</h3>
-<p><strong>Scenario:</strong> A dialog is usable at desktop width but a text field and actions crowd a narrow viewport.</p>
-<p><strong>Beginner:</strong> Theme slots and semantic props are different from container spacing.</p>
-<p><strong>Practice:</strong> Open the dialog by keyboard at 320 CSS pixels; intentionally fail validation and check focus, label, helper text and closing behavior.</p>
-<p><strong>Interview question:</strong> When is a theme override preferable to repeated local sx rules, and what does the test still miss?</p>
-<details><summary>Compare your answer</summary><p>Use a theme override for a shared semantic rule and local styles for one layout. Test both breakpoint sides, keyboard focus, contrast states and manual assistive technology separately.</p></details>
+<p><strong>Scenario:</strong> A rebrand needs new colors, dark mode, and denser tables without touching every component.</p>
+<p><strong>Beginner:</strong> Change design tokens in createTheme, use color schemes/CSS variables for dark mode, density and component overrides for tables; sx only for one-offs.</p>
+<p><strong>Practice:</strong> Run the capstone tests and explain the contrast gate.</p>
+<p><strong>Interview question:</strong> sx vs styled vs theme overrides — when each?</p>
+<details><summary>Compare your answer</summary><p>Theme for global defaults, styled for reusable variants, sx for one-off layout. That order prevents specificity debt.</p></details>
 <p><a href="./materialui.html">Read the Material UI guide</a> · <a href="./practice.html#practice-materialui">Find its runnable lab</a></p>
 </article>
 </section>

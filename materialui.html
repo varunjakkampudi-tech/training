@@ -591,7 +591,50 @@ node verify-forced-colors.mjs</code></pre>
     </section>
 
     <!-- INTERVIEW -->
-    <section id="interview">
+    <section id="complete-syllabus">
+<h2>Complete syllabus check (verified 17 December 2026)</h2>
+<p>Cross-verified against Udemy/Coursera public MUI syllabi, official mui.com Material UI and MUI X docs indexes, and YouTube outlines. W3Schools and JavaTpoint/Tpoint Tech have no Material UI tutorial index (scattered outdated articles only), so this course deliberately exceeds them. Coverage references only; content original. MUI versions move fast — verify APIs against your installed major version.</p>
+<figure><svg viewBox="0 0 720 160" role="img" aria-labelledby="mui-title mui-desc" style="width:100%;height:auto"><title id="mui-title">MUI customization layers</title><desc id="mui-desc">Design tokens feed createTheme; ThemeProvider supplies palette, typography, spacing and component overrides; styled components and sx apply one-off styles on top.</desc><defs><marker id="muiarr" markerWidth="8" markerHeight="8" refX="7" refY="3" orient="auto"><path d="M0 0L7 3L0 6z" fill="#0855a0"/></marker></defs><g font-family="system-ui" font-size="15" text-anchor="middle"><rect x="10" y="50" width="150" height="60" rx="10" fill="#e7f2ff" stroke="#0855a0"/><text x="85" y="85">Design tokens</text><rect x="205" y="50" width="150" height="60" rx="10" fill="#e6f7ef" stroke="#08776f"/><text x="280" y="77">createTheme</text><text x="280" y="97" font-size="13">palette/type/space</text><rect x="400" y="50" width="150" height="60" rx="10" fill="#fff4e0" stroke="#b36b00"/><text x="475" y="77">ThemeProvider</text><text x="475" y="97" font-size="13">overrides/variants</text><rect x="590" y="50" width="120" height="60" rx="10" fill="#f3e8ff" stroke="#6b21a8"/><text x="650" y="77">styled / sx</text><text x="650" y="97" font-size="13">one-offs</text><path d="M160 80h40M355 80h40M550 80h35" stroke="#0855a0" stroke-width="2" marker-end="url(#muiarr)"/></g></svg><figcaption>Customize in order: tokens → theme → component overrides → styled → sx one-offs. Reverse order creates specificity debt.</figcaption></figure>
+<h3>Components and layout</h3>
+<p>Install <code>@mui/material</code> with Emotion peers and icons, <code>CssBaseline</code>, font loading, path imports for bundle discipline. Layout: Box, Container, Stack, Grid (responsive size objects), Paper, Divider. Inputs: TextField, Select, Autocomplete, Checkbox/Radio/Switch/Slider/Rating, date/time pickers via MUI X; controlled forms with React Hook Form + validation, accessible labels and error text. Data display: Table, List, Card, Chip, Avatar/Badge, Tooltip, Timeline. Feedback: Alert, Snackbar, Dialog, Progress, Skeleton. Navigation: AppBar/Drawer responsive shell, Tabs, Breadcrumbs, Pagination, Stepper, Menu. Common props: <code>component</code>, <code>sx</code>, <code>slots/slotProps</code>.</p>
+<h3>Theming, sx, dark mode</h3>
+<p><code>createTheme</code>: palette intentions with light/main/dark/contrastText, typography scale, 8px spacing function, shape, shadows, breakpoints, z-index, transitions, and <code>components</code> overrides (defaultProps, styleOverrides, custom variants). Custom tokens with TypeScript module augmentation; nested/extensible themes; multi-brand theming. Dark mode via color schemes and CSS theme variables, system preference, anti-flicker init script in SSR. <code>sx</code>: theme-aware shorthand, palette dot-paths, responsive values, pseudo-selectors; <code>styled()</code> for reusable variants. Legacy <code>makeStyles</code>/JSS is migration knowledge only. RTL, localization, density, container queries.</p>
+<h3>MUI X, production, accessibility</h3>
+<p>DataGrid Community: columns, sorting/filtering, pagination, editing, selection, server-side data, CSV export; Pro/Premium features (pinning, grouping, Excel) are commercial-licensed — know the boundary before designing around them. Date pickers with adapters, Charts, Tree View. Next.js App Router integration: client boundary, Emotion SSR/cache, hydration/FOUC prevention, CSP nonces. Performance: import discipline, bundle analysis, Emotion runtime cost, virtualization, avoiding sx churn in hot lists. Accessibility: focus management in Dialog/Drawer/Menu/Autocomplete, aria-labels on icon buttons, contrast-checked custom palettes, keyboard patterns; defaults help but do not guarantee conformance. Testing with RTL by role, portals in tests, visual regression. Migration across majors with codemods.</p>
+</section>
+<section id="mui-debugging">
+<h2>Debugging playbook</h2>
+<ol>
+<li><strong>Styles not applying.</strong> Specificity/order: theme override vs styled vs sx vs global CSS; check slotProps targeting the right inner element.</li>
+<li><strong>Dark mode flash.</strong> Missing init color-scheme script or CSS variables; server renders light, client flips.</li>
+<li><strong>Hydration warnings with MUI in Next.js.</strong> Emotion cache/SSR setup, useMediaQuery server mismatch — use CSS responsive values where possible.</li>
+<li><strong>Bundle huge.</strong> Barrel icon imports, whole-library imports; use path imports and analyze.</li>
+<li><strong>Dialog/Menu focus lost.</strong> Custom content breaking focus trap; restore focus to trigger on close.</li>
+<li><strong>Grid overflow.</strong> Min-content children, missing minWidth 0, spacing vs gap confusion across versions.</li>
+</ol>
+</section>
+<section id="mui-capstone">
+<h2>Capstone project: theme-token core with contrast gate</h2>
+<p>Run <a href="./examples/materialui-capstone/theme-tokens.mjs">examples/materialui-capstone/theme-tokens.mjs</a>: design tokens mapped to theme inputs with WCAG AA contrast enforcement and breakpoint value resolution, verified by <code>node --test examples/materialui-capstone.test.mjs</code>. Build the dashboard on top: themed shell, dark mode, DataGrid with server pagination, validated form, RTL component tests.</p>
+</section>
+<section id="mui-interview-qa">
+<h2>Interview Q&amp;A</h2>
+<details><summary>sx vs styled vs theme overrides?</summary><p>Theme overrides for global component defaults, styled for reusable variants, sx for one-off layout/spacing. Escalating in that order keeps consistency.</p></details>
+<details><summary>How does dark mode work?</summary><p>Color schemes in theme, CSS variables switch values without re-render cost, system preference respected, init script prevents flash.</p></details>
+<details><summary>MUI in Next.js App Router?</summary><p>Components are client components; wrap in providers, configure Emotion SSR, keep server components for data and pass serializable props.</p></details>
+<details><summary>DataGrid licensing?</summary><p>Community MIT covers core grid; Pro/Premium features need commercial licenses. Design within Community unless budget approved.</p></details>
+<details><summary>Custom palette color in TypeScript?</summary><p>Augment theme interfaces via module declaration, add palette entry with main/light/dark/contrastText, then use it in sx dot-paths.</p></details>
+</section>
+<section id="mui-revision">
+<h2>Revision checklist and sources</h2>
+<ul>
+<li>Can theme a full app (light/dark, tokens, overrides) without specificity hacks.</li>
+<li>Can build accessible forms, responsive shell, and server-paginated DataGrid.</li>
+<li>Capstone tests pass; can explain licensing and bundle decisions.</li>
+</ul>
+<p>Primary references: <a href="https://mui.com/material-ui/">MUI Material UI docs</a>, <a href="https://mui.com/x/react-data-grid/">MUI X Data Grid</a>. Coverage compared against Udemy/Coursera public syllabi and YouTube outlines on 17 December 2026; W3Schools/JavaTpoint have no MUI index. Paywalled/in-video detail not verified or claimed.</p>
+</section>
+<section id="interview">
       <h2><span class="num"></span> Top Interview Questions</h2>
       <details class="qa"><summary>What is Material UI?</summary><div class="ans"><p>A React component library implementing Material Design, with theming, accessible components, and Emotion-based styling (<code class="inline">sx</code>/<code class="inline">styled</code>).</p></div></details>
       <details class="qa"><summary>sx prop vs styled?</summary><div class="ans"><p><code class="inline">sx</code> is inline, theme-aware styling for one-offs (runtime cost); <code class="inline">styled</code> creates reusable styled components — better for repeated use.</p></div></details>
