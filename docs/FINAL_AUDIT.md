@@ -15,8 +15,8 @@
 
 ## Remaining external/manual gates (not hidden)
 
-- CI-on-push workflow change cannot be pushed by the GitHub integration (no workflows permission); needs web UI/token. PR checks workflow exists.
-- ~310 stale remote branches: no branch-delete tool in the integration; cleanup needs GitHub UI/API token. `main` and `develop` are the only active branches per project rule.
+- CI-on-push workflow enabled via web UI 17 Dec 2026 on develop (debc782) and main (852d0de): pull_request + push to develop/main.
+- 308 stale remote branches (310 total verified): GitHub UI has no bulk delete (20/page, individual trash only); cleanup needs API token/script. `main` and `develop` are the only active branches per project rule.
 - Screen-reader speech, real-device (iOS/Android) and 200% zoom checks not performed.
 - Version-specific claims (framework/cloud) must be re-verified against installed versions before teaching as current; noted in each course.
-- Lighthouse/accessibility automated gates not yet in CI (blocked by workflow permission above).
+- Lighthouse/accessibility automated gates not yet added to CI.
