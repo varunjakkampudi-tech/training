@@ -1,3 +1,4 @@
+from copy import deepcopy
 import json
 from pathlib import Path
 from tempfile import TemporaryDirectory
@@ -12,11 +13,15 @@ class CurriculumCoverageTests(unittest.TestCase):
         self.courses = [course for section in catalog["sections"] for course in section["courses"]]
         self.matrix = (ROOT / "CURRICULUM.md").read_text(encoding="utf-8")
 
-    def validate(self, text):
+    def validate(self, text, courses=None, evidence=None):
         with TemporaryDirectory(prefix="training-curriculum-") as directory:
             path = Path(directory) / "curriculum.md"
             path.write_text(text, encoding="utf-8")
-            return check_curriculum(self.courses, path)
+            if evidence is None:
+                return check_curriculum(courses or self.courses, path)
+            evidence_path = Path(directory) / "evidence.md"
+            evidence_path.write_text(evidence, encoding="utf-8")
+            return check_curriculum(courses or self.courses, path, evidence_path)
 
     def test_current_matrix_tracks_every_course(self):
         self.assertEqual(self.validate(self.matrix), [])
@@ -35,14 +40,27 @@ class CurriculumCoverageTests(unittest.TestCase):
                               self.validate("\n".join(invalid)))
 
     def test_hidden_course_cannot_be_labeled_local_or_linked(self):
+        # Synthetic hidden fixture: every catalog course is currently listed.
+        courses = deepcopy(self.courses)
+        next(course for course in courses if course["id"] == "nextjs")["live"] = False
         row = next(line for line in self.matrix.splitlines() if line.startswith("| nextjs |"))
-        labeled = self.matrix.replace(row, row.replace("| Hidden |", "| Local |"), 1)
-        linked = self.matrix.replace("App Router and server-client boundaries",
-                                     "[App Router](./nextjs.html)", 1)
+        hidden_row = ("| nextjs | App Router and server-client boundaries | "
+                      "Offline practice | Hidden | Publication review |")
+        hidden = self.matrix.replace(row, hidden_row, 1)
+        evidence = (ROOT / "LEARNER-EVIDENCE.md").read_text(encoding="utf-8")
+        evidence_row = next(line for line in evidence.splitlines()
+                            if line.startswith("| nextjs |"))
+        evidence = evidence.replace(
+            evidence_row,
+            "| nextjs | Hidden | Offline practice | Result pending | Publication review |", 1)
+        self.assertEqual(self.validate(hidden, courses, evidence), [])
+        labeled = hidden.replace("| Hidden |", "| Local |", 1)
+        linked = hidden.replace("App Router and server-client boundaries",
+                                "[App Router](./nextjs.html)", 1)
         self.assertIn("nextjs: curriculum evidence level does not match catalog visibility",
-                      self.validate(labeled))
+                      self.validate(labeled, courses, evidence))
         self.assertIn("nextjs: hidden curriculum row must be plain text without links or URLs",
-                      self.validate(linked))
+                      self.validate(linked, courses, evidence))
 
     def test_catalog_aligned_level_still_requires_matching_evidence(self):
         row = next(line for line in self.matrix.splitlines() if line.startswith("| dsa-testing |"))

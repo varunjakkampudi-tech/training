@@ -46,7 +46,11 @@ test "$(git rev-parse HEAD@{1}^{tree})" = "$(git rev-parse HEAD^{tree})"
 """
         with tempfile.TemporaryDirectory() as directory:
             env = workshop_env(Path(directory))
-            env.update(GIT_CONFIG_NOSYSTEM="1", GIT_CONFIG_GLOBAL="/dev/null")
+            # Alias via environment too: some sandboxes strip repo config files,
+            # which would drop the alias the lesson sets with git config.
+            env.update(GIT_CONFIG_NOSYSTEM="1", GIT_CONFIG_GLOBAL="/dev/null",
+                       GIT_CONFIG_COUNT="1", GIT_CONFIG_KEY_0="alias.timeline",
+                       GIT_CONFIG_VALUE_0="log --oneline --graph")
             result = subprocess.run(["bash", "-eu"], input=script, text=True, env=env,
                                     cwd=directory, capture_output=True, timeout=30)
             self.assertEqual(result.returncode, 0, result.stdout + result.stderr)

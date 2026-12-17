@@ -10,6 +10,16 @@ START = "## Public course progression and next exits"
 LINK = re.compile(r"\[([^]]+)\]\(([^()\s]+)\)")
 
 
+def inline(value):
+    parts, pos = [], 0
+    for match in LINK.finditer(value):
+        parts.append(escape(value[pos:match.start()]))
+        parts.append(html_link(match.group(0)))
+        pos = match.end()
+    parts.append(escape(value[pos:]))
+    return "".join(parts)
+
+
 def html_link(markdown):
     parts = LINK.fullmatch(markdown)
     if not parts:
@@ -94,7 +104,7 @@ def document(catalog, text, checkpoints):
         slug, address = guide_link.groups()
         label = titles[slug]
         title_link = f'<a href="{escape(address, quote=True)}">{escape(label)}</a>'
-        items = ((label, escape(value)) for label, value in (
+        items = ((label, inline(value)) for label, value in (
             ("Foundation", first), ("Build and troubleshoot", build),
             ("Professional target", pro), ("Next closure to verify", gap),
         ))
