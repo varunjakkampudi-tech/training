@@ -520,7 +520,55 @@ python -B examples/verify-reservation-zoom.py</pre></div>
     </section>
 
     <!-- INTERVIEW -->
-    <section id="interview">
+    <section id="complete-syllabus">
+<h2>Complete syllabus check (verified 17 December 2026)</h2>
+<p>Cross-verified against Udemy/Coursera public accessibility syllabi, W3Schools accessibility tutorial, W3C WCAG 2.2/ARIA/APG structure, and YouTube outlines. Tpoint material is unreliable and used only as checklist. Coverage references only; content original. Legal status (ADA/EAA/India RPwD/GIGW) verify before teaching as settled law.</p>
+<figure><svg viewBox="0 0 720 160" role="img" aria-labelledby="a11y-title a11y-desc" style="width:100%;height:auto"><title id="a11y-title">Accessibility tree</title><desc id="a11y-desc">Semantic HTML and ARIA expose name role value state to assistive technology.</desc><defs><marker id="a11yarr" markerWidth="8" markerHeight="8" refX="7" refY="3" orient="auto"><path d="M0 0L7 3L0 6z" fill="#0855a0"/></marker></defs><g font-family="system-ui" font-size="15" text-anchor="middle"><rect x="10" y="50" width="160" height="60" rx="10" fill="#e7f2ff" stroke="#0855a0"/><text x="90" y="77">Semantic HTML</text><text x="90" y="97" font-size="13">+ ARIA if needed</text><rect x="220" y="50" width="180" height="60" rx="10" fill="#e6f7ef" stroke="#08776f"/><text x="310" y="77">Accessibility tree</text><text x="310" y="97" font-size="13">name role value</text><rect x="450" y="50" width="260" height="60" rx="10" fill="#fff4e0" stroke="#b36b00"/><text x="580" y="77">Assistive technology</text><text x="580" y="97" font-size="13">screen reader, voice, switch</text><path d="M170 80h45M400 80h45" stroke="#0855a0" stroke-width="2" marker-end="url(#a11yarr)"/></g></svg><figcaption>Native semantics first; ARIA only fills gaps. A role is a promise of keyboard behavior.</figcaption></figure>
+<h3>1. Foundations and WCAG</h3>
+<p><strong>What:</strong> disability types, permanent/temporary/situational, assistive tech, POUR principles, A/AA/AAA with AA as target. <strong>Mistake:</strong> treating accessibility as blind-only or checklist-only.</p>
+<h3>2. Perceivable</h3>
+<p><strong>What:</strong> alt text, captions/transcripts/audio description, semantic structure, contrast 4.5:1/3:1, not color alone, resize/reflow 320px, text spacing. <strong>Mistake:</strong> placeholder as label; low-contrast gray text.</p>
+<h3>3. Operable</h3>
+<p><strong>What:</strong> full keyboard, no traps, visible focus, focus not obscured, skip links, target size, reduced motion, timing controls. <strong>Mistake:</strong> positive tabindex; removing focus outline.</p>
+<h3>4. Understandable</h3>
+<p><strong>What:</strong> language, predictable behavior, consistent navigation/help, error identification/suggestion/prevention, accessible authentication, redundant entry. <strong>Mistake:</strong> errors by color only, clearing form on error.</p>
+<h3>5. Robust, ARIA, APG patterns</h3>
+<p><strong>What:</strong> name/role/value, live regions, first rule of ARIA, accname priority, APG patterns: dialog focus trap/return, tabs arrow keys, combobox, menu, grid, accordion. <strong>Mistake:</strong> div buttons, aria-label overriding visible text, bad ARIA worse than none.</p>
+<h3>6. Forms and SPA</h3>
+<p><strong>What:</strong> labels, fieldset/legend, describedby errors, error summary focus, autocomplete, route-change announcements, toasts without focus theft. <strong>Mistake:</strong> modal without Escape/return focus.</p>
+<h3>7. Testing and auditing</h3>
+<p><strong>What:</strong> axe/Lighthouse in CI catches subset; manual keyboard, zoom/reflow, forced-colors, NVDA/VoiceOver/TalkBack matrix, audit severity/VPAT, testing with disabled users. <strong>Mistake:</strong> claiming accessible from automated score alone.</p>
+</section>
+<section id="a11y-debugging">
+<h2>Debugging playbook</h2>
+<ol>
+<li><strong>Screen reader announces wrong name.</strong> Inspect accessibility tree; fix label/aria-labelledby priority.</li>
+<li><strong>Keyboard user lost.</strong> Focus order vs visual order, focus visible/obscured, trap in modal.</li>
+<li><strong>Dynamic update silent.</strong> Live region present before update, polite vs assertive choice.</li>
+<li><strong>Zoom breaks layout.</strong> Reflow at 320px, fixed heights, horizontal scroll.</li>
+</ol>
+</section>
+<section id="a11y-capstone">
+<h2>Capstone project: static accessibility checker</h2>
+<p>Run <a href="./examples/accessibility-capstone/check.mjs">examples/accessibility-capstone/check.mjs</a> — verified by <code>node --test examples/accessibility-capstone.test.mjs</code>. Then manual pass: keyboard-only journey, NVDA/VoiceOver script, zoom/reflow, forced-colors.</p>
+</section>
+<section id="a11y-interview-qa">
+<h2>Interview Q&amp;A</h2>
+<details><summary>First rule of ARIA?</summary><p>Use native HTML semantics first; ARIA only when HTML cannot express it.</p></details>
+<details><summary>Accessible name priority?</summary><p>aria-labelledby, aria-label, native label/alt, name from content, title last resort.</p></details>
+<details><summary>Modal requirements?</summary><p>Focus in, trap, Escape, inert background, return focus to trigger, labelled dialog role.</p></details>
+<details><summary>Automation limits?</summary><p>Catches subset: labels, contrast, roles. Cannot judge alt quality, focus logic, or task completion.</p></details>
+</section>
+<section id="a11y-revision">
+<h2>Revision checklist and sources</h2>
+<ul>
+<li>Can build APG-pattern widgets with full keyboard models.</li>
+<li>Can audit WCAG 2.2 AA with automated + manual + AT testing.</li>
+<li>Capstone tests pass.</li>
+</ul>
+<p>Primary references: <a href="https://www.w3.org/WAI/standards-guidelines/wcag/">W3C WCAG</a>, <a href="https://www.w3.org/WAI/ARIA/apg/patterns/">ARIA APG Patterns</a>. Coverage compared 17 December 2026; paywalled/in-video detail not verified or claimed.</p>
+</section>
+<section id="interview">
       <h2><span class="num"></span> Top Interview Questions</h2>
       <details class="qa"><summary>What are the WCAG POUR principles?</summary><div class="ans"><p>Perceivable, Operable, Understandable, Robust — the four foundations, with conformance levels A, AA (typical target), AAA.</p></div></details>
       <details class="qa"><summary>When should you use ARIA?</summary><div class="ans"><p>Only when native HTML can't express the semantics. First rule of ARIA: don't use ARIA if a native element works. Bad ARIA is worse than none.</p></div></details>
