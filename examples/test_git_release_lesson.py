@@ -33,3 +33,20 @@ test -z "$(git status --short)"
             result = subprocess.run(["bash", "-eu"], input=script, text=True, env=env,
                                     cwd=directory, capture_output=True, timeout=30)
             self.assertEqual(result.returncode, 0, result.stdout + result.stderr)
+
+    def test_patch_exchange(self):
+        page = (Path(__file__).resolve().parents[1] / "git-team-workflows.html").read_text()
+        blocks = re.findall(r'<code id="patch-(?:demo|send)">(.*?)</code>', page, re.S)
+        self.assertEqual(len(blocks), 2)
+        script = "\n".join(map(html.unescape, blocks)) + """
+test "$(cat service.ini)" = timeout=5
+test "$(git show HEAD:service.ini)" = timeout=2
+test "$(git rev-parse HEAD@{1})" != "$(git rev-parse HEAD)"
+test "$(git rev-parse HEAD@{1}^{tree})" = "$(git rev-parse HEAD^{tree})"
+"""
+        with tempfile.TemporaryDirectory() as directory:
+            env = workshop_env(Path(directory))
+            env.update(GIT_CONFIG_NOSYSTEM="1", GIT_CONFIG_GLOBAL="/dev/null")
+            result = subprocess.run(["bash", "-eu"], input=script, text=True, env=env,
+                                    cwd=directory, capture_output=True, timeout=30)
+            self.assertEqual(result.returncode, 0, result.stdout + result.stderr)
