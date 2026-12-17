@@ -85,5 +85,55 @@ python -B examples/oci-deploy-identity.py</code></pre>
 <details><summary>Interview: Why not rerun the older deployment with its original approval?</summary><p>Re-read the target and confirm the intended version, deployment identity and data compatibility. If still appropriate, record a fresh decision for the new generation. A stale failure is not proof a retry previously succeeded; a real pipeline can store a separate immutable operation receipt. An authorized rollback is a new transition from the latest generation, not replay of an older request.</p></details>
 <p><strong>Limits:</strong> This verifies an atomic pointer update in a local SQLite database, not CI queue ordering, cancellation behavior, external workload effects, or distributed deployment consistency. Production needs the generation precondition at the actual destination (or an equivalent control), plus independent artifact identity and rollback checks. See <a href="https://docs.github.com/en/actions/how-tos/write-workflows/choose-when-workflows-run/control-workflow-concurrency">GitHub Actions concurrency</a> and <a href="https://sqlite.org/lang_transaction.html">SQLite transaction behavior</a>.</p>
 </section>
+<section id="complete-syllabus">
+<h2>Complete syllabus check (verified 17 December 2026)</h2>
+<p>Cross-verified against Udemy/Coursera public CI/CD/IaC syllabi, W3Schools Node CI/CD page, official GitHub Actions and Terraform docs, and YouTube outlines. Tpoint material dated. Coverage references only; content original.</p>
+<figure><svg viewBox="0 0 720 160" role="img" aria-labelledby="ci-title ci-desc" style="width:100%;height:auto"><title id="ci-title">Pipeline</title><desc id="ci-desc">Commit, build once, test and scan gates, immutable artifact, canary deploy, promote or rollback.</desc><defs><marker id="ciarr" markerWidth="8" markerHeight="8" refX="7" refY="3" orient="auto"><path d="M0 0L7 3L0 6z" fill="#0855a0"/></marker></defs><g font-family="system-ui" font-size="14" text-anchor="middle"><rect x="5" y="50" width="125" height="60" rx="10" fill="#e7f2ff" stroke="#0855a0"/><text x="67" y="85">Commit</text><rect x="150" y="50" width="125" height="60" rx="10" fill="#e6f7ef" stroke="#08776f"/><text x="212" y="77">Build once</text><text x="212" y="97" font-size="12">immutable artifact</text><rect x="295" y="50" width="125" height="60" rx="10" fill="#fff4e0" stroke="#b36b00"/><text x="357" y="77">Gates</text><text x="357" y="97" font-size="12">test scan sign</text><rect x="440" y="50" width="125" height="60" rx="10" fill="#f3e8ff" stroke="#6b21a8"/><text x="502" y="85">Canary</text><rect x="585" y="50" width="130" height="60" rx="10" fill="#e7f2ff" stroke="#0855a0"/><text x="650" y="77">Promote</text><text x="650" y="97" font-size="12">or rollback</text><path d="M130 80h16M275 80h16M420 80h16M565 80h16" stroke="#0855a0" stroke-width="2" marker-end="url(#ciarr)"/></g></svg><figcaption>Build once, promote same artifact through environments; never rebuild per environment.</figcaption></figure>
+<h3>1. Foundations</h3>
+<p><strong>What:</strong> CI vs delivery vs deployment, trunk-based, branch protection, main always green, DORA metrics. <strong>Mistake:</strong> long-lived branches merging monthly.</p>
+<h3>2. GitHub Actions depth</h3>
+<p><strong>What:</strong> workflows/jobs/needs/matrix, runners, caching/artifacts, reusable workflows, environments/approvals. <strong>Mistake:</strong> self-hosted runner on public fork PRs.</p>
+<h3>3. Pipeline security</h3>
+<p><strong>What:</strong> least-privilege permissions, OIDC keyless cloud auth, SHA-pinned actions, script-injection/pull_request_target dangers, secret scanning. <strong>Mistake:</strong> long-lived cloud keys in secrets.</p>
+<h3>4. Quality gates</h3>
+<p><strong>What:</strong> test pyramid, coverage, flaky quarantine, SAST/dependency/image scanning, SBOM/signing/SLSA provenance. <strong>Mistake:</strong> gate everyone ignores because flaky.</p>
+<h3>5. Deployment strategies</h3>
+<p><strong>What:</strong> rolling/blue-green/canary, feature flags deploy≠release, health/smoke, automated rollback, expand-contract DB migrations, GitOps. <strong>Mistake:</strong> destructive migration with code deploy same step.</p>
+<h3>6. Terraform/IaC</h3>
+<p><strong>What:</strong> declarative HCL, providers pinned, state remote+locking+secrets-in-state, drift, modules/versioning, policy/cost gates, plan-on-PR apply-on-merge. <strong>Mistake:</strong> editing state by hand; local state shared by team.</p>
+<h3>7. Ansible and config boundary</h3>
+<p><strong>What:</strong> inventory/playbooks/roles/Vault, idempotency, Terraform provisions, Ansible configures. <strong>Mistake:</strong> provisioners as configuration strategy.</p>
+<h3>8. Senior/platform</h3>
+<p><strong>What:</strong> pipeline speed/cost, monorepo selective builds, preview environments, release trains, audit/compliance, rollback drills. <strong>Mistake:</strong> 45-minute pipeline nobody runs before merge.</p>
+</section>
+<section id="cicd-debugging">
+<h2>Debugging playbook</h2>
+<ol>
+<li><strong>Flaky pipeline.</strong> Quarantine with owner/date, fix root cause, never retry-until-green silently.</li>
+<li><strong>Deploy failed, rollback also fails.</strong> Immutable artifact missing, migration irreversible; expand-contract next time.</li>
+<li><strong>Terraform drift.</strong> Scheduled plan, import/moved blocks, stop console edits.</li>
+<li><strong>Secret leaked in logs.</strong> Rotate first, mask, OIDC, scan history.</li>
+</ol>
+</section>
+<section id="cicd-capstone">
+<h2>Capstone project: pipeline gate core</h2>
+<p>Run <a href="./examples/cicd-capstone/pipeline.mjs">examples/cicd-capstone/pipeline.mjs</a> — gate, canary decision, immutable tag, verified by <code>node --test examples/cicd-capstone.test.mjs</code>. Extend to real Actions workflow + Terraform plan gate.</p>
+</section>
+<section id="cicd-interview-qa">
+<h2>Interview Q&amp;A</h2>
+<details><summary>Delivery vs deployment?</summary><p>Delivery = releasable artifact ready; deployment = auto to production.</p></details>
+<details><summary>Build once why?</summary><p>Tested artifact is deployed artifact; rebuild introduces drift.</p></details>
+<details><summary>OIDC in CI?</summary><p>Short-lived federated token, no stored cloud keys.</p></details>
+<details><summary>Terraform state purpose?</summary><p>Maps config to real resources; remote, locked, encrypted, contains secrets.</p></details>
+</section>
+<section id="cicd-revision">
+<h2>Revision checklist and sources</h2>
+<ul>
+<li>Can design gated pipeline with canary/rollback and supply-chain security.</li>
+<li>Can run Terraform state/modules/policy safely in team.</li>
+<li>Capstone tests pass.</li>
+</ul>
+<p>Primary references: <a href="https://docs.github.com/en/actions">GitHub Actions docs</a>, <a href="https://developer.hashicorp.com/terraform/docs">Terraform docs</a>. Coverage compared 17 December 2026; paywalled/in-video detail not verified or claimed.</p>
+</section>
 <section id="sources"><h2>Primary references and related courses</h2><ul><li><a href="https://docs.github.com/en/actions/concepts/security/openid-connect">GitHub Actions OIDC</a></li><li><a href="https://developer.hashicorp.com/terraform/language/state">Terraform state</a></li><li><a href="./examples/terraform-offline/main.tf">Offline Terraform module</a></li><li><a href="./aws-devops-track.html">AWS DevOps roadmap</a></li></ul></section>
 </main><footer><a href="./">Back to Training</a></footer></body></html>

@@ -95,6 +95,54 @@ Separate worker process -&gt; read persisted job
 <p><strong>Limits:</strong> Records are fixed synthetic content with no cache update policy. The tests use one local SQLite file and short-lived Node processes, not a distributed cache, a real token provider, cross-region queue, production IAM, Postgres RLS or a security audit. SQL parameters and composite keys limit this fixture's access path; production must independently verify every resource path and failure mode.</p>
 <p><strong>Interview:</strong> Which fields belong in a tenant-scoped key? When could a tenant-only cache entry still be too broad? Why should a queued job retain the exact authorization revision, and what would you test when policy changes while a worker is already running? Primary references: <a href="https://cheatsheetseries.owasp.org/cheatsheets/Multi_Tenant_Security_Cheat_Sheet.html">OWASP tenant isolation guidance</a> and <a href="https://www.sqlite.org/isolation.html">SQLite transaction isolation</a>.</p>
 </section>
+<section id="complete-syllabus">
+<h2>Complete syllabus check (verified 17 December 2026)</h2>
+<p>Cross-verified against Udemy/Coursera public syllabi, AWS SaaS Lens, Microsoft multi-tenant guidance, and YouTube outlines. W3Schools has no SaaS design material; Tpoint one conceptual article. Coverage references only; content original.</p>
+<figure><svg viewBox="0 0 720 160" role="img" aria-labelledby="saas-title saas-desc" style="width:100%;height:auto"><title id="saas-title">Silo pool bridge</title><desc id="saas-desc">Silo dedicated per tenant, pool shared with tenant key, bridge hybrid per tier.</desc><g font-family="system-ui" font-size="15" text-anchor="middle"><rect x="10" y="40" width="220" height="80" rx="10" fill="#e7f2ff" stroke="#0855a0"/><text x="120" y="72">Silo</text><text x="120" y="95" font-size="13">dedicated, max isolation</text><rect x="250" y="40" width="220" height="80" rx="10" fill="#e6f7ef" stroke="#08776f"/><text x="360" y="72">Pool</text><text x="360" y="95" font-size="13">shared + tenant_id</text><rect x="490" y="40" width="220" height="80" rx="10" fill="#fff4e0" stroke="#b36b00"/><text x="600" y="72">Bridge</text><text x="600" y="95" font-size="13">hybrid by tier/resource</text></g></svg><figcaption>Isolation is a spectrum per resource, not one global choice.</figcaption></figure>
+<h3>1. Foundations and tenancy models</h3>
+<p><strong>What:</strong> tenant vs user vs deployment, silo/pool/bridge, economics, when multi-tenancy is wrong. <strong>Mistake:</strong> pool model for regulated enterprise tenant needing silo.</p>
+<h3>2. Identity and authorization</h3>
+<p><strong>What:</strong> tenant from signed claims never URL/body, context propagation to jobs/queues, org/member/RBAC, SSO federation, API keys, audited impersonation. <strong>Mistake:</strong> trusting tenant_id sent by client.</p>
+<h3>3. Data isolation</h3>
+<p><strong>What:</strong> shared schema + tenant_id + RLS + composite constraints, schema/DB per tenant, storage/cache/queue/search isolation, per-tenant keys/backup/export/delete/residency. <strong>Mistake:</strong> RLS on one path, admin query bypassing scope.</p>
+<h3>4. Lifecycle and control plane</h3>
+<p><strong>What:</strong> onboarding automation, tenant catalog, config vs customization, entitlements/feature flags, offboarding with deletion proof. <strong>Mistake:</strong> manual provisioning that cannot scale or audit.</p>
+<h3>5. Noisy neighbor and scaling</h3>
+<p><strong>What:</strong> quotas/rate limits/metering, fair queues, stamps/cells, rings/canary, bin packing, tenant migration. <strong>Mistake:</strong> one tenant export job starving all others.</p>
+<h3>6. Billing and economics</h3>
+<p><strong>What:</strong> plans, metering idempotent usage events, entitlements enforcement, trials/proration/dunning, cost-per-tenant. <strong>Mistake:</strong> metering without idempotency double-charging.</p>
+<h3>7. Operations and security</h3>
+<p><strong>What:</strong> tenant-aware observability/SLOs, audit trail, cross-tenant leak tests in CI, compliance awareness, support tooling. <strong>Mistake:</strong> logs without tenant dimension — incident blind.</p>
+</section>
+<section id="saas-debugging">
+<h2>Debugging playbook</h2>
+<ol>
+<li><strong>Cross-tenant leak report.</strong> Reproduce with two tenants, audit every query/cache/job path, add leak tests.</li>
+<li><strong>One tenant slow.</strong> Noisy neighbor vs hot partition vs plan quota; per-tenant metrics.</li>
+<li><strong>Onboarding stuck.</strong> Provisioning workflow state, idempotent steps, compensation.</li>
+<li><strong>Billing mismatch.</strong> Metering event dedup, entitlement enforcement point, proration.</li>
+</ol>
+</section>
+<section id="saas-capstone">
+<h2>Capstone project: tenant guard core</h2>
+<p>Run <a href="./examples/multitenant-saas-capstone/tenant.mjs">examples/multitenant-saas-capstone/tenant.mjs</a> — signed-claim context, scoped repo, quota, verified by <code>node --test examples/multitenant-saas-capstone.test.mjs</code>. Extend with Postgres RLS leak tests per table.</p>
+</section>
+<section id="saas-interview-qa">
+<h2>Interview Q&amp;A</h2>
+<details><summary>Silo vs pool?</summary><p>Isolation/cost/compliance trade-off per tier; bridge mixes.</p></details>
+<details><summary>Where does tenant ID come from?</summary><p>Signed session/token claims, propagated everywhere; never client-supplied.</p></details>
+<details><summary>RLS enough?</summary><p>One layer; also scoped queries, constraints, cache/queue isolation, leak tests.</p></details>
+<details><summary>Noisy neighbor controls?</summary><p>Quotas, rate limits, fair queues, cell isolation, per-tenant SLOs.</p></details>
+</section>
+<section id="saas-revision">
+<h2>Revision checklist and sources</h2>
+<ul>
+<li>Can choose tenancy model per resource/tier with economics.</li>
+<li>Can prove isolation with automated cross-tenant tests.</li>
+<li>Capstone tests pass.</li>
+</ul>
+<p>Primary reference: <a href="https://docs.aws.amazon.com/wellarchitected/latest/saas-lens/saas-lens.html">AWS SaaS Lens</a>. Coverage compared 17 December 2026; paywalled/in-video detail not verified or claimed.</p>
+</section>
 <section id="interview"><h2>7. Senior interview: defend a tenant boundary</h2>
 <p><strong>Case:</strong> Acme and Harbor both have a report named <code>monthly-report</code>. Riley can export for Acme but can only read reports for Harbor. Riley queues an Acme export. Before it publishes, an administrator removes Riley's Acme export permission. The next Harbor request reuses a database connection from the pool.</p>
 <p><strong>Start with the invariant:</strong> Every read, background operation, and delivery belongs to one authorized tenant, even when two tenants use the same name or ID. Present each decision as actor, tenant, action, record, and observed outcome.</p>

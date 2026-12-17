@@ -6,7 +6,7 @@
       "courses": [
         {
           "id": "dsa-testing",
-          "icon": "🧪",
+          "icon": "\ud83e\uddea",
           "title": "DSA and Testing",
           "href": "./dsa-testing.html",
           "status": "wip",
@@ -26,7 +26,7 @@
       "courses": [
         {
           "id": "nextjs",
-          "icon": "▲",
+          "icon": "\u25b2",
           "title": "Next.js",
           "href": "./nextjs.html",
           "status": "done",
@@ -41,7 +41,7 @@
         },
         {
           "id": "javascript",
-          "icon": "🟨",
+          "icon": "\ud83d\udfe8",
           "title": "JavaScript",
           "href": "./javascript.html",
           "status": "done",
@@ -56,7 +56,7 @@
         },
         {
           "id": "typescript",
-          "icon": "📘",
+          "icon": "\ud83d\udcd8",
           "title": "TypeScript",
           "href": "./typescript.html",
           "status": "wip",
@@ -70,7 +70,7 @@
         },
         {
           "id": "react",
-          "icon": "⚛️",
+          "icon": "\u269b\ufe0f",
           "title": "React",
           "href": "./react.html",
           "status": "done",
@@ -84,7 +84,7 @@
         },
         {
           "id": "materialui",
-          "icon": "🎨",
+          "icon": "\ud83c\udfa8",
           "title": "Material UI",
           "href": "./materialui.html",
           "status": "done",
@@ -103,7 +103,7 @@
       "courses": [
         {
           "id": "mongodb",
-          "icon": "🍃",
+          "icon": "\ud83c\udf43",
           "title": "MongoDB",
           "href": "./mongodb.html",
           "status": "done",
@@ -117,7 +117,7 @@
         },
         {
           "id": "nodejs",
-          "icon": "🟩",
+          "icon": "\ud83d\udfe9",
           "title": "Node.js",
           "href": "./nodejs.html",
           "status": "done",
@@ -130,7 +130,7 @@
         },
         {
           "id": "expressjs",
-          "icon": "🚂",
+          "icon": "\ud83d\ude82",
           "title": "Express.js",
           "href": "./expressjs.html",
           "status": "done",
@@ -143,7 +143,7 @@
         },
         {
           "id": "fastapi",
-          "icon": "⚡",
+          "icon": "\u26a1",
           "title": "FastAPI",
           "href": "./fastapi.html",
           "status": "done",
@@ -162,7 +162,7 @@
       "courses": [
         {
           "id": "restapi",
-          "icon": "🔌",
+          "icon": "\ud83d\udd0c",
           "title": "REST API",
           "href": "./restapi.html",
           "status": "done",
@@ -175,7 +175,7 @@
         },
         {
           "id": "seo",
-          "icon": "🔍",
+          "icon": "\ud83d\udd0d",
           "title": "SEO",
           "href": "./seo.html",
           "status": "done",
@@ -187,7 +187,7 @@
         },
         {
           "id": "accessibility",
-          "icon": "♿",
+          "icon": "\u267f",
           "title": "Accessibility",
           "href": "./accessibility.html",
           "status": "done",
@@ -200,7 +200,7 @@
         },
         {
           "id": "crossbrowser",
-          "icon": "🌐",
+          "icon": "\ud83c\udf10",
           "title": "Cross-Browser",
           "href": "./crossbrowser.html",
           "status": "done",
@@ -219,7 +219,7 @@
       "courses": [
         {
           "id": "aws",
-          "icon": "☁️",
+          "icon": "\u2601\ufe0f",
           "title": "AWS",
           "href": "./aws.html",
           "status": "done",
@@ -233,7 +233,7 @@
         },
         {
           "id": "linux",
-          "icon": "🐧",
+          "icon": "\ud83d\udc27",
           "title": "Linux Administration",
           "href": "./linux.html",
           "status": "done",
@@ -247,7 +247,7 @@
         },
         {
           "id": "docker",
-          "icon": "🐳",
+          "icon": "\ud83d\udc33",
           "title": "Docker",
           "href": "./docker.html",
           "status": "done",
@@ -267,7 +267,7 @@
       "courses": [
         {
           "id": "frontend-system-design",
-          "icon": "🧩",
+          "icon": "\ud83e\udde9",
           "title": "Frontend System Design",
           "href": "./frontend-system-design.html",
           "status": "done",
@@ -282,7 +282,7 @@
         },
         {
           "id": "backend-system-design",
-          "icon": "🏗️",
+          "icon": "\ud83c\udfd7\ufe0f",
           "title": "Backend System Design",
           "href": "./backend-system-design.html",
           "status": "done",
@@ -297,7 +297,7 @@
         },
         {
           "id": "redis",
-          "icon": "🔴",
+          "icon": "\ud83d\udd34",
           "title": "Redis",
           "href": "./redis.html",
           "status": "done",
@@ -312,11 +312,11 @@
         },
         {
           "id": "kafka",
-          "icon": "🌊",
+          "icon": "\ud83c\udf0a",
           "title": "Apache Kafka",
           "href": "./kafka.html",
           "status": "done",
-          "live": false,
+          "live": true,
           "desc": "The commit log, partitions & replication, producers & consumer groups, delivery guarantees, exactly-once, Schema Registry, Connect, Streams, patterns, case studies.",
           "tags": [
             "Streaming",
@@ -327,7 +327,7 @@
         },
         {
           "id": "multitenant-saas",
-          "icon": "🏢",
+          "icon": "\ud83c\udfe2",
           "title": "Multi-tenant SaaS Design",
           "href": "./multitenant-saas.html",
           "status": "wip",
@@ -462,7 +462,7 @@
         {
           "id": "aws-devops-track",
           "title": "AWS DevOps Study Track",
-          "desc": "A 12–16 week study plan and incident API capstone with local release gates.",
+          "desc": "A 12\u201316 week study plan and incident API capstone with local release gates.",
           "icon": "",
           "href": "./aws-devops-track.html",
           "status": "wip",

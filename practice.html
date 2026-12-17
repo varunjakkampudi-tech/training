@@ -33,7 +33,7 @@
   <header>
     <a href="./index.html">All guides</a> · <a href="./learning-path.html">Full-stack study plan</a> · <a href="./interview-practice.html">Interview practice</a>
     <h1>Practice index</h1>
-    <p class="lede">Find an exercise for each of the 33 listed guides. See what to run, what to keep as evidence, and what the result does not prove.</p>
+    <p class="lede">Find an exercise for each of the 34 listed guides. See what to run, what to keep as evidence, and what the result does not prove.</p>
     <p>Local evidence covers the named exercise only. It does not certify the whole course, a production system, or interview readiness.</p>
   </header>
   <main>
@@ -209,12 +209,19 @@
         <p><strong>Check:</strong> Stampede/negative-cache/rate-limit verified (3 tests)</p>
         <p class="limit"><strong>Still to prove:</strong> Live Redis + failover drill evidence</p>
       </article>
+      <article id="practice-kafka" data-course="kafka">
+        <h3>Apache Kafka</h3>
+        <p class="scope">Local evidence</p>
+        <p><strong>Run:</strong> <a href="./kafka.html#kafka-capstone">Capstone</a>: <code>node --test examples/kafka-capstone.test.mjs</code></p>
+        <p><strong>Check:</strong> Dedup/DLQ/offset/key routing verified (3 tests)</p>
+        <p class="limit"><strong>Still to prove:</strong> KRaft cluster + rebalance evidence</p>
+      </article>
       <article id="practice-multitenant-saas" data-course="multitenant-saas">
         <h3>Multi-tenant SaaS Design</h3>
         <p class="scope">Local evidence</p>
-        <p><strong>Run:</strong> <a href="./multitenant-saas.html#lab">Tenant data policy</a>: <code>python examples/verify_tenant_policy.py</code> with PostgreSQL binaries</p>
-        <p><strong>Check:</strong> PostgreSQL transaction scope; <a href="./multitenant-saas.html#tenant-export-lifecycle">queued exports</a> verify revoked permission, tenant-scoped delivery and idempotent reprocessing in SQLite; <a href="./multitenant-saas.html#tenant-overlap-boundaries">overlapping tenant IDs</a> verify scope across a local API, cache and separate worker</p>
-        <p class="limit"><strong>Still to prove:</strong> Real identity, distributed cache and workers, concurrent invalidation and object storage</p>
+        <p><strong>Run:</strong> <a href="./multitenant-saas.html#saas-capstone">Capstone</a>: <code>node --test examples/multitenant-saas-capstone.test.mjs</code></p>
+        <p><strong>Check:</strong> Leak guard/quota verified (3 tests)</p>
+        <p class="limit"><strong>Still to prove:</strong> Postgres RLS leak-test evidence</p>
       </article>
     </section>
     <section id="workshops" aria-labelledby="workshops-title">
@@ -229,16 +236,16 @@
       <article id="practice-cicd-infrastructure" data-course="cicd-infrastructure">
         <h3>CI/CD and Infrastructure as Code</h3>
         <p class="scope">Local evidence</p>
-        <p><strong>Run:</strong> <a href="./cicd-infrastructure.html#artifact-recovery">Artifact recovery</a>: <code>node --test examples/release-artifact-lab.test.mjs examples/release-gate.test.mjs</code></p>
-        <p><strong>Check:</strong> Digest, rejected promotion and rollback; <a href="./cicd-infrastructure.html#release-provenance-lab">signed evidence</a> verifies trusted signer, expected commit and exact bytes; <a href="./cicd-infrastructure.html#oci-deploy-identity">controlled OCI deployment</a> verifies builder/deployer ACL separation and digest-bound runtime; <a href="./cicd-infrastructure.html#stale-release-generation">stale release exercise</a> shows three local SQLite job processes preserving the newer release after a stale resume and retry</p>
-        <p class="limit"><strong>Still to prove:</strong> Registry-integrated provenance, hosted workload identity, distributed trust rotation and hosted release ordering</p>
+        <p><strong>Run:</strong> <a href="./cicd-infrastructure.html#cicd-capstone">Capstone</a>: <code>node --test examples/cicd-capstone.test.mjs</code></p>
+        <p><strong>Check:</strong> Gate/canary/tag verified (3 tests)</p>
+        <p class="limit"><strong>Still to prove:</strong> Live workflow + Terraform plan evidence</p>
       </article>
       <article id="practice-kubernetes-orchestration" data-course="kubernetes-orchestration">
         <h3>Kubernetes and Orchestration</h3>
         <p class="scope">Local evidence</p>
-        <p><strong>Run:</strong> <a href="./kubernetes-orchestration.html#live-rollout">Rollout</a>: run the PowerShell verifier with the local prerequisites in the guide</p>
-        <p><strong>Check:</strong> Real disposable cluster rollout/readiness contrast</p>
-        <p class="limit"><strong>Still to prove:</strong> Managed cluster and production networking</p>
+        <p><strong>Run:</strong> <a href="./kubernetes-orchestration.html#k8s-capstone">Capstone</a>: <code>node --test examples/kubernetes-capstone.test.mjs</code></p>
+        <p><strong>Check:</strong> Manifest lint verified (2 tests)</p>
+        <p class="limit"><strong>Still to prove:</strong> kind cluster deploy evidence</p>
       </article>
       <article id="practice-observability-sre" data-course="observability-sre">
         <h3>Observability and Site Reliability Engineering</h3>

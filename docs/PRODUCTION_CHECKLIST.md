@@ -4,8 +4,8 @@ Goal: every course 100% complete, production-ready, and verified. Progress is
 counted per course against the definition below — never by page size, heading
 count, or build status alone.
 
-**Current state (17 Dec 2026): 24 of 34 courses individually reviewed and
-deployed; 10 pending individual review. 32 courses are live, 2 hidden
+**Current state (17 Dec 2026): 28 of 34 courses individually reviewed and
+deployed; 6 pending individual review. 32 courses are live, 2 hidden
 (Next.js, Kafka) until their review passes.**
 
 ## Definition of 100% for one course
@@ -69,11 +69,11 @@ deployed; 10 pending individual review. 32 courses are live, 2 hidden
 | Frontend System Design | System Design & Data Infrastructure | Live | Reviewed 17 Dec 2026 (re-verify at final audit) |
 | Backend System Design | System Design & Data Infrastructure | Live | Reviewed 17 Dec 2026 (re-verify at final audit) |
 | Redis | System Design & Data Infrastructure | Live | Reviewed 17 Dec 2026 (re-verify at final audit) |
-| Apache Kafka | System Design & Data Infrastructure | Hidden | Pending individual review |
-| Multi-tenant SaaS Design | System Design & Data Infrastructure | Live | Pending individual review |
+| Apache Kafka | System Design & Data Infrastructure | Live | Reviewed 17 Dec 2026 (re-verify at final audit) |
+| Multi-tenant SaaS Design | System Design & Data Infrastructure | Live | Reviewed 17 Dec 2026 (re-verify at final audit) |
 | Web Platform Foundations (HTML & CSS) | Hands-on Workshops and Cloud Operations | Live | Reviewed 17 Dec 2026 (re-verify at final audit) |
-| CI/CD and Infrastructure as Code | Hands-on Workshops and Cloud Operations | Live | Pending individual review |
-| Kubernetes and Orchestration | Hands-on Workshops and Cloud Operations | Live | Pending individual review |
+| CI/CD and Infrastructure as Code | Hands-on Workshops and Cloud Operations | Live | Reviewed 17 Dec 2026 (re-verify at final audit) |
+| Kubernetes and Orchestration | Hands-on Workshops and Cloud Operations | Live | Reviewed 17 Dec 2026 (re-verify at final audit) |
 | Observability and Site Reliability Engineering | Hands-on Workshops and Cloud Operations | Live | Pending individual review |
 | GCP Cloud Logging, Monitoring and Incident Debugging | Hands-on Workshops and Cloud Operations | Live | Pending individual review |
 | Application Security and Privacy | Hands-on Workshops and Cloud Operations | Live | Pending individual review |
