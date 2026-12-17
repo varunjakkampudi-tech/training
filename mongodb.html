@@ -2210,6 +2210,29 @@ keep v1     --&gt;   update keep v2  --&gt;  insert accepted  | delete keep  --&
       <p class="callout warn"><strong>Boundary:</strong> This verifies cutoff semantics for a single fixture with controlled writes and matching source/target versions. Do not hand-edit or concatenate production oplogs. A real backup strategy must verify continuous log coverage, backup integrity, version compatibility, recovery drills, application invariants, recovery-point objective (maximum acceptable data loss), and recovery-time objective (maximum acceptable downtime). This lab does not validate Atlas, sharded restores, transaction or topology edge cases, or production RPO/RTO. See <a href="https://www.mongodb.com/docs/database-tools/mongorestore/#std-option-mongorestore.--oplogLimit">MongoDB's oplog limit documentation</a>.</p>
     </section>
 
+<section id="teacher-deep-lessons">
+<h2>Teacher-style deep lessons (retrofit)</h2>
+<p>Each lesson: simple idea first, why it matters, common mistake, practice.</p>
+<h3>Lesson 1: Document model</h3>
+<p>Embed for read-together bounded, reference for unbounded/shared; workload first. <strong>Mistake:</strong> Embedding unbounded comments array. <strong>Practice:</strong> minimal example, break deliberately, explain fix.</p>
+<h3>Lesson 2: CRUD and operators</h3>
+<p>Filters, update operators atomic, upsert, array positional. <strong>Mistake:</strong> Read-modify-write race. <strong>Practice:</strong> minimal example, break deliberately, explain fix.</p>
+<h3>Lesson 3: Indexes ESR</h3>
+<p>Equality Sort Range order; explain COLLSCAN vs IXSCAN; compound/partial/TTL. <strong>Mistake:</strong> Index every field write cost. <strong>Practice:</strong> minimal example, break deliberately, explain fix.</p>
+<h3>Lesson 4: Aggregation pipeline</h3>
+<p>Match early, group, lookup cost, facet; stage order matters. <strong>Mistake:</strong> Lookup before match huge join. <strong>Practice:</strong> minimal example, break deliberately, explain fix.</p>
+<h3>Lesson 5: Transactions</h3>
+<p>Multi-doc ACID cost; design single-doc atomic first. <strong>Mistake:</strong> Transaction for everything. <strong>Practice:</strong> minimal example, break deliberately, explain fix.</p>
+<h3>Lesson 6: Replica sets</h3>
+<p>Primary writes, read preference consistency, election, write concern majority. <strong>Mistake:</strong> Reading secondary expecting fresh. <strong>Practice:</strong> minimal example, break deliberately, explain fix.</p>
+<h3>Lesson 7: Sharding</h3>
+<p>Shard key cardinality/distribution, hotspot, zone awareness. <strong>Mistake:</strong> Low-cardinality shard key. <strong>Practice:</strong> minimal example, break deliberately, explain fix.</p>
+<h3>Lesson 8: Change streams and search</h3>
+<p>Resume tokens, Atlas Search/Vector version-gated verify. <strong>Mistake:</strong> Polling instead of change stream. <strong>Practice:</strong> minimal example, break deliberately, explain fix.</p>
+<h3>Lesson 9: Operations security</h3>
+<p>Auth/RBAC, backup restore drill, profiler slow queries, schema validation. <strong>Mistake:</strong> Open Mongo no auth. <strong>Practice:</strong> minimal example, break deliberately, explain fix.</p>
+</section>
+
 </main>
 
 <script>

@@ -1586,6 +1586,29 @@ Deployment        → CDN → Edge (auth) → Node functions → DB, multi-regio
     <p>▲ <b>Next.js — The Complete Zero-to-Production Guide</b> · Part of the Tech Learning Library. App Router, Server Components, rendering models, caching, Server Actions, security, performance, and interview prep.</p>
     <p style="margin-top:6px;"><a href="./index.html">← Back to Library</a></p>
   </footer>
+<section id="teacher-deep-lessons">
+<h2>Teacher-style deep lessons (retrofit)</h2>
+<p>Each lesson: simple idea first, why it matters, common mistake, practice.</p>
+<h3>Lesson 1: App Router layouts</h3>
+<p>Nested layouts persist, loading/error boundaries per segment. <strong>Mistake:</strong> Fetching in layout blocking all. <strong>Practice:</strong> write a minimal example, break it deliberately, explain fix aloud.</p>
+<h3>Lesson 2: Server vs Client Components</h3>
+<p>Server default; client for interactivity/browser APIs; props serializable. <strong>Mistake:</strong> Client component importing server secret. <strong>Practice:</strong> write a minimal example, break it deliberately, explain fix aloud.</p>
+<h3>Lesson 3: Data fetching and caching</h3>
+<p>Fetch cache, revalidate time/tag, dynamic opt-outs; verify version semantics. <strong>Mistake:</strong> Stale data no invalidation plan. <strong>Practice:</strong> write a minimal example, break it deliberately, explain fix aloud.</p>
+<h3>Lesson 4: Server Actions</h3>
+<p>Mutations with auth/validation inside action, revalidate path/tag. <strong>Mistake:</strong> Trusting client-sent user id. <strong>Practice:</strong> write a minimal example, break it deliberately, explain fix aloud.</p>
+<h3>Lesson 5: Route Handlers</h3>
+<p>API endpoints, status codes, streaming, webhooks verify signature. <strong>Mistake:</strong> GET with side effects. <strong>Practice:</strong> write a minimal example, break it deliberately, explain fix aloud.</p>
+<h3>Lesson 6: Rendering modes</h3>
+<p>Static, dynamic, streaming Suspense, PPR awareness version-gated. <strong>Mistake:</strong> Everything dynamic by accident. <strong>Practice:</strong> write a minimal example, break it deliberately, explain fix aloud.</p>
+<h3>Lesson 7: Metadata and SEO</h3>
+<p>generateMetadata, sitemap, robots, OG images. <strong>Mistake:</strong> Duplicate titles all pages. <strong>Practice:</strong> write a minimal example, break it deliberately, explain fix aloud.</p>
+<h3>Lesson 8: Auth and middleware/proxy</h3>
+<p>Session check server-side per data access, not only middleware. <strong>Mistake:</strong> Middleware-only authorization. <strong>Practice:</strong> write a minimal example, break it deliberately, explain fix aloud.</p>
+<h3>Lesson 9: Deployment</h3>
+<p>Build output, env vars server vs NEXT_PUBLIC, image optimization, observability. <strong>Mistake:</strong> Secret in NEXT_PUBLIC_. <strong>Practice:</strong> write a minimal example, break it deliberately, explain fix aloud.</p>
+</section>
+
 </main>
 
 <script>

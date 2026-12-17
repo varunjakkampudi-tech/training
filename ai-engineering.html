@@ -200,6 +200,29 @@ After a supervised rollout: validate signals → pause/disable → verify known-
 <details><summary>Debugging interview: Strong retrieval, weak answers. What first?</summary><p>Use the exact same ranked evidence to inspect chunk boundaries, prompt context allocation and claim-to-citation correctness separately. Fix the first verified failing boundary, then replay the same test cases.</p></details>
 <details><summary>Design interview: Should the model see an account ID?</summary><p>Usually no. The service already knows the authenticated account; derive access there and send only the minimum data the model needs. A model-generated identity never controls authorization.</p></details>
 </section>
+<section id="teacher-deep-lessons">
+<h2>Teacher-style deep lessons (retrofit)</h2>
+<p>Each lesson: simple idea first, why it matters, worked example, common mistake, practice.</p>
+<h3>Lesson 1: Tokens, context, sampling</h3>
+<p>Model predicts next token; context window is working memory; temperature trades determinism/creativity. <strong>Mistake:</strong> temperature high for extraction tasks. <strong>Practice:</strong> same prompt temp 0 vs 1, compare.</p>
+<h3>Lesson 2: Prompt design as interface</h3>
+<p>Role, task, constraints, examples, output schema. Few-shot beats long instructions. <strong>Mistake:</strong> vague prompt, blame model. <strong>Practice:</strong> convert free text to JSON schema output.</p>
+<h3>Lesson 3: Embeddings and vector search</h3>
+<p>Text → vector; cosine similarity finds semantic neighbours. Chunking strategy decides retrieval quality. <strong>Mistake:</strong> huge chunks diluting relevance.</p>
+<h3>Lesson 4: RAG pipeline</h3>
+<p>Ingest chunk embed store; query retrieve rerank generate cite. Evaluate retrieval separately from generation. <strong>Example:</strong> answer with citations, refuse when no source. <strong>Mistake:</strong> no eval set, vibes only.</p>
+<h3>Lesson 5: Fine-tuning vs prompting vs RAG</h3>
+<p>RAG for knowledge, fine-tune for behaviour/format, prompt first always. <strong>Mistake:</strong> fine-tuning to add facts that change.</p>
+<h3>Lesson 6: Evaluation</h3>
+<p>Golden dataset, exact/schema checks, LLM judge with rubric, human spot-check, regression in CI. Track cost/latency/quality together.</p>
+<h3>Lesson 7: Guardrails and safety</h3>
+<p>Input/output validation, PII redaction, prompt-injection defence: retrieved text is data not instruction. Least-privilege tools.</p>
+<h3>Lesson 8: Serving and cost</h3>
+<p>Streaming, caching, model routing small/large, batching, token budgets, fallback model. <strong>Mistake:</strong> largest model for classification.</p>
+<h3>Lesson 9: ML foundations awareness</h3>
+<p>Train/validation/test split, overfitting, precision/recall, data leakage. <strong>Practice:</strong> explain why accuracy misleads imbalanced data.</p>
+</section>
+
 <section id="sources"><h2>References and study paths</h2>
 <p>The public Udemy outline emphasizes retrieval, adapters and deployment. The Coursera outline connects pretraining, tuning and evaluation. Start with the foundational concepts, then apply those decisions in the local library assistant labs.</p>
 <ul>

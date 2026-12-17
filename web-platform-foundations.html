@@ -230,5 +230,28 @@ node --test examples/web-offline-shell.test.mjs</code></pre>
   <details><summary>Interview: Why not call skipWaiting and delete all old caches on every deploy?</summary><p>Old pages may still load old asset paths; immediate takeover can mix shell and asset versions. Define a controlled reload or compatibility policy, and restrict cleanup to cache names owned by the feature. Waiting trades immediate rollout for version consistency.</p></details>
   <p><strong>Limits:</strong> This fixture uses immutable unique version identifiers, one stable scope and public assets only. It does not test storage eviction, native mobile/Safari, shared sign-in lifecycle, background sync or gradual hosted rollouts. For production, plan explicit updates, storage quotas and version recovery. See <a href="https://developer.mozilla.org/en-US/docs/Web/API/ServiceWorkerRegistration/waiting">waiting worker</a>, <a href="https://developer.mozilla.org/en-US/docs/Web/API/ExtendableEvent/waitUntil">lifecycle work with waitUntil</a>, and <a href="https://developer.mozilla.org/en-US/docs/Web/API/CacheStorage/match">scoped cache matching</a>.</p>
 </section>
+<section id="teacher-deep-lessons">
+<h2>Teacher-style deep lessons (retrofit)</h2>
+<p>Each lesson: simple idea first, why it matters, worked example, common mistake, practice.</p>
+<h3>Lesson 1: Semantic HTML</h3>
+<p>header/nav/main/article/footer communicate structure to browser, search, screen reader. <strong>Mistake:</strong> div soup with click handlers instead of button.</p>
+<h3>Lesson 2: Forms that work</h3>
+<p>label for, input types, autocomplete, validation messages tied via aria-describedby. <strong>Practice:</strong> keyboard-only form completion.</p>
+<h3>Lesson 3: Cascade and specificity</h3>
+<p>Origin, specificity, order; layers/@layer manage overrides. <strong>Mistake:</strong> !important arms race.</p>
+<h3>Lesson 4: Box model and layout</h3>
+<p>content/padding/border/margin, box-sizing border-box; Flexbox one dimension, Grid two. <strong>Example:</strong> card grid auto-fit minmax.</p>
+<h3>Lesson 5: Responsive design</h3>
+<p>Fluid units, container queries, media queries breakpoints by content not device. Test 320px.</p>
+<h3>Lesson 6: Modern CSS</h3>
+<p>Custom properties theming, :has(), nesting, scroll-driven awareness; progressive enhancement.</p>
+<h3>Lesson 7: Accessibility in markup</h3>
+<p>Alt text purpose, heading order, focus visible, contrast, reduced motion.</p>
+<h3>Lesson 8: Performance</h3>
+<p>Image sizes/srcset, font display swap, critical CSS, avoid layout shift dimensions.</p>
+<h3>Lesson 9: SEO basics in HTML</h3>
+<p>Title/meta description/canonical/structured data honest content.</p>
+</section>
+
 <section id="sources"><h2>Primary references and related courses</h2><ul><li><a href="https://developer.mozilla.org/en-US/curriculum/">MDN Curriculum</a></li><li><a href="https://developer.mozilla.org/en-US/docs/Web/HTML/Guides/Constraint_validation">Constraint validation</a>, <a href="https://developer.mozilla.org/en-US/docs/Web/HTTP/Reference/Status/303">303 See Other</a> and <a href="https://developer.mozilla.org/en-US/docs/Web/HTTP/Reference/Status/422">422 Unprocessable Content</a></li><li><a href="./accessibility.html">Accessibility guide</a></li><li><a href="./restapi.html">REST API guide</a></li></ul></section>
 </main><footer><a href="./">Back to Training</a></footer></body></html>
