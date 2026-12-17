@@ -49,11 +49,11 @@
     "answer": "Cluster for multi-core serving/isolation; workers for CPU-bound JS. Neither helps I/O-bound work."
   },
   "expressjs": {
-    "scenario": "Two requests interleave while one returns a validation error behind a proxy.",
-    "foundation": "Middleware order, request-scoped identifiers and proxy trust are different concerns.",
-    "practice": "Send overlapping synthetic requests to the local app; confirm the invalid request never reaches the handler and each response has its own ID.",
-    "question": "Why not trust arbitrary forwarding headers from every source?",
-    "answer": "Only derive trusted metadata across the known ingress. Validate and normalize early, propagate a scoped ID through the error handler, and test both direct and proxy paths as deployed."
+    "scenario": "Some requests hang forever and others return HTML stack traces.",
+    "foundation": "Find middleware missing next/response, centralize 4-arg error handler last, hide internals in production, add request timeouts and logging.",
+    "practice": "Run capstone tests and explain error skipping.",
+    "question": "Express 5 vs 4 key differences?",
+    "answer": "Async error forwarding, path syntax, removed deprecated APIs, req.query read-only; verify installed major."
   },
   "fastapi": {
     "scenario": "Creating a registration and its receipt should be one operation.",
