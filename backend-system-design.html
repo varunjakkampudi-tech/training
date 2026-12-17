@@ -121,18 +121,64 @@
   ::-webkit-scrollbar-thumb:hover { background: var(--blue-mid); }
 </style>
 <link rel="stylesheet" href="./lesson-reflow.css">
+<style>
+:root{--blue-dark:#132846;--blue-mid:#075e65;--light-blue:#e0f5f1;--light-blue-2:#f2f9fa;--sky:#91dacf;--orange-accent:#6bd6bc;--border:#d9e4eb;--bg-soft:#fff;--text:#25374a;--muted:#485d72;--shadow:0 4px 18px #0c263908}
+html{scroll-behavior:auto}
+#sidebar{background:#f6f9fc;width:min(292px,90vw);scrollbar-width:thin}
+#sidebar nav a.active{color:#07565a}
+#sidebar nav a.section-title{letter-spacing:.12em}
+#sidebar ~ main header.hero{background:radial-gradient(ellipse at 96% 10%,#25476f,transparent 58%),#101e35;color:white;display:flex;align-items:center;gap:2rem}
+header.hero h1{color:white;letter-spacing:-.045em;margin-top:.75rem}
+header.hero h1 .g,.kicker{color:#84ebcf}
+header.hero p{color:#d3deee;max-width:52ch}
+.kicker{font-weight:700;font-size:.73rem;text-transform:uppercase;letter-spacing:.13em}
+.hero svg{width:30%;flex:none}
+.paths{display:grid;grid-template-columns:repeat(3,1fr);gap:.8rem}
+.paths a{padding:1rem;border:1px solid var(--border);border-radius:14px;background:#f6fafc;display:grid;align-content:start;gap:.35rem;font-size:.88rem;color:var(--muted)}
+.paths b{color:var(--blue-mid);font-size:1rem}
+.paths a:hover{background:var(--light-blue);text-decoration:none;border-color:#338179}
+.content{margin:auto}
+section{scroll-margin-top:1rem;padding-bottom:2rem}
+h2{counter-increment:none;letter-spacing:-.025em;line-height:1.28}
+h2:has(.num){counter-increment:section}
+section p,section li{max-width:76ch;line-height:1.75}
+#capacity,.route{display:grid;gap:1rem;align-items:center;background:#eef6f8;border:1px solid #cbdfe7;border-radius:16px;padding:1.2rem;margin:1rem 0}
+.route{grid-template-columns:1fr auto 1fr auto 1fr auto 1fr;text-align:center;background:#122540;color:#8df0d3;font-weight:650}
+.route small{color:#d9e4f6;font-weight:400}
+#capacity{grid-template-columns:1fr 1fr;accent-color:#076663}
+#capacity label{font-weight:600}
+#capacity input[type=range]{width:100%;margin-top:1rem}
+#capacity output{color:#075e65;float:right}
+#capacity button{background:#11304d;color:white;border:0;border-radius:8px;padding:.75rem 1.2rem;font:inherit;cursor:pointer;justify-self:end}
+#reading{grid-column:1/-1;padding:1rem;border-radius:10px;background:#d2f4e9;color:#124d43}
+#reading.over{background:#ffe6ce;color:#773408}
+#reading b{display:block;color:inherit}
+@media(max-width:1100px){.hero svg{display:none}}
+@media(max-width:900px){
+  section,main [id]{scroll-margin-top:4rem}
+  #menuBtn{position:sticky;top:0;left:0;width:100%;border-radius:0;align-items:center;padding:0 var(--lesson-gutter);background:#101e35;font:600 .94rem system-ui;border-bottom:1px solid #345067}
+  #sidebar{top:2.75rem;height:calc(100dvh - 2.75rem)}
+  #sidebar ~ main > header.hero{padding-block-start:1.4rem}
+}
+@media(max-width:690px){
+.paths,#capacity,.route{grid-template-columns:1fr;gap:.6rem}
+.paths a{padding:.75rem 1rem;gap:0}
+.route span{transform:rotate(90deg);justify-self:center}
+#capacity button{justify-self:stretch}
+}
+</style>
 <script defer src="./lesson-reading.js"></script>
 </head>
 <body>
 
-<button class="menu-btn" id="menuBtn" aria-label="Toggle menu">☰</button>
+<button class="menu-btn" id="menuBtn" aria-label="Toggle course outline">☰ &nbsp; Course outline</button>
 
 <aside id="sidebar">
-  <div class="brand">🏗️ Backend System Design</div>
+  <div class="brand">System Design</div>
   <a class="home-link" href="./index.html">← Learning Library</a>
   <div class="search"><label class="lesson-topic-filter-label" for="navSearch">Filter course topics</label><input type="text" id="navSearch" placeholder="Filter topics…" /></div>
   <nav id="nav">
-    <a href="#concept-roadmap">Twenty-concept design route</a>
+
     <a class="section-title">Foundations</a>
     <a href="#intro">1 · Architecture Fundamentals</a>
     <a href="#estimation">2 · Back-of-Envelope Estimation</a>
@@ -184,6 +230,7 @@
     <a class="section-title">Distributed Systems Depth</a>
     <a href="#consensus">38 · Consensus (Raft, Paxos)</a>
     <a href="#consistent-hashing">39 · Consistent Hashing</a>
+    <a href="#consistent-hashing-movement">Lab: Key movement</a>
     <a href="#distributed-transactions">40 · Distributed Transactions</a>
     <a href="#event-driven">41 · Event-Driven, CQRS &amp; ES</a>
     <a href="#db-internals">42 · Database Internals</a>
@@ -195,27 +242,29 @@
     <a href="#mistakes">47 · Common Mistakes</a>
     <a href="#interview">48 · Interview Questions</a>
     <a href="#checklist">49 · Mastery Checklist</a>
+    <a href="#concept-roadmap">20 core concepts</a>
+    <a href="#booking-studio">Project: Booking under load</a>
   </nav>
 </aside>
 
 <main>
   <header class="hero">
+    <div><span class="kicker">Architecture · 49 chapters</span>
     <h1>Backend <span class="g">System Design</span></h1>
-    <p>Zero to staff level — how to design scalable, reliable backend systems. Architecture styles, communication (REST/GraphQL/gRPC/queues), caching &amp; Redis, databases (SQL/NoSQL), CAP, replication, sharding, indexing, load balancing, API gateways, auth, observability, Docker/Kubernetes/CI-CD, scalability, HA, disaster recovery, real-world case studies, and interview questions. Assumes you know Node/Express or FastAPI, REST, and a database.</p>
-    <div class="badges">
-      <span class="badge">Architecture</span>
-      <span class="badge">Databases</span>
-      <span class="badge">Scaling</span>
-      <span class="badge">Kubernetes</span>
-      <span class="badge">Case Studies</span>
-      <span class="badge">Interview Ready</span>
-    </div>
+    <p>Follow a request from the browser to the database. Then scale a booking service, take a zone offline and defend your design.</p></div>
+    <svg viewBox="0 0 310 200" aria-hidden="true" fill="none" stroke-width="3">
+      <path stroke="#799ed6" d="M30 100H80Q96 100 96 84V55Q96 35 116 35H160M80 100Q96 100 96 116V145Q96 165 116 165H160"/>
+      <path stroke="#65dfc0" d="M160 35H204Q220 35 220 51V149Q220 165 204 165H160M220 100H272"/>
+      <g fill="#11253d" stroke="#9bbfff"><circle cx="30" cy="100" r="14"/><rect x="130" y="17" width="54" height="36" rx="9"/><rect x="130" y="147" width="54" height="36" rx="9"/></g>
+      <g fill="#183e4b" stroke="#7fe9cd"><path d="M249 82v36a23 8 0 0 0 46 0V82Z"/><ellipse cx="272" cy="82" rx="23" ry="8"/></g>
+    </svg>
   </header>
-
   <div class="content">
-
-    <p><a href="#concept-roadmap">Twenty-concept design route</a></p>
-
+    <div class="paths" aria-label="Study paths">
+      <a href="#intro"><b>01 · Learn the basics</b>Start with latency and scale</a>
+      <a href="#concept-roadmap"><b>02 · Connect the ideas</b>Review 20 core concepts</a>
+      <a href="#booking-studio"><b>03 · Run the project</b>Simulate a zone outage</a>
+    </div>
     <!-- 1 -->
     <section id="intro">
       <h2><span class="num"></span> Architecture Fundamentals</h2>
@@ -1289,7 +1338,7 @@ python -B examples/nats-durable-retention.py</code></pre>
         <tr><td><b>Natural idempotency</b></td><td>Design ops as "set state to X" (idempotent) rather than "increment" (not)</td></tr>
         <tr><td><b>Upsert / conditional writes</b></td><td>Use unique constraints or compare-and-set so duplicates collapse</td></tr>
       </table></div>
-      <div class="callout warn"><b>Exactly-once is a lie (mostly):</b> across a network you get at-most-once or at-least-once. "Exactly-once processing" is really at-least-once delivery + idempotent consumers (or transactional dedup, as in Kafka's EOS). Design for duplicates — don't assume they can't happen.</div>
+      <div class="callout warn"><b>Define the exactly-once boundary.</b> A Kafka transaction can atomically commit consumed offsets and output records for readers using read-committed isolation. It cannot roll back a payment sent to an external provider. For that effect, persist a stable operation key, reuse it on retries and reconcile unknown outcomes with the provider before charging again.</div>
     </section>
 
     <!-- 41 -->
@@ -1606,6 +1655,37 @@ Read my booking  → reached commit position? → replica if yes; writer/wait ot
 <p><strong>Interview drill:</strong> sketch Browser → CDN/reverse proxy → Booking API and Booking API → outbound/forward proxy → mail provider. Mark which path measures user latency, where address metadata comes from, and how mail-provider failures avoid rolling back a committed booking. Success: distinguish attempt from outcome and preserve a retry-safe notification contract.</p>
 <p><strong>Primary references:</strong> <a href="https://www.rfc-editor.org/rfc/rfc9110.html#section-3.7">HTTP intermediaries (RFC 9110)</a>, <a href="https://www.postgresql.org/docs/current/warm-standby.html">PostgreSQL standby behavior</a>, <a href="https://www.rabbitmq.com/docs/confirms">RabbitMQ confirmation boundaries</a>, and <a href="https://opentelemetry.io/docs/concepts/signals/">OpenTelemetry signals</a>.</p>
 </section>
+<section id="booking-studio">
+<h2>Can the booking service survive a zone outage?</h2>
+<p class="lead">A clinic releases appointments at 9 AM. Patients can browse a slightly old list, but two people must never receive the same slot. Start with the user’s actions, then work out which parts must keep running when a zone fails.</p>
+<h3>1. Define success before drawing boxes</h3>
+<p><b>Feature:</b> search, reserve and retrieve a receipt. <b>Quality target:</b> during the first five minutes, at least 99% of searches must succeed within 300 ms. Count timeouts and rejected searches as misses. <b>Constraint:</b> two independent zones and a shared database with a tested budget of 300 search reads per second after reserving capacity for writes.</p>
+<figure class="route"><div>Search<br><small>GET /slots</small></div><span>→</span><div>Edge cache<br><small>public listings</small></div><span>→</span><div>API pool<br><small>zone A + B</small></div><span>→</span><div>Database<br><small>one read per miss</small></div></figure>
+<p>Only cache public availability, keyed by clinic, date and time zone. A cache hit ends at the edge. A miss uses one API worker and one database read. Confirmation bypasses the cache. See the <a href="#consistency-contracts">write path</a> for why.</p>
+<h3>2. Change the traffic, then remove a zone</h3>
+<p>Each zone has three workers. Our assumed safe throughput is 80 search requests per second per worker. Predict which resource runs out first, then change one input at a time.</p>
+<form id="capacity">
+<label>Searches per second <output id="rateValue" for="rate">1000</output><input id="rate" type="range" min="100" max="3000" value="1000" step="100"></label>
+<label>Cache hit rate <output id="hitValue" for="hit">75%</output><input id="hit" type="range" min="0" max="100" step="5" value="75"></label>
+<label><input type="checkbox" id="lost"> Take zone B offline</label>
+<button type="reset">Reset lab</button>
+<div id="reading" role="status"><b>250 misses/s · 300/s capacity</b>50 requests/s spare. The database limits throughput.</div>
+</form>
+<noscript>Enable JavaScript for the sliders or calculate the three cases below by hand.</noscript>
+<p>Misses per second = searches × (1 − hit fraction). Capacity = the smaller of healthy workers × 80 and 300. A negative margin is demand that must queue or be rejected. These are steady rates. Burstiness, shared dependencies and queue delay still need a load test.</p>
+<h3>3. Debug the 9 AM incident</h3>
+<ol><li><b>Establish a baseline.</b> Reset the lab. At 75% hits, 250 requests/s reach the origin. The database has 50 reads/s spare. Check the latency histogram and failure rate separately.</li>
+<li><b>Lose zone B.</b> Healthy capacity drops to 240. With no shedding, the backlog grows by 10 requests/s, or 600 in one minute. Compare per-zone healthy targets with queue wait. A healthy database can coexist with slow searches.</li>
+<li><b>Test the cache hypothesis.</b> Raise hits to 80%. Demand falls to 200. A 600-request backlog now drains in 15 seconds if nothing expires. Verify cache age and trace one miss before increasing the TTL.</li>
+<li><b>Try a cold cache.</b> Set hits to zero and restore both zones. Adding API workers cannot clear a 700 reads/s database deficit. Coalesce identical lookups, cap waiting time and protect confirmation traffic. Restore gradually while watching error rate and p99.</li></ol>
+<h3>4. Defend your design in a senior interview</h3>
+<p>Spend five minutes on requirements, ten on diagrams and five on failure analysis. Draw two UML views. In a component diagram, connect Search to the listing reader and Reservation to the slot writer through named interfaces. In a deployment diagram, place worker instances inside zones, then mark the shared database and its failover path. The first view explains dependencies. The second exposes shared risks.</p>
+<details class="qa"><summary>Why did both customers see the slot but only one succeed?</summary><div class="ans">A listing is advisory. Enforce one active reservation per slot with a database constraint or conditional update. Commit the idempotency key and receipt atomically. Replay the same caller’s matching retry, reject a conflicting payload and return a conflict for another customer. Test two concurrent attempts and a lost response.</div></details>
+<details class="qa"><summary>Would you buy more workers or tolerate older listings?</summary><div class="ans">Prioritize correctness, then availability, then cost. Four workers per surviving zone allow 320 requests/s before the database caps throughput at 300. Longer cache lifetimes can reduce traffic but increase conflicts. Compare stale-listing conflicts and cost per successful search under the same outage. Roll back the TTL change if the agreed freshness limit is breached.</div></details>
+<details class="qa"><summary>How would you prove the service met the target?</summary><div class="ans">At 1,000 searches/s for 300 seconds, at least 297,000 of 300,000 must succeed within 300 ms. Count at the edge so cache hits and rejected requests are visible. Run a controlled zone-loss test with realistic key popularity and measure the full window. Trace slow misses and correlate logs using a request ID without patient data.</div></details>
+<p><b>Project handoff:</b> submit both diagrams, your three capacity calculations and a decision record naming one rejected option, the highest risk, a measurable rollback condition and the person responsible for recovery. Repeat with the <a href="#case-studies">case studies</a>.</p>
+<p>Read further in <a href="https://sre.google/sre-book/handling-overload/">Google SRE on overload</a>, <a href="https://opentelemetry.io/docs/concepts/signals/">OpenTelemetry signals</a> and <a href="https://docs.aws.amazon.com/amazondynamodb/latest/developerguide/HowItWorks.ReadConsistency.html">DynamoDB read consistency</a>.</p>
+</section>
   </div>
 
   <footer>
@@ -1615,6 +1695,27 @@ Read my booking  → reached commit position? → replica if yes; writer/wait ot
 </main>
 
 <script>
+  const lab = document.querySelector('#capacity');
+  function measure() {
+    const rate = lab.querySelector('#rate').valueAsNumber;
+    const hit = lab.querySelector('#hit').valueAsNumber;
+    const api = lab.querySelector('#lost').checked ? 240 : 480;
+    const demand = rate * (100 - hit) / 100;
+    const capacity = Math.min(api, 300);
+    const spare = capacity - demand;
+    lab.querySelector('#rateValue').value = rate;
+    lab.querySelector('#hitValue').value = hit + '%';
+    const reading = lab.querySelector('#reading');
+    const title = document.createElement('b');
+    title.textContent = demand + ' misses/s · ' + capacity + '/s capacity';
+    reading.classList.toggle('over', spare <= 0);
+    const message = spare < 0 ? -spare + ' requests/s over capacity' : spare + ' requests/s spare';
+    reading.replaceChildren(title, message + '. The ' + (api < 300 ? 'API pool' : 'database') + ' limits throughput.');
+  }
+  lab.addEventListener('input', measure);
+  lab.addEventListener('reset', () => requestAnimationFrame(measure));
+  window.addEventListener('pageshow', measure);
+  measure();
   document.querySelectorAll(".code .copy").forEach(btn => {
     btn.addEventListener("click", () => {
       const code = btn.closest(".code").querySelector("pre").innerText;
@@ -1625,11 +1726,16 @@ Read my booking  → reached commit position? → replica if yes; writer/wait ot
     });
   });
   const links = [...document.querySelectorAll("#nav a[href^='#']")];
-  const sections = links.map(l => document.querySelector(l.getAttribute("href"))).filter(Boolean);
+  const sections = [...document.querySelectorAll("main section[id]")];
   const spy = () => {
     let current = sections[0];
     for (const s of sections) { if (s.getBoundingClientRect().top <= 120) current = s; }
-    links.forEach(l => l.classList.toggle("active", l.getAttribute("href") === "#" + (current && current.id)));
+    links.forEach(l => {
+      const active = l.hash === "#" + current.id;
+      l.classList.toggle("active", active);
+      if (active) l.setAttribute("aria-current", "location");
+      else l.removeAttribute("aria-current");
+    });
   };
   window.addEventListener("scroll", spy, { passive: true }); spy();
   const search = document.getElementById("navSearch");
