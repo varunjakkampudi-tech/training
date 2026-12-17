@@ -658,7 +658,60 @@ CMD [<span class="tok-str">"gunicorn"</span>, <span class="tok-str">"main:app"</
     </section>
 
     <!-- INTERVIEW -->
-    <section id="interview">
+    <section id="complete-syllabus">
+<h2>Complete syllabus check (verified 17 December 2026)</h2>
+<p>Cross-verified against Udemy/Coursera public FastAPI syllabi, official fastapi.tiangolo.com tutorial/advanced/deployment docs, and YouTube outlines. W3Schools and JavaTpoint/Tpoint Tech have no FastAPI tutorial index — noted honestly. Coverage references only; content original. Verify Pydantic v2 and FastAPI version-gated features against installed versions.</p>
+<figure><svg viewBox="0 0 720 160" role="img" aria-labelledby="fa-title fa-desc" style="width:100%;height:auto"><title id="fa-title">FastAPI request flow</title><desc id="fa-desc">Request validated by Pydantic, dependencies resolve database and current user, handler runs, response model filters output.</desc><defs><marker id="faarr" markerWidth="8" markerHeight="8" refX="7" refY="3" orient="auto"><path d="M0 0L7 3L0 6z" fill="#0855a0"/></marker></defs><g font-family="system-ui" font-size="15" text-anchor="middle"><rect x="10" y="50" width="140" height="60" rx="10" fill="#e7f2ff" stroke="#0855a0"/><text x="80" y="85">Request</text><rect x="195" y="50" width="150" height="60" rx="10" fill="#e6f7ef" stroke="#08776f"/><text x="270" y="77">Pydantic</text><text x="270" y="97" font-size="13">validate input</text><rect x="390" y="50" width="150" height="60" rx="10" fill="#fff4e0" stroke="#b36b00"/><text x="465" y="77">Depends</text><text x="465" y="97" font-size="13">db, user, settings</text><rect x="580" y="50" width="130" height="60" rx="10" fill="#f3e8ff" stroke="#6b21a8"/><text x="645" y="77">Response model</text><text x="645" y="97" font-size="13">filter output</text><path d="M150 80h40M345 80h40M540 80h35" stroke="#0855a0" stroke-width="2" marker-end="url(#faarr)"/></g></svg><figcaption>Validate in, inject dependencies, filter out. Type hints drive docs, validation, and editor support.</figcaption></figure>
+<h3>1. What FastAPI is</h3>
+<p><strong>What:</strong> Starlette (web) + Pydantic (data) + Python type hints, ASGI async. <strong>Why:</strong> fast APIs with automatic OpenAPI docs. <strong>Example:</strong> typed path operation gives /docs for free. <strong>Mistake:</strong> treating it like Django — no ORM/admin/auth built in; you compose libraries.</p>
+<h3>2. Parameters and Pydantic models</h3>
+<p><strong>What:</strong> path/query/header/cookie params with Annotated constraints, nested BaseModels, Field, separate input/output schemas, response model filtering. <strong>Why:</strong> invalid data rejected before handler logic. <strong>Example:</strong> price Field(ge=0). <strong>Mistake:</strong> one model for input and output leaking password hash; use response model.</p>
+<h3>3. Errors and status codes</h3>
+<p><strong>What:</strong> HTTPException, 422 validation shape, custom handlers, consistent error envelope. <strong>Why:</strong> clients need predictable failures. <strong>Example:</strong> 401 unauthenticated, 403 forbidden, 404 missing, 422 invalid. <strong>Mistake:</strong> 200 with error body.</p>
+<h3>4. Dependency injection</h3>
+<p><strong>What:</strong> Depends functions/classes, sub-dependencies, yield dependencies for DB session cleanup, global/decorator dependencies, overrides in tests. <strong>Why:</strong> reusable auth/session/settings without globals. <strong>Example:</strong> get_current_user dependency on protected routers. <strong>Mistake:</strong> creating DB engine per request instead of lifespan-managed pool.</p>
+<h3>5. Async done right</h3>
+<p><strong>What:</strong> async def for async I/O, def runs in threadpool, blocking calls freeze event loop. <strong>Why:</strong> concurrency model correctness. <strong>Example:</strong> httpx AsyncClient shared via lifespan with timeouts. <strong>Mistake:</strong> time.sleep/requests/sync DB inside async endpoint.</p>
+<h3>6. Database and migrations</h3>
+<p><strong>What:</strong> SQLAlchemy/SQLModel, sessions via DI, relationships, pagination/filtering, Alembic expand/contract migrations, transaction boundaries. <strong>Why:</strong> data integrity in production. <strong>Example:</strong> PATCH with exclude_unset. <strong>Mistake:</strong> N+1 queries; autogenerate migration without review.</p>
+<h3>7. Security</h3>
+<p><strong>What:</strong> OAuth2 password flow, JWT access/refresh, hashing, scopes/RBAC, object-level authorization, CORS, secrets via env/settings. <strong>Why:</strong> IDOR and token misuse are common breaches. <strong>Example:</strong> check ownership in service, not only login. <strong>Mistake:</strong> long-lived access tokens, secrets in code.</p>
+<h3>8. Background, streaming, websockets</h3>
+<p><strong>What:</strong> BackgroundTasks for small post-response work, Celery/Arq queues for durable jobs, SSE/streaming, WebSockets with auth. <strong>Why:</strong> right tool per reliability need. <strong>Example:</strong> email via queue with retry. <strong>Mistake:</strong> BackgroundTasks for payments — lost on restart.</p>
+<h3>9. Testing and production</h3>
+<p><strong>What:</strong> TestClient/httpx, pytest fixtures, dependency overrides, test DB isolation, structured logging, health checks, Uvicorn workers/replicas, Docker, reverse proxy. <strong>Why:</strong> safe deploys. <strong>Example:</strong> override get_db with test session. <strong>Mistake:</strong> tests against production DB; no timeouts on external calls.</p>
+</section>
+<section id="fastapi-debugging">
+<h2>Debugging playbook</h2>
+<ol>
+<li><strong>422 everywhere.</strong> Read validation detail: field, type, constraint; check JSON vs form encoding.</li>
+<li><strong>Event loop frozen.</strong> Blocking call in async endpoint; move to def/threadpool or async library.</li>
+<li><strong>DB pool exhausted.</strong> Sessions not closed (yield dependency), pool size vs workers math.</li>
+<li><strong>401 vs 403 confusion.</strong> Authentication first, authorization second; check token expiry/clock.</li>
+<li><strong>Slow endpoint.</strong> N+1, missing index, unbounded pagination, external call without timeout.</li>
+</ol>
+</section>
+<section id="fastapi-capstone">
+<h2>Capstone project: validation, dependency, error core</h2>
+<p>Run <a href="./examples/fastapi-capstone/app_core.py">examples/fastapi-capstone/app_core.py</a> tests: <code>python3 -m unittest discover -s examples/fastapi-capstone</code>. Build the API on top: routers, Pydantic schemas, SQLAlchemy + Alembic, JWT auth, pytest with dependency overrides, Docker deploy.</p>
+</section>
+<section id="fastapi-interview-qa">
+<h2>Interview Q&amp;A</h2>
+<details><summary>async def vs def endpoint?</summary><p>async def runs on event loop — only async I/O inside. def runs in threadpool — safe for blocking libraries.</p></details>
+<details><summary>Why response model?</summary><p>Filters output fields, documents schema, prevents internal data leaks.</p></details>
+<details><summary>Dependency injection benefits?</summary><p>Reuse, testability via overrides, lifecycle cleanup with yield, declarative security.</p></details>
+<details><summary>BackgroundTasks vs Celery?</summary><p>In-process, no durability/retry vs distributed queue with persistence and scaling.</p></details>
+</section>
+<section id="fastapi-revision">
+<h2>Revision checklist and sources</h2>
+<ul>
+<li>Can build authenticated CRUD with migrations, tests, and Docker.</li>
+<li>Can explain async pitfalls, DI lifecycle, and security model.</li>
+<li>Capstone tests pass.</li>
+</ul>
+<p>Primary reference: <a href="https://fastapi.tiangolo.com/">FastAPI docs</a>. Coverage compared against Udemy/Coursera and YouTube outlines on 17 December 2026; W3Schools/Tpoint have no FastAPI index. Paywalled/in-video detail not verified or claimed.</p>
+</section>
+<section id="interview">
       <h2><span class="num"></span> Top Interview Questions</h2>
       <details class="qa"><summary>What makes FastAPI fast?</summary><div class="ans"><p>It's built on Starlette (ASGI) + Uvicorn for async I/O, and uses Pydantic (compiled in v2) for fast validation. Async lets it handle many concurrent connections.</p></div></details>
       <details class="qa"><summary>async def vs def routes?</summary><div class="ans"><p><code class="inline">async def</code> runs on the event loop (use non-blocking awaits only); plain <code class="inline">def</code> runs in a threadpool, so it's safe for blocking I/O.</p></div></details>

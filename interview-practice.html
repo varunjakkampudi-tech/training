@@ -232,11 +232,11 @@ footer { padding-block:1rem } .skip { position:absolute; left:1rem; top:0; trans
 </article>
 <article id="interview-fastapi">
 <h3>FastAPI</h3>
-<p><strong>Scenario:</strong> Creating a registration and its receipt should be one operation.</p>
-<p><strong>Beginner:</strong> Typed input checks do not make multiple database writes atomic.</p>
-<p><strong>Practice:</strong> Cause a controlled failure on the second write; inspect both tables, then rerun without the failure and check the documented HTTP responses.</p>
-<p><strong>Interview question:</strong> Where should the transaction boundary sit if the request also sends a receipt externally?</p>
-<details><summary>Compare your answer</summary><p>Keep the database invariant in one transaction and publish external work from a separately processed outbox. Explicitly distinguish rollback, HTTP validation and delivery retries.</p></details>
+<p><strong>Scenario:</strong> API freezes for all users when one endpoint calls a slow external service.</p>
+<p><strong>Beginner:</strong> Async client with timeouts, no blocking calls in async endpoints, bounded concurrency, circuit breaker, background queue for non-critical work.</p>
+<p><strong>Practice:</strong> Run capstone tests and explain 401 vs 403 vs 422.</p>
+<p><strong>Interview question:</strong> async def vs def endpoints?</p>
+<details><summary>Compare your answer</summary><p>async def on event loop for async I/O only; def in threadpool for blocking code.</p></details>
 <p><a href="./fastapi.html">Read the FastAPI guide</a> · <a href="./practice.html#practice-fastapi">Find its runnable lab</a></p>
 </article>
 </section>
