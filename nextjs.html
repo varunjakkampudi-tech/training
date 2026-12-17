@@ -1451,7 +1451,51 @@ Request-aware redirect? → Proxy</div>
     </section>
 
     <!-- 44. INTERVIEW -->
-    <section id="interview">
+    <section id="complete-syllabus">
+<h2>Complete syllabus check (verified 17 December 2026)</h2>
+<p>Cross-verified against Udemy/Coursera public Next.js syllabi, official Next.js docs and Learn course (16.x), and YouTube outlines. W3Schools and JavaTpoint/Tpoint Tech have no Next.js tutorial index — only mentions and a Pages-Router-era interview page — so this course deliberately exceeds them. Coverage references only; content original. Verify version-specific caching/proxy terminology against your installed Next.js version.</p>
+<figure><svg viewBox="0 0 720 170" role="img" aria-labelledby="nx-title nx-desc" style="width:100%;height:auto"><title id="nx-title">Next.js request flow</title><desc id="nx-desc">A request passes proxy, then routing resolves layouts and pages; server components fetch data with caching, stream HTML, and client components hydrate for interactivity.</desc><defs><marker id="nxarr" markerWidth="8" markerHeight="8" refX="7" refY="3" orient="auto"><path d="M0 0L7 3L0 6z" fill="#0855a0"/></marker></defs><g font-family="system-ui" font-size="15" text-anchor="middle"><rect x="5" y="55" width="110" height="60" rx="10" fill="#e7f2ff" stroke="#0855a0"/><text x="60" y="90">Request</text><rect x="150" y="55" width="110" height="60" rx="10" fill="#fff4e0" stroke="#b36b00"/><text x="205" y="82">Proxy</text><text x="205" y="102" font-size="13">not auth</text><rect x="295" y="55" width="150" height="60" rx="10" fill="#e6f7ef" stroke="#08776f"/><text x="370" y="82">Server Components</text><text x="370" y="102" font-size="13">data + cache</text><rect x="480" y="55" width="110" height="60" rx="10" fill="#f3e8ff" stroke="#6b21a8"/><text x="535" y="82">Stream</text><text x="535" y="102" font-size="13">Suspense</text><rect x="620" y="55" width="95" height="60" rx="10" fill="#e7f2ff" stroke="#0855a0"/><text x="667" y="82">Hydrate</text><text x="667" y="102" font-size="13">client JS</text><path d="M115 85h30M260 85h30M445 85h30M590 85h25" stroke="#0855a0" stroke-width="2" marker-end="url(#nxarr)"/></g></svg><figcaption>Request → proxy → server rendering with cached data → streaming → hydration of client islands only.</figcaption></figure>
+<h3>Routing, layouts, rendering</h3>
+<p>App Router file conventions: <code>page/layout/loading/error/not-found/template/route</code>, nested layouts, route groups, private folders, dynamic/catch-all segments, <code>generateStaticParams</code>, parallel and intercepting routes, <code>Link</code> prefetching, search-params-driven UI. Server Components by default; <code>"use client"</code> marks the boundary — pass serializable props, compose client islands inside server layouts, keep secrets and DB access on the server. Rendering spectrum: static, ISR, dynamic, streaming with Suspense, partial prerendering/cache components in current versions; know what opts a route into dynamic (cookies, headers, searchParams). Pages Router (<code>getStaticProps/getServerSideProps</code>) is legacy maintenance and interview knowledge.</p>
+<h3>Data, caching, mutations</h3>
+<p>Fetch in Server Components, parallelize to avoid waterfalls, request memoization, the cache layers (data, full-route, router) in the previous model and <code>use cache</code>/tags/lifetimes in the current model — verify against your version. Revalidate by time or on demand (<code>revalidatePath/revalidateTag</code>) after mutations. Server Actions/Functions: forms with <code>FormData</code>, validation, pending/optimistic UI, and authorization inside every action — they are public endpoints. Route Handlers for REST/webhooks/streaming, <code>after()</code> for post-response work vs durable queues for real jobs. Client data with TanStack Query/SWR coordinated with server-provided initial data.</p>
+<h3>Auth, security, metadata, production</h3>
+<p>Auth.js/Clerk-style sessions, protected routes, role checks close to data; proxy/middleware rewrites and redirects but is <strong>not</strong> an authorization boundary. Env vars: server-only vs <code>NEXT_PUBLIC_</code>, CSP/security headers, CSRF posture of actions, rate limiting. Metadata API, OG images, sitemap/robots, JSON-LD. <code>next/image</code> and <code>next/font</code> optimization, bundle analysis, Web Vitals, lazy loading. Testing: Vitest unit, Playwright E2E, mocking actions/handlers. Deployment: Vercel vs self-hosting (Node/Docker/static export) capability trade-offs, CI build caching, observability/instrumentation, i18n routing, Pages→App migration, upgrade codemods.</p>
+</section>
+<section id="next-debugging">
+<h2>Debugging playbook</h2>
+<ol>
+<li><strong>Stale data after mutation.</strong> Which cache layer served it? Revalidate the tag/path, check router cache, confirm the mutation actually ran.</li>
+<li><strong>Route unexpectedly dynamic.</strong> Cookies/headers/searchParams access, no-store fetch, or dynamic segment without static params.</li>
+<li><strong>Hydration mismatch.</strong> Dates/random/browser APIs during render, invalid HTML nesting, extension-injected nodes.</li>
+<li><strong>Server/client boundary error.</strong> Non-serializable props, server-only import in client component, hooks in server component.</li>
+<li><strong>Slow page, fast API.</strong> Waterfalls: sequential awaits, missing Suspense boundaries, oversized client bundle — parallelize and stream.</li>
+<li><strong>Auth works locally, fails deployed.</strong> Env vars, callback URLs, cookie domain/secure flags, proxy matcher scope.</li>
+</ol>
+</section>
+<section id="next-capstone">
+<h2>Capstone project: rendering and cache decision core</h2>
+<p>Run <a href="./examples/nextjs-capstone/cache-policy.mjs">examples/nextjs-capstone/cache-policy.mjs</a>: per-route static/ISR/dynamic decisions with revalidation intervals and explicit tag-invalidation plans, verified by <code>node --test examples/nextjs-capstone.test.mjs</code>. Build the full app around it: dashboard with layouts, search/pagination via URL, Server Action mutations with optimistic UI, auth, metadata, Playwright tests, and a deployment checklist.</p>
+</section>
+<section id="next-interview-qa">
+<h2>Interview Q&amp;A</h2>
+<details><summary>SSR vs SSG vs ISR vs CSR?</summary><p>When HTML is produced: per request, at build, build plus timed/on-demand regeneration, or in the browser. Choose per route by freshness, personalization, and SEO.</p></details>
+<details><summary>Server vs Client Components?</summary><p>Server: data/secrets/zero client JS. Client: state/events/browser APIs. Boundary at "use client"; compose islands, pass serializable props.</p></details>
+<details><summary>How does caching bite?</summary><p>Multiple layers with different invalidation. Mutations must revalidate tags/paths; personalized data must never enter shared cache.</p></details>
+<details><summary>Server Actions security?</summary><p>They are POST endpoints. Authenticate, authorize, and validate inside every action; never trust form fields or hidden IDs.</p></details>
+<details><summary>Middleware/proxy for auth?</summary><p>Useful for redirects/rewrites, not an authorization boundary. Authorize close to data in components, actions, and handlers.</p></details>
+<details><summary>Streaming and Suspense?</summary><p>Send the shell fast, stream slow sections behind loading boundaries; improves TTFB/perceived performance without blocking the page.</p></details>
+</section>
+<section id="next-revision">
+<h2>Revision checklist and sources</h2>
+<ul>
+<li>Can choose rendering/cache strategy per route and defend invalidation.</li>
+<li>Can build authenticated CRUD with actions, validation, optimistic UI, and tests.</li>
+<li>Capstone tests pass; can explain proxy, boundaries, and deployment trade-offs.</li>
+</ul>
+<p>Primary references: <a href="https://nextjs.org/docs">Next.js Docs</a>, <a href="https://nextjs.org/learn">Next.js Learn</a>. Coverage compared against Udemy/Coursera public syllabi and YouTube outlines on 17 December 2026; W3Schools/JavaTpoint have no Next.js index. Paywalled/in-video detail not verified or claimed.</p>
+</section>
+<section id="interview">
       <h2><span class="num"></span> Interview Questions</h2>
 
       <h3>🏢 Enterprise case study — an Amazon-style app</h3>
