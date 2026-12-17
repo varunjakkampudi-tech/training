@@ -77,11 +77,11 @@
     "answer": "Field is real-user CrUX at 75th percentile; lab Lighthouse diagnoses causes."
   },
   "accessibility": {
-    "scenario": "After dismissing a dialog a keyboard user no longer knows where focus went.",
-    "foundation": "Accessible name, focus management and reading order are separate checks.",
-    "practice": "Open and close by keyboard, cause a validation error, inspect its association, and reflow the page at narrow and zoomed widths.",
-    "question": "What does a browser accessibility tree or automated checker fail to prove?",
-    "answer": "Neither proves what a user hears, touch behavior, every focus order or usability. Verify landmarks and names automatically, then test keyboard and manual assistive technology separately."
+    "scenario": "Automated score is 100 but keyboard users cannot complete checkout.",
+    "foundation": "Manual keyboard journey, focus order/visibility, modal trap/return, error announcement, AT testing; fix semantics before ARIA.",
+    "practice": "Run capstone checker and explain automation limits.",
+    "question": "First rule of ARIA?",
+    "answer": "Native HTML first; ARIA only where HTML falls short, with full keyboard behavior."
   },
   "crossbrowser": {
     "scenario": "A dialog works in three automation engines but a production Safari phone reports a keyboard issue.",

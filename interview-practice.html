@@ -261,11 +261,11 @@ footer { padding-block:1rem } .skip { position:absolute; left:1rem; top:0; trans
 </article>
 <article id="interview-accessibility">
 <h3>Accessibility</h3>
-<p><strong>Scenario:</strong> After dismissing a dialog a keyboard user no longer knows where focus went.</p>
-<p><strong>Beginner:</strong> Accessible name, focus management and reading order are separate checks.</p>
-<p><strong>Practice:</strong> Open and close by keyboard, cause a validation error, inspect its association, and reflow the page at narrow and zoomed widths.</p>
-<p><strong>Interview question:</strong> What does a browser accessibility tree or automated checker fail to prove?</p>
-<details><summary>Compare your answer</summary><p>Neither proves what a user hears, touch behavior, every focus order or usability. Verify landmarks and names automatically, then test keyboard and manual assistive technology separately.</p></details>
+<p><strong>Scenario:</strong> Automated score is 100 but keyboard users cannot complete checkout.</p>
+<p><strong>Beginner:</strong> Manual keyboard journey, focus order/visibility, modal trap/return, error announcement, AT testing; fix semantics before ARIA.</p>
+<p><strong>Practice:</strong> Run capstone checker and explain automation limits.</p>
+<p><strong>Interview question:</strong> First rule of ARIA?</p>
+<details><summary>Compare your answer</summary><p>Native HTML first; ARIA only where HTML falls short, with full keyboard behavior.</p></details>
 <p><a href="./accessibility.html">Read the Accessibility guide</a> · <a href="./practice.html#practice-accessibility">Find its runnable lab</a></p>
 </article>
 <article id="interview-crossbrowser">
