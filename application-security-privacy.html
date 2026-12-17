@@ -67,5 +67,55 @@ Private staging copied from backup
 <p><strong>Proof boundary:</strong> deletion from a table and passing a logical restore gate do not certify physical erasure. The older backup is deliberately unchanged here. Managed backup expiry, copied media, WAL/journal pages, access records, and deletion guarantees across other systems are separate operational work. Reference the <a href="https://docs.python.org/3/library/sqlite3.html#sqlite3.Connection.backup">Python SQLite backup API</a> and <a href="https://sqlite.org/pragma.html#pragma_secure_delete">SQLite secure-delete limitations</a> when defining your acceptance criteria.</p>
 <p><strong>Interview:</strong> How can a filtered query return no expired rows while the restored database still contains them? How do you keep a partial restore from serving requests, and what independent evidence would you require to claim erasure?</p>
 </section>
+<section id="complete-syllabus">
+<h2>Complete syllabus check (verified 17 December 2026)</h2>
+<p>Cross-verified against Udemy/Coursera public AppSec/privacy syllabi, OWASP Top 10 2025/ASVS/API Top 10, NIST SSDF/Privacy Framework, GDPR and India DPDP material, and YouTube outlines. Law commencement detail verify primary sources; not legal advice. Coverage references only; content original.</p>
+<figure><svg viewBox="0 0 720 160" role="img" aria-labelledby="sec-title sec-desc" style="width:100%;height:auto"><title id="sec-title">Defence in depth</title><desc id="sec-desc">Identity, authorization, validation, data protection, detection layers.</desc><g font-family="system-ui" font-size="14" text-anchor="middle"><rect x="5" y="50" width="135" height="60" rx="10" fill="#e7f2ff" stroke="#0855a0"/><text x="72" y="85">Identity</text><rect x="150" y="50" width="135" height="60" rx="10" fill="#e6f7ef" stroke="#08776f"/><text x="217" y="85">Authorization</text><rect x="295" y="50" width="135" height="60" rx="10" fill="#fff4e0" stroke="#b36b00"/><text x="362" y="85">Validation</text><rect x="440" y="50" width="135" height="60" rx="10" fill="#efe7ff" stroke="#5b3ea8"/><text x="507" y="85">Data protect</text><rect x="585" y="50" width="130" height="60" rx="10" fill="#fde8e8" stroke="#b3261e"/><text x="650" y="85">Detect/respond</text></g></svg><figcaption>No single control saves you; layers fail closed independently.</figcaption></figure>
+<h3>1. Foundations and threat modeling</h3>
+<p><strong>What:</strong> CIA, trust boundaries, least privilege, defence in depth, STRIDE four questions, secure SDLC/SSDF, ASVS levels as acceptance criteria. <strong>Mistake:</strong> security review after launch.</p>
+<h3>2. Identity and sessions</h3>
+<p><strong>What:</strong> Argon2id/bcrypt password storage, breached-password check, MFA/passkeys, credential stuffing defence, cookie flags, JWT pitfalls, OAuth/OIDC PKCE, recovery. <strong>Mistake:</strong> JWT in localStorage, no expiry/revocation plan.</p>
+<h3>3. Authorization</h3>
+<p><strong>What:</strong> RBAC/ABAC, BOLA/BFLA/BOPLA object/function/field checks, IDOR, tenant isolation, default deny server-side. <strong>Mistake:</strong> hiding button in UI as only control.</p>
+<h3>4. Input/output attacks</h3>
+<p><strong>What:</strong> allowlist validation, parameterized queries, XSS contexts + CSP, CSRF SameSite/tokens, SSRF egress, file upload, path traversal, race/business logic. <strong>Mistake:</strong> sanitizing input once for all output contexts.</p>
+<h3>5. Data protection and secrets</h3>
+<p><strong>What:</strong> TLS, encryption at rest, KMS key management, secrets never in git, PII classification, log redaction, backups. <strong>Mistake:</strong> secret in .env committed to repo.</p>
+<h3>6. API and supply chain</h3>
+<p><strong>What:</strong> API inventory, rate/resource limits, sensitive flows, GraphQL complexity, SCA/SBOM/lockfiles, image signing, headers/CORS, SAST/DAST/secret scanning CI gates. <strong>Mistake:</strong> unpinned dependencies, no inventory of old API versions.</p>
+<h3>7. Privacy engineering</h3>
+<p><strong>What:</strong> minimisation, purpose limitation, consent/withdrawal, retention/erasure jobs, DSAR export/delete, DPIA, GDPR + DPDP mapping, children data. <strong>Mistake:</strong> collect everything just in case.</p>
+<h3>8. Detection and response</h3>
+<p><strong>What:</strong> security logging/alerting, audit trails, incident/breach clocks, vuln SLA prioritisation, disclosure policy, pen-test scoping authorized only. <strong>Mistake:</strong> logs containing tokens/PII creating second breach.</p>
+</section>
+<section id="appsec-debugging">
+<h2>Debugging playbook</h2>
+<ol>
+<li><strong>User sees another user data.</strong> BOLA: object-level check missing; audit logs, fix server-side, test matrix.</li>
+<li><strong>Secret leaked in git.</strong> Rotate first, revoke, purge history, scan forks/CI logs.</li>
+<li><strong>XSS report.</strong> Identify context, encode output, CSP report-only then enforce, check stored payloads.</li>
+<li><strong>Credential stuffing.</strong> Rate limit, breached-password check, MFA, bot defence, alert.</li>
+</ol>
+</section>
+<section id="appsec-capstone">
+<h2>Capstone project: authorization guard core</h2>
+<p>Run <a href="./examples/appsec-capstone/guard.mjs">examples/appsec-capstone/guard.mjs</a> — BOLA guard, mass-assignment allowlist, headers/cookie, verified by <code>node --test examples/appsec-capstone.test.mjs</code>. Extend with ASVS L2 checklist review of own app.</p>
+</section>
+<section id="appsec-interview-qa">
+<h2>Interview Q&amp;A</h2>
+<details><summary>BOLA vs BFLA vs BOPLA?</summary><p>Object, function, object-property level authorization failures.</p></details>
+<details><summary>Password storage?</summary><p>Argon2id/bcrypt slow salted hash, never encryption/MD5.</p></details>
+<details><summary>CSRF defence?</summary><p>SameSite cookies plus anti-CSRF token for state-changing requests.</p></details>
+<details><summary>Privacy by design example?</summary><p>Collect minimum, purpose-bound, retention delete job, consent withdrawal.</p></details>
+</section>
+<section id="appsec-revision">
+<h2>Revision checklist and sources</h2>
+<ul>
+<li>Can threat-model and apply OWASP/ASVS controls.</li>
+<li>Can implement authz, validation, headers, privacy lifecycle.</li>
+<li>Capstone tests pass.</li>
+</ul>
+<p>Primary references: <a href="https://top10.owasp.org/2025/0x00_2025-Introduction/">OWASP Top 10 2025</a>, <a href="https://api-security.owasp.org/editions/2023/en/0x11-t10/">OWASP API Security Top 10</a>. Coverage compared 17 December 2026; paywalled/in-video detail not verified or claimed.</p>
+</section>
 <section id="sources"><h2>Primary references and related courses</h2><ul><li><a href="https://asvs.owasp.org/">OWASP ASVS</a></li><li><a href="https://cheatsheetseries.owasp.org/cheatsheets/Logging_Cheat_Sheet.html">OWASP Logging Cheat Sheet</a> and <a href="https://www.sqlite.org/pragma.html#pragma_secure_delete">SQLite storage and secure_delete</a></li><li><a href="./restapi.html">REST API guide</a></li><li><a href="./postgresql-booking.html">PostgreSQL lab</a></li></ul></section>
 </main><footer><a href="./">Back to Training</a></footer></body></html>

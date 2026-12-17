@@ -161,25 +161,25 @@
     "answer": "Scheduling guarantee vs cap; memory over limit OOMKills."
   },
   "observability-sre": {
-    "scenario": "An alert starts firing on checkout errors but no engineer sees a notification.",
-    "foundation": "Observation, alert rule evaluation and notification delivery are separate steps.",
-    "practice": "Compare metrics, alert state and the local webhook receipt; record evaluation and notification times independently.",
-    "question": "How would you catch a routing failure without confusing it with an application recovery?",
-    "answer": "Use a separately routed heartbeat or synthetic notification and verify delivery independently of the app alert. Preserve correlation and document maintenance suppression, retries and duplicate handling."
+    "scenario": "Dashboard green but checkout failing for users.",
+    "foundation": "User-journey SLI, black-box checks, metrics-traces-logs correlation, burn-rate alert.",
+    "practice": "Run capstone tests and explain budget policy.",
+    "question": "Golden signals?",
+    "answer": "Latency, traffic, errors, saturation."
   },
   "gcp-observability": {
-    "scenario": "After a canary change, Cloud Run request failures are concentrated in one revision while stable traffic remains healthy.",
-    "foundation": "Scope by resource, project, service, revision and UTC window; separate request counts from structured diagnostic events.",
-    "practice": "Run the synthetic loopback incident, compare revision counts, follow a failing trace, and verify the recovered cohort without treating local payloads as hosted evidence.",
-    "question": "How do you distinguish a bad rollout, a failing dependency and an observability gap?",
-    "answer": "Use comparable traffic and 5xx denominators across revisions, correlate app events and check dependency timing. Verify scope and data completeness first; use compatible recovery and measure the original user signal again."
+    "scenario": "Cloud Run 5xx spike after deploy, logs unstructured.",
+    "foundation": "Revision metric, severity query, error group, trace correlation, audit who deployed, rollback mitigate.",
+    "practice": "Run capstone tests and write structured log.",
+    "question": "Exclusion vs export?",
+    "answer": "Exclusion avoids ingestion charge; export ingests then routes."
   },
   "application-security-privacy": {
-    "scenario": "A support dashboard needs latency and outcome trends, not ticket or identity contents.",
-    "foundation": "Purpose, field allowlist and retention should be explicit before collecting data.",
-    "practice": "Feed a synthetic observation with extra fields, reopen the SQLite record, and test the time boundary before and after pruning.",
-    "question": "Why is deleting a SQL row not a physical-erasure claim?",
-    "answer": "Journals, free pages, backups and exports have separate lifecycles. Limit access, measure purge backlogs, and verify each retention and recovery path against policy."
+    "scenario": "User changed id in URL and saw another customer invoice.",
+    "foundation": "BOLA object-level authorization server-side, tenant scope, audit, regression matrix.",
+    "practice": "Run capstone tests and explain mass assignment.",
+    "question": "Password storage?",
+    "answer": "Argon2id/bcrypt slow salted hash."
   },
   "git-team-workflows": {
     "scenario": "A shared branch contains a mistaken change, and several teammates have built on top of it.",
@@ -189,11 +189,11 @@
     "answer": "Revert preserves other contributors' public ancestry and records the reversal. Reset changes local history and may require a destructive force-push. A revert can still conflict and must be reviewed."
   },
   "postgresql-booking": {
-    "scenario": "A service renames a column while old and new writers still run.",
-    "foundation": "Backward-compatible schema expansion and destructive contraction have very different rollback boundaries.",
-    "practice": "Run mixed-version writes through the local PostgreSQL workshop, resume a batch, validate, and confirm legacy writes stop after contraction.",
-    "question": "Why isn't adding a NOT VALID constraint the same as ignoring all violations?",
-    "answer": "It defers the historical scan while enforcing on subsequent writes. Backfill in bounded batches then validate and verify old consumers are gone before contraction. Measure production lock behavior separately."
+    "scenario": "Orders report totals double after adding items join.",
+    "foundation": "Join fan-out: pre-aggregate items or distinct count, verify grain.",
+    "practice": "Run capstone tests and explain keyset pagination.",
+    "question": "WHERE vs HAVING?",
+    "answer": "Row filter pre-group vs group filter post-aggregate."
   },
   "python-backend-foundations": {
     "scenario": "A processing CLI receives one malformed event among otherwise valid observations.",

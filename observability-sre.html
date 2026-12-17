@@ -86,5 +86,55 @@ Recovery       restore the affected stage    -&gt; matching alert group resolves
 <p>Run the same pinned <a href="#end-to-end-alerting">local environment above</a>. The baseline checks a genuine synthetic checkout failure. The first fault returns HTTP 503 only on <code>/metrics</code>: <code>/checkout</code> still returns HTTP 200, Prometheus reports <code>up=0</code>, the business gauge is absent, and the scrape-specific rule fires and resolves under the same group key when metrics return. No checkout alert is delivered for the scrape-only fault.</p>
 <p>Next, with a healthy checkout and good scrapes, a separate canary gauge triggers a real rule. The receiver rejects the first two firing deliveries with 503 and 504, then accepts the retry with 204. The verifier checks all three share the alert fingerprint and group key, observes no extra firing attempt in a short post-acceptance window while the rule is still firing, then clears the signal and observes a same-group resolved 204. The tests poll real states with deadlines rather than assuming an exact retry interval.</p>
 <p><strong>Practice:</strong> Before a rerun, predict which checks fail if you change the scrape alert to use the checkout gauge, or remove only the second rejection or return 204 instead of simulating the first failed webhook. Revert the changes to keep the known-good fixture. <strong>Interview:</strong> Why can a dashboard have no checkout data while users are unaffected, and why does a firing rule not prove someone was paged? Explain <code>up</code>, separate app and monitoring signals, and independent evidence of accepted delivery.</p>
-<p><strong>Limits:</strong> Two controlled retryable 5xx responses and a short post-ack observation do not establish a retry SLA, exactly-once delivery, a production checkout SLO, real paging, TLS/secret handling, repeated retry exhaustion, or HA. See Prometheus <a href="https://prometheus.io/docs/concepts/jobs_instances/">scrape health and up</a>, <a href="https://prometheus.io/docs/prometheus/latest/configuration/alerting_rules/">rule lifecycle</a>, and <a href="https://prometheus.io/docs/practices/alerting/">end-to-end metamonitoring guidance</a>.</p></section><section id="sources"><h2>Primary references and related courses</h2><ul><li><a href="https://prometheus.io/docs/prometheus/latest/configuration/alerting_rules/">Prometheus alerting rules</a></li><li><a href="https://prometheus.io/docs/prometheus/latest/querying/api/">Prometheus HTTP API</a></li><li><a href="https://opentelemetry.io/docs/concepts/signals/">OpenTelemetry signals</a></li><li><a href="./backend-system-design.html">Backend system design</a></li></ul></section>
+<p><strong>Limits:</strong> Two controlled retryable 5xx responses and a short post-ack observation do not establish a retry SLA, exactly-once delivery, a production checkout SLO, real paging, TLS/secret handling, repeated retry exhaustion, or HA. See Prometheus <a href="https://prometheus.io/docs/concepts/jobs_instances/">scrape health and up</a>, <a href="https://prometheus.io/docs/prometheus/latest/configuration/alerting_rules/">rule lifecycle</a>, and <a href="https://prometheus.io/docs/practices/alerting/">end-to-end metamonitoring guidance</a>.</p></section><section id="complete-syllabus">
+<h2>Complete syllabus check (verified 17 December 2026)</h2>
+<p>Cross-verified against Udemy/Coursera public observability/SRE syllabi, Google SRE Book/Workbook, OpenTelemetry and Prometheus docs, and YouTube outlines. W3Schools/Tpoint have no SRE material. Coverage references only; content original.</p>
+<figure><svg viewBox="0 0 720 160" role="img" aria-labelledby="obs-title obs-desc" style="width:100%;height:auto"><title id="obs-title">Three pillars correlated</title><desc id="obs-desc">Metrics alert, traces locate, logs explain, correlated by trace ID.</desc><g font-family="system-ui" font-size="15" text-anchor="middle"><rect x="10" y="40" width="220" height="80" rx="10" fill="#e7f2ff" stroke="#0855a0"/><text x="120" y="72">Metrics</text><text x="120" y="95" font-size="13">what is wrong, alert</text><rect x="250" y="40" width="220" height="80" rx="10" fill="#e6f7ef" stroke="#08776f"/><text x="360" y="72">Traces</text><text x="360" y="95" font-size="13">where, request path</text><rect x="490" y="40" width="220" height="80" rx="10" fill="#fff4e0" stroke="#b36b00"/><text x="600" y="72">Logs</text><text x="600" y="95" font-size="13">why, event detail</text></g></svg><figcaption>Correlate signals by trace ID; dashboards green while checkout broken means wrong SLI.</figcaption></figure>
+<h3>1. Foundations</h3>
+<p><strong>What:</strong> monitoring vs observability, golden signals latency/traffic/errors/saturation, RED/USE, symptoms vs causes. <strong>Mistake:</strong> alerting on CPU cause while users fine, missing user symptom.</p>
+<h3>2. SLI/SLO/error budgets</h3>
+<p><strong>What:</strong> SLI by service type, latency percentiles not averages, SLO cost of nines, budget policy freeze, burn-rate multi-window alerting. <strong>Mistake:</strong> 100% target; average latency hiding p99 pain.</p>
+<h3>3. Logging</h3>
+<p><strong>What:</strong> structured JSON, correlation IDs, redaction secrets/PII, retention/sampling/cost. <strong>Mistake:</strong> logging tokens/passwords.</p>
+<h3>4. Metrics and Prometheus</h3>
+<p><strong>What:</strong> counter/gauge/histogram, label cardinality discipline, scrape/exporters, PromQL rate/histogram_quantile, recording/alerting rules, Alertmanager. <strong>Mistake:</strong> user_id as label exploding cardinality.</p>
+<h3>5. Tracing and OpenTelemetry</h3>
+<p><strong>What:</strong> spans/context propagation traceparent, auto vs manual instrumentation, semantic conventions, Collector pipelines, sampling/cost. <strong>Mistake:</strong> 100% sampling high-traffic service bankrupting telemetry.</p>
+<h3>6. Alerting and dashboards</h3>
+<p><strong>What:</strong> page vs ticket, actionable symptom alerts with runbooks, for-duration noise filter, golden-signal/SLO dashboards. <strong>Mistake:</strong> alert fatigue from unactionable pages.</p>
+<h3>7. Incident practice</h3>
+<p><strong>What:</strong> on-call sustainability, incident command, mitigate first, communication, blameless postmortems with owned actions, toil cap/automation. <strong>Mistake:</strong> postmortem blaming person, no follow-through.</p>
+<h3>8. Reliability engineering</h3>
+<p><strong>What:</strong> overload/load shedding, retry storms backoff+jitter, circuit breakers, cascading failures, capacity, canary, chaos/game days, observability cost. <strong>Mistake:</strong> retries without jitter amplifying outage.</p>
+</section>
+<section id="obs-debugging">
+<h2>Debugging playbook</h2>
+<ol>
+<li><strong>Green dashboard, users broken.</strong> SLI measures wrong thing; check user journey/black-box.</li>
+<li><strong>Latency spike.</strong> Golden signals, trace waterfall, saturation, downstream dependency.</li>
+<li><strong>Alert storm.</strong> Group/inhibit, symptom alert, burn-rate windows.</li>
+<li><strong>Telemetry cost exploding.</strong> Cardinality, sampling, retention tiering, drop debug in prod.</li>
+</ol>
+</section>
+<section id="obs-capstone">
+<h2>Capstone project: SLO budget core</h2>
+<p>Run <a href="./examples/observability-capstone/slo.mjs">examples/observability-capstone/slo.mjs</a> — budget, policy, burn rate, alert decision, verified by <code>node --test examples/observability-capstone.test.mjs</code>. Extend with Prometheus recording rules + Grafana SLO dashboard.</p>
+</section>
+<section id="obs-interview-qa">
+<h2>Interview Q&amp;A</h2>
+<details><summary>SLI vs SLO vs SLA?</summary><p>Measured indicator, internal target, contractual promise with consequences.</p></details>
+<details><summary>Error budget policy?</summary><p>Exhausted budget freezes launches, reliability work prioritized.</p></details>
+<details><summary>Golden signals?</summary><p>Latency, traffic, errors, saturation.</p></details>
+<details><summary>Histogram vs summary?</summary><p>Histogram buckets aggregatable across instances; summary quantiles not.</p></details>
+</section>
+<section id="obs-revision">
+<h2>Revision checklist and sources</h2>
+<ul>
+<li>Can define SLIs/SLOs/budgets and burn-rate alerts.</li>
+<li>Can debug with metrics→traces→logs correlation.</li>
+<li>Capstone tests pass.</li>
+</ul>
+<p>Primary references: <a href="https://sre.google/workbook/index/">Google SRE Workbook</a>, <a href="https://opentelemetry.io/docs/concepts/">OpenTelemetry Concepts</a>. Coverage compared 17 December 2026; paywalled/in-video detail not verified or claimed.</p>
+</section>
+<section id="sources"><h2>Primary references and related courses</h2><ul><li><a href="https://prometheus.io/docs/prometheus/latest/configuration/alerting_rules/">Prometheus alerting rules</a></li><li><a href="https://prometheus.io/docs/prometheus/latest/querying/api/">Prometheus HTTP API</a></li><li><a href="https://opentelemetry.io/docs/concepts/signals/">OpenTelemetry signals</a></li><li><a href="./backend-system-design.html">Backend system design</a></li></ul></section>
 </main><footer><a href="./">Back to Training</a></footer></body></html>

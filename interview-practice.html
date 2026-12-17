@@ -384,29 +384,29 @@ footer { padding-block:1rem } .skip { position:absolute; left:1rem; top:0; trans
 </article>
 <article id="interview-observability-sre">
 <h3>Observability and Site Reliability Engineering</h3>
-<p><strong>Scenario:</strong> An alert starts firing on checkout errors but no engineer sees a notification.</p>
-<p><strong>Beginner:</strong> Observation, alert rule evaluation and notification delivery are separate steps.</p>
-<p><strong>Practice:</strong> Compare metrics, alert state and the local webhook receipt; record evaluation and notification times independently.</p>
-<p><strong>Interview question:</strong> How would you catch a routing failure without confusing it with an application recovery?</p>
-<details><summary>Compare your answer</summary><p>Use a separately routed heartbeat or synthetic notification and verify delivery independently of the app alert. Preserve correlation and document maintenance suppression, retries and duplicate handling.</p></details>
+<p><strong>Scenario:</strong> Dashboard green but checkout failing for users.</p>
+<p><strong>Beginner:</strong> User-journey SLI, black-box checks, metrics-traces-logs correlation, burn-rate alert.</p>
+<p><strong>Practice:</strong> Run capstone tests and explain budget policy.</p>
+<p><strong>Interview question:</strong> Golden signals?</p>
+<details><summary>Compare your answer</summary><p>Latency, traffic, errors, saturation.</p></details>
 <p><a href="./observability-sre.html">Read the Observability and Site Reliability Engineering guide</a> · <a href="./practice.html#practice-observability-sre">Find its runnable lab</a></p>
 </article>
 <article id="interview-gcp-observability">
 <h3>GCP Cloud Logging, Monitoring and Incident Debugging</h3>
-<p><strong>Scenario:</strong> After a canary change, Cloud Run request failures are concentrated in one revision while stable traffic remains healthy.</p>
-<p><strong>Beginner:</strong> Scope by resource, project, service, revision and UTC window; separate request counts from structured diagnostic events.</p>
-<p><strong>Practice:</strong> Run the synthetic loopback incident, compare revision counts, follow a failing trace, and verify the recovered cohort without treating local payloads as hosted evidence.</p>
-<p><strong>Interview question:</strong> How do you distinguish a bad rollout, a failing dependency and an observability gap?</p>
-<details><summary>Compare your answer</summary><p>Use comparable traffic and 5xx denominators across revisions, correlate app events and check dependency timing. Verify scope and data completeness first; use compatible recovery and measure the original user signal again.</p></details>
+<p><strong>Scenario:</strong> Cloud Run 5xx spike after deploy, logs unstructured.</p>
+<p><strong>Beginner:</strong> Revision metric, severity query, error group, trace correlation, audit who deployed, rollback mitigate.</p>
+<p><strong>Practice:</strong> Run capstone tests and write structured log.</p>
+<p><strong>Interview question:</strong> Exclusion vs export?</p>
+<details><summary>Compare your answer</summary><p>Exclusion avoids ingestion charge; export ingests then routes.</p></details>
 <p><a href="./gcp-observability.html">Read the GCP Cloud Logging, Monitoring and Incident Debugging guide</a> · <a href="./practice.html#practice-gcp-observability">Find its runnable lab</a></p>
 </article>
 <article id="interview-application-security-privacy">
 <h3>Application Security and Privacy</h3>
-<p><strong>Scenario:</strong> A support dashboard needs latency and outcome trends, not ticket or identity contents.</p>
-<p><strong>Beginner:</strong> Purpose, field allowlist and retention should be explicit before collecting data.</p>
-<p><strong>Practice:</strong> Feed a synthetic observation with extra fields, reopen the SQLite record, and test the time boundary before and after pruning.</p>
-<p><strong>Interview question:</strong> Why is deleting a SQL row not a physical-erasure claim?</p>
-<details><summary>Compare your answer</summary><p>Journals, free pages, backups and exports have separate lifecycles. Limit access, measure purge backlogs, and verify each retention and recovery path against policy.</p></details>
+<p><strong>Scenario:</strong> User changed id in URL and saw another customer invoice.</p>
+<p><strong>Beginner:</strong> BOLA object-level authorization server-side, tenant scope, audit, regression matrix.</p>
+<p><strong>Practice:</strong> Run capstone tests and explain mass assignment.</p>
+<p><strong>Interview question:</strong> Password storage?</p>
+<details><summary>Compare your answer</summary><p>Argon2id/bcrypt slow salted hash.</p></details>
 <p><a href="./application-security-privacy.html">Read the Application Security and Privacy guide</a> · <a href="./practice.html#practice-application-security-privacy">Find its runnable lab</a></p>
 </article>
 <article id="interview-git-team-workflows">
@@ -420,11 +420,11 @@ footer { padding-block:1rem } .skip { position:absolute; left:1rem; top:0; trans
 </article>
 <article id="interview-postgresql-booking">
 <h3>SQL and PostgreSQL</h3>
-<p><strong>Scenario:</strong> A service renames a column while old and new writers still run.</p>
-<p><strong>Beginner:</strong> Backward-compatible schema expansion and destructive contraction have very different rollback boundaries.</p>
-<p><strong>Practice:</strong> Run mixed-version writes through the local PostgreSQL workshop, resume a batch, validate, and confirm legacy writes stop after contraction.</p>
-<p><strong>Interview question:</strong> Why isn&#x27;t adding a NOT VALID constraint the same as ignoring all violations?</p>
-<details><summary>Compare your answer</summary><p>It defers the historical scan while enforcing on subsequent writes. Backfill in bounded batches then validate and verify old consumers are gone before contraction. Measure production lock behavior separately.</p></details>
+<p><strong>Scenario:</strong> Orders report totals double after adding items join.</p>
+<p><strong>Beginner:</strong> Join fan-out: pre-aggregate items or distinct count, verify grain.</p>
+<p><strong>Practice:</strong> Run capstone tests and explain keyset pagination.</p>
+<p><strong>Interview question:</strong> WHERE vs HAVING?</p>
+<details><summary>Compare your answer</summary><p>Row filter pre-group vs group filter post-aggregate.</p></details>
 <p><a href="./postgresql-booking.html">Read the SQL and PostgreSQL guide</a> · <a href="./practice.html#practice-postgresql-booking">Find its runnable lab</a></p>
 </article>
 <article id="interview-python-backend-foundations">

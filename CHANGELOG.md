@@ -5,6 +5,14 @@ All notable changes to the Training Library are recorded here. Work lands on
 
 ## 2026-12-17
 
+- Completed SQL and PostgreSQL as course 32 of 34 teacher-style: 8 taught topics, execution-order diagram, debugging playbook, capstone schema queries with tests, interview Q&A.
+
+- Completed Application Security and Privacy as course 31 of 34 teacher-style: 8 taught topics, defence-in-depth diagram, debugging playbook, capstone guard core with tests, interview Q&A.
+
+- Completed GCP Cloud Logging, Monitoring and Incident Debugging as course 30 of 34 teacher-style: 8 taught topics, correlation diagram, debugging playbook, capstone query core with tests, interview Q&A.
+
+- Completed Observability and SRE as course 29 of 34 teacher-style: 8 taught topics, pillars diagram, debugging playbook, capstone SLO core with tests, interview Q&A.
+
 - Completed Kubernetes and Orchestration as course 28 of 34 teacher-style: 8 taught topics, reconciliation diagram, debugging playbook, capstone manifest lint with tests, interview Q&A.
 
 - Completed CI/CD and Infrastructure as Code as course 27 of 34 teacher-style: 8 taught topics, pipeline diagram, debugging playbook, capstone gate core with tests, interview Q&A.
