@@ -497,7 +497,53 @@ node --test examples/component-container-query.browser.cjs</pre></div>
     </section>
 
     <!-- INTERVIEW -->
-    <section id="interview">
+    <section id="complete-syllabus">
+<h2>Complete syllabus check (verified 17 December 2026)</h2>
+<p>Cross-verified against Udemy/Coursera public syllabi (compatibility embedded in QA/frontend courses), W3Schools fragments, MDN cross-browser testing, Web Platform Baseline, Can I Use, and YouTube outlines. Tpoint material is dated QA framing. Coverage references only; content original. Feature support is a moving target — re-check live before shipping decisions.</p>
+<figure><svg viewBox="0 0 720 160" role="img" aria-labelledby="cb-title cb-desc" style="width:100%;height:auto"><title id="cb-title">Three engines</title><desc id="cb-desc">Blink, Gecko and WebKit engines with Baseline decision rule.</desc><g font-family="system-ui" font-size="15" text-anchor="middle"><rect x="10" y="40" width="220" height="80" rx="10" fill="#e7f2ff" stroke="#0855a0"/><text x="120" y="72">Blink</text><text x="120" y="95" font-size="13">Chrome Edge Opera Samsung</text><rect x="250" y="40" width="220" height="80" rx="10" fill="#e6f7ef" stroke="#08776f"/><text x="360" y="72">Gecko</text><text x="360" y="95" font-size="13">Firefox</text><rect x="490" y="40" width="220" height="80" rx="10" fill="#fff4e0" stroke="#b36b00"/><text x="600" y="72">WebKit</text><text x="600" y="95" font-size="13">Safari, iOS browsers</text></g></svg><figcaption>Test engines, not brand names. Identical experience is not required; core task must work everywhere supported.</figcaption></figure>
+<h3>1. Engines and support policy</h3>
+<p><strong>What:</strong> Blink/Gecko/WebKit, evergreen vs ESR vs frozen, analytics-driven graded support A/B/C, dropping legacy deliberately. <strong>Mistake:</strong> supporting browsers nobody in your audience uses while ignoring iOS Safari.</p>
+<h3>2. Checking support: Baseline, Can I Use, Browserslist</h3>
+<p><strong>What:</strong> Widely available use freely, Newly with fallback, Limited feature-detect/polyfill/avoid; Browserslist as single source for Babel/Autoprefixer/PostCSS/ESLint. <strong>Mistake:</strong> each tool configured with different targets.</p>
+<h3>3. Writing compatible code</h3>
+<p><strong>What:</strong> feature detection never UA sniffing, @supports/CSS.supports, progressive enhancement, CSS cascade fallbacks, transpilation for syntax vs polyfills for APIs, bundle cost. <strong>Mistake:</strong> polyfilling everything for everyone.</p>
+<h3>4. Common quirks</h3>
+<p><strong>What:</strong> 100dvh/svh vs 100vh, iOS input zoom under 16px, safe-area insets, date parsing ISO only, form controls, autoplay, ITP/storage, in-app webviews. <strong>Mistake:</strong> testing only Chrome device emulation — still Blink.</p>
+<h3>5. Testing strategy</h3>
+<p><strong>What:</strong> risk-based matrix browser×OS×device×input×network, real iPhone Safari + Android Chrome, Playwright Chromium/Firefox/WebKit, cloud grids for breadth, visual regression, CI gates. <strong>Mistake:</strong> Playwright WebKit treated as Safari proof.</p>
+<h3>6. Debugging and governance</h3>
+<p><strong>What:</strong> reproduce-narrow-isolate, fork by capability, vendor bug reports, workaround removal, quarterly Browserslist review, polyfill budget, RUM segmented by browser. <strong>Mistake:</strong> browser-name hacks that live forever.</p>
+</section>
+<section id="cb-debugging">
+<h2>Debugging playbook</h2>
+<ol>
+<li><strong>Works Chrome, dead Safari.</strong> Console first: unsupported API/syntax, date parsing, storage blocked.</li>
+<li><strong>Layout shifts one engine.</strong> Viewport units, scrollbar width, font metrics, sticky/overflow differences.</li>
+<li><strong>Form broken mobile.</strong> Input types, zoom, autocomplete, file/clipboard permissions.</li>
+<li><strong>Only in-app browser fails.</strong> WebView version, cookie/storage partitioning, external-link handling.</li>
+</ol>
+</section>
+<section id="cb-capstone">
+<h2>Capstone project: Baseline decision engine</h2>
+<p>Run <a href="./examples/cross-browser-capstone/features.mjs">examples/cross-browser-capstone/features.mjs</a> — verified by <code>node --test examples/cross-browser-capstone.test.mjs</code>. Extend with real Browserslist + Playwright three-engine matrix.</p>
+</section>
+<section id="cb-interview-qa">
+<h2>Interview Q&amp;A</h2>
+<details><summary>Feature detection vs UA sniffing?</summary><p>Test capability directly; UA strings lie, freeze, and break with new versions.</p></details>
+<details><summary>Transpile vs polyfill?</summary><p>Transpiler rewrites syntax; polyfill adds missing APIs at runtime cost.</p></details>
+<details><summary>Baseline widely available?</summary><p>Interoperable across core browsers for 30 months; use freely.</p></details>
+<details><summary>Drop a browser decision?</summary><p>Audience share, revenue/task impact, support cost, stakeholder agreement, graceful message.</p></details>
+</section>
+<section id="cb-revision">
+<h2>Revision checklist and sources</h2>
+<ul>
+<li>Can set support policy from analytics + Baseline.</li>
+<li>Can write fallbacks and run three-engine + real-device testing.</li>
+<li>Capstone tests pass.</li>
+</ul>
+<p>Primary references: <a href="https://web.dev/baseline">Web Platform Baseline</a>, <a href="https://caniuse.com/ciu/about">Can I Use</a>. Coverage compared 17 December 2026; paywalled/in-video detail not verified or claimed.</p>
+</section>
+<section id="interview">
       <h2><span class="num"></span> Top Interview Questions</h2>
       <details class="qa"><summary>What is cross-browser compatibility?</summary><div class="ans"><p>Ensuring a site works consistently across browsers, versions, and devices despite differences in engines and feature support.</p></div></details>
       <details class="qa"><summary>Feature detection vs browser sniffing?</summary><div class="ans"><p>Feature detection tests whether a capability exists (<code class="inline">"x" in window</code>, <code class="inline">CSS.supports</code>, <code class="inline">@supports</code>) — robust. Browser sniffing parses the UA string — fragile and unreliable.</p></div></details>

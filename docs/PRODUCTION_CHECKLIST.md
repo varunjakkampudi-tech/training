@@ -4,8 +4,8 @@ Goal: every course 100% complete, production-ready, and verified. Progress is
 counted per course against the definition below — never by page size, heading
 count, or build status alone.
 
-**Current state (17 Dec 2026): 20 of 34 courses individually reviewed and
-deployed; 14 pending individual review. 32 courses are live, 2 hidden
+**Current state (17 Dec 2026): 24 of 34 courses individually reviewed and
+deployed; 10 pending individual review. 32 courses are live, 2 hidden
 (Next.js, Kafka) until their review passes.**
 
 ## Definition of 100% for one course
@@ -62,13 +62,13 @@ deployed; 14 pending individual review. 32 courses are live, 2 hidden
 | REST API | Web & APIs | Live | Reviewed 17 Dec 2026 (re-verify at final audit) |
 | SEO | Web & APIs | Live | Reviewed 17 Dec 2026 (re-verify at final audit) |
 | Accessibility | Web & APIs | Live | Reviewed 17 Dec 2026 (re-verify at final audit) |
-| Cross-Browser | Web & APIs | Live | Pending individual review |
+| Cross-Browser | Web & APIs | Live | Reviewed 17 Dec 2026 (re-verify at final audit) |
 | AWS | Cloud & DevOps | Live | Reviewed 17 Dec 2026 (re-verify at final audit) |
 | Linux Administration | Cloud & DevOps | Live | Reviewed 17 Dec 2026 (re-verify at final audit) |
-| Docker | Cloud & DevOps | Live | Pending individual review |
-| Frontend System Design | System Design & Data Infrastructure | Live | Pending individual review |
+| Docker | Cloud & DevOps | Live | Reviewed 17 Dec 2026 (re-verify at final audit) |
+| Frontend System Design | System Design & Data Infrastructure | Live | Reviewed 17 Dec 2026 (re-verify at final audit) |
 | Backend System Design | System Design & Data Infrastructure | Live | Reviewed 17 Dec 2026 (re-verify at final audit) |
-| Redis | System Design & Data Infrastructure | Live | Pending individual review |
+| Redis | System Design & Data Infrastructure | Live | Reviewed 17 Dec 2026 (re-verify at final audit) |
 | Apache Kafka | System Design & Data Infrastructure | Hidden | Pending individual review |
 | Multi-tenant SaaS Design | System Design & Data Infrastructure | Live | Pending individual review |
 | Web Platform Foundations (HTML & CSS) | Hands-on Workshops and Cloud Operations | Live | Reviewed 17 Dec 2026 (re-verify at final audit) |

@@ -270,11 +270,11 @@ footer { padding-block:1rem } .skip { position:absolute; left:1rem; top:0; trans
 </article>
 <article id="interview-crossbrowser">
 <h3>Cross-Browser</h3>
-<p><strong>Scenario:</strong> A dialog works in three automation engines but a production Safari phone reports a keyboard issue.</p>
-<p><strong>Beginner:</strong> Engine coverage, browser brand and device behavior are distinct scopes.</p>
-<p><strong>Practice:</strong> Exercise dialog fallbacks and keyboard order on each available local engine and record their versions.</p>
-<p><strong>Interview question:</strong> Can Playwright WebKit coverage substitute for an iPhone and real Safari?</p>
-<details><summary>Compare your answer</summary><p>No. It detects engine differences, not native Safari release packaging, mobile viewport, virtual keyboard or OS assistive technology behavior. Keep the supported device matrix explicit.</p></details>
+<p><strong>Scenario:</strong> Checkout works in Chrome but submit is dead on iPhone Safari.</p>
+<p><strong>Beginner:</strong> Reproduce real device, console/API support, date/storage quirks, feature-detect fork, regression across matrix.</p>
+<p><strong>Practice:</strong> Run capstone tests and explain Baseline rule.</p>
+<p><strong>Interview question:</strong> Transpile vs polyfill?</p>
+<details><summary>Compare your answer</summary><p>Syntax rewrite vs runtime API addition with bundle cost.</p></details>
 <p><a href="./crossbrowser.html">Read the Cross-Browser guide</a> · <a href="./practice.html#practice-crossbrowser">Find its runnable lab</a></p>
 </article>
 </section>
@@ -299,22 +299,22 @@ footer { padding-block:1rem } .skip { position:absolute; left:1rem; top:0; trans
 </article>
 <article id="interview-docker">
 <h3>Docker</h3>
-<p><strong>Scenario:</strong> Replacing a container restores the process but the exported state does not match expectations.</p>
-<p><strong>Beginner:</strong> An image, writable container layer and named volume have different lifetimes.</p>
-<p><strong>Practice:</strong> Use a synthetic named volume, replace a non-root container, then verify exported bytes before a separate restore.</p>
-<p><strong>Interview question:</strong> Does archiving a live volume guarantee a transactional database backup?</p>
-<details><summary>Compare your answer</summary><p>No. Generic file copying does not prove a database-consistent snapshot. Use engine-native consistent backup or quiescence, validate restore and track retention and off-site policies.</p></details>
+<p><strong>Scenario:</strong> Production image is 2GB, runs as root, secret found in history.</p>
+<p><strong>Beginner:</strong> Multi-stage minimal pinned base, non-root, BuildKit secret mounts, scan/SBOM, rotate leaked secret, deploy by digest.</p>
+<p><strong>Practice:</strong> Run capstone lint and explain layer cache order.</p>
+<p><strong>Interview question:</strong> Tag vs digest?</p>
+<details><summary>Compare your answer</summary><p>Tag mutable; digest immutable content address.</p></details>
 <p><a href="./docker.html">Read the Docker guide</a> · <a href="./practice.html#practice-docker">Find its runnable lab</a></p>
 </article>
 </section>
 <section id="system-design" aria-labelledby="system-design-title"><h2 id="system-design-title">System Design &amp; Data Infrastructure</h2>
 <article id="interview-frontend-system-design">
 <h3>Frontend System Design</h3>
-<p><strong>Scenario:</strong> New events arrive while a user scrolls through a large activity feed.</p>
-<p><strong>Beginner:</strong> Stable ordering and cursors prevent some paging defects; they do not automatically freeze a dataset.</p>
-<p><strong>Practice:</strong> Run the bounded feed and retained-snapshot fixtures; record the DOM row bound and what a cursor guarantees.</p>
-<p><strong>Interview question:</strong> What tradeoff does a retained snapshot introduce when a user leaves a feed open for hours?</p>
-<details><summary>Compare your answer</summary><p>It stabilizes ordering and membership but needs an expiry, bounded storage and a usable restart path. Validate scale and keyboard/focus behavior independently of in-memory evidence.</p></details>
+<p><strong>Scenario:</strong> Design a news feed for 10M daily users on low-end Android.</p>
+<p><strong>Beginner:</strong> RADIO: cursor pagination, virtualization, image budgets, optimistic actions, offline cache, CWV gates, a11y.</p>
+<p><strong>Practice:</strong> Run capstone tests and design autocomplete aloud.</p>
+<p><strong>Interview question:</strong> State taxonomy?</p>
+<details><summary>Compare your answer</summary><p>Local, shared client, server cache, URL, form.</p></details>
 <p><a href="./frontend-system-design.html">Read the Frontend System Design guide</a> · <a href="./practice.html#practice-frontend-system-design">Find its runnable lab</a></p>
 </article>
 <article id="interview-backend-system-design">
@@ -328,11 +328,11 @@ footer { padding-block:1rem } .skip { position:absolute; left:1rem; top:0; trans
 </article>
 <article id="interview-redis">
 <h3>Redis</h3>
-<p><strong>Scenario:</strong> A popular cache key expires while the origin is already close to capacity.</p>
-<p><strong>Beginner:</strong> A hit, local coalescing and a cross-process lease protect different paths.</p>
-<p><strong>Practice:</strong> Expire one key under concurrent clients; compare origin work, lease expiry and errors with the pinned local lab.</p>
-<p><strong>Interview question:</strong> When is it safe to serve stale data rather than retry immediately?</p>
-<details><summary>Compare your answer</summary><p>Only for data whose declared freshness budget permits it; make age visible, cap retries and reason about lease expiry. Origin load, network partitions and replicated failover need separate checks.</p></details>
+<p><strong>Scenario:</strong> Cache expiry at peak causes database meltdown.</p>
+<p><strong>Beginner:</strong> TTL jitter, single-flight stampede guard, negative caching, stale-while-revalidate, hot-key handling, load shed.</p>
+<p><strong>Practice:</strong> Run capstone tests and explain Sentinel vs Cluster.</p>
+<p><strong>Interview question:</strong> Pub/Sub vs Streams?</p>
+<details><summary>Compare your answer</summary><p>At-most-once fan-out vs durable consumer-group log.</p></details>
 <p><a href="./redis.html">Read the Redis guide</a> · <a href="./practice.html#practice-redis">Find its runnable lab</a></p>
 </article>
 <article id="interview-multitenant-saas">

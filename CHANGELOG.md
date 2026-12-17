@@ -5,6 +5,14 @@ All notable changes to the Training Library are recorded here. Work lands on
 
 ## 2026-12-17
 
+- Completed Redis as course 24 of 34 teacher-style: 9 taught topics, cache-aside diagram, debugging playbook, capstone cache core with tests, interview Q&A.
+
+- Completed Frontend System Design as course 23 of 34 teacher-style: 8 taught topics, RADIO diagram, debugging playbook, capstone autocomplete controller with tests, interview Q&A.
+
+- Completed Docker as course 22 of 34 teacher-style: 8 taught topics, image-to-container diagram, debugging playbook, capstone Dockerfile lint with tests, interview Q&A.
+
+- Completed Cross-Browser as course 21 of 34 teacher-style: 6 taught topics, engines diagram, debugging playbook, capstone Baseline decision engine with tests, interview Q&A.
+
 - Completed Accessibility as course 20 of 34 teacher-style: 7 taught topics, accessibility-tree diagram, debugging playbook, capstone checker with tests, interview Q&A.
 
 - Completed SEO as course 19 of 34 teacher-style: 9 taught topics, search-pipeline diagram, debugging playbook, capstone audit checker with tests, interview Q&A.
