@@ -676,7 +676,62 @@ Processor  queued -&gt; processed (one local transaction)</pre></div>
     </section>
 
     <!-- INTERVIEW -->
-    <section id="interview">
+    <section id="complete-syllabus">
+<h2>Complete syllabus check (verified 17 December 2026)</h2>
+<p>Cross-verified against Udemy/Coursera public REST syllabi, W3Schools Node REST chapter, JavaTpoint/Tpoint RESTful services material, RFC 9110/9111/9457, OpenAPI 3.1, OWASP API Security, and YouTube outlines. Coverage references only; content original.</p>
+<figure><svg viewBox="0 0 720 160" role="img" aria-labelledby="rs-title rs-desc" style="width:100%;height:auto"><title id="rs-title">REST request contract</title><desc id="rs-desc">Client sends method and resource URI with headers; server returns status, representation, cache and error contract.</desc><defs><marker id="rsarr" markerWidth="8" markerHeight="8" refX="7" refY="3" orient="auto"><path d="M0 0L7 3L0 6z" fill="#0855a0"/></marker></defs><g font-family="system-ui" font-size="15" text-anchor="middle"><rect x="10" y="50" width="150" height="60" rx="10" fill="#e7f2ff" stroke="#0855a0"/><text x="85" y="77">Client</text><text x="85" y="97" font-size="13">method + URI</text><rect x="210" y="50" width="180" height="60" rx="10" fill="#e6f7ef" stroke="#08776f"/><text x="300" y="77">Resource</text><text x="300" y="97" font-size="13">stateless, cacheable</text><rect x="440" y="50" width="270" height="60" rx="10" fill="#fff4e0" stroke="#b36b00"/><text x="575" y="77">Status + representation</text><text x="575" y="97" font-size="13">ETag, problem details</text><path d="M160 80h45M390 80h45" stroke="#0855a0" stroke-width="2" marker-end="url(#rsarr)"/></g></svg><figcaption>Uniform interface: methods and status codes are the contract caches, proxies, and retries rely on.</figcaption></figure>
+<h3>1. REST principles</h3>
+<p><strong>What:</strong> architectural style: client-server, stateless, cacheable, uniform interface, layered system. Richardson levels 0–3; production target is Level 2 + OpenAPI + problem details + idempotency. <strong>Mistake:</strong> verbs in URIs like /getUsers.</p>
+<h3>2. Resource design</h3>
+<p><strong>What:</strong> plural nouns, item URIs, shallow nesting, opaque IDs, query params for filter/sort/search/fields. <strong>Example:</strong> GET /orders?status=paid&amp;sort=-createdAt. <strong>Mistake:</strong> exposing internal DB structure and sequential IDs without authorization checks.</p>
+<h3>3. Methods, safety, idempotency</h3>
+<p><strong>What:</strong> GET safe/idempotent/cacheable, PUT full replace idempotent, PATCH partial, DELETE idempotent in effect, POST neither. Idempotency-Key pattern makes POST retries safe. <strong>Mistake:</strong> retrying POST payments without a key — double charge.</p>
+<h3>4. Status codes and errors</h3>
+<p><strong>What:</strong> 201+Location, 202 async, 204, 304, 400 vs 422, 401 vs 403, 404/405/409/412/429+Retry-After, 5xx retryability. RFC 9457 problem details. <strong>Mistake:</strong> 200 with error body.</p>
+<h3>5. Pagination, filtering, sorting</h3>
+<p><strong>What:</strong> offset vs cursor/keyset, opaque cursors with tie-breaker, page-size caps, allowlisted sort/filter fields. <strong>Mistake:</strong> unbounded page size; offset at depth with inserts causing duplicates/skips.</p>
+<h3>6. Caching and conditional requests</h3>
+<p><strong>What:</strong> Cache-Control freshness, ETag validation → 304, If-Match optimistic locking → 412, private vs shared cache safety. <strong>Mistake:</strong> personalized responses in shared cache; no-cache confused with no-store.</p>
+<h3>7. Versioning and evolution</h3>
+<p><strong>What:</strong> URI/header/media-type versioning, additive vs breaking changes, deprecation/sunset, tolerant readers, contract tests. <strong>Mistake:</strong> renaming fields in place breaking mobile clients.</p>
+<h3>8. Auth, security, limits</h3>
+<p><strong>What:</strong> API keys, JWT/OAuth2, OWASP API Top 10: BOLA/IDOR, mass assignment, SSRF, resource consumption. Ownership checks in data layer, rate limits, payload limits, webhook signing. <strong>Mistake:</strong> checking login but not ownership.</p>
+<h3>9. OpenAPI contract-first</h3>
+<p><strong>What:</strong> paths/operations/schemas/security in OpenAPI 3.1, design-first vs code-first, generated clients, mock servers, breaking-change detection in CI. <strong>Mistake:</strong> docs drifting from implementation.</p>
+<h3>10. Production</h3>
+<p><strong>What:</strong> gateway concerns, observability/request IDs, retries with backoff only where idempotent, timeouts/circuit breakers, compression, REST vs GraphQL/gRPC choice. <strong>Mistake:</strong> retries amplifying an outage.</p>
+</section>
+<section id="rest-debugging">
+<h2>Debugging playbook</h2>
+<ol>
+<li><strong>Duplicate orders on retry.</strong> Missing idempotency key; store key+hash+response.</li>
+<li><strong>Lost updates.</strong> Concurrent editors; ETag If-Match optimistic locking.</li>
+<li><strong>Stale data.</strong> Cache headers/validators; check shared vs private and Vary.</li>
+<li><strong>403 vs 401 confusion.</strong> Authenticate first, authorize second; log both decisions.</li>
+<li><strong>Slow list endpoint.</strong> Unbounded pagination, N+1, total-count cost; cursor + caps.</li>
+</ol>
+</section>
+<section id="rest-capstone">
+<h2>Capstone project: idempotency and conditional-write core</h2>
+<p>Run <a href="./examples/restapi-capstone/idempotency.mjs">examples/restapi-capstone/idempotency.mjs</a>: idempotency-key replay/conflict, ETag If-Match, problem details — verified by <code>node --test examples/restapi-capstone.test.mjs</code>. Build the API on top with OpenAPI contract, auth/ownership tests, cursor pagination, rate limits.</p>
+</section>
+<section id="rest-interview-qa">
+<h2>Interview Q&amp;A</h2>
+<details><summary>PUT vs PATCH?</summary><p>PUT replaces whole resource idempotently; PATCH applies partial changes, idempotency depends on format.</p></details>
+<details><summary>Safe vs idempotent?</summary><p>Safe: no state change (GET). Idempotent: repeat has same effect (PUT/DELETE). POST is neither without a key.</p></details>
+<details><summary>Offset vs cursor pagination?</summary><p>Cursor/keyset is stable under inserts and fast at depth; offset is simple but scans and shifts.</p></details>
+<details><summary>401 vs 403?</summary><p>401 unauthenticated; 403 authenticated but not allowed.</p></details>
+</section>
+<section id="rest-revision">
+<h2>Revision checklist and sources</h2>
+<ul>
+<li>Can design resources, methods, errors, pagination, caching, versioning.</li>
+<li>Can secure against BOLA/mass assignment and prove with tests.</li>
+<li>Capstone tests pass.</li>
+</ul>
+<p>Primary references: <a href="https://www.rfc-editor.org/rfc/rfc9110.html">RFC 9110</a>, <a href="https://spec.openapis.org/oas/v3.1.0.html">OpenAPI 3.1</a>. Coverage compared 17 December 2026; paywalled/in-video detail not verified or claimed.</p>
+</section>
+<section id="interview">
       <h2><span class="num"></span> Top Interview Questions</h2>
       <details class="qa"><summary>What is REST?</summary><div class="ans"><p>An architectural style using HTTP where resources have URLs and are manipulated with standard methods; stateless, cacheable, uniform interface.</p></div></details>
       <details class="qa"><summary>PUT vs PATCH vs POST?</summary><div class="ans"><p>PUT replaces the full resource (idempotent); PATCH partially updates; POST creates or performs non-idempotent actions.</p></div></details>
