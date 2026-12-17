@@ -140,11 +140,11 @@
     "answer": "Yes. Cache, export, background jobs and privileged bypass roles need independently scoped identities and tests. Never equate a correct DB fixture to full request isolation."
   },
   "web-platform-foundations": {
-    "scenario": "A native form submits on a slow device with JavaScript disabled, then the final response is lost.",
-    "foundation": "Native form UX, server validation and durable idempotency are distinct.",
-    "practice": "Run script on/off and then replay one logical submission with the same key after a lost response.",
-    "question": "Does a POST-redirect-GET confirmation prevent duplicates when the client did not receive the redirect?",
-    "answer": "No. It avoids repeating the POST on normal confirmation refresh, not on ambiguous resubmission. Use an explicit replay contract and test comparable payload, conflict and concurrency."
+    "scenario": "A booking form works on desktop Chrome but scrolls sideways and loses data on a small phone.",
+    "foundation": "Semantic HTML, named labelled controls, native validation, fluid layout and local scroll regions are the baseline; JavaScript enhances, never owns correctness.",
+    "practice": "Run the capstone checks, then complete the form keyboard-only at 320px with JavaScript disabled and inspect the submitted query.",
+    "question": "How do you debug mobile overflow and missing form data with evidence?",
+    "answer": "Find the overflowing element in device mode (flex min-width, wide table/code, 100vw), fix with minmax(0,1fr) and local scroll containers, not overflow-x hidden. For missing data inspect the payload: unnamed or disabled controls are not submitted. Server re-validates everything."
   },
   "cicd-infrastructure": {
     "scenario": "An immutable candidate artifact starts but fails application readiness after it receives traffic.",
@@ -215,5 +215,12 @@
     "practice": "Run the local synthetic attention and retrieval tests and add an answerable and an abstention evaluation case.",
     "question": "What should you inspect first when retrieval appears accurate but answers are unsupported?",
     "answer": "Compare the versioned evidence that actually reached the prompt with each claim and citation. Measure retrieval and generation separately."
+  },
+  "agentic-ai-developer": {
+    "scenario": "A library assistant must answer from a handbook and prepare a summary, but must never act without explicit approval.",
+    "foundation": "Graph state, checkpoints, tool allowlists and approval interrupts are separate controls; a model proposal is not authorization.",
+    "practice": "Run the offline LangGraph lab: verify the bounded lookup trace, reject and approve the interrupt, and check abstention when evidence is missing.",
+    "question": "Why is a checkpointed interrupt safer than letting the model call a write tool directly?",
+    "answer": "The graph pauses with durable state and an explicit resume decision, so approval, identity and scope can be checked outside the model. Bound tool inputs/outputs, validate citations, cap steps and cost, and evaluate grounding, abstention and tool misuse separately."
   }
 }

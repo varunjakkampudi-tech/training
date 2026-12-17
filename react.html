@@ -1389,6 +1389,83 @@ node examples/react-error-scope-server.mjs</code></pre></div>
       <details class="qa"><summary>Mock interview: why didn't the boundary catch the failed refresh?</summary><div class="ans"><p>The failed refresh rejected during an event-driven operation, outside descendant rendering. Handle it where the action runs. A render boundary still protects the widget from a render exception. Describe what remains usable, what signal distinguishes the two failures, and how you prove the fix with a regression for each path.</p></div></details>
     </section>
 
+    <section id="react-interview-mock" aria-labelledby="react-interview-mock-title">
+      <h2 id="react-interview-mock-title">Timed React troubleshooting mock interview</h2>
+      <p>Run this 18-minute practice round aloud or with a partner. Read the prompt and time plan first. Keep each native <code class="inline">&lt;details&gt;</code> closed until the candidate has answered; then open follow-ups and the score guide with the keyboard or pointer. This is a practice score for one scenario, not a hiring signal or course pass.</p>
+      <div class="problem">
+        <div class="p-head">Scenario — the old profile wins after a quick switch <span class="tag">18 minutes</span></div>
+        <div class="p-body">
+          <p class="prompt"><b>Report:</b> A profile screen loads Ada, then the user quickly selects Grace. Grace's request finishes first and appears briefly; Ada's slower response then replaces Grace's details. The team wrapped the panel in <code class="inline">&lt;Suspense&gt;</code> because its request starts in <code class="inline">useEffect</code>, but no fallback appears. A rejected request sometimes blanks the panel, and the team proposes adding <code class="inline">useMemo</code> to fix it.</p>
+          <p><b>Candidate task:</b> Think aloud. Reproduce and isolate the stale result, explain which React boundary owns each pending/failure state, propose the smallest correction, and describe regression, accessibility, and performance evidence. You may ask clarifying questions before choosing an implementation.</p>
+        </div>
+      </div>
+      <h3>Time plan</h3>
+      <ol>
+        <li data-minutes="2"><time>0:00–2:00</time> — Clarify the user-visible failure and what must remain on screen.</li>
+        <li data-minutes="4"><time>2:00–6:00</time> — Reproduce with controlled response ordering; identify request IDs, selection, and the last state update.</li>
+        <li data-minutes="4"><time>6:00–10:00</time> — Explain render snapshots, Effect ownership/cleanup, and why this request does or does not activate Suspense.</li>
+        <li data-minutes="4"><time>10:00–14:00</time> — Propose a local fix for stale results, pending/error/retry UI, and focus/keyboard behavior.</li>
+        <li data-minutes="3"><time>14:00–17:00</time> — Name targeted regressions and the Profiler evidence you would inspect before optimizing.</li>
+        <li data-minutes="1"><time>17:00–18:00</time> — Summarize the fix, residual risk, and evidence still needed.</li>
+      </ol>
+      <h3>Interviewer follow-ups</h3>
+      <p>Keep these closed until each response is complete. Ask one at a time; do not award points for terms without a causal explanation.</p>
+      <details class="qa" data-interview-followup="evidence"><summary>Follow-up 1 — What observation would disprove your stale-response hypothesis?</summary><div class="ans"><p>Look for the selected profile ID and request/response IDs in a controlled trace. If the late response belongs to the currently selected profile, stale completion is not the explanation; inspect render derivation and state ownership next. The existing <a href="./examples/react-optimistic/react-batch1.test.mjs">browser test</a> deliberately completes A after B and checks that A is ignored.</p></div></details>
+      <details class="qa" data-interview-followup="effects"><summary>Follow-up 2 — Is aborting enough, and what should cleanup protect?</summary><div class="ans"><p>Pass an abort signal when the operation supports cancellation, and still prevent an obsolete completion from committing state when cancellation races or cannot stop the underlying work. Tie the result to the request/selection that owns it. Keep derived display data derived during render rather than synchronizing a duplicate state value with another Effect. The existing <a href="#useeffect">Effect lesson</a> and <a href="./examples/react-optimistic/react-batch1.test.mjs">late-response test</a> cover these local contracts; they do not prove server rollback.</p></div></details>
+      <details class="qa" data-interview-followup="boundaries"><summary>Follow-up 3 — Why did Suspense stay quiet, and where does rejection go?</summary><div class="ans"><p>A request started in an ordinary Effect does not activate Suspense. Model its pending and rejected states where that Effect-driven request is owned. Suspense handles supported render-time suspension; a rejected promise rendered through a supported Suspense source needs an Error Boundary or the data library's documented error path. An ordinary event/Effect rejection needs local error handling. Compare the <a href="#suspense-boundaries-lab">client boundary lab</a>, <a href="./examples/react-optimistic/streaming-ssr.test.mjs">Node streamed-SSR test</a>, and <a href="https://react.dev/reference/rsc/server-components">React Server Components reference</a>: the SSR fixture proves streamed HTML chunks, not RSC or hydration.</p></div></details>
+      <details class="qa" data-interview-followup="accessibility"><summary>Follow-up 4 — What should keyboard and assistive-technology users experience?</summary><div class="ans"><p>Keep the page shell and selected identity stable, expose a concise pending message as status, expose a recoverable failure and retry control with clear names, and move focus only when the interaction makes that necessary. Verify keyboard order and focus in the browser. The local <a href="#a11y">accessibility lesson</a> checks DOM roles and keyboard paths; a manual screen-reader check is still needed before claiming announcement behavior.</p></div></details>
+      <details class="qa" data-interview-followup="verification"><summary>Follow-up 5 — Which exact tests and profiling evidence would change your mind?</summary><div class="ans"><p>Test A-late-after-B, rejection, retry, cleanup/navigation, and the accessible pending/error controls. The existing <a href="./examples/react-optimistic/react-batch1.test.mjs">browser suite</a> covers the synthetic stale-response case. Inspect repeated React Profiler commits around the costly subtree before proposing memoization; profiler samples are diagnostic evidence, not an input-to-paint benchmark. For the separate streaming question, the <a href="./examples/react-optimistic/streaming-ssr.mjs">Node server</a> and <a href="./examples/react-optimistic/streaming-ssr.test.mjs">stream test</a> cover shell then boundary bytes, while <a href="./examples/react-optimistic/independent-roots.test.mjs">hydrateRoot coverage</a> is a different path. See the <a href="#performance">Profiler lesson</a> for its limits.</p></div></details>
+
+      <h3>Evidence-based scorecard — 20 points</h3>
+      <p><b>Pass:</b> at least 15/20, with at least 2/4 in both React state/Effect reasoning and async boundary/error ownership. The two core floors prevent a pass based on presentation or testing vocabulary while the central React failure model remains incorrect.</p>
+      <section class="rubric-category" data-rubric-category="evidence" data-max="4">
+        <h4>1. Reproduction and evidence — 4 points</h4>
+        <ol><li data-points="0">Guesses without a reproduction or observable evidence.</li><li data-points="1">Restates the symptom but cannot distinguish selection from response order.</li><li data-points="2">Proposes controlled A/B response ordering and observes the selected item and result.</li><li data-points="3">Traces request identity and completion order to the state update that wins.</li><li data-points="4">Names a minimal reproduction and the observation that would disprove the diagnosis.</li></ol>
+      </section>
+      <section class="rubric-category" data-rubric-category="effects" data-max="4">
+        <h4>2. React render and Effect reasoning — 4 points</h4>
+        <ol><li data-points="0">Claims a setter changes the current render snapshot or treats memoization as a race fix.</li><li data-points="1">Names a stale closure but gives no ownership or cleanup account.</li><li data-points="2">Explains the selected ID/dependency and guards or cancels obsolete work.</li><li data-points="3">Explains cleanup timing and why cancellation alone may not prevent every stale completion.</li><li data-points="4">Connects render snapshots, request identity, cleanup, and derived render data into one testable causal model.</li></ol>
+      </section>
+      <section class="rubric-category" data-rubric-category="boundaries" data-max="4">
+        <h4>3. Pending/error ownership and rendering distinctions — 4 points</h4>
+        <ol><li data-points="0">Says Suspense catches every fetch, event rejection, or server request.</li><li data-points="1">Recognizes a boundary but conflates Effect fetching, Suspense, and Error Boundaries.</li><li data-points="2">Correctly says ordinary Effect fetching does not suspend and identifies a separate rejection owner.</li><li data-points="3">Keeps critical content visible and places pending/error recovery at the relevant boundary.</li><li data-points="4">Precisely distinguishes client Suspense, this local Node streamed-HTML SSR fixture, framework-integrated RSC, and client hydration; does not claim the fixture proves RSC.</li></ol>
+      </section>
+      <section class="rubric-category" data-rubric-category="experience" data-max="4">
+        <h4>4. User recovery and accessibility — 4 points</h4>
+        <ol><li data-points="0">Leaves a blank panel or inaccessible, indefinite spinner.</li><li data-points="1">Mentions a retry but no named status/error or keyboard path.</li><li data-points="2">Provides semantic pending/error feedback and an operable retry while preserving useful content.</li><li data-points="3">Covers focus order/recovery and explains what browser automation can verify.</li><li data-points="4">Separates automated DOM/keyboard evidence from manual screen-reader evidence and makes no unsupported conformance claim.</li></ol>
+      </section>
+      <section class="rubric-category" data-rubric-category="verification" data-max="4">
+        <h4>5. Regression tests and performance evidence — 4 points</h4>
+        <ol><li data-points="0">Proposes no check or applies memoization without a hypothesis.</li><li data-points="1">Checks only the successful default response.</li><li data-points="2">Adds a focused assertion for one important path, such as stale response order or a retry.</li><li data-points="3">Tests both late-response and rejected/retry paths, names the existing fixture, and includes cleanup or keyboard/status assertions.</li><li data-points="4">Uses Profiler samples to locate work before optimizing and states a measurable hypothesis while distinguishing samples from user-latency benchmarks.</li></ol>
+      </section>
+
+      <h3>Worked scoring examples</h3>
+      <details class="qa" data-score-example="partial" data-total="20" data-pass-threshold="15">
+        <summary>Partial answer — score 8/20 (does not pass)</summary>
+        <div class="ans"><p><b>Answer excerpt:</b> “I can reproduce B finishing before A and see A overwrite it; the Effect depends on the selected ID, and I would ignore A in cleanup. I am not sure whether Suspense or the Error Boundary owns the failed Effect request. I would show a separate error and retry, then add an ordering test. I have not considered focus, RSC, or profiling yet.”</p>
+          <ol><li data-category="evidence" data-earned="2" data-max="4">2/4 — controlled ordering is proposed, but no request-ID trace or disconfirming observation.</li><li data-category="effects" data-earned="2" data-max="4">2/4 — stale work is guarded, but the render-snapshot and cancellation limits are not explained.</li><li data-category="boundaries" data-earned="1" data-max="4">1/4 — recognizes uncertainty but does not correctly assign Effect rejection vs Suspense rejection.</li><li data-category="experience" data-earned="1" data-max="4">1/4 — separate error/retry is named without semantic status, focus, or keyboard details.</li><li data-category="verification" data-earned="2" data-max="4">2/4 — ordering regression is named, but no failure/retry or profiler evidence.</li></ol>
+          <p><b>Arithmetic:</b> 2 + 2 + 1 + 1 + 2 = <strong>8 / 20</strong>. It misses the 15-point threshold and the 2-point boundary floor.</p>
+        </div>
+      </details>
+      <details class="qa" data-score-example="strong" data-total="20" data-pass-threshold="15">
+        <summary>Strong evidence-based answer — score 19/20 (passes)</summary>
+        <div class="ans"><p><b>Answer excerpt:</b> “I will hold A and B independently, record their IDs and the selected ID, and verify A's late completion is what commits. If the late response belongs to the currently selected ID, stale completion is not my explanation; I will inspect derivation next. The Effect owns this request: tie it to the selected ID, abort where supported, and ignore any completion that no longer owns the view. This is not derived state. An Effect fetch does not suspend; render its pending/error/retry states locally. A supported suspended promise rejection follows its Error Boundary. The profile Suspense test is client rendering; the Node stream test checks shell and later HTML bytes; neither implements RSC, and the hydration test checks a separate client attachment path. I will test ordering, rejection/retry, cleanup, keyboard/status using the existing react-batch1 browser test, then inspect repeated Profiler commits before optimizing. I will test focus recovery in the browser; manual screen-reader behavior remains unverified.”</p>
+          <ol><li data-category="evidence" data-earned="4" data-max="4">4/4 — controlled trace plus a falsifiable observation.</li><li data-category="effects" data-earned="4" data-max="4">4/4 — ownership, snapshot, cleanup, cancellation and derived-state reasoning.</li><li data-category="boundaries" data-earned="4" data-max="4">4/4 — correctly separates Effect fetches, client Suspense, local SSR, RSC and hydration.</li><li data-category="experience" data-earned="4" data-max="4">4/4 — semantic recovery, focus/keyboard checks, and honest manual-AT limit.</li><li data-category="verification" data-earned="3" data-max="4">3/4 — exact fixture and targeted regressions plus Profiler plan; no measurable before/after hypothesis yet.</li></ol>
+          <p><b>Arithmetic:</b> 4 + 4 + 4 + 4 + 3 = <strong>19 / 20</strong>. It exceeds 15 and both required core floors.</p>
+        </div>
+      </details>
+
+      <h3>Verify the named local evidence</h3>
+      <ul>
+        <li><a href="#useeffect">Effect lesson</a> and <a href="./examples/react-optimistic/react-batch1.test.mjs">browser test source</a>: the exact test is named “an obsolete slow Effect response cannot overwrite the newer selection.”</li>
+        <li><a href="#suspense-boundaries-lab">Client Suspense boundary lesson</a>: <code class="inline">/batch1?reject=1</code> exercises a rejected recommendation and local retry; this is not server streaming.</li>
+        <li><a href="./examples/react-optimistic/streaming-ssr.mjs">Node SSR fixture</a> and <a href="./examples/react-optimistic/streaming-ssr.test.mjs">HTTP streaming test</a>: the test holds a promise, reads shell/fallback bytes, then releases it and checks later boundary HTML. It does not hydrate or implement RSC.</li>
+        <li><a href="./examples/react-optimistic/independent-roots.test.mjs">Hydration test source</a>: checks independent server-rendered roots and client attachment, a separate mechanism from streaming and RSC.</li>
+        <li>Run <code class="inline">npm run test:interview-mock --prefix examples/react-optimistic</code> to verify this section's anchors, closed follow-ups, 18-minute time sum, rubric categories and score arithmetic.</li>
+      </ul>
+      <p><b>Scope limits:</b> The scorecard is an original practice aid, not a validated hiring rubric. Existing browser fixtures use synthetic local data. No new RSC example or manual screen-reader evidence is claimed.</p>
+    </section>
+
     <!-- INTERVIEW -->
     <section id="interview">
       <h2><span class="num"></span> Top Interview Questions</h2>

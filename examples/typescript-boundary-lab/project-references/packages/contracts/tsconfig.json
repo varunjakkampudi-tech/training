@@ -1,0 +1,7 @@
+{
+  "extends": "../../tsconfig.base.json",
+  "compilerOptions": {
+    "tsBuildInfoFile": "../../.cache/contracts.tsbuildinfo"
+  },
+  "include": ["src/**/*.ts"]
+}
