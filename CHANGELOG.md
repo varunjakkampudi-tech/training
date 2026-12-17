@@ -5,6 +5,8 @@ All notable changes to the Training Library are recorded here. Work lands on
 
 ## 2026-12-17
 
+- Completed Web Platform Foundations (HTML & CSS) as course 8 of 34: full syllabus cross-verified against Udemy/Coursera, W3Schools, JavaTpoint/Tpoint, YouTube outlines, MDN Curriculum and web.dev; added forms/CSS/layout/modern-CSS references, SVG diagrams, debugging playbook, runnable capstone with tests, and interview Q&A.
+
 - Registered the Agentic AI Developer course in the curriculum matrix,
   learner-evidence checklist, syllabus audit, practice index, and interview
   index; catalog validator green again (34 routes, 32 listed).
@@ -13,7 +15,7 @@ All notable changes to the Training Library are recorded here. Work lands on
 - Added MIT LICENSE, CONTRIBUTING, SECURITY, CODE_OF_CONDUCT, `.editorconfig`,
   `docs/PRODUCTION_CHECKLIST.md`, and `docs/SYLLABUS_VERIFICATION.md`.
 - Rewrote the README as a premium catalog with honest progress:
-  7 of 34 courses individually reviewed, 27 pending.
+  8 of 34 courses individually reviewed, 26 pending.
 - Earlier today (previous maintainer session): Git, Backend System Design,
   DSA, AI Engineering, Agentic AI, Linux, and AWS courses individually
   reviewed and deployed with the shared responsive course-reader design.

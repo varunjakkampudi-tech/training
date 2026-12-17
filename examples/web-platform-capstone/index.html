@@ -1,0 +1,80 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Northwind Studio — Web Platform Capstone</title>
+<meta name="description" content="Responsive, accessible business site built with semantic HTML and modern CSS, no framework.">
+<link rel="stylesheet" href="./styles.css">
+</head>
+<body>
+<a class="skip" href="#main">Skip to content</a>
+<header class="site-header">
+  <a class="brand" href="./index.html">Northwind Studio</a>
+  <nav aria-label="Primary">
+    <ul class="nav">
+      <li><a href="#services">Services</a></li>
+      <li><a href="#pricing">Pricing</a></li>
+      <li><a href="#book">Book</a></li>
+      <li><a href="#faq">FAQ</a></li>
+    </ul>
+  </nav>
+</header>
+<main id="main">
+  <section class="hero" aria-labelledby="hero-title">
+    <h1 id="hero-title">Websites that work for everyone, on every device.</h1>
+    <p>Semantic HTML, modern CSS, native forms. No framework required.</p>
+    <p><a class="button" href="#book">Book a consultation</a></p>
+  </section>
+
+  <section id="services" aria-labelledby="services-title">
+    <h2 id="services-title">Services</h2>
+    <div class="cards">
+      <article class="card"><h3>Design</h3><p>Accessible, responsive interfaces with design tokens.</p></article>
+      <article class="card"><h3>Build</h3><p>Fast static sites with progressive enhancement.</p></article>
+      <article class="card"><h3>Audit</h3><p>Performance, accessibility, and SEO reviews with evidence.</p></article>
+    </div>
+  </section>
+
+  <section id="pricing" aria-labelledby="pricing-title">
+    <h2 id="pricing-title">Pricing</h2>
+    <div class="table-scroll" tabindex="0" role="region" aria-label="Pricing table">
+      <table>
+        <caption>Consultation plans</caption>
+        <thead><tr><th scope="col">Plan</th><th scope="col">Includes</th><th scope="col">Price</th></tr></thead>
+        <tbody>
+          <tr><th scope="row">Starter</th><td>1-hour review</td><td>Free</td></tr>
+          <tr><th scope="row">Studio</th><td>Design + build</td><td>Custom</td></tr>
+        </tbody>
+      </table>
+    </div>
+  </section>
+
+  <section id="book" aria-labelledby="book-title">
+    <h2 id="book-title">Book a consultation</h2>
+    <form method="get" action="./index.html">
+      <fieldset>
+        <legend>Your details</legend>
+        <label for="name">Full name</label>
+        <input id="name" name="name" autocomplete="name" required>
+        <label for="email">Email</label>
+        <input id="email" name="email" type="email" autocomplete="email" required aria-describedby="email-help">
+        <p id="email-help" class="help">We reply within two working days.</p>
+        <label for="date">Preferred date</label>
+        <input id="date" name="date" type="date" required>
+        <label for="party">Team size</label>
+        <input id="party" name="party" type="number" min="1" max="50" required>
+        <button type="submit">Request booking</button>
+      </fieldset>
+    </form>
+  </section>
+
+  <section id="faq" aria-labelledby="faq-title">
+    <h2 id="faq-title">FAQ</h2>
+    <details><summary>Do you use frameworks?</summary><p>Only when the problem needs one. This page uses none.</p></details>
+    <details><summary>Is it accessible?</summary><p>Landmarks, labels, visible focus, keyboard support, and reduced-motion respect are built in.</p></details>
+  </section>
+</main>
+<footer><p>Northwind Studio — capstone example for the Web Platform Foundations course.</p></footer>
+</body>
+</html>

@@ -338,13 +338,13 @@ footer { padding-block:1rem } .skip { position:absolute; left:1rem; top:0; trans
 </section>
 <section id="workshops" aria-labelledby="workshops-title"><h2 id="workshops-title">Hands-on Workshops and Cloud Operations</h2>
 <article id="interview-web-platform-foundations">
-<h3>Web Platform Foundations</h3>
-<p><strong>Scenario:</strong> A native form submits on a slow device with JavaScript disabled, then the final response is lost.</p>
-<p><strong>Beginner:</strong> Native form UX, server validation and durable idempotency are distinct.</p>
-<p><strong>Practice:</strong> Run script on/off and then replay one logical submission with the same key after a lost response.</p>
-<p><strong>Interview question:</strong> Does a POST-redirect-GET confirmation prevent duplicates when the client did not receive the redirect?</p>
-<details><summary>Compare your answer</summary><p>No. It avoids repeating the POST on normal confirmation refresh, not on ambiguous resubmission. Use an explicit replay contract and test comparable payload, conflict and concurrency.</p></details>
-<p><a href="./web-platform-foundations.html">Read the Web Platform Foundations guide</a> · <a href="./practice.html#practice-web-platform-foundations">Find its runnable lab</a></p>
+<h3>Web Platform Foundations (HTML &amp; CSS)</h3>
+<p><strong>Scenario:</strong> A booking form works on desktop Chrome but scrolls sideways and loses data on a small phone.</p>
+<p><strong>Beginner:</strong> Semantic HTML, named labelled controls, native validation, fluid layout and local scroll regions are the baseline; JavaScript enhances, never owns correctness.</p>
+<p><strong>Practice:</strong> Run the capstone checks, then complete the form keyboard-only at 320px with JavaScript disabled and inspect the submitted query.</p>
+<p><strong>Interview question:</strong> How do you debug mobile overflow and missing form data with evidence?</p>
+<details><summary>Compare your answer</summary><p>Find the overflowing element in device mode (flex min-width, wide table/code, 100vw), fix with minmax(0,1fr) and local scroll containers, not overflow-x hidden. For missing data inspect the payload: unnamed or disabled controls are not submitted. Server re-validates everything.</p></details>
+<p><a href="./web-platform-foundations.html">Read the Web Platform Foundations (HTML &amp; CSS) guide</a> · <a href="./practice.html#practice-web-platform-foundations">Find its runnable lab</a></p>
 </article>
 <article id="interview-cicd-infrastructure">
 <h3>CI/CD and Infrastructure as Code</h3>

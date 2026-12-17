@@ -4,8 +4,8 @@ Goal: every course 100% complete, production-ready, and verified. Progress is
 counted per course against the definition below — never by page size, heading
 count, or build status alone.
 
-**Current state (17 Dec 2026): 7 of 34 courses individually reviewed and
-deployed; 27 pending individual review. 32 courses are live, 2 hidden
+**Current state (17 Dec 2026): 8 of 34 courses individually reviewed and
+deployed; 26 pending individual review. 32 courses are live, 2 hidden
 (Next.js, Kafka) until their review passes.**
 
 ## Definition of 100% for one course
@@ -71,7 +71,7 @@ deployed; 27 pending individual review. 32 courses are live, 2 hidden
 | Redis | System Design & Data Infrastructure | Live | Pending individual review |
 | Apache Kafka | System Design & Data Infrastructure | Hidden | Pending individual review |
 | Multi-tenant SaaS Design | System Design & Data Infrastructure | Live | Pending individual review |
-| Web Platform Foundations | Hands-on Workshops and Cloud Operations | Live | Pending individual review |
+| Web Platform Foundations (HTML & CSS) | Hands-on Workshops and Cloud Operations | Live | Reviewed 17 Dec 2026 (re-verify at final audit) |
 | CI/CD and Infrastructure as Code | Hands-on Workshops and Cloud Operations | Live | Pending individual review |
 | Kubernetes and Orchestration | Hands-on Workshops and Cloud Operations | Live | Pending individual review |
 | Observability and Site Reliability Engineering | Hands-on Workshops and Cloud Operations | Live | Pending individual review |

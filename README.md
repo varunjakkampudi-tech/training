@@ -10,7 +10,7 @@ readable on mobile and desktop.
 
 [![Live site](https://img.shields.io/badge/live-GitHub%20Pages-2ea44f)](https://varunjakkampudi-tech.github.io/training/)
 [![Courses](https://img.shields.io/badge/courses-34-blue)](#course-catalog)
-[![Reviewed](https://img.shields.io/badge/individually%20reviewed-7%20of%2034-orange)](docs/PRODUCTION_CHECKLIST.md)
+[![Reviewed](https://img.shields.io/badge/individually%20reviewed-8%20of%2034-orange)](docs/PRODUCTION_CHECKLIST.md)
 [![License: MIT](https://img.shields.io/badge/license-MIT-yellow.svg)](LICENSE)
 
 🔗 **Live site:** https://varunjakkampudi-tech.github.io/training/
@@ -19,9 +19,9 @@ readable on mobile and desktop.
 🎤 [Interview prep](https://varunjakkampudi-tech.github.io/training/interview-practice.html) ·
 🗺️ [Syllabus audit](https://varunjakkampudi-tech.github.io/training/syllabus-audit.html)
 
-> **Honest progress:** 7 of 34 courses have been individually reviewed
+> **Honest progress:** 8 of 34 courses have been individually reviewed
 > against external syllabi and deployed (Git, Backend System Design, DSA,
-> AI Engineering, Agentic AI, Linux, AWS). The remaining 27 are live as
+> AI Engineering, Agentic AI, Linux, AWS, Web Platform Foundations). The remaining 26 are live as
 > reference guides and are being completed one by one to the same standard.
 > See the [production checklist](docs/PRODUCTION_CHECKLIST.md) — progress is
 > counted per verified course, never inflated.
@@ -101,7 +101,7 @@ readable on mobile and desktop.
 
 | Course | What you will learn | Status |
 | --- | --- | --- |
-| [Web Platform Foundations](https://varunjakkampudi-tech.github.io/training/web-platform-foundations.html) | A reservation form has to work at a busy shop even on slow devices and failed JavaScript downloads. | 🛠️ In progress |
+| [Web Platform Foundations (HTML & CSS)](https://varunjakkampudi-tech.github.io/training/web-platform-foundations.html) | Complete HTML and CSS from scratch to senior: semantics, forms, cascade, Flexbox, Grid, responsive and modern CSS, debugging, capstone project and interview Q&A. | ✅ Reviewed & live |
 | [CI/CD and Infrastructure as Code](https://varunjakkampudi-tech.github.io/training/cicd-infrastructure.html) | A ticket API deploy starts failing its smoke test while the previous service is still healthy. | 🛠️ In progress |
 | [Kubernetes and Orchestration](https://varunjakkampudi-tech.github.io/training/kubernetes-orchestration.html) | A revision starts but never becomes ready, while the stable pods still need to serve traffic. | 🛠️ In progress |
 | [Observability and Site Reliability Engineering](https://varunjakkampudi-tech.github.io/training/observability-sre.html) | A booking service passes health checks but spends half its monthly error budget on slow requests. | 🛠️ In progress |
