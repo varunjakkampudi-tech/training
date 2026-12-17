@@ -13,4 +13,4 @@ where = ["src"]
 
 [build-system]
 requires = ["setuptools>=75,<82"]
-build-backend = "setuptools.build_meta"
+build-backend = "setuptools.build_meta"

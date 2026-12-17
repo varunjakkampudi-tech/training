@@ -10,7 +10,7 @@ const browserModule = process.env.TRAINING_PLAYWRIGHT_MODULE
 const { chromium } = await import(browserModule.href);
 const catalog = JSON.parse(await readFile(new URL('courses.json', root), 'utf8'));
 const courses = catalog.sections.flatMap(({ courses }) => courses).filter(({ live }) => live);
-assert.equal(courses.length, 31, 'Reassess the tested cohort when the public course set changes');
+assert.equal(courses.length, 32, 'Reassess the tested cohort when the public course set changes');
 
 function launch(options = {}) {
   return chromium.launch({
@@ -120,6 +120,7 @@ test('mobile keyboard navigation, scroll areas and quiz disclosure stay usable',
     try {
       const context = await browser.newContext({ viewport: { width: 320, height: 840 }, reducedMotion: 'reduce' });
       await context.route(/^https?:/u, (route) => route.abort());
+      await context.route('**/course-reader.js', route => route.abort());
       const page = await context.newPage();
 
       await page.goto(lesson('javascript.html'));
@@ -212,6 +213,7 @@ test('AI course skip link, diagrams and interview answers are keyboard usable',
     try {
       const context = await browser.newContext({ viewport: { width: 320, height: 850 }, reducedMotion: 'reduce' });
       await context.route(/^https?:/u, (route) => route.abort());
+      await context.route('**/course-reader.js', route => route.abort());
       const page = await context.newPage();
       await page.goto(lesson('./ai-engineering.html'), { waitUntil: 'load' });
       await page.keyboard.press('Tab');
