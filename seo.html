@@ -556,7 +556,60 @@ python examples/seo-migration-test.py</code></pre>
     </section>
 
     <!-- INTERVIEW -->
-    <section id="interview">
+    <section id="complete-syllabus">
+<h2>Complete syllabus check (verified 17 December 2026)</h2>
+<p>Cross-verified against Udemy/Coursera public SEO syllabi, Google Search Central starter/technical guides, structured-data docs, web.dev performance, and YouTube outlines. W3Schools has one HTML SEO page and Tpoint material is dated — legacy tactics (meta keywords, keyword density, submission link building) are flagged as outdated, not taught. Coverage references only; content original.</p>
+<figure><svg viewBox="0 0 720 160" role="img" aria-labelledby="seo-title seo-desc" style="width:100%;height:auto"><title id="seo-title">Search pipeline</title><desc id="seo-desc">Discover, crawl, render, index, rank, serve with snippets and rich results.</desc><defs><marker id="seoarr" markerWidth="8" markerHeight="8" refX="7" refY="3" orient="auto"><path d="M0 0L7 3L0 6z" fill="#0855a0"/></marker></defs><g font-family="system-ui" font-size="15" text-anchor="middle"><rect x="5" y="50" width="115" height="60" rx="10" fill="#e7f2ff" stroke="#0855a0"/><text x="62" y="85">Discover</text><rect x="160" y="50" width="115" height="60" rx="10" fill="#e6f7ef" stroke="#08776f"/><text x="217" y="85">Crawl</text><rect x="315" y="50" width="115" height="60" rx="10" fill="#fff4e0" stroke="#b36b00"/><text x="372" y="85">Render</text><rect x="470" y="50" width="115" height="60" rx="10" fill="#f3e8ff" stroke="#6b21a8"/><text x="527" y="85">Index</text><rect x="620" y="50" width="95" height="60" rx="10" fill="#e7f2ff" stroke="#0855a0"/><text x="667" y="85">Rank</text><path d="M120 80h35M275 80h35M430 80h35M585 80h30" stroke="#0855a0" stroke-width="2" marker-end="url(#seoarr)"/></g></svg><figcaption>Each stage can fail independently; diagnose the stage before changing content.</figcaption></figure>
+<h3>1. How search works</h3>
+<p><strong>What:</strong> discovery, crawling, rendering, indexing, ranking, serving. No guarantees, timelines weeks to months. <strong>Mistake:</strong> expecting instant results; blocking CSS/JS resources the renderer needs.</p>
+<h3>2. Keyword research and intent</h3>
+<p><strong>What:</strong> intent types, long-tail, clustering/mapping one intent to one page, cannibalization, SERP analysis. <strong>Mistake:</strong> targeting volume without intent; five pages competing for one query.</p>
+<h3>3. On-page and content</h3>
+<p><strong>What:</strong> title links, meta description, headings, descriptive URLs, internal linking with anchor text, image alt, people-first helpful content, E-E-A-T evidence. <strong>Mistake:</strong> keyword stuffing, thin duplicate pages.</p>
+<h3>4. Technical SEO</h3>
+<p><strong>What:</strong> robots.txt controls crawling not indexing, noindex for indexing, sitemaps, canonicals, redirects 301/302, true vs soft 404, faceted navigation, pagination, JS rendering, mobile-first parity, hreflang, HTTPS. <strong>Mistake:</strong> robots-blocking a page you want deindexed.</p>
+<h3>5. Structured data</h3>
+<p><strong>What:</strong> JSON-LD from visible content only, required/recommended properties, Rich Results Test, eligibility changes over time — verify current gallery. <strong>Mistake:</strong> marking up invisible/fake reviews — manual action risk.</p>
+<h3>6. Core Web Vitals</h3>
+<p><strong>What:</strong> LCP ≤2.5s, INP ≤200ms, CLS ≤0.1 at 75th percentile field data; lab vs field; hero preload, reserve space, break long tasks. <strong>Mistake:</strong> optimizing Lighthouse lab score only.</p>
+<h3>7. Authority and local</h3>
+<p><strong>What:</strong> earned links, digital PR, anchor discipline, spam-policy boundaries, Google Business Profile for local. <strong>Mistake:</strong> bought/submission links — legacy tactics that harm.</p>
+<h3>8. Measurement and audits</h3>
+<p><strong>What:</strong> Search Console performance/indexing/CWV, GA4, crawl audits prioritized by impact, traffic-drop diagnosis, migration playbooks with redirect mapping. <strong>Mistake:</strong> reporting rankings without clicks/conversions context.</p>
+<h3>9. AI search awareness</h3>
+<p><strong>What:</strong> AI Overviews/AEO/GEO claims are fast-moving; follow official Google guidance, helpful content and technical basics remain foundation. <strong>Mistake:</strong> scaled AI content abuse.</p>
+</section>
+<section id="seo-debugging">
+<h2>Debugging playbook</h2>
+<ol>
+<li><strong>Page not indexed.</strong> URL Inspection: discovered/crawled/rendered/indexed stage, robots/noindex/canonical conflicts.</li>
+<li><strong>Traffic drop.</strong> Separate ranking vs demand vs technical vs tracking breakage; annotate deploys.</li>
+<li><strong>Wrong canonical chosen.</strong> Align canonical, redirects, sitemap, internal links to one URL.</li>
+<li><strong>Rich result lost.</strong> Validate structured data, check eligibility/policy changes.</li>
+<li><strong>CWV failing field data.</strong> Segment by template/device; fix LCP hero, INP long tasks, CLS space reservation.</li>
+</ol>
+</section>
+<section id="seo-capstone">
+<h2>Capstone project: on-page audit checker</h2>
+<p>Run <a href="./examples/seo-capstone/audit.mjs">examples/seo-capstone/audit.mjs</a>: title/description/canonical/h1/alt/keywords/JSON-LD checks — verified by <code>node --test examples/seo-capstone.test.mjs</code>. Extend to a full site crawl audit with Search Console evidence.</p>
+</section>
+<section id="seo-interview-qa">
+<h2>Interview Q&amp;A</h2>
+<details><summary>robots.txt vs noindex?</summary><p>robots.txt blocks crawling; noindex blocks indexing but requires crawl to be seen. Never combine for deindexing.</p></details>
+<details><summary>Canonical purpose?</summary><p>Declares preferred URL among duplicates; align all signals to it.</p></details>
+<details><summary>Field vs lab CWV?</summary><p>Field is real users (CrUX, ranking-relevant); lab is diagnosis under controlled conditions.</p></details>
+<details><summary>Meta keywords?</summary><p>Dead signal for Google; remove.</p></details>
+</section>
+<section id="seo-revision">
+<h2>Revision checklist and sources</h2>
+<ul>
+<li>Can audit crawl/index/render/rank stages and prioritize fixes.</li>
+<li>Can implement technical SEO, structured data, CWV improvements with measurement.</li>
+<li>Capstone tests pass.</li>
+</ul>
+<p>Primary references: <a href="https://developers.google.com/search/docs/fundamentals/seo-starter-guide">Google SEO Starter Guide</a>, <a href="https://web.dev/explore/fast">web.dev Performance</a>. Coverage compared 17 December 2026; paywalled/in-video detail not verified or claimed.</p>
+</section>
+<section id="interview">
       <h2><span class="num"></span> Top Interview Questions</h2>
       <details class="qa"><summary>What are the three pillars of SEO?</summary><div class="ans"><p>Technical (crawl/index/speed), on-page (content/meta/structure), and off-page (backlinks/authority).</p></div></details>
       <details class="qa"><summary>Crawling vs indexing vs ranking?</summary><div class="ans"><p>Crawling discovers URLs; indexing stores/understands content; ranking orders results for a query by relevance and authority signals.</p></div></details>

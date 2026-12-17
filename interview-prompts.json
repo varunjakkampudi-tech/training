@@ -70,11 +70,11 @@
     "answer": "PUT full replace idempotent; PATCH partial, depends on format; POST needs key for safe retry."
   },
   "seo": {
-    "scenario": "A page's initial HTML and its rendered metadata advertise different canonical URLs.",
-    "foundation": "Discovery, crawl, indexing and ranking are not the same event.",
-    "practice": "Save the raw response then inspect the hydrated document. Compare a real route and a missing route without using any live SEO promises.",
-    "question": "Why is a locally correct canonical URL not proof that a crawler indexed the page?",
-    "answer": "It is a signal, not proof of crawl, rendering, duplicate selection or index inclusion. Verify production robots, status, redirects, sitemap consistency and actual search tooling independently."
+    "scenario": "Organic traffic dropped 40% after a site migration.",
+    "foundation": "Check indexation, redirect mapping, canonicals, robots, rendered content parity, GSC coverage; compare pre/post by template.",
+    "practice": "Run capstone audit and explain robots vs noindex.",
+    "question": "Field vs lab Core Web Vitals?",
+    "answer": "Field is real-user CrUX at 75th percentile; lab Lighthouse diagnoses causes."
   },
   "accessibility": {
     "scenario": "After dismissing a dialog a keyboard user no longer knows where focus went.",
