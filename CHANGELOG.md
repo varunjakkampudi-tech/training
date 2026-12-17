@@ -5,6 +5,8 @@ All notable changes to the Training Library are recorded here. Work lands on
 
 ## 2026-12-17
 
+- Completed FastAPI as course 17 of 34 teacher-style: 9 taught topics, request-flow diagram, debugging playbook, capstone core with tests, interview Q&A.
+
 - Completed Express as course 16 of 34 teacher-style: 9 taught topics, middleware-chain diagram, debugging playbook, capstone middleware core with tests, interview Q&A.
 
 - Completed Node.js as course 15 of 34 teacher-style: 12 taught topics with examples/mistakes, event-loop diagram, debugging playbook, capstone concurrency core with tests, interview Q&A. Teaching standard clarified: full teacher-style lessons for every topic; earlier courses get depth retrofit in final audit.

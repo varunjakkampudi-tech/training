@@ -56,11 +56,11 @@
     "answer": "Async error forwarding, path syntax, removed deprecated APIs, req.query read-only; verify installed major."
   },
   "fastapi": {
-    "scenario": "Creating a registration and its receipt should be one operation.",
-    "foundation": "Typed input checks do not make multiple database writes atomic.",
-    "practice": "Cause a controlled failure on the second write; inspect both tables, then rerun without the failure and check the documented HTTP responses.",
-    "question": "Where should the transaction boundary sit if the request also sends a receipt externally?",
-    "answer": "Keep the database invariant in one transaction and publish external work from a separately processed outbox. Explicitly distinguish rollback, HTTP validation and delivery retries."
+    "scenario": "API freezes for all users when one endpoint calls a slow external service.",
+    "foundation": "Async client with timeouts, no blocking calls in async endpoints, bounded concurrency, circuit breaker, background queue for non-critical work.",
+    "practice": "Run capstone tests and explain 401 vs 403 vs 422.",
+    "question": "async def vs def endpoints?",
+    "answer": "async def on event loop for async I/O only; def in threadpool for blocking code."
   },
   "restapi": {
     "scenario": "A settings client reads a record, but another client edits it before the save.",
