@@ -73,5 +73,55 @@ Queue → unavailable ──┴─ HPA can recommend 9</code></pre><figcaption>A
 <p><strong>Practice:</strong> Download the <a href="./examples/test_hpa_metric_failure.py" download>offline verifier</a> and run <code>python -B test_hpa_metric_failure.py -v</code> with Python 3.10+. It models the choice after per-metric replica counts have been computed, not sampling, tolerance, readiness, stabilization, scaling policies or a real controller. As a negative control, remove the condition guarding downscale against failed metrics in a copy and observe the queue adapter outage test fail. No cluster or credentials required.</p>
 <details><summary>Interview: Why is CPU at 30% not enough to say the HPA should scale down?</summary><p>Utilization is one input, interpreted against resource requests and the configured target. The backlog may independently require more workers, or may be unknown because the adapter failed. Inspect every configured metric, how replica recommendations were derived and whether stabilization or policy limits the final action. Avoid manually forcing fewer replicas just to match one low signal.</p></details>
 <p>Primary reference: <a href="https://kubernetes.io/docs/concepts/workloads/autoscaling/horizontal-pod-autoscale/#algorithm-details">Kubernetes HPA algorithm details</a>.</p></section>
+<section id="complete-syllabus">
+<h2>Complete syllabus check (verified 17 December 2026)</h2>
+<p>Cross-verified against Udemy/Coursera public Kubernetes syllabi, official Kubernetes docs Concepts, and YouTube outlines. W3Schools has no Kubernetes index; Tpoint install path obsolete. Version/exam claims verify live. Coverage references only; content original.</p>
+<figure><svg viewBox="0 0 720 160" role="img" aria-labelledby="k8s-title k8s-desc" style="width:100%;height:auto"><title id="k8s-title">Reconciliation loop</title><desc id="k8s-desc">Desired state in etcd via API server, controllers reconcile actual state continuously.</desc><defs><marker id="k8sarr" markerWidth="8" markerHeight="8" refX="7" refY="3" orient="auto"><path d="M0 0L7 3L0 6z" fill="#0855a0"/></marker></defs><g font-family="system-ui" font-size="15" text-anchor="middle"><rect x="10" y="50" width="170" height="60" rx="10" fill="#e7f2ff" stroke="#0855a0"/><text x="95" y="77">Desired state</text><text x="95" y="97" font-size="13">YAML manifests</text><rect x="230" y="50" width="220" height="60" rx="10" fill="#e6f7ef" stroke="#08776f"/><text x="340" y="77">Control plane</text><text x="340" y="97" font-size="13">API etcd scheduler controllers</text><rect x="500" y="50" width="210" height="60" rx="10" fill="#fff4e0" stroke="#b36b00"/><text x="605" y="77">Nodes / Pods</text><text x="605" y="97" font-size="13">kubelet runtime</text><path d="M180 80h45M450 80h45" stroke="#0855a0" stroke-width="2" marker-end="url(#k8sarr)"/></g></svg><figcaption>Kubernetes continuously reconciles actual toward desired; you declare, controllers act.</figcaption></figure>
+<h3>1. Foundations</h3>
+<p><strong>What:</strong> desired state/reconciliation, control plane vs nodes, namespaces/labels/selectors, kubectl/kubeconfig, local kind/minikube/k3s vs managed. <strong>Mistake:</strong> imperative kubectl edits drifting from Git.</p>
+<h3>2. Workloads</h3>
+<p><strong>What:</strong> Pods/probes/QoS/PDB, Deployment rolling/rollback, StatefulSet identity/storage, DaemonSet, Job/CronJob, ConfigMap/Secret, requests/limits/quotas. <strong>Mistake:</strong> liveness probe killing slow-starting app; readiness missing.</p>
+<h3>3. Networking and storage</h3>
+<p><strong>What:</strong> Service types/DNS/EndpointSlices, Ingress vs Gateway API, NetworkPolicy default-deny (CNI must enforce), PV/PVC/StorageClass/CSI/snapshots. <strong>Mistake:</strong> NetworkPolicy with non-enforcing CNI silently ignored.</p>
+<h3>4. Scheduling and scaling</h3>
+<p><strong>What:</strong> affinity/taints/topology spread/priority/preemption/eviction, HPA/VPA/cluster autoscaler/KEDA. <strong>Mistake:</strong> HPA without resource requests — no utilization baseline.</p>
+<h3>5. Security</h3>
+<p><strong>What:</strong> RBAC least privilege, ServiceAccount token discipline, Pod Security Standards, securityContext, external secrets, supply-chain admission, audit. <strong>Mistake:</strong> cluster-admin binding for app deployer.</p>
+<h3>6. Delivery and operations</h3>
+<p><strong>What:</strong> Helm/Kustomize, GitOps Argo/Flux, progressive delivery, upgrades no skipping minors, etcd backup/restore, observability. <strong>Mistake:</strong> upgrade without etcd snapshot/deprecated API check.</p>
+<h3>7. Troubleshooting method</h3>
+<p><strong>What:</strong> get/describe/logs/events; Pending, ImagePullBackOff, CrashLoopBackOff, OOMKilled, DNS/service, node NotReady. <strong>Mistake:</strong> deleting pod before reading events/logs.</p>
+<h3>8. Extending/senior</h3>
+<p><strong>What:</strong> CRDs/operators, admission policy, multi-tenancy/multi-cluster, mesh awareness, cost right-sizing/spot, DR. <strong>Mistake:</strong> operator for problem a CronJob solves.</p>
+</section>
+<section id="k8s-debugging">
+<h2>Debugging playbook</h2>
+<ol>
+<li><strong>Pod Pending.</strong> Events: resources, taints, affinity, PVC binding.</li>
+<li><strong>CrashLoopBackOff.</strong> logs --previous, probe config, config/secret missing.</li>
+<li><strong>Service no endpoints.</strong> Selector labels mismatch, readiness failing.</li>
+<li><strong>OOMKilled.</strong> Memory limit vs usage, leak vs right-size, QoS.</li>
+</ol>
+</section>
+<section id="k8s-capstone">
+<h2>Capstone project: manifest production lint</h2>
+<p>Run <a href="./examples/kubernetes-capstone/lint.mjs">examples/kubernetes-capstone/lint.mjs</a> — verified by <code>node --test examples/kubernetes-capstone.test.mjs</code>. Extend: kind cluster deploy with probes/HPA/NetworkPolicy/GitOps.</p>
+</section>
+<section id="k8s-interview-qa">
+<h2>Interview Q&amp;A</h2>
+<details><summary>Readiness vs liveness?</summary><p>Readiness gates traffic; liveness restarts deadlocked container.</p></details>
+<details><summary>Deployment vs StatefulSet?</summary><p>Interchangeable pods vs stable identity/ordered/per-pod storage.</p></details>
+<details><summary>Requests vs limits?</summary><p>Requests schedule/guarantee; limits cap, CPU throttle/memory OOM.</p></details>
+<details><summary>Service discovery?</summary><p>DNS name to ClusterIP, EndpointSlices to ready pods.</p></details>
+</section>
+<section id="k8s-revision">
+<h2>Revision checklist and sources</h2>
+<ul>
+<li>Can deploy/operate workloads with probes/resources/security/GitOps.</li>
+<li>Can troubleshoot pod/service/node states methodically.</li>
+<li>Capstone tests pass.</li>
+</ul>
+<p>Primary reference: <a href="https://kubernetes.io/docs/concepts/">Kubernetes Concepts</a>. Coverage compared 17 December 2026; paywalled/in-video detail not verified or claimed.</p>
+</section>
 <section id="sources"><h2>Primary references and related courses</h2><ul><li><a href="https://kubernetes.io/docs/concepts/workloads/controllers/deployment/">Kubernetes Deployments</a></li><li><a href="https://kubernetes.io/docs/tutorials/kubernetes-basics/">Kubernetes basics</a></li><li><a href="./docker.html">Docker guide</a></li></ul></section>
 </main><footer><a href="./">Back to Training</a></footer></body></html>

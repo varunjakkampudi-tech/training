@@ -335,13 +335,22 @@ footer { padding-block:1rem } .skip { position:absolute; left:1rem; top:0; trans
 <details><summary>Compare your answer</summary><p>At-most-once fan-out vs durable consumer-group log.</p></details>
 <p><a href="./redis.html">Read the Redis guide</a> · <a href="./practice.html#practice-redis">Find its runnable lab</a></p>
 </article>
+<article id="interview-kafka">
+<h3>Apache Kafka</h3>
+<p><strong>Scenario:</strong> Order events processed twice after consumer rebalance.</p>
+<p><strong>Beginner:</strong> At-least-once assumption, idempotent handler with event-ID dedup, commit after process, DLQ for poison.</p>
+<p><strong>Practice:</strong> Run capstone tests and explain ordering.</p>
+<p><strong>Interview question:</strong> Exactly-once boundary?</p>
+<details><summary>Compare your answer</summary><p>Kafka-to-Kafka only; external effects need dedup.</p></details>
+<p><a href="./kafka.html">Read the Apache Kafka guide</a> · <a href="./practice.html#practice-kafka">Find its runnable lab</a></p>
+</article>
 <article id="interview-multitenant-saas">
 <h3>Multi-tenant SaaS Design</h3>
-<p><strong>Scenario:</strong> Two tenants both have a record named monthly-report.</p>
-<p><strong>Beginner:</strong> Tenant identity must scope storage keys and authorization decisions.</p>
-<p><strong>Practice:</strong> Run the PostgreSQL tenant-policy fixture with two synthetic tenants and record which reads and writes succeed.</p>
-<p><strong>Interview question:</strong> Could a correct row-security policy still leak data through another part of the system?</p>
-<details><summary>Compare your answer</summary><p>Yes. Cache, export, background jobs and privileged bypass roles need independently scoped identities and tests. Never equate a correct DB fixture to full request isolation.</p></details>
+<p><strong>Scenario:</strong> Enterprise tenant demands data isolation proof after a leak scare.</p>
+<p><strong>Beginner:</strong> Tenant from signed claims, RLS + scoped queries + constraints, cache/queue isolation, automated cross-tenant tests, audit trail.</p>
+<p><strong>Practice:</strong> Run capstone tests and explain silo vs pool.</p>
+<p><strong>Interview question:</strong> RLS enough alone?</p>
+<details><summary>Compare your answer</summary><p>No: defense in depth plus leak tests every path.</p></details>
 <p><a href="./multitenant-saas.html">Read the Multi-tenant SaaS Design guide</a> · <a href="./practice.html#practice-multitenant-saas">Find its runnable lab</a></p>
 </article>
 </section>
@@ -357,20 +366,20 @@ footer { padding-block:1rem } .skip { position:absolute; left:1rem; top:0; trans
 </article>
 <article id="interview-cicd-infrastructure">
 <h3>CI/CD and Infrastructure as Code</h3>
-<p><strong>Scenario:</strong> An immutable candidate artifact starts but fails application readiness after it receives traffic.</p>
-<p><strong>Beginner:</strong> Artifact identity, health evidence and rollback eligibility are separate gates.</p>
-<p><strong>Practice:</strong> Promote in the local lab, force a known unsafe state, and record the candidate and restored artifact digests.</p>
-<p><strong>Interview question:</strong> When must a rollback be blocked even with a known-good older binary?</p>
-<details><summary>Compare your answer</summary><p>When the new data schema or a one-way migration makes the former binary unsafe. Require verified compatibility, immutable artifacts and an explicit forward-repair path. Hosted identity remains unproven locally.</p></details>
+<p><strong>Scenario:</strong> Deploy broke production and rollback failed.</p>
+<p><strong>Beginner:</strong> Immutable artifacts, expand-contract migrations, canary with auto-rollback, health gates, rollback drills.</p>
+<p><strong>Practice:</strong> Run capstone tests and explain build-once.</p>
+<p><strong>Interview question:</strong> OIDC vs stored cloud keys?</p>
+<details><summary>Compare your answer</summary><p>Short-lived federated credentials, nothing long-lived to leak.</p></details>
 <p><a href="./cicd-infrastructure.html">Read the CI/CD and Infrastructure as Code guide</a> · <a href="./practice.html#practice-cicd-infrastructure">Find its runnable lab</a></p>
 </article>
 <article id="interview-kubernetes-orchestration">
 <h3>Kubernetes and Orchestration</h3>
-<p><strong>Scenario:</strong> A new Pod stays alive but its readiness probe fails throughout a rollout.</p>
-<p><strong>Beginner:</strong> Liveness restarts, readiness controls routing candidates, and startup probes can give slow startup time.</p>
-<p><strong>Practice:</strong> Use the local kind exercise and record service responses during a failing candidate and after recovery.</p>
-<p><strong>Interview question:</strong> Why does a successful rollout in kind not establish managed capacity or safe production rollback?</p>
-<details><summary>Compare your answer</summary><p>Managed load balancers, traffic mix and autoscaling differ. Record readiness and observed Service HTTP separately, verify host constraints, and check data compatibility before production rollback.</p></details>
+<p><strong>Scenario:</strong> Pods Pending after node pool change, service has no endpoints.</p>
+<p><strong>Beginner:</strong> Events first: taints/resources/PVC; selector/readiness for endpoints; topology/PDB for resilience.</p>
+<p><strong>Practice:</strong> Run capstone lint and explain probes.</p>
+<p><strong>Interview question:</strong> Requests vs limits?</p>
+<details><summary>Compare your answer</summary><p>Scheduling guarantee vs cap; memory over limit OOMKills.</p></details>
 <p><a href="./kubernetes-orchestration.html">Read the Kubernetes and Orchestration guide</a> · <a href="./practice.html#practice-kubernetes-orchestration">Find its runnable lab</a></p>
 </article>
 <article id="interview-observability-sre">

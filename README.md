@@ -10,7 +10,7 @@ readable on mobile and desktop.
 
 [![Live site](https://img.shields.io/badge/live-GitHub%20Pages-2ea44f)](https://varunjakkampudi-tech.github.io/training/)
 [![Courses](https://img.shields.io/badge/courses-34-blue)](#course-catalog)
-[![Reviewed](https://img.shields.io/badge/individually%20reviewed-24%20of%2034-orange)](docs/PRODUCTION_CHECKLIST.md)
+[![Reviewed](https://img.shields.io/badge/individually%20reviewed-28%20of%2034-orange)](docs/PRODUCTION_CHECKLIST.md)
 [![License: MIT](https://img.shields.io/badge/license-MIT-yellow.svg)](LICENSE)
 
 🔗 **Live site:** https://varunjakkampudi-tech.github.io/training/
@@ -19,9 +19,9 @@ readable on mobile and desktop.
 🎤 [Interview prep](https://varunjakkampudi-tech.github.io/training/interview-practice.html) ·
 🗺️ [Syllabus audit](https://varunjakkampudi-tech.github.io/training/syllabus-audit.html)
 
-> **Honest progress:** 24 of 34 courses have been individually reviewed
+> **Honest progress:** 28 of 34 courses have been individually reviewed
 > against external syllabi and deployed (Git, Backend System Design, DSA,
-> AI Engineering, Agentic AI, Linux, AWS, Web Platform Foundations, JavaScript, TypeScript). The remaining 10 are live as
+> AI Engineering, Agentic AI, Linux, AWS, Web Platform Foundations, JavaScript, TypeScript). The remaining 6 are live as
 > reference guides and are being completed one by one to the same standard.
 > See the [production checklist](docs/PRODUCTION_CHECKLIST.md) — progress is
 > counted per verified course, never inflated.
@@ -94,16 +94,16 @@ readable on mobile and desktop.
 | [Frontend System Design](https://varunjakkampudi-tech.github.io/training/frontend-system-design.html) | RADIO framework, rendering pipeline, state/data architecture, pagination, infinite scroll, virtualization, code splitting, CDN, micro-frontends, case studies. | ✅ Reviewed & live |
 | [Backend System Design](https://varunjakkampudi-tech.github.io/training/backend-system-design.html) | Architecture styles, REST/GraphQL/gRPC/queues, caching, SQL/NoSQL, CAP, replication, sharding, load balancing, API gateway, K8s, HA/DR, case studies. | ✅ Reviewed & live |
 | [Redis](https://varunjakkampudi-tech.github.io/training/redis.html) | In-memory model, all data types, persistence (RDB/AOF), replication, Sentinel, Cluster, caching patterns, locks, rate limiting, leaderboards, queues, case studies. | ✅ Reviewed & live |
-| [Apache Kafka](https://varunjakkampudi-tech.github.io/training/kafka.html) | The commit log, partitions & replication, producers & consumer groups, delivery guarantees, exactly-once, Schema Registry, Connect, Streams, patterns, case studies. | 🔒 Hidden until review |
-| [Multi-tenant SaaS Design](https://varunjakkampudi-tech.github.io/training/multitenant-saas.html) | Tenant isolation, trusted context, PostgreSQL RLS, caches, jobs, migrations, and security testing. | 🛠️ In progress |
+| [Apache Kafka](https://varunjakkampudi-tech.github.io/training/kafka.html) | The commit log, partitions & replication, producers & consumer groups, delivery guarantees, exactly-once, Schema Registry, Connect, Streams, patterns, case studies. | ✅ Reviewed & live |
+| [Multi-tenant SaaS Design](https://varunjakkampudi-tech.github.io/training/multitenant-saas.html) | Tenant isolation, trusted context, PostgreSQL RLS, caches, jobs, migrations, and security testing. | ✅ Reviewed & live |
 
 ### Hands-on Workshops and Cloud Operations
 
 | Course | What you will learn | Status |
 | --- | --- | --- |
 | [Web Platform Foundations (HTML & CSS)](https://varunjakkampudi-tech.github.io/training/web-platform-foundations.html) | Complete HTML and CSS from scratch to senior: semantics, forms, cascade, Flexbox, Grid, responsive and modern CSS, debugging, capstone project and interview Q&A. | ✅ Reviewed & live |
-| [CI/CD and Infrastructure as Code](https://varunjakkampudi-tech.github.io/training/cicd-infrastructure.html) | A ticket API deploy starts failing its smoke test while the previous service is still healthy. | 🛠️ In progress |
-| [Kubernetes and Orchestration](https://varunjakkampudi-tech.github.io/training/kubernetes-orchestration.html) | A revision starts but never becomes ready, while the stable pods still need to serve traffic. | 🛠️ In progress |
+| [CI/CD and Infrastructure as Code](https://varunjakkampudi-tech.github.io/training/cicd-infrastructure.html) | A ticket API deploy starts failing its smoke test while the previous service is still healthy. | ✅ Reviewed & live |
+| [Kubernetes and Orchestration](https://varunjakkampudi-tech.github.io/training/kubernetes-orchestration.html) | A revision starts but never becomes ready, while the stable pods still need to serve traffic. | ✅ Reviewed & live |
 | [Observability and Site Reliability Engineering](https://varunjakkampudi-tech.github.io/training/observability-sre.html) | A booking service passes health checks but spends half its monthly error budget on slow requests. | 🛠️ In progress |
 | [GCP Cloud Logging, Monitoring and Incident Debugging](https://varunjakkampudi-tech.github.io/training/gcp-observability.html) | Trace Cloud Run-shaped request failures through structured logs, metrics, and a synthetic deployment incident. | 🛠️ In progress |
 | [Application Security and Privacy](https://varunjakkampudi-tech.github.io/training/application-security-privacy.html) | A help desk offers project-scoped customer tickets to agents and supervisors, with a limited retention policy. | 🛠️ In progress |

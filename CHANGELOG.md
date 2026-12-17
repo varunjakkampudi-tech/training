@@ -5,6 +5,14 @@ All notable changes to the Training Library are recorded here. Work lands on
 
 ## 2026-12-17
 
+- Completed Kubernetes and Orchestration as course 28 of 34 teacher-style: 8 taught topics, reconciliation diagram, debugging playbook, capstone manifest lint with tests, interview Q&A.
+
+- Completed CI/CD and Infrastructure as Code as course 27 of 34 teacher-style: 8 taught topics, pipeline diagram, debugging playbook, capstone gate core with tests, interview Q&A.
+
+- Completed Multi-tenant SaaS Design as course 26 of 34 teacher-style: 7 taught topics, silo/pool/bridge diagram, debugging playbook, capstone tenant guard with tests, interview Q&A.
+
+- Completed and published Apache Kafka as course 25 of 34 teacher-style: 8 taught topics, partitions diagram, debugging playbook, capstone idempotent consumer with tests, interview Q&A. All 34 courses now listed.
+
 - Completed Redis as course 24 of 34 teacher-style: 9 taught topics, cache-aside diagram, debugging playbook, capstone cache core with tests, interview Q&A.
 
 - Completed Frontend System Design as course 23 of 34 teacher-style: 8 taught topics, RADIO diagram, debugging playbook, capstone autocomplete controller with tests, interview Q&A.

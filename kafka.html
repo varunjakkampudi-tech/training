@@ -1025,7 +1025,57 @@ Why: eliminates dual writes; every service stays eventually consistent via event
     </section>
 
     <!-- 41 -->
-    <section id="interview">
+    <section id="complete-syllabus">
+<h2>Complete syllabus check (verified 17 December 2026)</h2>
+<p>Cross-verified against Udemy/Coursera public Kafka syllabi, Tpoint Kafka index, official Apache Kafka docs, and YouTube outlines. W3Schools has no Kafka tutorial. Kafka 4.x is KRaft-only; ZooKeeper is legacy. Schema Registry is ecosystem, not core. Coverage references only; content original.</p>
+<figure><svg viewBox="0 0 720 160" role="img" aria-labelledby="kf-title kf-desc" style="width:100%;height:auto"><title id="kf-title">Topic partitions</title><desc id="kf-desc">Producer keys route to partitions, each partition ordered log replicated leader followers, consumer group splits partitions.</desc><defs><marker id="kfarr" markerWidth="8" markerHeight="8" refX="7" refY="3" orient="auto"><path d="M0 0L7 3L0 6z" fill="#0855a0"/></marker></defs><g font-family="system-ui" font-size="15" text-anchor="middle"><rect x="10" y="50" width="130" height="60" rx="10" fill="#e7f2ff" stroke="#0855a0"/><text x="75" y="85">Producer</text><rect x="200" y="20" width="280" height="120" rx="10" fill="#e6f7ef" stroke="#08776f"/><text x="340" y="45">Topic</text><text x="340" y="75" font-size="13">P0: 0 1 2 3 ...</text><text x="340" y="100" font-size="13">P1: 0 1 2 3 ...</text><text x="340" y="125" font-size="13">P2: 0 1 2 3 ...</text><rect x="540" y="50" width="170" height="60" rx="10" fill="#fff4e0" stroke="#b36b00"/><text x="625" y="77">Consumer group</text><text x="625" y="97" font-size="13">lag monitored</text><path d="M140 80h55M480 80h55" stroke="#0855a0" stroke-width="2" marker-end="url(#kfarr)"/></g></svg><figcaption>Ordering only within partition; key choice is ordering + load-balance decision.</figcaption></figure>
+<h3>1. Foundations</h3>
+<p><strong>What:</strong> event streaming vs queues/DB, topics/partitions/offsets, brokers/cluster, retention/replay, KRaft. <strong>Mistake:</strong> treating Kafka as queue where consumption deletes.</p>
+<h3>2. Producers</h3>
+<p><strong>What:</strong> keys/partitioning, serialization/schema, batching/compression, acks/min.insync.replicas, retries, idempotent producer. <strong>Mistake:</strong> acks=1 with replication factor 3 expecting durability.</p>
+<h3>3. Consumers</h3>
+<p><strong>What:</strong> groups/assignment/rebalance, offset commit strategy, lag, retry/DLQ topics, poison pills, static membership, share groups awareness. <strong>Mistake:</strong> auto-commit before processing completes.</p>
+<h3>4. Broker internals and replication</h3>
+<p><strong>What:</strong> append log/segments/pagecache/zero-copy, ISR/high watermark, leader election, retention/compaction, KRaft quorum. <strong>Mistake:</strong> unclean leader election enabled silently losing data.</p>
+<h3>5. Delivery semantics</h3>
+<p><strong>What:</strong> at-most/at-least/exactly-once boundaries, transactions Kafka-to-Kafka only, outbox/CDC, idempotent consumers for external effects. <strong>Mistake:</strong> claiming exactly-once into external DB without dedup.</p>
+<h3>6. Connect and Streams</h3>
+<p><strong>What:</strong> source/sink connectors, SMT/DLQ, KStream/KTable duality, state stores/changelog, windowing/joins/co-partitioning. <strong>Mistake:</strong> join without co-partitioning same key/partition count.</p>
+<h3>7. Schema governance</h3>
+<p><strong>What:</strong> Avro/Protobuf/JSON Schema, compatibility modes, event naming/versioning/envelopes/tombstones. <strong>Mistake:</strong> breaking schema change deployed producer-first.</p>
+<h3>8. Operations and security</h3>
+<p><strong>What:</strong> partition sizing/capacity, lag/URP/ISR monitoring, TLS/SASL/ACL/quotas, rolling upgrades, MirrorMaker/DR, security off by default. <strong>Mistake:</strong> PLAINTEXT unauthenticated production cluster.</p>
+</section>
+<section id="kafka-debugging">
+<h2>Debugging playbook</h2>
+<ol>
+<li><strong>Consumer lag growing.</strong> Throughput vs produce rate, partition skew, slow handler, rebalance storms.</li>
+<li><strong>Duplicates.</strong> Expected at-least-once; dedup by event ID, check commit timing.</li>
+<li><strong>Under-replicated partitions.</strong> Broker disk/network, ISR shrink, replica fetch lag.</li>
+<li><strong>Hot partition.</strong> Key distribution; null keys, celebrity key, custom partitioner trade-offs.</li>
+</ol>
+</section>
+<section id="kafka-capstone">
+<h2>Capstone project: idempotent consumer core</h2>
+<p>Run <a href="./examples/kafka-capstone/consumer.mjs">examples/kafka-capstone/consumer.mjs</a> — dedup, retry/DLQ, offset discipline, key partitioning, verified by <code>node --test examples/kafka-capstone.test.mjs</code>. Extend against real KRaft cluster with Testcontainers.</p>
+</section>
+<section id="kafka-interview-qa">
+<h2>Interview Q&amp;A</h2>
+<details><summary>Ordering guarantee?</summary><p>Within partition only; key routes related events together.</p></details>
+<details><summary>Exactly-once boundary?</summary><p>Kafka-to-Kafka transactions; external effects need idempotency/dedup.</p></details>
+<details><summary>acks=all durability?</summary><p>Leader + ISR ack, with min.insync.replicas enforcing quorum.</p></details>
+<details><summary>More consumers than partitions?</summary><p>Extra group members idle; partitions cap parallelism (share groups change this).</p></details>
+</section>
+<section id="kafka-revision">
+<h2>Revision checklist and sources</h2>
+<ul>
+<li>Can design topics/keys/partitions with delivery semantics explicit.</li>
+<li>Can operate lag/ISR/security/DR with monitoring.</li>
+<li>Capstone tests pass.</li>
+</ul>
+<p>Primary reference: <a href="https://kafka.apache.org/documentation/">Apache Kafka documentation</a>. Coverage compared 17 December 2026; paywalled/in-video detail not verified or claimed.</p>
+</section>
+<section id="interview">
       <h2><span class="num"></span> Interview Questions</h2>
       <h3>🟢 Fundamentals</h3>
       <details class="qa"><summary>What is Kafka and how is it different from a traditional message queue?</summary><div class="ans"><p>Kafka is a distributed, durable commit log for event streaming. Unlike a queue that deletes a message once consumed, Kafka <em>retains</em> events by time/size and lets many independent consumers read (and replay) them. Consumers track their own offset. This enables multiple downstreams, reprocessing, and event sourcing.</p></div></details>

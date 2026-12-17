@@ -133,11 +133,11 @@
     "answer": "At-most-once fan-out vs durable consumer-group log."
   },
   "multitenant-saas": {
-    "scenario": "Two tenants both have a record named monthly-report.",
-    "foundation": "Tenant identity must scope storage keys and authorization decisions.",
-    "practice": "Run the PostgreSQL tenant-policy fixture with two synthetic tenants and record which reads and writes succeed.",
-    "question": "Could a correct row-security policy still leak data through another part of the system?",
-    "answer": "Yes. Cache, export, background jobs and privileged bypass roles need independently scoped identities and tests. Never equate a correct DB fixture to full request isolation."
+    "scenario": "Enterprise tenant demands data isolation proof after a leak scare.",
+    "foundation": "Tenant from signed claims, RLS + scoped queries + constraints, cache/queue isolation, automated cross-tenant tests, audit trail.",
+    "practice": "Run capstone tests and explain silo vs pool.",
+    "question": "RLS enough alone?",
+    "answer": "No: defense in depth plus leak tests every path."
   },
   "web-platform-foundations": {
     "scenario": "A booking form works on desktop Chrome but scrolls sideways and loses data on a small phone.",
@@ -147,18 +147,18 @@
     "answer": "Find the overflowing element in device mode (flex min-width, wide table/code, 100vw), fix with minmax(0,1fr) and local scroll containers, not overflow-x hidden. For missing data inspect the payload: unnamed or disabled controls are not submitted. Server re-validates everything."
   },
   "cicd-infrastructure": {
-    "scenario": "An immutable candidate artifact starts but fails application readiness after it receives traffic.",
-    "foundation": "Artifact identity, health evidence and rollback eligibility are separate gates.",
-    "practice": "Promote in the local lab, force a known unsafe state, and record the candidate and restored artifact digests.",
-    "question": "When must a rollback be blocked even with a known-good older binary?",
-    "answer": "When the new data schema or a one-way migration makes the former binary unsafe. Require verified compatibility, immutable artifacts and an explicit forward-repair path. Hosted identity remains unproven locally."
+    "scenario": "Deploy broke production and rollback failed.",
+    "foundation": "Immutable artifacts, expand-contract migrations, canary with auto-rollback, health gates, rollback drills.",
+    "practice": "Run capstone tests and explain build-once.",
+    "question": "OIDC vs stored cloud keys?",
+    "answer": "Short-lived federated credentials, nothing long-lived to leak."
   },
   "kubernetes-orchestration": {
-    "scenario": "A new Pod stays alive but its readiness probe fails throughout a rollout.",
-    "foundation": "Liveness restarts, readiness controls routing candidates, and startup probes can give slow startup time.",
-    "practice": "Use the local kind exercise and record service responses during a failing candidate and after recovery.",
-    "question": "Why does a successful rollout in kind not establish managed capacity or safe production rollback?",
-    "answer": "Managed load balancers, traffic mix and autoscaling differ. Record readiness and observed Service HTTP separately, verify host constraints, and check data compatibility before production rollback."
+    "scenario": "Pods Pending after node pool change, service has no endpoints.",
+    "foundation": "Events first: taints/resources/PVC; selector/readiness for endpoints; topology/PDB for resilience.",
+    "practice": "Run capstone lint and explain probes.",
+    "question": "Requests vs limits?",
+    "answer": "Scheduling guarantee vs cap; memory over limit OOMKills."
   },
   "observability-sre": {
     "scenario": "An alert starts firing on checkout errors but no engineer sees a notification.",
@@ -229,5 +229,12 @@
     "practice": "Run the capstone tests and defend static vs ISR vs dynamic for three routes.",
     "question": "Why is proxy/middleware not an authorization boundary?",
     "answer": "It runs before routing with limited context and can be bypassed by direct data access paths; authorize close to data in server components, actions, and handlers."
+  },
+  "kafka": {
+    "scenario": "Order events processed twice after consumer rebalance.",
+    "foundation": "At-least-once assumption, idempotent handler with event-ID dedup, commit after process, DLQ for poison.",
+    "practice": "Run capstone tests and explain ordering.",
+    "question": "Exactly-once boundary?",
+    "answer": "Kafka-to-Kafka only; external effects need dedup."
   }
 }
