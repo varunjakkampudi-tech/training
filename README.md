@@ -57,7 +57,7 @@ readable on mobile and desktop.
 | --- | --- | --- |
 | [Next.js](https://varunjakkampudi-tech.github.io/training/nextjs.html) | App Router, Server & Client Components, SSR/SSG/ISR/PPR, caching, Server Actions, streaming, middleware, auth, deployment. | ✅ Reviewed & live |
 | [JavaScript](https://varunjakkampudi-tech.github.io/training/javascript.html) | Engine internals, closures, prototypes, async, event loop, patterns, machine coding. | ✅ Reviewed & live |
-| [TypeScript](https://varunjakkampudi-tech.github.io/training/typescript.html) | Strict types, unknown JSON, runtime narrowing, discriminated unions, and a tested API-boundary lab. | 🛠️ In progress |
+| [TypeScript](https://varunjakkampudi-tech.github.io/training/typescript.html) | Strict types, unknown JSON, runtime narrowing, discriminated unions, and a tested API-boundary lab. | ✅ Reviewed & live |
 | [React](https://varunjakkampudi-tech.github.io/training/react.html) | JSX, hooks, custom hooks, Router, Redux Toolkit, RTK Query, performance, patterns. | ✅ Reviewed & live |
 | [Material UI](https://varunjakkampudi-tech.github.io/training/materialui.html) | Components, theming, sx/styled, responsive layouts, dark mode, accessibility. | ✅ Reviewed & live |
 

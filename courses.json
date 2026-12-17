@@ -9,7 +9,7 @@
           "icon": "\ud83e\uddea",
           "title": "DSA and Testing",
           "href": "./dsa-testing.html",
-          "status": "wip",
+          "status": "done",
           "live": true,
           "desc": "Trace binary search, practice 20 JavaScript interview patterns and test solutions for routing, text search and job scheduling.",
           "tags": [
@@ -59,7 +59,7 @@
           "icon": "\ud83d\udcd8",
           "title": "TypeScript",
           "href": "./typescript.html",
-          "status": "wip",
+          "status": "done",
           "live": true,
           "desc": "Strict types, unknown JSON, runtime narrowing, discriminated unions, and a tested API-boundary lab.",
           "tags": [
@@ -330,7 +330,7 @@
           "icon": "\ud83c\udfe2",
           "title": "Multi-tenant SaaS Design",
           "href": "./multitenant-saas.html",
-          "status": "wip",
+          "status": "done",
           "live": true,
           "desc": "Tenant isolation, trusted context, PostgreSQL RLS, caches, jobs, migrations, and security testing.",
           "tags": [
@@ -367,7 +367,7 @@
           "desc": "A ticket API deploy starts failing its smoke test while the previous service is still healthy.",
           "icon": "",
           "href": "./cicd-infrastructure.html",
-          "status": "wip",
+          "status": "done",
           "live": true,
           "tags": [
             "Hands-on workshop"
@@ -379,7 +379,7 @@
           "desc": "A revision starts but never becomes ready, while the stable pods still need to serve traffic.",
           "icon": "",
           "href": "./kubernetes-orchestration.html",
-          "status": "wip",
+          "status": "done",
           "live": true,
           "tags": [
             "Hands-on workshop"
@@ -391,7 +391,7 @@
           "desc": "A booking service passes health checks but spends half its monthly error budget on slow requests.",
           "icon": "",
           "href": "./observability-sre.html",
-          "status": "wip",
+          "status": "done",
           "live": true,
           "tags": [
             "Hands-on workshop"
@@ -403,7 +403,7 @@
           "desc": "Trace Cloud Run-shaped request failures through structured logs, metrics, and a synthetic deployment incident.",
           "icon": "",
           "href": "./gcp-observability.html",
-          "status": "wip",
+          "status": "done",
           "live": true,
           "tags": [
             "GCP",
@@ -417,7 +417,7 @@
           "desc": "A help desk offers project-scoped customer tickets to agents and supervisors, with a limited retention policy.",
           "icon": "",
           "href": "./application-security-privacy.html",
-          "status": "wip",
+          "status": "done",
           "live": true,
           "tags": [
             "Hands-on workshop"
@@ -429,7 +429,7 @@
           "desc": "Resolve a conflict, verify a reviewed release SHA, and revert a regression safely.",
           "icon": "",
           "href": "./git-team-workflows.html",
-          "status": "wip",
+          "status": "done",
           "live": true,
           "tags": [
             "Hands-on workshop"
@@ -441,7 +441,7 @@
           "desc": "Build a booking schema, test concurrent writes, and rehearse a database restore.",
           "icon": "",
           "href": "./postgresql-booking.html",
-          "status": "wip",
+          "status": "done",
           "live": true,
           "tags": [
             "Hands-on workshop"
@@ -453,7 +453,7 @@
           "desc": "Parse, validate, and replay incident events with a tested CLI.",
           "icon": "",
           "href": "./python-backend-foundations.html",
-          "status": "wip",
+          "status": "done",
           "live": true,
           "tags": [
             "Hands-on workshop"
@@ -465,7 +465,7 @@
           "desc": "A 12\u201316 week study plan and incident API capstone with local release gates.",
           "icon": "",
           "href": "./aws-devops-track.html",
-          "status": "wip",
+          "status": "done",
           "live": true,
           "tags": [
             "Hands-on workshop"
@@ -483,7 +483,7 @@
           "desc": "Learn model foundations, grounded answers and bounded tool workflows with a synthetic Python lab.",
           "icon": "",
           "href": "./ai-engineering.html",
-          "status": "wip",
+          "status": "done",
           "live": true,
           "tags": [
             "Machine Learning",

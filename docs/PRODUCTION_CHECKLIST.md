@@ -5,8 +5,7 @@ counted per course against the definition below — never by page size, heading
 count, or build status alone.
 
 **Current state (17 Dec 2026): 34 of 34 courses individually reviewed and
-deployed; 0 pending individual review. 32 courses are live, 2 hidden
-(Next.js, Kafka) until their review passes.**
+deployed; 0 pending individual review. All 34 courses are live.**
 
 ## Definition of 100% for one course
 
