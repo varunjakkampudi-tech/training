@@ -7,12 +7,13 @@
     "test": "node --test model.test.mjs draft-store.test.mjs versioned-note.test.mjs state-rendering.test.mjs",
     "test:rtl": "vitest run --config vitest.config.mjs rtl-component.test.jsx",
     "test:batch1-browser": "node --test react-batch1.test.mjs",
+    "test:ssr-streaming": "node --test streaming-ssr.test.mjs",
     "test:compiler": "node --test compiler.test.mjs",
     "test:sass": "node --test sass.test.mjs",
     "test:drafts": "node --test draft-store.test.mjs verify-cross-tab.test.mjs",
     "test:versioned": "node --test versioned-note.test.mjs verify-receipt.test.mjs",
     "test:hydration": "node --test external-store.test.mjs independent-roots.test.mjs subscription-owner.test.mjs",
-    "test:course": "npm test && npm run test:rtl && npm run test:batch1-browser && npm run test:compiler && npm run test:sass && npm run test:drafts && npm run test:versioned && npm run test:hydration",
+    "test:course": "npm test && npm run test:rtl && npm run test:batch1-browser && npm run test:compiler && npm run test:sass && npm run test:drafts && npm run test:versioned && npm run test:hydration && npm run test:ssr-streaming",
     "start": "node serve.mjs"
   },
   "engines": {
