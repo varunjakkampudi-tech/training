@@ -4,8 +4,8 @@ Goal: every course 100% complete, production-ready, and verified. Progress is
 counted per course against the definition below — never by page size, heading
 count, or build status alone.
 
-**Current state (17 Dec 2026): 18 of 34 courses individually reviewed and
-deployed; 16 pending individual review. 32 courses are live, 2 hidden
+**Current state (17 Dec 2026): 19 of 34 courses individually reviewed and
+deployed; 15 pending individual review. 32 courses are live, 2 hidden
 (Next.js, Kafka) until their review passes.**
 
 ## Definition of 100% for one course
@@ -60,7 +60,7 @@ deployed; 16 pending individual review. 32 courses are live, 2 hidden
 | Express.js | Backend | Live | Reviewed 17 Dec 2026 (re-verify at final audit) |
 | FastAPI | Backend | Live | Reviewed 17 Dec 2026 (re-verify at final audit) |
 | REST API | Web & APIs | Live | Reviewed 17 Dec 2026 (re-verify at final audit) |
-| SEO | Web & APIs | Live | Pending individual review |
+| SEO | Web & APIs | Live | Reviewed 17 Dec 2026 (re-verify at final audit) |
 | Accessibility | Web & APIs | Live | Pending individual review |
 | Cross-Browser | Web & APIs | Live | Pending individual review |
 | AWS | Cloud & DevOps | Live | Reviewed 17 Dec 2026 (re-verify at final audit) |

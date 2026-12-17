@@ -5,6 +5,8 @@ All notable changes to the Training Library are recorded here. Work lands on
 
 ## 2026-12-17
 
+- Completed SEO as course 19 of 34 teacher-style: 9 taught topics, search-pipeline diagram, debugging playbook, capstone audit checker with tests, interview Q&A.
+
 - Completed REST API as course 18 of 34 teacher-style: 10 taught topics, contract diagram, debugging playbook, capstone idempotency core with tests, interview Q&A.
 
 - Completed FastAPI as course 17 of 34 teacher-style: 9 taught topics, request-flow diagram, debugging playbook, capstone core with tests, interview Q&A.
