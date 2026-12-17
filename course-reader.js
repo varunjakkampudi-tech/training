@@ -57,7 +57,10 @@
   outline.setAttribute('aria-label', 'Course lessons');
   outlineButton.setAttribute('aria-controls', outline.id);
   outlineButton.setAttribute('aria-expanded', 'false');
-  outline.append(element('strong', course), element('p', lessons.length + ' lessons'));
+  const words = main.textContent.trim().split(/\s+/).length;
+  const minutes = Math.max(1, Math.round(words / 180));
+  const duration = minutes >= 60 ? Math.floor(minutes / 60) + 'h ' + String(minutes % 60).padStart(2, '0') + 'm' : minutes + 'm';
+  outline.append(element('strong', course), element('p', lessons.length + ' lessons • ' + duration));
   const groups = new Map();
   let category = '';
   const categories = new Map();
@@ -73,7 +76,7 @@
     groupNames.push(group);
     if (!groups.has(group)) {
       const node = element('details');
-      node.append(element('summary', group));
+      node.append(element('summary', (groups.size + 1) + '. ' + group));
       outline.append(node);
       groups.set(group, node);
     }
@@ -125,9 +128,12 @@
     }
     const current = lessons[index];
     lessons.forEach((lesson,i) => lesson.classList.toggle('reader-away', !all && i !== index));
-    count.textContent = all ? lessons.length + ' lessons' : 'Lesson ' + (index+1) + ' of ' + lessons.length;
-    crumb.textContent = groupNames[index] + ' / ' + labels[index];
+    count.textContent = all ? lessons.length + ' lessons' : 'Lesson ' + (index+1) + ' of ' + lessons.length + '  |  ' + Math.round(((index+1) / lessons.length) * 100) + '% complete';
+    crumb.textContent = course + '  /  ' + groupNames[index] + '  /  ' + labels[index];
     choices.forEach((link, i) => {
+      link.classList.toggle('reader-done', i < index);
+      link.classList.toggle('reader-current', i === index);
+      link.classList.toggle('reader-todo', i > index);
       if (i === index) {
         link.setAttribute('aria-current', 'location');
         link.parentElement.open = true;
@@ -165,6 +171,17 @@
     const link = e.target.closest('a[href^="#"]');
     if (link && link.hash === location.hash && !e.defaultPrevented) show(getTarget(),true);
   });
+  for (const code of main.querySelectorAll('pre > code')) {
+    if (code.children.length) continue;
+    const lines = code.textContent.replace(/\n$/, '').split('\n');
+    if (lines.length < 2) continue;
+    code.textContent = '';
+    lines.forEach(line => {
+      const span = element('span', line || ' ', 'reader-line');
+      code.append(span, document.createTextNode('\n'));
+    });
+    code.parentElement.classList.add('reader-numbered');
+  }
   document.body.classList.add('reading-course');
   const target = getTarget();
   show(target, !!target);

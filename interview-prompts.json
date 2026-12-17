@@ -14,11 +14,11 @@
     "answer": "After each task the engine drains the microtask queue before rendering and before the next macrotask, so promise reactions run before setTimeout callbacks; long microtask chains can starve rendering."
   },
   "typescript": {
-    "scenario": "An external API response satisfies a TypeScript type assertion but omits a required field.",
-    "foundation": "Runtime boundaries receive unknown; static types do not validate JSON.",
-    "practice": "Put a missing ID, unexpected enum and valid record through a runtime parser; then compile a separate consumer of the packed package.",
-    "question": "What would break if a public package silently narrowed an exported discriminated union?",
-    "answer": "Exhaustive consumers and valid callers may break. Keep shape validation explicit, update declarations with implementation, and test packed files as a clean consumer before choosing a versioning strategy."
+    "scenario": "API responses are typed with an interface, yet production crashes on missing fields.",
+    "foundation": "Types are erased; parse unknown input at the boundary with guards or a schema, model outcomes as discriminated unions, and prove exhaustiveness with never.",
+    "practice": "Run the capstone tests and explain why satisfies differs from as and from an annotation.",
+    "question": "unknown vs any vs never — when is each correct?",
+    "answer": "unknown for unvalidated input that must be narrowed; any only as a governed escape hatch; never for impossible states and exhaustive checks."
   },
   "react": {
     "scenario": "A ticket editor receives a successful response for ticket A after the user opened ticket B.",
