@@ -171,6 +171,7 @@
     <a href="#firewall">Firewall &amp; Hardening</a>
     <a href="#monitoring">Monitoring &amp; Troubleshooting</a>
     <a class="section-title">Interview</a>
+    <a href="#inode-triage">Inode exhaustion lab</a>
     <a href="#scenario">Scenario Questions</a>
     <a href="#interview">Interview Questions</a>
     <a href="#cheatsheet">Cheat Sheet</a>
@@ -565,6 +566,26 @@ echo <span class="tok-str">"Done ✓"</span></pre></div>
     </section>
 
     <!-- SCENARIO -->
+    <section id="inode-triage">
+      <h2>Debug a full filesystem with free space</h2>
+      <p>A report worker fails to create its next spool file. The disk still has room for bytes. A filesystem with a fixed inode pool can run out of records for files before it runs out of blocks.</p>
+      <h3>1. Confirm the filesystem and the limiting resource</h3>
+      <pre tabindex="0"><code>df -h -- .
+df -i -- .
+findmnt -T .</code></pre>
+      <p>Run from the failing directory or replace the dot with its path. In a container, measure from the worker’s mount namespace. Compare the mount source in both reports. A synthetic reading of 300 MiB free and zero free inodes points to inode exhaustion. A healthy reading on a different mount tells you little about the failure.</p>
+      <h3>2. Reproduce the file behavior without filling a disk</h3>
+      <pre tabindex="0"><code>python -B examples/linux_inode_triage.py -v</code></pre>
+      <p>Run from the checkout with Python 3.10+ on Linux. The <a href="./examples/linux_inode_triage.py">lab</a> creates two names for one inode in a temporary directory. Removing the first name drops the link count from two to one. Reading the second still returns the original data. The capacity diagnosis uses fabricated readings.</p>
+      <pre tabindex="0"><code>original ─┐
+          ├→ inode → data blocks
+alias ────┘</code></pre>
+      <h3>3. Recover and verify</h3>
+      <ol><li>Confirm the service’s spool path and check how many files it contains. Sample first. A complete traversal can add load during an incident.</li><li>Stop the producer or reduce its rate. Archive or remove only verified expired files under the retention policy. Check open handles if a deleted file still holds space.</li><li>Recheck free inodes, create one disposable file as the service user and check that the backlog drains. Monitor inode availability and file creation failures separately from byte capacity.</li></ol>
+      <details><summary>Interview · Both reports show capacity. What next?</summary><p>Check the exact error code, quotas for user or project, whether the mount is read-only, and whether you measured the worker’s actual path. Compare a failed creation with a successful one from the same service identity. Filesystems can allocate inodes differently.</p></details>
+      <p>Compare the options in the <a href="https://www.gnu.org/software/coreutils/manual/html_node/df-invocation.html">GNU df manual</a>.</p>
+    </section>
+
     <section id="scenario">
       <h2><span class="num"></span> Scenario-Based Questions</h2>
       <div class="problem"><div class="p-head">Scenario 1 — Disk is 100% full <span class="tag">Storage</span></div><div class="p-body">
