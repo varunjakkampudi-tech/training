@@ -16,7 +16,10 @@
 ## Remaining external/manual gates (not hidden)
 
 - CI-on-push workflow enabled via web UI 17 Dec 2026 on develop (debc782) and main (852d0de): pull_request + push to develop/main.
-- 308 stale remote branches (310 total verified): GitHub UI has no bulk delete (20/page, individual trash only); cleanup needs API token/script. `main` and `develop` are the only active branches per project rule.
+- Branches cleaned 17 Dec 2026: exactly 2 remain (`main`, `develop`); 322 stale branches deleted via GitHub UI.
+- `main` branch protection created 17 Dec 2026: required status checks (Ubuntu + Windows), force-push/deletion off, owner bypass allowed.
+- CI green 17 Dec 2026 on develop and main after fixing 14 Python tests + Windows skip for Linux-only workshops (215 tests).
+- 578 workflow runs remain: GitHub UI has no bulk run delete; clearing needs API token/script.
 - Screen-reader speech, real-device (iOS/Android) and 200% zoom checks not performed.
 - Version-specific claims (framework/cloud) must be re-verified against installed versions before teaching as current; noted in each course.
 - Lighthouse/accessibility automated gates not yet added to CI.
