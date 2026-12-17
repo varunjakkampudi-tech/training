@@ -196,18 +196,18 @@
     "answer": "Row filter pre-group vs group filter post-aggregate."
   },
   "python-backend-foundations": {
-    "scenario": "A processing CLI receives one malformed event among otherwise valid observations.",
-    "foundation": "Define input validation, error exit codes and resource closure before adding retries.",
-    "practice": "Run the incident event parser with a known valid fixture and one malformed record; verify deterministic output and exit status.",
-    "question": "Should a batch tool keep processing on one bad row or fail the entire job?",
-    "answer": "It depends on atomicity and the caller's contract. Define an explicit policy for skipped rows versus all-or-nothing and use diagnostic counts without exposing private payloads; test the exit code."
+    "scenario": "Async API freezes under load despite low CPU.",
+    "foundation": "Blocking sync call on event loop; async driver/threadpool, timeouts, load test.",
+    "practice": "Run capstone tests and explain Decimal.",
+    "question": "GIL?",
+    "answer": "Threads for I/O, multiprocessing for CPU parallelism."
   },
   "aws-devops-track": {
-    "scenario": "A rollout failed at the same time as a schema change and the on-call engineer must decide whether to undo it.",
-    "foundation": "A binary rollback is only safe when the currently stored data remains compatible.",
-    "practice": "Run both capstone modes and collect artifact identity, client retry decision and readiness evidence.",
-    "question": "What distinguishes a locally verified runbook from an operationally approved cloud procedure?",
-    "answer": "Cloud role trust, deployment permissions, actual traffic and user recovery are separate gates. Log concrete evidence and validate in authorized staging before claiming production response or MTTR."
+    "scenario": "Deploy caused 5xx spike, rollback manual and slow.",
+    "foundation": "Blue-green/canary with alarm auto-rollback, immutable artifact, expand-contract DB.",
+    "practice": "Run capstone tests and choose DR strategy.",
+    "question": "OIDC vs access keys?",
+    "answer": "Short-lived federated credentials, nothing long-lived to leak."
   },
   "ai-engineering": {
     "scenario": "A library assistant answers a schedule question from the wrong policy version.",

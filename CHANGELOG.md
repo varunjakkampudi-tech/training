@@ -5,6 +5,10 @@ All notable changes to the Training Library are recorded here. Work lands on
 
 ## 2026-12-17
 
+- Completed AWS DevOps Study Track as course 34 of 34 teacher-style: 8 taught topics, pipeline diagram, debugging playbook, capstone deploy core with tests, interview Q&A. All 34 courses now written; depth retrofit and final audit remain before 100% certification.
+
+- Completed Python Backend Foundations as course 33 of 34 teacher-style: 8 taught topics, layers diagram, debugging playbook, capstone service core with tests, interview Q&A.
+
 - Completed SQL and PostgreSQL as course 32 of 34 teacher-style: 8 taught topics, execution-order diagram, debugging playbook, capstone schema queries with tests, interview Q&A.
 
 - Completed Application Security and Privacy as course 31 of 34 teacher-style: 8 taught topics, defence-in-depth diagram, debugging playbook, capstone guard core with tests, interview Q&A.

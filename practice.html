@@ -285,16 +285,16 @@
       <article id="practice-python-backend-foundations" data-course="python-backend-foundations">
         <h3>Python Backend Foundations</h3>
         <p class="scope">Local evidence</p>
-        <p><strong>Run:</strong> <a href="./python-backend-foundations.html">Incident event tests</a>: <code>python -B -m unittest discover -s examples -p test_python_incident_events.py</code></p>
-        <p><strong>Check:</strong> Deterministic results and malformed input; <a href="./python-backend-foundations.html#structured-collection-lab">bounded async collection</a> verifies output order, cancellation and cleanup; <a href="./python-backend-foundations.html#http-retry-budget-lab">loopback HTTP retry budget</a> covers deadlines, shared concurrency and cancellation</p>
-        <p class="limit"><strong>Still to prove:</strong> Maintained-client connection lifecycle, hosted transport and telemetry pipeline</p>
+        <p><strong>Run:</strong> <a href="./python-backend-foundations.html#python-capstone">Capstone</a>: <code>python3 -m unittest discover -s examples/python-capstone</code></p>
+        <p><strong>Check:</strong> Validation/Decimal/pagination verified (3 tests)</p>
+        <p class="limit"><strong>Still to prove:</strong> Deployed API evidence</p>
       </article>
       <article id="practice-aws-devops-track" data-course="aws-devops-track">
         <h3>AWS DevOps Study Track</h3>
         <p class="scope">Local evidence</p>
-        <p><strong>Run:</strong> <a href="./aws-devops-track.html#release-incident">Cross-course incident lab</a>: run both <code>node examples/release-incident-capstone.mjs rollback</code> and <code>node examples/release-incident-capstone.mjs schema-block</code></p>
-        <p><strong>Check:</strong> Exact digest, retry decision, recovery or no-recovery trace</p>
-        <p class="limit"><strong>Still to prove:</strong> Hosted restore, user recovery and production MTTR</p>
+        <p><strong>Run:</strong> <a href="./aws-devops-track.html#awsdevops-capstone">Capstone</a>: <code>node --test examples/aws-devops-capstone.test.mjs</code></p>
+        <p><strong>Check:</strong> Strategy/rollback/DR verified (3 tests)</p>
+        <p class="limit"><strong>Still to prove:</strong> Real pipeline rollback evidence</p>
       </article>
     </section>
     <section id="artificial-intelligence" aria-labelledby="artificial-intelligence-title">

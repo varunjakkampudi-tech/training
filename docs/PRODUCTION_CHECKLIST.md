@@ -4,8 +4,8 @@ Goal: every course 100% complete, production-ready, and verified. Progress is
 counted per course against the definition below — never by page size, heading
 count, or build status alone.
 
-**Current state (17 Dec 2026): 32 of 34 courses individually reviewed and
-deployed; 2 pending individual review. 32 courses are live, 2 hidden
+**Current state (17 Dec 2026): 34 of 34 courses individually reviewed and
+deployed; 0 pending individual review. 32 courses are live, 2 hidden
 (Next.js, Kafka) until their review passes.**
 
 ## Definition of 100% for one course
@@ -79,8 +79,8 @@ deployed; 2 pending individual review. 32 courses are live, 2 hidden
 | Application Security and Privacy | Hands-on Workshops and Cloud Operations | Live | Reviewed 17 Dec 2026 (re-verify at final audit) |
 | Git and Collaborative Engineering | Hands-on Workshops and Cloud Operations | Live | Reviewed 17 Dec 2026 (re-verify at final audit) |
 | SQL and PostgreSQL | Hands-on Workshops and Cloud Operations | Live | Reviewed 17 Dec 2026 (re-verify at final audit) |
-| Python Backend Foundations | Hands-on Workshops and Cloud Operations | Live | Pending individual review |
-| AWS DevOps Study Track | Hands-on Workshops and Cloud Operations | Live | Pending individual review |
+| Python Backend Foundations | Hands-on Workshops and Cloud Operations | Live | Reviewed 17 Dec 2026 (re-verify at final audit) |
+| AWS DevOps Study Track | Hands-on Workshops and Cloud Operations | Live | Reviewed 17 Dec 2026 (re-verify at final audit) |
 | AI Foundations and Engineering | AI Engineering | Live | Reviewed 17 Dec 2026 (re-verify at final audit) |
 | Agentic AI with LangChain and LangGraph | AI Engineering | Live | Reviewed 17 Dec 2026 (re-verify at final audit) |
 

@@ -160,6 +160,56 @@ AWS/ECS rollout, SLO, alert delivery, and end-user smoke are <em>not yet verifie
 </ul>
 <p>Label each item <em>local-tested</em>, <em>hosted-verified</em>, or <em>not yet verified</em>. A diagram, Terraform plan, or local demonstration does not count as a deployed environment.</p>
 </section>
+<section id="complete-syllabus">
+<h2>Complete syllabus check (verified 17 December 2026)</h2>
+<p>Cross-verified against Udemy/Coursera public AWS DevOps syllabi, official DOP-C02 exam guide six domains, and YouTube outlines. W3Schools/Tpoint have no AWS DevOps index; legacy CodeStar/OpsWorks/CodeCommit status verify live. Coverage references only; content original.</p>
+<figure><svg viewBox="0 0 720 160" role="img" aria-labelledby="awsd-title awsd-desc" style="width:100%;height:auto"><title id="awsd-title">AWS pipeline</title><desc id="awsd-desc">Source build test artifact deploy monitor rollback.</desc><g font-family="system-ui" font-size="13" text-anchor="middle"><rect x="5" y="50" width="110" height="60" rx="10" fill="#e7f2ff" stroke="#0855a0"/><text x="60" y="85">Source</text><rect x="125" y="50" width="110" height="60" rx="10" fill="#e6f7ef" stroke="#08776f"/><text x="180" y="85">CodeBuild</text><rect x="245" y="50" width="110" height="60" rx="10" fill="#fff4e0" stroke="#b36b00"/><text x="300" y="85">Test gates</text><rect x="365" y="50" width="110" height="60" rx="10" fill="#efe7ff" stroke="#5b3ea8"/><text x="420" y="85">Artifact ECR/S3</text><rect x="485" y="50" width="110" height="60" rx="10" fill="#fde8e8" stroke="#b3261e"/><text x="540" y="85">CodeDeploy</text><rect x="605" y="50" width="110" height="60" rx="10" fill="#e7f2ff" stroke="#0855a0"/><text x="660" y="85">Monitor/rollback</text></g></svg><figcaption>Build once, promote same artifact, alarm-driven rollback.</figcaption></figure>
+<h3>1. SDLC automation (22%)</h3>
+<p><strong>What:</strong> CodePipeline stages/approvals/multi-account, CodeBuild buildspec/cache/reports, artifacts ECR/S3/CodeArtifact, testing placement, secrets in pipeline. <strong>Mistake:</strong> rebuilding per environment, artifact differs from tested.</p>
+<h3>2. Deployment strategies</h3>
+<p><strong>What:</strong> EC2/ECS/EKS/Lambda blue-green/canary/linear/rolling, immutable vs mutable, auto-rollback alarms, DB expand-contract. <strong>Mistake:</strong> canary without automated analysis criteria.</p>
+<h3>3. IaC and configuration (17%)</h3>
+<p><strong>What:</strong> CloudFormation change sets/drift/StackSets, CDK/SAM, Terraform state, Systems Manager State Manager/patch, AppConfig flags, Service Catalog governance. <strong>Mistake:</strong> console edits drifting from IaC.</p>
+<h3>4. Resilient solutions (15%)</h3>
+<p><strong>What:</strong> multi-AZ/region, Route 53 failover, ASG, loose coupling SQS/EventBridge, DR backup/pilot/warm/active by RTO/RPO, failover drills. <strong>Mistake:</strong> DR plan never rehearsed.</p>
+<h3>5. Monitoring and logging (15%)</h3>
+<p><strong>What:</strong> CloudWatch metrics/alarms/Logs Insights, centralized logs, X-Ray, CloudTrail, anomaly detection, SLO burn alarms. <strong>Mistake:</strong> alarm on cause only, no user symptom.</p>
+<h3>6. Incident and event response (14%)</h3>
+<p><strong>What:</strong> EventBridge/Health/Config remediation bounded automation, OpsCenter/Incident Manager, failed deployment analysis, FIS chaos. <strong>Mistake:</strong> unbounded auto-remediation loop.</p>
+<h3>7. Security and compliance (17%)</h3>
+<p><strong>What:</strong> IAM least privilege/OIDC pipeline identity, SCP/permissions boundary, Secrets rotation, KMS, Config/Security Hub/GuardDuty/Inspector, supply-chain scanning/SBOM. <strong>Mistake:</strong> long-lived access keys in CI.</p>
+<h3>8. Platform and cost senior</h3>
+<p><strong>What:</strong> GitOps EKS promotion, preview environments, drift policy, FinOps tagging/cleanup, NAT/EKS cost traps, interview design multi-account CI/CD. <strong>Mistake:</strong> ephemeral envs never cleaned.</p>
+</section>
+<section id="awsdevops-debugging">
+<h2>Debugging playbook</h2>
+<ol>
+<li><strong>CodeDeploy failed.</strong> Lifecycle hook logs, appspec, agent, IAM, health check.</li>
+<li><strong>CloudFormation rollback.</strong> Events first failing resource, change set preview next time.</li>
+<li><strong>Pipeline stuck approval.</strong> Notification channel, approver IAM, timeout policy.</li>
+<li><strong>Canary errors.</strong> Alarm criteria, auto-rollback, compare baseline version metrics.</li>
+</ol>
+</section>
+<section id="awsdevops-capstone">
+<h2>Capstone project: deployment decision core</h2>
+<p>Run <a href="./examples/aws-devops-capstone/deploy.mjs">examples/aws-devops-capstone/deploy.mjs</a> — verified by <code>node --test examples/aws-devops-capstone.test.mjs</code>. Extend with real CodePipeline ECS blue-green + alarm rollback in sandbox account.</p>
+</section>
+<section id="awsdevops-interview-qa">
+<h2>Interview Q&amp;A</h2>
+<details><summary>Blue-green vs canary?</summary><p>Full parallel switch instant rollback vs gradual traffic exposure analysis.</p></details>
+<details><summary>OIDC pipeline identity why?</summary><p>Short-lived federated credentials, no stored access keys.</p></details>
+<details><summary>DR strategy by RTO/RPO?</summary><p>Backup-restore cheapest slowest, active-active fastest costliest.</p></details>
+<details><summary>Change set purpose?</summary><p>Preview CloudFormation resource changes before execute.</p></details>
+</section>
+<section id="awsdevops-revision">
+<h2>Revision checklist and sources</h2>
+<ul>
+<li>Can design multi-account pipeline with gates/rollback.</li>
+<li>Can map DOP-C02 six domains to services.</li>
+<li>Capstone tests pass.</li>
+</ul>
+<p>Primary reference: <a href="https://docs.aws.amazon.com/aws-certification/latest/devops-engineer-professional-02/devops-engineer-professional-02.html">AWS DOP-C02 exam guide</a>. Coverage compared 17 December 2026; paywalled/in-video detail not verified or claimed.</p>
+</section>
 <section id="sources"><h2>Official references</h2><ul>
 <li><a href="https://aws.amazon.com/training/learn-about/devops/">AWS DevOps learning</a> and <a href="https://docs.aws.amazon.com/wellarchitected/latest/framework/framework.html">AWS Well-Architected Framework</a></li>
 <li><a href="https://docs.github.com/en/actions/how-tos/secure-your-work/security-harden-deployments/oidc-in-aws">GitHub Actions OIDC for AWS</a></li>
