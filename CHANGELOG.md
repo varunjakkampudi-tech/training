@@ -5,6 +5,8 @@ All notable changes to the Training Library are recorded here. Work lands on
 
 ## 2026-12-17
 
+- Completed React as course 11 of 34: syllabus cross-verified, hooks/state/data/TypeScript/testing/a11y/performance supplement, render-commit diagram, debugging playbook, capstone state core with tests, interview Q&A.
+
 - Completed TypeScript as course 10 of 34 and polished the shared course reader to the reference design (lesson states, numbered modules, duration, percent complete, code line numbers).
 
 - Completed JavaScript as course 9 of 34: syllabus cross-verified against Udemy/Coursera, W3Schools, JavaTpoint/Tpoint, MDN, javascript.info and YouTube outlines; added beginner completeness, DOM/browser APIs, modules/testing, ES2023-2025, security, event-loop diagram, debugging playbook, capstone task engine with tests, and interview Q&A.

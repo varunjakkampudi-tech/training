@@ -176,11 +176,11 @@ footer { padding-block:1rem } .skip { position:absolute; left:1rem; top:0; trans
 </article>
 <article id="interview-react">
 <h3>React</h3>
-<p><strong>Scenario:</strong> A ticket editor receives a successful response for ticket A after the user opened ticket B.</p>
-<p><strong>Beginner:</strong> Drafts and versions belong to ticket identity, not the current component position.</p>
-<p><strong>Practice:</strong> Delay A, switch to B, edit B, then resolve A. Confirm B retains its draft and that A updates only its state.</p>
-<p><strong>Interview question:</strong> Why does optimistic UI not imply automatic conflict resolution after a write response is lost?</p>
-<details><summary>Compare your answer</summary><p>The server may already have committed. Reconcile by operation ID or readback/version, retain drafts per identity, and avoid replaying an unsafe write blindly. Mark ambiguous writes as unconfirmed.</p></details>
+<p><strong>Scenario:</strong> A list re-renders fully on every keystroke and rows lose their local state when filtered.</p>
+<p><strong>Beginner:</strong> Stable keys, colocated state, derived data during render, memoized rows with stable props, transitions for non-urgent updates, virtualization for long lists.</p>
+<p><strong>Practice:</strong> Run the capstone tests and explain optimistic rollback in the reducer.</p>
+<p><strong>Interview question:</strong> When do you use context, Redux, and a server-state library?</p>
+<details><summary>Compare your answer</summary><p>Context for low-frequency shared values, Redux Toolkit for complex client state, TanStack Query for cached server state; keep URL and form state separate.</p></details>
 <p><a href="./react.html">Read the React guide</a> · <a href="./practice.html#practice-react">Find its runnable lab</a></p>
 </article>
 <article id="interview-materialui">

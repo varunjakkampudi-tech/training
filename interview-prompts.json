@@ -21,11 +21,11 @@
     "answer": "unknown for unvalidated input that must be narrowed; any only as a governed escape hatch; never for impossible states and exhaustive checks."
   },
   "react": {
-    "scenario": "A ticket editor receives a successful response for ticket A after the user opened ticket B.",
-    "foundation": "Drafts and versions belong to ticket identity, not the current component position.",
-    "practice": "Delay A, switch to B, edit B, then resolve A. Confirm B retains its draft and that A updates only its state.",
-    "question": "Why does optimistic UI not imply automatic conflict resolution after a write response is lost?",
-    "answer": "The server may already have committed. Reconcile by operation ID or readback/version, retain drafts per identity, and avoid replaying an unsafe write blindly. Mark ambiguous writes as unconfirmed."
+    "scenario": "A list re-renders fully on every keystroke and rows lose their local state when filtered.",
+    "foundation": "Stable keys, colocated state, derived data during render, memoized rows with stable props, transitions for non-urgent updates, virtualization for long lists.",
+    "practice": "Run the capstone tests and explain optimistic rollback in the reducer.",
+    "question": "When do you use context, Redux, and a server-state library?",
+    "answer": "Context for low-frequency shared values, Redux Toolkit for complex client state, TanStack Query for cached server state; keep URL and form state separate."
   },
   "materialui": {
     "scenario": "A dialog is usable at desktop width but a text field and actions crowd a narrow viewport.",
