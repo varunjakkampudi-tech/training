@@ -63,11 +63,11 @@
     "answer": "async def on event loop for async I/O only; def in threadpool for blocking code."
   },
   "restapi": {
-    "scenario": "A settings client reads a record, but another client edits it before the save.",
-    "foundation": "A precondition prevents overwriting a different representation; a retry policy addresses separate failures.",
-    "practice": "Fetch the current ETag and perform two writes using it; confirm only the first succeeds and the stale one gets a precondition failure.",
-    "question": "Are ETags, idempotency keys and Retry-After interchangeable?",
-    "answer": "No. A strong ETag can guard a version check, an idempotency key identifies one logical request, and Retry-After controls when to try again. All require server-specific contracts and tests."
+    "scenario": "Mobile retries create duplicate payments on flaky networks.",
+    "foundation": "Idempotency-Key with stored response replay, conflict on body mismatch, safe retry policy, reconciliation job.",
+    "practice": "Run capstone tests and explain ETag writes.",
+    "question": "PUT vs PATCH and idempotency?",
+    "answer": "PUT full replace idempotent; PATCH partial, depends on format; POST needs key for safe retry."
   },
   "seo": {
     "scenario": "A page's initial HTML and its rendered metadata advertise different canonical URLs.",

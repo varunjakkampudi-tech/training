@@ -243,11 +243,11 @@ footer { padding-block:1rem } .skip { position:absolute; left:1rem; top:0; trans
 <section id="web-apis" aria-labelledby="web-apis-title"><h2 id="web-apis-title">Web &amp; APIs</h2>
 <article id="interview-restapi">
 <h3>REST API</h3>
-<p><strong>Scenario:</strong> A settings client reads a record, but another client edits it before the save.</p>
-<p><strong>Beginner:</strong> A precondition prevents overwriting a different representation; a retry policy addresses separate failures.</p>
-<p><strong>Practice:</strong> Fetch the current ETag and perform two writes using it; confirm only the first succeeds and the stale one gets a precondition failure.</p>
-<p><strong>Interview question:</strong> Are ETags, idempotency keys and Retry-After interchangeable?</p>
-<details><summary>Compare your answer</summary><p>No. A strong ETag can guard a version check, an idempotency key identifies one logical request, and Retry-After controls when to try again. All require server-specific contracts and tests.</p></details>
+<p><strong>Scenario:</strong> Mobile retries create duplicate payments on flaky networks.</p>
+<p><strong>Beginner:</strong> Idempotency-Key with stored response replay, conflict on body mismatch, safe retry policy, reconciliation job.</p>
+<p><strong>Practice:</strong> Run capstone tests and explain ETag writes.</p>
+<p><strong>Interview question:</strong> PUT vs PATCH and idempotency?</p>
+<details><summary>Compare your answer</summary><p>PUT full replace idempotent; PATCH partial, depends on format; POST needs key for safe retry.</p></details>
 <p><a href="./restapi.html">Read the REST API guide</a> · <a href="./practice.html#practice-restapi">Find its runnable lab</a></p>
 </article>
 <article id="interview-seo">

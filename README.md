@@ -10,7 +10,7 @@ readable on mobile and desktop.
 
 [![Live site](https://img.shields.io/badge/live-GitHub%20Pages-2ea44f)](https://varunjakkampudi-tech.github.io/training/)
 [![Courses](https://img.shields.io/badge/courses-34-blue)](#course-catalog)
-[![Reviewed](https://img.shields.io/badge/individually%20reviewed-17%20of%2034-orange)](docs/PRODUCTION_CHECKLIST.md)
+[![Reviewed](https://img.shields.io/badge/individually%20reviewed-18%20of%2034-orange)](docs/PRODUCTION_CHECKLIST.md)
 [![License: MIT](https://img.shields.io/badge/license-MIT-yellow.svg)](LICENSE)
 
 🔗 **Live site:** https://varunjakkampudi-tech.github.io/training/
@@ -19,9 +19,9 @@ readable on mobile and desktop.
 🎤 [Interview prep](https://varunjakkampudi-tech.github.io/training/interview-practice.html) ·
 🗺️ [Syllabus audit](https://varunjakkampudi-tech.github.io/training/syllabus-audit.html)
 
-> **Honest progress:** 17 of 34 courses have been individually reviewed
+> **Honest progress:** 18 of 34 courses have been individually reviewed
 > against external syllabi and deployed (Git, Backend System Design, DSA,
-> AI Engineering, Agentic AI, Linux, AWS, Web Platform Foundations, JavaScript, TypeScript). The remaining 17 are live as
+> AI Engineering, Agentic AI, Linux, AWS, Web Platform Foundations, JavaScript, TypeScript). The remaining 16 are live as
 > reference guides and are being completed one by one to the same standard.
 > See the [production checklist](docs/PRODUCTION_CHECKLIST.md) — progress is
 > counted per verified course, never inflated.
@@ -74,7 +74,7 @@ readable on mobile and desktop.
 
 | Course | What you will learn | Status |
 | --- | --- | --- |
-| [REST API](https://varunjakkampudi-tech.github.io/training/restapi.html) | Principles, HTTP, status codes, versioning, auth, caching, pagination, OpenAPI. | 📖 Live, review pending |
+| [REST API](https://varunjakkampudi-tech.github.io/training/restapi.html) | Principles, HTTP, status codes, versioning, auth, caching, pagination, OpenAPI. | ✅ Reviewed & live |
 | [SEO](https://varunjakkampudi-tech.github.io/training/seo.html) | Technical SEO, meta tags, sitemaps, structured data, Core Web Vitals, React/Next SEO. | 📖 Live, review pending |
 | [Accessibility](https://varunjakkampudi-tech.github.io/training/accessibility.html) | ARIA, screen readers, keyboard nav, semantic HTML, WCAG, focus management. | 📖 Live, review pending |
 | [Cross-Browser](https://varunjakkampudi-tech.github.io/training/crossbrowser.html) | Rendering engines, polyfills, vendor prefixes, feature detection, responsive design. | 📖 Live, review pending |
