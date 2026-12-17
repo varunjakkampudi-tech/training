@@ -223,11 +223,11 @@ footer { padding-block:1rem } .skip { position:absolute; left:1rem; top:0; trans
 </article>
 <article id="interview-expressjs">
 <h3>Express.js</h3>
-<p><strong>Scenario:</strong> Two requests interleave while one returns a validation error behind a proxy.</p>
-<p><strong>Beginner:</strong> Middleware order, request-scoped identifiers and proxy trust are different concerns.</p>
-<p><strong>Practice:</strong> Send overlapping synthetic requests to the local app; confirm the invalid request never reaches the handler and each response has its own ID.</p>
-<p><strong>Interview question:</strong> Why not trust arbitrary forwarding headers from every source?</p>
-<details><summary>Compare your answer</summary><p>Only derive trusted metadata across the known ingress. Validate and normalize early, propagate a scoped ID through the error handler, and test both direct and proxy paths as deployed.</p></details>
+<p><strong>Scenario:</strong> Some requests hang forever and others return HTML stack traces.</p>
+<p><strong>Beginner:</strong> Find middleware missing next/response, centralize 4-arg error handler last, hide internals in production, add request timeouts and logging.</p>
+<p><strong>Practice:</strong> Run capstone tests and explain error skipping.</p>
+<p><strong>Interview question:</strong> Express 5 vs 4 key differences?</p>
+<details><summary>Compare your answer</summary><p>Async error forwarding, path syntax, removed deprecated APIs, req.query read-only; verify installed major.</p></details>
 <p><a href="./expressjs.html">Read the Express.js guide</a> · <a href="./practice.html#practice-expressjs">Find its runnable lab</a></p>
 </article>
 <article id="interview-fastapi">

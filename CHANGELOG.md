@@ -5,6 +5,8 @@ All notable changes to the Training Library are recorded here. Work lands on
 
 ## 2026-12-17
 
+- Completed Express as course 16 of 34 teacher-style: 9 taught topics, middleware-chain diagram, debugging playbook, capstone middleware core with tests, interview Q&A.
+
 - Completed Node.js as course 15 of 34 teacher-style: 12 taught topics with examples/mistakes, event-loop diagram, debugging playbook, capstone concurrency core with tests, interview Q&A. Teaching standard clarified: full teacher-style lessons for every topic; earlier courses get depth retrofit in final audit.
 
 - Completed MongoDB as course 14 of 34: syllabus cross-verified, modeling/index/aggregation/transactions supplement, pipeline diagram, debugging playbook, capstone aggregation core with tests, interview Q&A.

@@ -648,7 +648,60 @@ process.<span class="tok-fn">on</span>(<span class="tok-str">"SIGTERM"</span>, (
     </section>
 
     <!-- INTERVIEW -->
-    <section id="interview">
+    <section id="complete-syllabus">
+<h2>Complete syllabus check (verified 17 December 2026)</h2>
+<p>Cross-verified against Udemy/Coursera public Express syllabi, W3Schools Node/Express pages, JavaTpoint/Tpoint Tech Express index, official expressjs.com guides/API (v4/v5), and YouTube outlines. Coverage references only; content original. Teach Express 5 as current, v4 differences explicit; verify installed major.</p>
+<figure><svg viewBox="0 0 720 160" role="img" aria-labelledby="ex-title ex-desc" style="width:100%;height:auto"><title id="ex-title">Express middleware chain</title><desc id="ex-desc">Request passes ordered middleware, route handler responds, errors skip to four-argument error handler.</desc><defs><marker id="exarr" markerWidth="8" markerHeight="8" refX="7" refY="3" orient="auto"><path d="M0 0L7 3L0 6z" fill="#0855a0"/></marker></defs><g font-family="system-ui" font-size="15" text-anchor="middle"><rect x="10" y="50" width="130" height="60" rx="10" fill="#e7f2ff" stroke="#0855a0"/><text x="75" y="85">Request</text><rect x="185" y="50" width="160" height="60" rx="10" fill="#e6f7ef" stroke="#08776f"/><text x="265" y="77">Middleware</text><text x="265" y="97" font-size="13">auth, parse, log</text><rect x="390" y="50" width="130" height="60" rx="10" fill="#fff4e0" stroke="#b36b00"/><text x="455" y="85">Route handler</text><rect x="565" y="50" width="145" height="60" rx="10" fill="#f3e8ff" stroke="#6b21a8"/><text x="637" y="77">Error handler</text><text x="637" y="97" font-size="13">4 arguments</text><path d="M140 80h40M345 80h40M520 80h40" stroke="#0855a0" stroke-width="2" marker-end="url(#exarr)"/></g></svg><figcaption>Ordered middleware → handler → response; next(err) skips straight to the error handler.</figcaption></figure>
+<h3>1. What Express is</h3>
+<p><strong>What:</strong> minimal routing + middleware framework on Node http. <strong>Why:</strong> structure without hiding HTTP. <strong>Example:</strong> app factory separate from <code>listen()</code> so tests import the app. <strong>Mistake:</strong> business logic inside route handlers — use routes → controllers → services → repositories.</p>
+<h3>2. Routing</h3>
+<p><strong>What:</strong> verbs, params, query, route chaining, modular Routers with mounting and mergeParams, API versioning. <strong>Why:</strong> predictable resource URLs. <strong>Example:</strong> <code>router.route("/users/:id").get(...).patch(...)</code>. <strong>Mistake:</strong> Express 4 wildcard syntax in v5 — named wildcards and optional segments changed; verify version.</p>
+<h3>3. Middleware</h3>
+<p><strong>What:</strong> ordered <code>(req,res,next)</code> stack: application, router, built-in (json/urlencoded/static with limits), third-party (helmet, cors, compression, rate-limit), custom. <strong>Why:</strong> cross-cutting concerns once. <strong>Example:</strong> request-id + structured log middleware first. <strong>Mistake:</strong> forgetting next() or responding twice — request hangs or headers-sent error.</p>
+<h3>4. Request/response discipline</h3>
+<p><strong>What:</strong> params/query/body/headers, content negotiation, status codes, ETag/caching, respond-once rule. <strong>Why:</strong> correct HTTP semantics clients depend on. <strong>Example:</strong> 201 with Location on create, 204 on delete. <strong>Mistake:</strong> 200 for every outcome including errors.</p>
+<h3>5. Error handling</h3>
+<p><strong>What:</strong> central 4-arg error handler last, 404 handler, HttpError taxonomy, operational vs programmer errors. Express 5 auto-forwards rejected promises; v4 needed wrappers. <strong>Why:</strong> consistent, safe error responses. <strong>Example:</strong> expose validation messages, hide stack traces in production. <strong>Mistake:</strong> error handler registered before routes.</p>
+<h3>6. Validation, data, uploads</h3>
+<p><strong>What:</strong> boundary validation (Zod/express-validator), parameterized queries, pool once at startup, multer uploads with size/type limits. <strong>Why:</strong> untrusted input is the attack surface. <strong>Example:</strong> validate body, query, and params with one schema per route. <strong>Mistake:</strong> trusting client-supplied IDs/roles; storing uploads without type checks.</p>
+<h3>7. Auth and security</h3>
+<p><strong>What:</strong> sessions+cookies vs JWT, password hashing, refresh rotation, RBAC/ownership middleware, CSRF for cookie flows, CORS allowlist, helmet, rate limiting, trust proxy correctness. <strong>Why:</strong> most breaches are auth/config. <strong>Example:</strong> authorize ownership in service layer, not only route guard. <strong>Mistake:</strong> wildcard CORS with credentials; trusting X-Forwarded-For without proxy config.</p>
+<h3>8. Views, realtime, GraphQL awareness</h3>
+<p><strong>What:</strong> template engines for SSR pages, Socket.IO for realtime, GraphQL alongside REST when clients need flexible queries. <strong>Why:</strong> choose per product need. <strong>Example:</strong> REST for CRUD, websockets for notifications. <strong>Mistake:</strong> adding realtime/GraphQL complexity without a use case.</p>
+<h3>9. Testing and production</h3>
+<p><strong>What:</strong> Supertest/node:test integration tests, contract/OpenAPI validation, health/readiness, graceful shutdown, structured logging/tracing, compression, clustering/containers, env validation. <strong>Why:</strong> deployable, observable service. <strong>Example:</strong> test auth and error paths, not only happy path. <strong>Mistake:</strong> sync blocking work in handlers; no shutdown drain.</p>
+</section>
+<section id="express-debugging">
+<h2>Debugging playbook</h2>
+<ol>
+<li><strong>Request hangs.</strong> Middleware neither responded nor called next; async handler never resolved.</li>
+<li><strong>Body undefined.</strong> Parser missing, wrong content-type, or parser mounted after routes.</li>
+<li><strong>404 on valid route.</strong> Mount prefix, method mismatch, v5 path syntax, trailing-slash strictness.</li>
+<li><strong>CORS errors.</strong> Origin allowlist, credentials mode, preflight handling order.</li>
+<li><strong>Headers already sent.</strong> Double response: next() after send, error handler after partial stream.</li>
+</ol>
+</section>
+<section id="express-capstone">
+<h2>Capstone project: middleware and error-handling core</h2>
+<p>Run <a href="./examples/expressjs-capstone/middleware.mjs">examples/expressjs-capstone/middleware.mjs</a>: ordered chain, next(err) skipping, 4-arg error handler hiding internals, 404 — verified by <code>node --test examples/expressjs-capstone.test.mjs</code>. Build the API on top: versioned routers, validation, auth/RBAC, OpenAPI, Supertest suite, graceful shutdown.</p>
+</section>
+<section id="express-interview-qa">
+<h2>Interview Q&amp;A</h2>
+<details><summary>Middleware order why?</summary><p>Stack executes in registration order; parsing/auth/logging must precede handlers, error handler last.</p></details>
+<details><summary>Express 5 key changes?</summary><p>Async errors auto-forwarded, new path-to-regexp syntax, removed deprecated APIs, req.query read-only. Verify installed major.</p></details>
+<details><summary>Session vs JWT?</summary><p>Sessions: server state, easy revocation, CSRF care. JWT: stateless, harder revocation, short expiry + refresh rotation.</p></details>
+<details><summary>trust proxy danger?</summary><p>Wrong setting lets clients spoof X-Forwarded-For, breaking IP rate limits and audit logs.</p></details>
+</section>
+<section id="express-revision">
+<h2>Revision checklist and sources</h2>
+<ul>
+<li>Can build versioned, validated, authenticated API with central errors and tests.</li>
+<li>Can explain middleware order, v4/v5 differences, and security configuration.</li>
+<li>Capstone tests pass.</li>
+</ul>
+<p>Primary references: <a href="https://expressjs.com/en/guide/routing.html">Express Routing Guide</a>, <a href="https://expressjs.com/en/guide/error-handling.html">Error Handling</a>. Coverage compared against Udemy/Coursera, W3Schools, Tpoint, and YouTube outlines on 17 December 2026; paywalled/in-video detail not verified or claimed.</p>
+</section>
+<section id="interview">
       <h2><span class="num"></span> Top Interview Questions</h2>
       <details class="qa"><summary>What is middleware in Express?</summary><div class="ans"><p>Functions <code class="inline">(req, res, next)</code> that run in order in the request pipeline; they can modify req/res, end the response, or call <code class="inline">next()</code> to continue.</p></div></details>
       <details class="qa"><summary>How does error-handling middleware differ?</summary><div class="ans"><p>It takes <b>four</b> args <code class="inline">(err, req, res, next)</code> and must be registered last. Express routes errors (from <code class="inline">next(err)</code> or sync throws) to it.</p></div></details>
