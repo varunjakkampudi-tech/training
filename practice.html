@@ -33,7 +33,7 @@
   <header>
     <a href="./index.html">All guides</a> · <a href="./learning-path.html">Full-stack study plan</a> · <a href="./interview-practice.html">Interview practice</a>
     <h1>Practice index</h1>
-    <p class="lede">Find an exercise for each of the 31 listed guides. See what to run, what to keep as evidence, and what the result does not prove.</p>
+    <p class="lede">Find an exercise for each of the 32 listed guides. See what to run, what to keep as evidence, and what the result does not prove.</p>
     <p>Local evidence covers the named exercise only. It does not certify the whole course, a production system, or interview readiness.</p>
   </header>
   <main>
@@ -291,6 +291,13 @@
         <p><strong>Run:</strong> <a href="./ai-engineering.html#lab">Synthetic local lab</a>: run <code>python -B -m unittest discover -s examples -p test_ai_foundations.py -v</code></p>
         <p><strong>Check:</strong> Masked attention, probability, scoped cosine retrieval, abstention and proposal validation; <a href="./ai-engineering.html#retrieval-ranking-lab">retrieval ranking</a> compares recall and reciprocal rank on a fixed roster</p>
         <p class="limit"><strong>Still to prove:</strong> No actual model, external tools, database, connector, or production eval</p>
+      </article>
+      <article id="practice-agentic-ai-developer" data-course="agentic-ai-developer">
+        <h3>Agentic AI with LangChain and LangGraph</h3>
+        <p class="scope">Local evidence</p>
+        <p><strong>Run:</strong> <a href="./agentic-ai-developer.html#run">Offline LangGraph lab</a>: install pinned packages in <code>examples/agentic-ai-developer</code>, then <code>.venv/bin/python -m unittest discover -s tests -v</code></p>
+        <p><strong>Check:</strong> Typed state graph, bounded read-only tool, approval interrupt/resume, grounded citation, abstention and five-case deterministic eval</p>
+        <p class="limit"><strong>Still to prove:</strong> Real model/provider calls, hosted checkpoints, production authorization and multi-agent operations</p>
       </article>
     </section>
   </main>

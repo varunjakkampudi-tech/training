@@ -53,6 +53,7 @@ Start with the [four-week full-stack path](./learning-path.html) for a guided re
 | python-backend-foundations | Types, iterators, packaging and errors | Deterministic incident-event CLI, bounded TaskGroup collector and [durable SQLite batch replay](./python-backend-foundations.html#durable-incident-ledger) | Local | Long-running hosted transport, retry strategy and telemetry |
 | aws-devops-track | Linux, delivery, infrastructure and incident response | Rollout incident with exact artifact and rollback or schema block | Local | Authorized hosted recovery and real user-impact evidence |
 | ai-engineering | Generalization, neural networks, tokens and attention | Masked attention, scoped cosine retrieval and read-only proposal validation | Local | Versioned labeled eval, hosted model and provider integration evidence |
+| agentic-ai-developer | LangChain vs LangGraph control surfaces, typed graph state, checkpoints and threads | Offline library assistant with bounded read-only tool, approval interrupt, grounded RAG answer and deterministic eval | Local | Real model/provider integration, durable hosted checkpoints, production authorization, cost/latency budgets and multi-agent failure recovery |
 
 
 ## Build order

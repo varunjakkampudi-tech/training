@@ -215,5 +215,12 @@
     "practice": "Run the local synthetic attention and retrieval tests and add an answerable and an abstention evaluation case.",
     "question": "What should you inspect first when retrieval appears accurate but answers are unsupported?",
     "answer": "Compare the versioned evidence that actually reached the prompt with each claim and citation. Measure retrieval and generation separately."
+  },
+  "agentic-ai-developer": {
+    "scenario": "A library assistant must answer from a handbook and prepare a summary, but must never act without explicit approval.",
+    "foundation": "Graph state, checkpoints, tool allowlists and approval interrupts are separate controls; a model proposal is not authorization.",
+    "practice": "Run the offline LangGraph lab: verify the bounded lookup trace, reject and approve the interrupt, and check abstention when evidence is missing.",
+    "question": "Why is a checkpointed interrupt safer than letting the model call a write tool directly?",
+    "answer": "The graph pauses with durable state and an explicit resume decision, so approval, identity and scope can be checked outside the model. Bound tool inputs/outputs, validate citations, cap steps and cost, and evaluate grounding, abstention and tool misuse separately."
   }
 }

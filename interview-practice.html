@@ -438,5 +438,14 @@ footer { padding-block:1rem } .skip { position:absolute; left:1rem; top:0; trans
 <details><summary>Compare your answer</summary><p>Compare the versioned evidence that actually reached the prompt with each claim and citation. Measure retrieval and generation separately.</p></details>
 <p><a href="./ai-engineering.html">Read the AI Foundations and Engineering guide</a> · <a href="./practice.html#practice-ai-engineering">Find its runnable lab</a></p>
 </article>
+<article id="interview-agentic-ai-developer">
+<h3>Agentic AI with LangChain and LangGraph</h3>
+<p><strong>Scenario:</strong> A library assistant must answer from a handbook and prepare a summary, but must never act without explicit approval.</p>
+<p><strong>Beginner:</strong> Graph state, checkpoints, tool allowlists and approval interrupts are separate controls; a model proposal is not authorization.</p>
+<p><strong>Practice:</strong> Run the offline LangGraph lab: verify the bounded lookup trace, reject and approve the interrupt, and check abstention when evidence is missing.</p>
+<p><strong>Interview question:</strong> Why is a checkpointed interrupt safer than letting the model call a write tool directly?</p>
+<details><summary>Compare your answer</summary><p>The graph pauses with durable state and an explicit resume decision, so approval, identity and scope can be checked outside the model. Bound tool inputs/outputs, validate citations, cap steps and cost, and evaluate grounding, abstention and tool misuse separately.</p></details>
+<p><a href="./agentic-ai-developer.html">Read the Agentic AI with LangChain and LangGraph guide</a> · <a href="./practice.html#practice-agentic-ai-developer">Find its runnable lab</a></p>
+</article>
 </section>
 </main><footer><p><a href="./practice.html">Return to runnable practice</a></p><p>Optional for frontend performance: <a href="https://www.youtube.com/watch?v=cmtfM4emG5k">Chrome for Developers: Optimizing INP</a>. Use <a href="https://web.dev/articles/optimize-long-tasks">the official long-task guide</a> to understand lab observations without presenting them as field INP.</p></footer></body></html>
