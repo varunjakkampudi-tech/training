@@ -1047,13 +1047,44 @@ Need submission to work before JavaScript loads?
 }</pre></div>
       <div class="callout tip"><b>Auto-revalidation:</b> After an action runs, React Router automatically re-runs the page's loaders so the UI reflects the new data — no manual refetch.</div>
 
-      <h3>Deferred data &amp; &lt;Await/&gt;</h3>
-      <div class="code"><div class="code-head"><span>Stream slow data with defer</span><button class="copy">Copy</button></div><pre><span class="tok-key">export</span> <span class="tok-key">function</span> <span class="tok-fn">loader</span>() {
-  <span class="tok-key">return</span> <span class="tok-fn">defer</span>({ reviews: <span class="tok-fn">fetchReviews</span>() }); <span class="tok-com">// don't await slow part</span>
+      <h3>Pending loader data with Suspense and &lt;Await/&gt; (React Router 7.18.8)</h3>
+      <p>In React Router v7, return an object containing the unresolved promise; do not wrap it in <code class="inline">defer()</code>, which was removed in v7. Await critical data that the route needs immediately, then return non-critical promise fields so the route can render while they settle.</p>
+      <div class="code"><div class="code-head"><span>React Router v7 Data Router</span><button class="copy">Copy</button></div><pre><span class="tok-key">import</span> * <span class="tok-key">as</span> React <span class="tok-key">from</span> <span class="tok-str">"react"</span>;
+<span class="tok-key">import</span> { Await, useLoaderData } <span class="tok-key">from</span> <span class="tok-str">"react-router"</span>;
+
+<span class="tok-key">export async function</span> <span class="tok-fn">loader</span>() {
+  <span class="tok-key">const</span> book = <span class="tok-key">await</span> <span class="tok-fn">getBook</span>(); <span class="tok-com">// critical: wait before rendering</span>
+  <span class="tok-key">const</span> reviews = <span class="tok-fn">getReviews</span>();   <span class="tok-com">// non-critical: keep as a Promise</span>
+  <span class="tok-key">return</span> { book, reviews };
 }
-<span class="tok-tag">&lt;Suspense</span> fallback={<span class="tok-tag">&lt;Spinner/&gt;</span>}<span class="tok-tag">&gt;</span>
-  <span class="tok-tag">&lt;Await</span> resolve={data.reviews}<span class="tok-tag">&gt;</span>{r =&gt; <span class="tok-tag">&lt;Reviews</span> data={r}<span class="tok-tag">/&gt;</span>}<span class="tok-tag">&lt;/Await&gt;</span>
-<span class="tok-tag">&lt;/Suspense&gt;</span></pre></div>
+
+<span class="tok-key">function</span> <span class="tok-fn">BookRoute</span>() {
+  <span class="tok-key">const</span> { book, reviews } = <span class="tok-fn">useLoaderData</span>();
+  <span class="tok-key">return</span> <span class="tok-tag">&lt;&gt;</span><span class="tok-tag">&lt;h1&gt;</span>{book.title}<span class="tok-tag">&lt;/h1&gt;</span>
+    <span class="tok-tag">&lt;React.Suspense</span> fallback={<span class="tok-tag">&lt;p</span> role=<span class="tok-str">"status"</span><span class="tok-tag">&gt;</span>Loading reviews…<span class="tok-tag">&lt;/p&gt;</span>}<span class="tok-tag">&gt;</span>
+      <span class="tok-tag">&lt;Await</span> resolve={reviews} errorElement={<span class="tok-tag">&lt;p</span> role=<span class="tok-str">"alert"</span><span class="tok-tag">&gt;</span>Could not load reviews.<span class="tok-tag">&lt;/p&gt;</span>}<span class="tok-tag">&gt;</span>
+        {items =&gt; <span class="tok-tag">&lt;Reviews</span> items={items}<span class="tok-tag">/&gt;</span>}
+      <span class="tok-tag">&lt;/Await&gt;</span>
+    <span class="tok-tag">&lt;/React.Suspense&gt;&lt;/&gt;</span>;
+}</pre></div>
+      <ul>
+        <li><b>Pending:</b> <code class="inline">&lt;Await&gt;</code> suspends on the loader promise, so the nearest <code class="inline">&lt;Suspense&gt;</code> renders its fallback while critical route content can remain visible.</li>
+        <li><b>Success:</b> the render function receives the resolved value; <code class="inline">&lt;Await&gt;</code> can also render a child component that reads it with <code class="inline">useAsyncValue()</code>.</li>
+        <li><b>Rejected:</b> provide <code class="inline">errorElement</code> for local recovery; without one the rejection reaches the route Error Boundary and can be read with <code class="inline">useRouteError()</code>.</li>
+      </ul>
+      <h4>Step-by-step debugging lab: follow one loader promise</h4>
+      <ol>
+        <li>Use Node.js 22+ and install the locked dependencies and Playwright-managed Chromium:
+          <pre tabindex="0"><code>npm ci --prefix examples/react-router-v7-streaming
+npm exec --prefix examples/react-router-v7-streaming -- playwright install chromium</code></pre>
+          On Windows PowerShell, an installed Chrome can be selected with <code class="inline">$env:TRAINING_CHROMIUM='C:\Path\To\chrome.exe'</code>; on macOS/Linux use <code class="inline">TRAINING_CHROMIUM=/path/to/chrome</code> before the test command. If unset, Playwright uses its installed Chromium.</li>
+        <li>Inspect the runnable <a href="./examples/react-router-v7-streaming/streaming.jsx">fixture source</a>, <a href="./examples/react-router-v7-streaming/react-router-v7.test.mjs">browser assertions</a>, <a href="./examples/react-router-v7-streaming/serve.mjs">local server</a>, and pinned <a href="./examples/react-router-v7-streaming/package.json">package manifest</a>.</li>
+        <li>Start the local fixture with <code class="inline">npm start --prefix examples/react-router-v7-streaming</code> and open the printed loopback URL.</li>
+        <li>Before the synthetic review promise resolves, verify that the book title is already visible and the reviews region shows its pending status.</li>
+        <li>Wait for success and check the resolved review rows. Reload with <code class="inline">?result=reject</code>; confirm the pending status gives way to the local alert while the book title remains.</li>
+        <li>Run <code class="inline">npm test --prefix examples/react-router-v7-streaming</code>. The Chromium test uses an explicit synthetic-promise gate: after each pending assertion it waits 850 ms of real browser time (longer than the manual demo's 650 ms delay), confirms the fallback still holds, then releases success or rejection. It also checks the reading column at 320, 390, 768, and 1280 CSS pixels.</li>
+      </ol>
+      <p><b>Version note:</b> This uses React Router 7.18.8 Data Router promise handling. The test demonstrates client-side pending UI with synthetic promises, not server-rendered byte streaming. Framework/server streaming requires its documented server integration. See the versioned React Router <a href="https://reactrouter.com/7.18.8/changelog">7.18.8 changelog</a>, <a href="https://reactrouter.com/7.18.8/api/components/Await">7.18.8 Await reference</a>, and <a href="https://reactrouter.com/7.18.8/how-to/suspense">7.18.8 Streaming with Suspense guide</a>.</p>
 
       <h3>Navigation hooks</h3>
       <div class="lesson-table-scroll" tabindex="0" role="group" aria-label="Scrollable table 3"><table>
@@ -1355,7 +1386,7 @@ node examples/react-error-scope-server.mjs</code></pre></div>
       <details class="qa"><summary>createBrowserRouter vs BrowserRouter?</summary><div class="ans"><p><code class="inline">BrowserRouter</code> + JSX <code class="inline">&lt;Routes&gt;</code> is the classic API. <code class="inline">createBrowserRouter</code> is the data router: object-based routes with <b>loaders</b>, <b>actions</b>, <code class="inline">errorElement</code>, and built-in pending/error states — used with <code class="inline">&lt;RouterProvider&gt;</code>.</p></div></details>
       <details class="qa"><summary>What are loaders and actions?</summary><div class="ans"><p>A <b>loader</b> fetches a route's data <em>before</em> it renders (accessed via <code class="inline">useLoaderData</code>), running loaders in parallel to avoid waterfalls. An <b>action</b> handles non-GET <code class="inline">&lt;Form&gt;</code> submissions (via <code class="inline">useActionData</code>), then loaders auto-revalidate.</p></div></details>
       <details class="qa"><summary>What is &lt;Outlet/&gt; and a layout route?</summary><div class="ans"><p>A layout route renders shared UI (nav/sidebar) plus an <code class="inline">&lt;Outlet/&gt;</code> placeholder where the matched child route renders — enabling nested layouts without repeating chrome.</p></div></details>
-      <details class="qa"><summary>How do loaders handle errors and pending states?</summary><div class="ans"><p>Throw a <code class="inline">Response</code> in a loader to trigger the nearest <code class="inline">errorElement</code> (read with <code class="inline">useRouteError</code>). <code class="inline">useNavigation()</code> exposes global <code class="inline">loading</code>/<code class="inline">submitting</code> state for progress UI. <code class="inline">defer</code> + <code class="inline">&lt;Await&gt;</code> stream slow data.</p></div></details>
+      <details class="qa"><summary>How do React Router v7 loaders handle pending and rejected promise data?</summary><div class="ans"><p>Return an object with critical values and unresolved promise fields; v7 removed <code class="inline">defer()</code>. Render a promise field with <code class="inline">&lt;Await resolve={promise}&gt;</code> inside <code class="inline">&lt;Suspense fallback={...}&gt;</code>. The fallback covers pending work, the child receives the resolved value, and <code class="inline">errorElement</code> handles rejection locally (or it bubbles to the route Error Boundary). This pattern enables streaming integrations, but a client-side Data Router demo alone does not prove server HTML streaming. See the <a href="https://reactrouter.com/start/changelog#removed-apis">v7 changelog</a> and <a href="https://api.reactrouter.com/v7/functions/react-router.Await.html">v7 Await reference</a>.</p></div></details>
       <details class="qa"><summary>What is prop drilling and how to avoid it?</summary><div class="ans"><p>Passing props through many intermediate components. Avoid with Context, composition (<code class="inline">children</code>), or a state library.</p></div></details>
       <details class="qa"><summary>What are error boundaries?</summary><div class="ans"><p>Class components that catch render/lifecycle errors in their subtree via <code class="inline">getDerivedStateFromError</code>/<code class="inline">componentDidCatch</code> and show a fallback UI.</p></div></details>
       <details class="qa"><summary>Server state vs client state?</summary><div class="ans"><p>Client state describes UI-owned choices such as an open panel or an in-progress field value. Server state is data whose source of truth lives elsewhere; the client may cache it, so freshness, loading, errors, invalidation and concurrent updates matter. There is no single required library: a framework may provide data-loading APIs, a query library may manage cache and revalidation, and a small case may use <code class="inline">fetch</code> directly if it handles races and cleanup. React cautions that framework data APIs can be more efficient than fetching in component Effects; see <a href="https://react.dev/learn/you-might-not-need-an-effect#fetching-data">You Might Not Need an Effect</a>.</p></div></details>
