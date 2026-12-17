@@ -32,6 +32,12 @@ The project is an ESM package (`package.json` has `type: module`) compiled with 
 
 In a disposable copy, remove `.js` from that relative import and run `npm run check`. Restore it and rerun the checks. Then inspect the package and compiler settings together: module output and runtime package mode need to agree. The official [module reference](https://www.typescriptlang.org/docs/handbook/modules/reference.html) and [`module` option](https://www.typescriptlang.org/tsconfig/module.html) explain the NodeNext choices.
 
+## Multi-project builds with project references
+
+The standalone [`project-references` fixture](./project-references/README.md) adds a second professional module workflow without repeating the existing NodeNext or Bundler resolution lessons. It uses the same pinned TypeScript 7.0.2 compiler as this lab, builds a contracts project before its worker consumer with `tsc -b`, emits declarations and declaration maps, and runs the emitted Node ESM consumer.
+
+From this directory, run `npm run check` to include its deterministic negative-before-build diagnostic, build graph, emitted declarations, runtime assertion, and up-to-date rebuild check. The fixture is self-contained; no dependency or shared compiler configuration is changed. See the [TypeScript project references handbook](https://www.typescriptlang.org/docs/handbook/project-references.html) and the [acceptance matrix](../../typescript-acceptance-matrix.md) for the gap audit and remaining proof requirements.
+
 ## Guided debugging sequence
 
 1. Run the checks and read each error variant.
