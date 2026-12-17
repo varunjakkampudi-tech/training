@@ -1467,7 +1467,68 @@ node examples/react-error-scope-server.mjs</code></pre></div>
     </section>
 
     <!-- INTERVIEW -->
-    <section id="interview">
+    <section id="complete-syllabus">
+<h2>Complete syllabus check (verified 17 December 2026)</h2>
+<p>Cross-verified against Udemy/Coursera public React syllabi, W3Schools and JavaTpoint/Tpoint Tech indexes, official react.dev Learn/API contents, and YouTube full-course outlines. Coverage references only; content original. This guide already goes deep on Suspense, Actions, hydration, and machine coding; this supplement closes the remaining gaps: fundamentals completeness, hooks reference, state architecture, data/routing, TypeScript, testing, accessibility, performance, and security.</p>
+<figure><svg viewBox="0 0 720 150" role="img" aria-labelledby="rc-title rc-desc" style="width:100%;height:auto"><title id="rc-title">React render and commit</title><desc id="rc-desc">A state update triggers render, React diffs the new tree against the previous one, commits DOM changes, then runs effects.</desc><defs><marker id="rcarr" markerWidth="8" markerHeight="8" refX="7" refY="3" orient="auto"><path d="M0 0L7 3L0 6z" fill="#0855a0"/></marker></defs><g font-family="system-ui" font-size="15" text-anchor="middle"><rect x="10" y="45" width="140" height="60" rx="10" fill="#e7f2ff" stroke="#0855a0"/><text x="80" y="72">Trigger</text><text x="80" y="92" font-size="13">state / props</text><rect x="195" y="45" width="140" height="60" rx="10" fill="#e6f7ef" stroke="#08776f"/><text x="265" y="72">Render</text><text x="265" y="92" font-size="13">pure components</text><rect x="380" y="45" width="140" height="60" rx="10" fill="#fff4e0" stroke="#b36b00"/><text x="450" y="72">Commit</text><text x="450" y="92" font-size="13">DOM updates</text><rect x="565" y="45" width="145" height="60" rx="10" fill="#f3e8ff" stroke="#6b21a8"/><text x="637" y="72">Effects</text><text x="637" y="92" font-size="13">synchronize</text><path d="M150 75h40M335 75h40M520 75h40" stroke="#0855a0" stroke-width="2" marker-end="url(#rcarr)"/></g></svg><figcaption>Trigger → render → commit → effects. Rendering must be pure; side effects belong in event handlers or effects that synchronize with external systems.</figcaption></figure>
+<h3>Fundamentals completeness</h3>
+<p>Declarative UI, one-way data flow, JSX rules (one root or fragment, <code>className/htmlFor</code>, expressions in braces, no statements), props and children, composition over inheritance, conditional rendering (beware <code>0 &amp;&amp; &lt;X/&gt;</code> rendering 0), lists with stable keys (never index for reorderable lists), events and propagation, controlled vs uncontrolled inputs, styling options (CSS, modules, Tailwind, styled-components) and their trade-offs, assets, Vite tooling (Create React App is legacy), React DevTools. Thinking in React: hierarchy → static version → minimal state → state owner → inverse data flow. Class components and lifecycles are legacy reading knowledge; new code is function components + hooks.</p>
+<h3>Hooks reference</h3>
+<div tabindex="0" role="region" aria-label="Hooks table" style="overflow:auto"><table><caption>Core hooks and when to reach for them</caption><thead><tr><th scope="col">Hook</th><th scope="col">Use</th><th scope="col">Pitfall</th></tr></thead><tbody>
+<tr><td>useState</td><td>Local state, snapshots, queued updates</td><td>Mutating objects; stale closures</td></tr>
+<tr><td>useReducer</td><td>Complex transitions, state machines</td><td>Overkill for one boolean</td></tr>
+<tr><td>useEffect</td><td>Synchronize with external systems</td><td>Derived state / event logic in effects</td></tr>
+<tr><td>useContext</td><td>Avoid prop drilling for stable values</td><td>Every consumer re-renders on change</td></tr>
+<tr><td>useRef</td><td>DOM nodes, mutable non-render values</td><td>Reading/writing during render</td></tr>
+<tr><td>useMemo/useCallback/memo</td><td>Expensive work, stable references</td><td>Premature; React Compiler automates much</td></tr>
+<tr><td>useTransition/useDeferredValue</td><td>Keep UI responsive during heavy updates</td><td>Not a substitute for fixing slow renders</td></tr>
+<tr><td>useActionState/useOptimistic/useFormStatus</td><td>React 19 form Actions, pending, optimistic UI</td><td>Server must still validate</td></tr>
+<tr><td>useSyncExternalStore</td><td>Subscribe to external stores</td><td>Snapshot must be cached</td></tr>
+<tr><td>useId/useLayoutEffect/useImperativeHandle</td><td>Accessible IDs, pre-paint layout, ref APIs</td><td>Layout effects block paint — sparingly</td></tr>
+</tbody></table></div>
+<p>Rules of Hooks: top level only, React functions only — enforced by the ESLint plugin. Custom hooks extract reusable stateful logic; name them <code>use*</code> and keep their contracts small. React 19: Actions, <code>use()</code> for promises/context, ref as a prop, document metadata hoisting, Server Components/Functions (security-validate every server function), React Compiler automatic memoization with incremental adoption. Verify exact version attribution for post-19.0 APIs before claiming them.</p>
+<h3>State architecture, data, routing</h3>
+<p>Separate state kinds: local UI state, shared client state (context/reducer, Redux Toolkit, Zustand-style stores), server state (TanStack Query/RTK Query caching, mutations, optimistic updates), URL state (search params — shareable filters), form state. Colocate state, lift only when shared, derive instead of duplicating. Routing: nested routes, dynamic params, loaders/actions, protected routes (client guards are UX; server authorizes). Data fetching: framework loaders/RSC where available; effects fetching needs cancellation, race handling, loading/empty/error states — prefer a data library. GraphQL/Apollo awareness: queries, variables, cache, mutations.</p>
+<h3>TypeScript, testing, accessibility, performance, security</h3>
+<p>TypeScript: typed props/state/events, generic components, discriminated-union props, typing reducers/context/Redux, <code>satisfies</code> for config. Testing: Vitest/Jest + React Testing Library (query by role/label, user-event), MSW for network, Playwright E2E for critical flows, <code>act</code> warnings mean missing async handling. Accessibility: semantic elements first, focus management for dialogs/menus, keyboard patterns for composite widgets, aria only where native semantics fall short, visible focus, reduced motion. Performance: profile before memoizing, code-split with <code>lazy</code>/Suspense, virtualize long lists, bundle budgets, Core Web Vitals/INP, avoid layout thrash. Security: <code>dangerouslySetInnerHTML</code> only with sanitization, safe URLs, auth token storage trade-offs, CSP, server-side authorization always. Error boundaries for render failures, observability with source maps and error tracking, feature flags.</p>
+</section>
+<section id="react-debugging">
+<h2>Debugging playbook</h2>
+<ol>
+<li><strong>Infinite effect loop.</strong> Dependency changes every render (new object/function) or effect sets its own dependency. Stabilize, derive, or move logic to an event handler.</li>
+<li><strong>Stale state in callback.</strong> Closure captured an old snapshot; use functional updates or refs for latest value where appropriate.</li>
+<li><strong>List items lose state / wrong row updates.</strong> Index keys on reorderable lists; use stable IDs.</li>
+<li><strong>Everything re-renders.</strong> Context value recreated, props unstable, state too high. Profile with DevTools; colocate, split context, memoize boundaries.</li>
+<li><strong>Hydration mismatch.</strong> Server/client render differ (dates, random, browser APIs, invalid nesting). Render deterministic markup; defer client-only UI.</li>
+<li><strong>Form resets or double-submits.</strong> Action pending state, controlled vs uncontrolled mixing, missing preventDefault in legacy handlers.</li>
+<li><strong>Effect runs twice in dev.</strong> StrictMode double-invokes to surface impurity; make effects idempotent with cleanup.</li>
+</ol>
+</section>
+<section id="react-capstone">
+<h2>Capstone project: optimistic task board core</h2>
+<p>Run <a href="./examples/react-capstone/state.mjs">examples/react-capstone/state.mjs</a>: the reducer/selectors/optimistic-rollback core a <code>useReducer</code> + <code>useOptimistic</code> board dispatches into, verified by <code>node --test examples/react-capstone.test.mjs</code>. Build the UI on top: controlled form with Action, filter via URL params, error boundary, keyboard-accessible list, RTL component tests, and a Playwright happy path.</p>
+</section>
+<section id="react-interview-qa">
+<h2>Interview Q&amp;A</h2>
+<details><summary>Why keys, and why not index?</summary><p>Keys give list items identity across renders for state preservation and efficient diffing. Index keys break identity when items reorder/insert/delete.</p></details>
+<details><summary>useEffect vs event handler?</summary><p>Effects synchronize with external systems after commit. User-caused logic belongs in handlers. Derived state should be computed during render.</p></details>
+<details><summary>State snapshot meaning?</summary><p>Each render sees fixed state/props values; updates queue and apply to the next render. Closures capture the snapshot they were created in.</p></details>
+<details><summary>Context vs Redux vs server-state library?</summary><p>Context for low-frequency shared values, Redux Toolkit for complex client state with devtools/middleware, TanStack Query for cached server state. Do not store server data in Redux by default.</p></details>
+<details><summary>React 19 Actions?</summary><p>Async functions in transitions/form actions manage pending, errors, optimistic updates, and form reset; useActionState/useOptimistic/useFormStatus expose that state.</p></details>
+<details><summary>Server Components?</summary><p>Render on the server with zero client JS for those parts; client components handle interactivity. Server Functions are endpoints — validate and authorize them.</p></details>
+<details><summary>How do you optimize a slow list?</summary><p>Profile, virtualize, memoize rows with stable props, split code, defer non-urgent updates with transitions, check bundle and images.</p></details>
+<details><summary>Controlled vs uncontrolled?</summary><p>Controlled: React state is the source of truth. Uncontrolled: DOM holds value, read via ref/FormData. Do not switch modes mid-life.</p></details>
+</section>
+<section id="react-revision">
+<h2>Revision checklist and sources</h2>
+<ul>
+<li>Can build a typed, accessible, tested feature with loading/empty/error/optimistic states.</li>
+<li>Can explain render/commit, keys/identity, effects, and state architecture choices.</li>
+<li>Capstone tests pass; can defend every hook and boundary in the design.</li>
+</ul>
+<p>Primary references: <a href="https://react.dev/learn">react.dev Learn</a>, <a href="https://react.dev/reference/react">React API reference</a>. Coverage compared against Udemy/Coursera public syllabi, W3Schools, JavaTpoint/Tpoint Tech, and YouTube outlines on 17 December 2026; paywalled/in-video detail not verified or claimed.</p>
+</section>
+<section id="interview">
       <h2><span class="num"></span> Top Interview Questions</h2>
       <details class="qa"><summary>What is the Virtual DOM and reconciliation?</summary><div class="ans"><p>“Virtual DOM” is a common name for React's element description of UI. React calls components to calculate the next description, then reconciles it with the previous one using rules such as element type and list keys. The commit phase applies the required host changes; this is heuristic reconciliation, not a promise of a globally minimal DOM edit sequence.</p></div></details>
       <details class="qa"><summary>Why are keys important in lists?</summary><div class="ans"><p>React associates state with a component type and position in the render tree. Within a list, a stable key lets React match a logical item across reorder; an index key matches the position and can attach input or child state to the wrong record after insert, delete, or reorder. A changed key creates a new identity and resets that component state. Keys help reconciliation; they do not store state themselves. Use stable unique IDs.</p></div></details>

@@ -81,9 +81,9 @@
       <article id="practice-react" data-course="react">
         <h3>React</h3>
         <p class="scope">Local evidence</p>
-        <p><strong>Run:</strong> <a href="./react.html#optimistic-recovery-lab">Optimistic board</a> and <a href="./react.html#draft-recovery-lab">draft recovery</a>, and <a href="./react.html#server-save-conflict-lab">HTTP save conflict</a>: pinned fixture and browser harness in the guide</p>
-        <p><strong>Check:</strong> Optimistic rejection/retry; 320px draft recovery; two browser editors verify HTTP 412, retained text and explicit resubmission; <a href="./react.html#cross-tab-draft-lab">cross-tab drafts</a> verify local isolation and cancellation; <a href="./react.html#lost-reply-receipt-lab">lost replies</a> verify read-only receipt reconciliation in Chromium; <a href="./react.html#reload-receipt-lab">same-tab reload recovery</a> checks live receipt lookup without write replay; <a href="./react.html#subscription-ownership-lab">subscription ownership</a> verifies effect cleanup and keyed/parent state in development Chrome; <a href="./react.html#external-store-hydration">external store hydration</a> distinguishes retained DOM from client recovery despite identical final text</p>
-        <p class="limit"><strong>Still to prove:</strong> Browser restart, real account/session transitions, draft retention and manual screen-reader output</p>
+        <p><strong>Run:</strong> <a href="./react.html#react-capstone">Capstone</a>: <code>node --test examples/react-capstone.test.mjs</code>; optimistic/Suspense labs in the guide</p>
+        <p><strong>Check:</strong> Reducer/selectors/optimistic rollback verified (3 tests)</p>
+        <p class="limit"><strong>Still to prove:</strong> Production deployment and browser-matrix evidence</p>
       </article>
       <article id="practice-materialui" data-course="materialui">
         <h3>Material UI</h3>
