@@ -167,6 +167,56 @@ A:                                                  rollback → fresh transacti
 <p>Run <code>python -B examples/test_sqlite_savepoint_boundary.py</code> (Python 3.11+). The <a href="./examples/test_sqlite_savepoint_boundary.py">fixture</a> uses a temporary file and separate connections with explicit SQL transaction control. Replace the first inner <code>RELEASE shipment</code> with <code>COMMIT</code> and rerun: the second connection now sees the row too early.</p>
 <details><summary>Interview: Can I send a shipment email after RELEASE?</summary><p>No. Outer failure can still erase that shipment. For a reliable handoff, persist an outbox row in the same transaction, send after outer commit, and make retries idempotent. This drill checks SQLite transaction visibility, not power-loss behavior or message delivery. See the <a href="https://www.sqlite.org/lang_savepoint.html">SQLite savepoint documentation</a>.</p></details>
 </section>
+<section id="complete-syllabus">
+<h2>Complete syllabus check (verified 17 December 2026)</h2>
+<p>Cross-verified against Udemy/Coursera public Python backend syllabi, W3Schools Python/Django, Tpoint Python/Django/Flask, official Python docs, and YouTube outlines. Framework/version claims verify installed versions. Coverage references only; content original.</p>
+<figure><svg viewBox="0 0 720 160" role="img" aria-labelledby="py-title py-desc" style="width:100%;height:auto"><title id="py-title">Backend layers</title><desc id="py-desc">HTTP framework, service logic, data layer, database.</desc><g font-family="system-ui" font-size="14" text-anchor="middle"><rect x="10" y="50" width="165" height="60" rx="10" fill="#e7f2ff" stroke="#0855a0"/><text x="92" y="85">HTTP / framework</text><rect x="190" y="50" width="165" height="60" rx="10" fill="#e6f7ef" stroke="#08776f"/><text x="272" y="85">Service logic</text><rect x="370" y="50" width="165" height="60" rx="10" fill="#fff4e0" stroke="#b36b00"/><text x="452" y="85">Repository / ORM</text><rect x="550" y="50" width="160" height="60" rx="10" fill="#efe7ff" stroke="#5b3ea8"/><text x="630" y="85">Database</text></g></svg><figcaption>Keep business rules testable without HTTP or database.</figcaption></figure>
+<h3>1. Python foundations</h3>
+<p><strong>What:</strong> types/truthiness/None, control flow match, functions mutable-default trap/*args/kwargs/closures, collections/comprehensions, strings bytes vs str, exceptions chaining. <strong>Mistake:</strong> mutable default argument shared across calls.</p>
+<h3>2. OOP, dataclasses, typing</h3>
+<p><strong>What:</strong> classes/MRO, dataclass frozen/slots/default_factory, dunder, Protocol/TypedDict/generics, mypy/pyright CI. <strong>Mistake:</strong> annotations assumed runtime validation.</p>
+<h3>3. Modules, packaging, stdlib</h3>
+<p><strong>What:</strong> imports/packages/__main__, venv/pyproject/lock, pathlib/json/datetime timezone/Decimal money/logging/argparse. <strong>Mistake:</strong> float for money; naive datetime.</p>
+<h3>4. HTTP and framework choice</h3>
+<p><strong>What:</strong> request lifecycle, REST/status/idempotency/pagination, WSGI vs ASGI, Django vs Flask vs FastAPI trade-offs. <strong>Mistake:</strong> microservices before modular monolith limits.</p>
+<h3>5. Data layer</h3>
+<p><strong>What:</strong> sqlite DB-API parameterized, SQLAlchemy/Django ORM N+1, transactions, migrations Alembic expand-contract, pooling. <strong>Mistake:</strong> N+1 queries in list endpoint.</p>
+<h3>6. Auth and security</h3>
+<p><strong>What:</strong> password hashing, sessions vs JWT rotation, OAuth/OIDC PKCE, RBAC/BOLA, CSRF, rate limiting, secrets env. <strong>Mistake:</strong> JWT never expiring.</p>
+<h3>7. Concurrency and jobs</h3>
+<p><strong>What:</strong> GIL, threading vs multiprocessing vs asyncio, TaskGroup/timeouts/cancellation, blocking-call trap, Celery idempotent retries. <strong>Mistake:</strong> sync DB call inside async endpoint blocking loop.</p>
+<h3>8. Quality and production</h3>
+<p><strong>What:</strong> pytest fixtures/mock boundaries, ruff/mypy gates, structured logging/tracing, Docker uvicorn/gunicorn workers, health/graceful shutdown. <strong>Mistake:</strong> mocking everything, testing nothing real.</p>
+</section>
+<section id="python-debugging">
+<h2>Debugging playbook</h2>
+<ol>
+<li><strong>Async endpoint slow for all.</strong> Blocking call on event loop; move to threadpool/async driver.</li>
+<li><strong>List endpoint N+1.</strong> Query log count, eager load/select_related, pagination.</li>
+<li><strong>Import error in prod only.</strong> venv/lock drift, PYTHONPATH, case-sensitive module.</li>
+<li><strong>Memory growing.</strong> Cache unbounded, generator materialized list, profiling.</li>
+</ol>
+</section>
+<section id="python-capstone">
+<h2>Capstone project: typed service core</h2>
+<p>Run <a href="./examples/python-capstone/service.py">examples/python-capstone/service.py</a> tests: <code>python3 -m unittest discover -s examples/python-capstone</code> — validation, Decimal money, keyset pagination. Extend with FastAPI/Django adapter + PostgreSQL.</p>
+</section>
+<section id="python-interview-qa">
+<h2>Interview Q&amp;A</h2>
+<details><summary>GIL implication?</summary><p>Threads help I/O, not CPU parallelism; use multiprocessing/native for CPU.</p></details>
+<details><summary>Mutable default trap?</summary><p>Default evaluated once; use None sentinel/default_factory.</p></details>
+<details><summary>WSGI vs ASGI?</summary><p>Sync request/response vs async long-lived/WebSocket capable.</p></details>
+<details><summary>Decimal vs float money?</summary><p>Decimal exact base-10; float binary rounding errors.</p></details>
+</section>
+<section id="python-revision">
+<h2>Revision checklist and sources</h2>
+<ul>
+<li>Can build/test/deploy typed Python backend service.</li>
+<li>Can choose concurrency/framework/data patterns with reasons.</li>
+<li>Capstone tests pass.</li>
+</ul>
+<p>Primary reference: <a href="https://docs.python.org/3.14/index.html">Python documentation</a>. Coverage compared 17 December 2026; paywalled/in-video detail not verified or claimed.</p>
+</section>
 <section id="sources"><h2>Official references</h2><ul>
 <li><a href="https://docs.python.org/3.12/tutorial/datastructures.html">Python data structures</a> and <a href="https://docs.python.org/3.12/tutorial/errors.html">errors and exceptions</a>.</li>
 <li><a href="https://docs.python.org/3.12/library/typing.html">typing</a>, <a href="https://docs.python.org/3.12/library/unittest.html">unittest</a> and <a href="https://docs.python.org/3.12/howto/logging.html">logging HOWTO</a>.</li>

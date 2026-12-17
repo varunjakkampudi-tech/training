@@ -429,20 +429,20 @@ footer { padding-block:1rem } .skip { position:absolute; left:1rem; top:0; trans
 </article>
 <article id="interview-python-backend-foundations">
 <h3>Python Backend Foundations</h3>
-<p><strong>Scenario:</strong> A processing CLI receives one malformed event among otherwise valid observations.</p>
-<p><strong>Beginner:</strong> Define input validation, error exit codes and resource closure before adding retries.</p>
-<p><strong>Practice:</strong> Run the incident event parser with a known valid fixture and one malformed record; verify deterministic output and exit status.</p>
-<p><strong>Interview question:</strong> Should a batch tool keep processing on one bad row or fail the entire job?</p>
-<details><summary>Compare your answer</summary><p>It depends on atomicity and the caller&#x27;s contract. Define an explicit policy for skipped rows versus all-or-nothing and use diagnostic counts without exposing private payloads; test the exit code.</p></details>
+<p><strong>Scenario:</strong> Async API freezes under load despite low CPU.</p>
+<p><strong>Beginner:</strong> Blocking sync call on event loop; async driver/threadpool, timeouts, load test.</p>
+<p><strong>Practice:</strong> Run capstone tests and explain Decimal.</p>
+<p><strong>Interview question:</strong> GIL?</p>
+<details><summary>Compare your answer</summary><p>Threads for I/O, multiprocessing for CPU parallelism.</p></details>
 <p><a href="./python-backend-foundations.html">Read the Python Backend Foundations guide</a> · <a href="./practice.html#practice-python-backend-foundations">Find its runnable lab</a></p>
 </article>
 <article id="interview-aws-devops-track">
 <h3>AWS DevOps Study Track</h3>
-<p><strong>Scenario:</strong> A rollout failed at the same time as a schema change and the on-call engineer must decide whether to undo it.</p>
-<p><strong>Beginner:</strong> A binary rollback is only safe when the currently stored data remains compatible.</p>
-<p><strong>Practice:</strong> Run both capstone modes and collect artifact identity, client retry decision and readiness evidence.</p>
-<p><strong>Interview question:</strong> What distinguishes a locally verified runbook from an operationally approved cloud procedure?</p>
-<details><summary>Compare your answer</summary><p>Cloud role trust, deployment permissions, actual traffic and user recovery are separate gates. Log concrete evidence and validate in authorized staging before claiming production response or MTTR.</p></details>
+<p><strong>Scenario:</strong> Deploy caused 5xx spike, rollback manual and slow.</p>
+<p><strong>Beginner:</strong> Blue-green/canary with alarm auto-rollback, immutable artifact, expand-contract DB.</p>
+<p><strong>Practice:</strong> Run capstone tests and choose DR strategy.</p>
+<p><strong>Interview question:</strong> OIDC vs access keys?</p>
+<details><summary>Compare your answer</summary><p>Short-lived federated credentials, nothing long-lived to leak.</p></details>
 <p><a href="./aws-devops-track.html">Read the AWS DevOps Study Track guide</a> · <a href="./practice.html#practice-aws-devops-track">Find its runnable lab</a></p>
 </article>
 </section>
