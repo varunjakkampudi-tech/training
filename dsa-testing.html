@@ -3,43 +3,184 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<meta name="description" content="Learn binary search invariants and build a test plan using boundary cases, a reference implementation, and production checks.">
-<title>DSA and testing: Find the first match</title>
+<meta name="description" content="Practice 20 JavaScript interview patterns, trace search decisions and test algorithms for routing, scheduling and text search.">
+<title>Data structures and algorithms · JavaScript</title>
 <style>
-:root { color-scheme: dark; font: 100%/1.65 system-ui, sans-serif; color:#eef5ff; background:#0b1a2b; }
-body { max-width:52rem; margin:auto; padding:1.25rem; overflow-wrap:anywhere; }
-a { color:#9bd0ff; text-underline-offset:.2em; } :focus-visible { outline:3px solid #aadfff; outline-offset:3px; }
-h1 { font-size:clamp(1.8rem,5vw,3rem); line-height:1.15; } h2 { margin-top:2.2rem; line-height:1.25; }
-pre { background:#142940; border:1px solid #527a9a; border-radius:.5rem; padding:1rem; overflow:auto; overflow-wrap:normal; } summary { cursor:pointer; }
+*{box-sizing:border-box}
+:root{background:#0c1320;color:#d8e2ef;font:106.25%/1.72 system-ui,sans-serif;color-scheme:dark}
+body{margin:auto;max-width:72rem;padding:0 2rem 6rem;display:grid;grid-template-columns:14rem minmax(0,1fr);column-gap:3.5rem}
+body>a{position:absolute;top:-8rem}body>a:focus{top:.5rem;background:#0c1320;z-index:4}
+header{grid-column:1/-1;padding:1.1rem 0 2rem;border-bottom:1px solid #304057}
+header>a{text-decoration:none;color:#c8d6ea;font-weight:600;font-size:.86rem}
+header>a:before{content:"←  "}
+.hero{display:flex;align-items:center;gap:2rem;margin-top:1.7rem}
+.hero svg{width:24%;flex:none}
+.eyebrow,nav h2{color:#66dfbe;font-size:.72rem;font-weight:750;letter-spacing:.13em;text-transform:uppercase;margin:0}
+h1,h2,h3{color:#f3f7ff;line-height:1.22;letter-spacing:-.028em;text-wrap:balance}
+h1{font-size:clamp(2rem,4.2vw,3.35rem);margin:.45rem 0 .8rem}
+.hero p:last-child{margin:0;color:#bccbe0;max-width:62ch}
+nav{position:sticky;top:0;align-self:start;max-height:100vh;overflow:auto;padding:1.75rem 0;scrollbar-width:thin}
+nav ul{list-style:none;margin:.75rem 0;padding:0}
+nav a{display:block;padding:.38rem .7rem;text-decoration:none;color:#b6c6dc;font-size:.83rem;border-left:2px solid #293850}
+nav a:hover,nav a[aria-current]{background:#153338;color:#84f4d6;border-color:#69e5c5}
+main{min-width:0}section{padding:2rem 0;border-bottom:1px solid #304057}
+h2{font-size:clamp(1.5rem,3vw,2rem);margin:0 0 1rem}h3{margin:2rem 0 .7rem}
+p,li{max-width:74ch}main li+li{margin-top:.5rem}
+a{color:#91caff;text-underline-offset:.19em}a:hover{color:white}
+:focus-visible{outline:3px solid #aadfff;outline-offset:3px}
+figure{margin:1rem 0}figcaption{font-size:.91rem;color:#b5c5db}
+code{font: .91em/1.65 ui-monospace,monospace;color:#91ead4}
+pre{background:#070e18;border:1px solid #2b4158;border-radius:.8rem;padding:1rem 1.25rem;overflow:auto}
+pre code{color:#deebff}dt{margin-top:1.5rem;font-size:1.18rem}dd{margin:0}
+summary{padding:.75rem 1rem;background:#192b42;border-radius:.5rem;cursor:pointer;color:#bcdeff;font-weight:600}details{margin:.75rem 0}
+.flow{display:flex;flex-wrap:wrap;gap:.65rem;align-items:center;text-align:center}
+.flow div{background:#12363e;padding:.75rem;flex:1;border:1px solid #579e98;border-radius:.6rem}
+.flow figcaption{width:100%;text-align:left}
+#contents{display:none}
+@media(max-width:52rem){
+body{display:block;padding:0 1.1rem 4rem}header{padding-bottom:1.3rem}.hero{margin-top:1rem}.hero svg{display:none}
+nav{background:#0c1320;z-index:2;padding:.5rem 0;border-bottom:1px solid #304057;max-height:70vh}
+nav:has(#contents[aria-expanded=true]){position:fixed;top:0;left:0;right:0;padding:.5rem 1.1rem}nav h2{display:none}#contents{display:block;width:100%;text-align:left;padding:.65rem .8rem;background:#183144;color:#96f4dc;font:600 .9rem system-ui;border:0;border-radius:.45rem}
+#contents:after{content:"+";float:right}#contents[aria-expanded=true]:after{content:"−"}
+#contents[aria-expanded=false]+ul{display:none}nav a{padding:.62rem}
+section{scroll-margin-top:4rem;padding:1.4rem 0}pre{font-size:.94rem;padding:.85rem}
+.flow{display:block}.flow span{display:block;padding:.4rem}.flow figcaption{margin-top:.75rem}
+}
+
+.hero{position:relative;isolation:isolate;overflow:hidden;padding:clamp(1.2rem,3vw,2.5rem);border-radius:1.3rem;border:1px solid #334b68;background:radial-gradient(ellipse at 95% 10%,#253766,transparent 58%),linear-gradient(120deg,#14243a,#101b32)}
+.hero:after{content:"";position:absolute;inset:0;z-index:-1;background:radial-gradient(#9cb7ee44 1px,transparent 1px) 0 0/18px 18px;mask-image:linear-gradient(90deg,transparent 38%,black)}
+.hero svg{width:34%}
+header{border:0;padding-bottom:.4rem}
+h1{font-size:clamp(2rem,4vw,3rem);letter-spacing:-.045em}
+.hero p:last-child{font-size:.98rem;line-height:1.6}
+nav h2{color:#e9f1ff}
+.group,.lesson{display:block;color:#8fa8ca;letter-spacing:.1em;font-size:.69rem;line-height:1.5;text-transform:uppercase;font-weight:700;margin:1.25rem 0 .45rem}
+.lesson{color:#68dcc5;margin:0 0 .6rem}
+nav a{display:flex;align-items:baseline;gap:.65rem;line-height:1.45;border:0;border-radius:.5rem;padding:.48rem .55rem}
+nav a:before{content:attr(data-number);color:#8b9eba;font: .74rem ui-monospace,monospace}
+nav a[aria-current]:before{color:inherit}
+nav a[aria-current]{box-shadow:inset 3px 0 #65dfc1}
+section h2{letter-spacing:-.035em}
+main p{color:#cbd6e7}
+main strong{color:#ecf3ff}
+pre{border-top:2px solid #39516e}
+.next{display:flex;align-items:center;justify-content:space-between;gap:1rem;border:1px solid #324761;padding:.9rem 1.15rem;border-radius:.7rem;text-decoration:none;background:#142238;color:#eff6ff;font-weight:600;margin-top:2rem}
+.next small{display:block;color:#7cdec9;font-weight:500}
+.next:hover{border-color:#70dfc5}
+.next:after{content:"→";color:#7cdec9;font-size:1.5rem}
+@media(max-width:52rem){
+.hero{margin-top:.7rem}.hero:after{opacity:.45}
+.hero p:last-child{font-size:.94rem}nav a{padding:.7rem}
+#contents{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+nav:has(#contents[aria-expanded=true]){box-shadow:0 1rem 3rem #0009}
+}
+@media(max-width:25rem){h1{font-size:1.75rem}.hero{padding:1rem}body{padding-inline:.85rem}}
+
+footer{grid-column:1/-1}
+table{border-collapse:collapse;min-width:38rem;font-size:.92rem}
+th,td{padding:.8rem;border:1px solid #344c65;text-align:left;vertical-align:top}
+th{background:#162b42}caption{padding:.7rem}
+#source-audit table{min-width:75rem}
+.debug{background:#121f33;border:1px solid #344d69;border-radius:1rem;padding:clamp(.75rem,2vw,1.4rem)}
+.debug label{font-weight:600}
+.debug select,.buttons button{font:inherit;border:1px solid #51677e;background:#1c3047;border-radius:.55rem;color:white;padding:.5rem .8rem;cursor:pointer}
+.debug select{display:block;width:100%;margin-top:.3rem}
+#cells,.buttons{display:flex;gap:.4rem;margin-top:1rem}
+#cells span{flex:1;text-align:center;background:#203958;border:1px solid #526d94;border-radius:.55rem;padding:.5rem 0;font-weight:700}
+#cells .off{background:#142036;color:#a2afc5;border-color:#34455d}
+#cells .probe,#step{background:#7ee4ca;color:#102233;border-color:#7ee4ca}
+#cells small{display:block;font-weight:400}
+#trace{margin-top:.9rem;min-height:3.5em}
+.buttons{flex-wrap:wrap}.buttons button:disabled{opacity:.55;cursor:default}
+@media(max-width:420px){.buttons button{padding:.5rem;font-size:.92rem}}
 </style>
 <link rel="stylesheet" href="./lesson-reflow.css">
 <script defer src="./lesson-reading.js"></script>
 </head>
 <body>
-<header><a href="./">← Learning Library</a><p>Foundations → interview practice · 50 minutes</p>
-<h1>DSA and testing: Find the first match</h1><p>Find an insertion point in a sorted list. Explain why the algorithm is correct, then try to break it with boundary tests.</p></header>
-<nav aria-label="On this page"><ul><li><a href="#pattern-roadmap">Twenty-pattern practice route</a></li><li><a href="#kruskal-forest">Kruskal and minimum spanning forests</a></li><li><a href="#resource-budget-choice">Choose dense or sparse</a></li><li><a href="#resource-budget-sparse">Sparse budget frontier</a></li><li><a href="#resource-budget-plan">Recover a budget plan</a></li><li><a href="#resource-budget-dp">Greedy versus budget DP</a></li><li><a href="#entry-data-structures">Start with data structures</a></li><li><a href="#model">Model the search</a></li><li><a href="#lab">Run the tests</a></li><li><a href="#production">Apply it to a real system</a></li><li><a href="#trees-heaps-traversals">Trees, routes, heaps</a></li><li><a href="#dependencies">Deployment dependency lab</a></li><li><a href="#least-cost-routing">Least-cost routing lab</a></li><li><a href="#weighted-interval-dp">Weighted interval DP</a></li><li><a href="#offline-connectivity">Offline connectivity</a></li><li><a href="#banded-edit-distance">Banded edit distance</a></li><li><a href="#bounded-backtracking">Bounded backtracking</a></li><li><a href="#source-audit">Coverage audit and JavaScript behavior</a></li></ul></nav>
-<main>
-<section id="source-audit"><h2>Course coverage audit: where to deepen this path</h2>
-<p>This page already contains a substantial JavaScript DSA path: collection choice and stable sorting, lower-bound search, iterative tree traversals, graph DFS/BFS, heaps, Dijkstra, minimum spanning forests, and multiple dynamic-programming exercises. The matrix records current page coverage against the public outlines below; <strong>covered</strong> means a worked lesson and runnable checks exist, <strong>shallow</strong> means the idea appears without a focused teaching sequence, and <strong>missing</strong> means the topic is outside this course page.</p>
-<div class="lesson-table-scroll" tabindex="0" aria-label="Scrollable DSA coverage comparison"><table><caption>Existing Training DSA page compared with the public course outlines</caption><thead><tr><th scope="col">Topic</th><th scope="col">Training page now</th><th scope="col">Colt Steele, Udemy</th><th scope="col">UC San Diego, Coursera</th><th scope="col">W3Schools DSA</th><th scope="col">Action for this course</th></tr></thead><tbody>
-<tr><th scope="row">Complexity and trade-offs</th><td><strong>covered</strong>: explicit operation counts and costs across algorithms</td><td>Covered: Big O, time/space, logs, array/object costs</td><td>Covered: efficient algorithms and analysis</td><td>Covered: time-complexity lessons and examples</td><td>Preserve the existing analysis; clarify where JavaScript runtime guarantees stop.</td></tr>
-<tr><th scope="row">Arrays, objects, Map/Set semantics</th><td><strong>shallow</strong>: use cases and expected-cost caveats; no focused key-equality/sort lab</td><td>Covered: array/object performance and frequency patterns</td><td>Covered: dynamic arrays and hash-table implementation trade-offs</td><td>Covered: arrays, hash maps and sets; language examples are Python, C and Java</td><td>Keep the focused JavaScript behavior lab: object-key identity, SameValueZero, numeric sort and safe integers.</td></tr>
-<tr><th scope="row">Recursion and call stack</th><td><strong>shallow</strong>: bounded sum trace and backtracking; deep tree traversals use explicit stacks, but not a full recursion lesson</td><td>Covered: call stack, base cases, pitfalls and problem set</td><td>Covered in implementation and problem practice</td><td>Not listed as a named syllabus topic</td><td>Explain termination/unwinding; no portable fixed stack-depth promise. Use explicit stacks for untrusted depth.</td></tr>
-<tr><th scope="row">Search, sorting and interview patterns</th><td><strong>covered</strong>: lower bound, 20-pattern route, executable bridges</td><td>Covered: search/sort, frequency, pointers, windows, divide and conquer</td><td>Covered: algorithms, graph search and programming assignments</td><td>Covered: linear/binary search and comparison/non-comparison sorts</td><td>Retain current examples and their independent oracles.</td></tr>
-<tr><th scope="row">Trees and traversals</th><td><strong>covered</strong>: preorder/inorder/postorder and iterative deep-tree guard</td><td>Covered: BST and traversal</td><td>Covered: tree structures and traversals</td><td>Covered: binary trees, BST, traversals and array representation</td><td>Clarify that this page teaches binary traversal, not balanced BST operations.</td></tr>
-<tr><th scope="row">BST balancing</th><td><strong>missing</strong>: no AVL/red-black rotations or invariant implementation</td><td>Not listed in public course outline checked</td><td>Covered: balancing strategies and Red-Black Trees/rotations</td><td>Covered: AVL rotations</td><td>Track as a dedicated next lesson; do not imply an ordinary BST has O(log n) operations.</td></tr>
-<tr><th scope="row">Heaps and priority queues</th><td><strong>covered</strong>: stable min heap plus top-K and merge applications</td><td>Covered: binary heaps and priority queues</td><td>Covered: priority queues and heap implementation</td><td>Covered: heaps and heap sort</td><td>Preserve current implementation and tie-policy checks.</td></tr>
-<tr><th scope="row">Graphs and traversal</th><td><strong>covered</strong>: directed reachability, BFS shortest hops, Dijkstra, Kruskal, offline connectivity</td><td>Covered: graph traversal and Dijkstra</td><td>Covered: BFS/DFS, shortest paths, MST and connectivity</td><td>Covered: graph representation/traversal, shortest paths and MST; max-flow is a separate advanced topic</td><td>Retain separate weighted/unweighted contracts and existing oracles; track max-flow separately.</td></tr>
-<tr><th scope="row">Dynamic programming</th><td><strong>covered</strong>: weighted interval, bounded budget and witness recovery</td><td>Covered: dedicated DP section</td><td>Covered: greedy, MST and DP specialization modules</td><td>Covered: memoization, tabulation and 0/1 knapsack</td><td>Keep each state, recurrence, tie rule and declared work cap explicit.</td></tr>
-<tr><th scope="row">Tries and exact pattern matching</th><td><strong>missing</strong>: no trie or KMP lesson</td><td>Not listed in the public outline checked</td><td>Covered in Algorithms on Strings: tries and KMP, with programming assignments</td><td>Tries appear in the DSA course; KMP not listed in its syllabus</td><td>Track trie and KMP as a focused string-algorithms lesson; current naive search material does not count as KMP.</td></tr>
-<tr><th scope="row">Advanced algorithms</th><td><strong>missing</strong>: no suffix structures, max-flow or Huffman lesson</td><td>Not listed in the public outline checked</td><td>Suffix arrays/trees/BWT are in Algorithms on Strings; not used to infer flow/Huffman coverage</td><td>Syllabus lists max-flow and Huffman Coding</td><td>Track suffix structures, max-flow and Huffman for a separate advanced sequence with proofs and dedicated tests.</td></tr>
-<tr><th scope="row">Debugging, exercises and runnable checks</th><td><strong>covered</strong>: stepwise invariants, boundary cases, independent oracles and runnable Node tests</td><td>Covered: coding exercises and quizzes</td><td>Covered: programming assignments and assessments</td><td>Exercises and a syllabus-wide exam are provided</td><td>Retain current labs; add the signed safe-integer regression and page link/keyboard structure checks.</td></tr>
-</tbody></table></div>
-<p><strong>Outline sources checked 16 Dec 2026:</strong> <a href="https://www.udemy.com/course/js-algorithms-and-data-structures-masterclass/">Colt Steele’s Udemy masterclass</a> publicly lists Big O, arrays/objects, recursion, search/sort, trees/heaps, graphs, Dijkstra and dynamic programming; absence claims above mean “not listed in the public outline checked,” not “never mentioned in private course material.” UC San Diego’s <a href="https://www.coursera.org/learn/data-structures/">Data Structures</a>, <a href="https://www.coursera.org/learn/algorithms-graphs-data-structures">Graph Search, Shortest Paths, and Data Structures</a>, and <a href="https://www.coursera.org/learn/algorithms-on-strings">Algorithms on Strings</a> course outlines cover the comparison topics including red-black trees, tries, KMP, suffix structures and BWT. The <a href="https://www.w3schools.com/dsa/dsa_syllabus.php">W3Schools DSA syllabus</a> and <a href="https://www.w3schools.com/dsa/">topic index</a> list AVL trees, graph traversal, max-flow, Huffman, and DP topics; its DSA examples use Python, C and Java, so they inform topic coverage rather than JavaScript runtime behavior. The source list is a topic comparison, not a claim that the courses use identical depth or programming language.</p>
-</section>
-
-<section id="javascript-runtime-contracts"><h2>JavaScript behavior that changes DSA choices</h2>
+<a href="#main">Skip to content</a>
+<header><a href="./index.html">Learning Library</a>
+<div class="hero"><div><p class="eyebrow">JavaScript · 20 interview patterns</p>
+<h1>Data structures and algorithms</h1>
+<p>Trace a search one step at a time. Then use the same debugging skills to plan releases, route traffic and schedule jobs.</p></div>
+<svg viewBox="0 0 320 180" aria-hidden="true" fill="#152642" stroke="#94bbff" stroke-width="3">
+<path d="M30 150L80 90 160 30 240 90 290 150M80 90L130 150M240 90L190 150" fill="none"/>
+<path d="M160 30L80 90 130 150" fill="none" stroke="#6df2cd" stroke-width="5"/>
+<circle cx="30" cy="150" r="15"/><circle cx="240" cy="90" r="15"/><circle cx="190" cy="150" r="15"/><circle cx="290" cy="150" r="15"/>
+<g fill="#75e4c8" stroke="#75e4c8"><circle cx="160" cy="30" r="15"/><circle cx="80" cy="90" r="15"/><circle cx="130" cy="150" r="15"/></g></svg></div></header>
+<nav aria-label="Course outline"><h2>Course outline</h2>
+<button id="contents" aria-controls="chapters">Course outline</button><ul id="chapters"><li><span class="group">Foundations</span><a data-number="01" href="#begin">First search</a></li>
+<li><a data-number="02" href="#entry-data-structures">Data structures</a></li>
+<li><a data-number="03" href="#javascript-runtime-contracts">JavaScript rules</a></li>
+<li><a data-number="04" href="#merge">Recursion and sorting</a></li>
+<li><a data-number="05" href="#model">Binary search</a></li>
+<li><a data-number="06" href="#lab">Boundary tests</a></li>
+<li><a data-number="07" href="#production">Production checks</a></li>
+<li><span class="group">Interview patterns</span><a data-number="08" href="#pattern-roadmap">20 patterns</a></li>
+<li><a data-number="09" href="#trees-heaps-traversals">Trees and heaps</a></li>
+<li><a data-number="10" href="#avl">Balanced trees</a></li>
+<li><a data-number="11" href="#text-index">String search</a></li>
+<li><a data-number="12" href="#banded-edit-distance">Edit distance</a></li>
+<li><span class="group">Networks</span><a data-number="13" href="#dependencies">Deployment order</a></li>
+<li><a data-number="14" href="#dependency-cycle-isolation">Cycle diagnosis</a></li>
+<li><a data-number="15" href="#least-cost-routing">Shortest paths</a></li>
+<li><a data-number="16" href="#offline-connectivity">Connectivity</a></li>
+<li><a data-number="17" href="#kruskal-forest">Spanning forests</a></li>
+<li><a data-number="18" href="#flow">Maximum flow</a></li>
+<li><span class="group">Optimization</span><a data-number="19" href="#huffman">Huffman coding</a></li>
+<li><a data-number="20" href="#bounded-backtracking">Backtracking</a></li>
+<li><a data-number="21" href="#weighted-interval-dp">Weighted intervals</a></li>
+<li><a data-number="22" href="#resource-budget-dp">Job selection</a></li>
+<li><a data-number="23" href="#resource-budget-plan">Recover a plan</a></li>
+<li><a data-number="24" href="#resource-budget-sparse">Sparse states</a></li>
+<li><a data-number="25" href="#resource-budget-meet">Meet in the middle</a></li>
+<li><a data-number="26" href="#resource-budget-choice">Solver selection</a></li>
+<li><a data-number="27" href="#source-audit">Syllabus review</a></li>
+</ul></nav><main id="main"><section id="begin"><span class="lesson">Foundations · 01 / 27</span><h2>Find the first ticket at or past a deadline</h2>
+<p>A support dashboard sorts waits in minutes. Which ticket has waited <strong>at least 5 minutes</strong>? Two tickets have exactly that wait. Find the first one.</p>
+<p>An array stores values in numbered positions, starting at zero. Start with all positions in play. Compare the middle value to the deadline and rule out part of the array. The highlighted cells are still candidates for the next comparison.</p>
+<div class="debug" hidden>
+<label for="case">Test case</label>
+<select id="case"><option>Repeated deadline · 5</option><option>Between waits · 6</option><option>Above every wait · 15</option><option>Before the first · 0</option><option>Empty queue · 5</option></select>
+<div id="cells" aria-hidden="true"></div>
+<div id="trace" role="status"></div>
+<div class="buttons"><button id="back">Back</button><button id="step">Next step</button><button id="reset">Reset</button></div>
+</div>
+<h3>Debug a duplicate</h3>
+<ol><li>For <code>[1, 3, 5, 5, 8, 13]</code>, the first probe is position 3. An immediate return gives the second 5. Keep position 3 as the best boundary so far and inspect the left half.</li>
+<li>Position 1 holds 3, below the deadline. The sorted order rules out positions 0 and 1.</li>
+<li>Position 2 holds 5. The boundaries meet at 2. Read the <a href="#model">implementation</a> and explain why the right boundary can equal the array length.</li></ol>
+<p>With twice as many tickets a full scan can do twice the work, O(n). Halving the search range costs about one extra comparison, O(log n). If the data arrives unsorted and you have only one query, consider a scan before paying for sorting.</p>
+<h3>Run the course locally</h3>
+<p>Use Node.js 24 and a terminal at the root of the <a href="https://github.com/varunjakkampudi-tech/training/tree/develop">Training checkout</a>. These labs use built-in modules. Run the following, then change a test input and predict the output before rerunning it.</p>
+<pre tabindex="0"><code>node --version
+node --test examples/lower-bound.test.mjs
+node --test examples/dsa-pattern-bridges.test.mjs
+node --test examples/dsa-extensions.test.mjs</code></pre>
+<p>Follow the outline in order or jump to the <a href="#pattern-roadmap">20 interview patterns</a>. The <a href="./examples/dsa-extensions.mjs">extension implementations</a> and <a href="./examples/dsa-extensions.test.mjs">tests</a> cover merge sort, AVL insertion, text indexes, flow and compression.</p><a class="next" href="#entry-data-structures"><span><small>Continue</small>Data structures</span></a></section>
+<section id="entry-data-structures"><span class="lesson">Foundations · 02 / 27</span><h2>Choose a data structure from the operation you need</h2>
+<p><strong>Prerequisite:</strong> if JavaScript is new to you, begin with the <a href="./javascript.html">language guide</a> for arrays, loops and functions. No graph or recursion knowledge is needed for this entry sequence. The running scenario is a help desk that must count distinct tickets, inspect a nested rule, dispatch ready work in order and display a stable urgency ranking.</p>
+<figure><pre tabindex="0" aria-label="Entry ticket triage flow"><code>Incoming records → Map of ticket ID to lane → count distinct IDs
+Nested rule      → stack of unmatched opens → compare the next closing token
+Ready tickets    → bounded linked FIFO      → reject that admission if full
+Display list     → stable merge sort        → retain arrival order among ties</code></pre><figcaption>Start by defining the required operation and failure policy; then choose the data structure, invariant and test.</figcaption></figure>
+<h3>1. Start with arrays, keys and invariants</h3>
+<p>An array preserves order and lets you address a slot by index. A scan from beginning to end is linear in the number of slots. A set answers “have I seen this key?”; a map answers “which value belongs to this key?” Use <code>Map.has</code> rather than truthiness when valid values can be zero, empty or false. The teaching tally keeps <em>one lane per ticket ID</em>; a repeated ID in the same lane is ignored, while the same ID in a different lane is reported as a conflict, not rejected silently.</p>
+<pre tabindex="0"><code>IDs: T1/access, T2/billing, T1/access, T3/access
+seen: T1 → access, T2 → billing, T3 → access
+counts: access → 2, billing → 1
+T1/billing arriving later → explicit conflict</code></pre>
+<p>In a typical hash-backed implementation the tally takes expected linear time and stores distinct IDs and lane counts; JavaScript does not specify worst-case constant map access. Do not present benchmark results for one engine as a language guarantee.</p>
+<h3>2. Stack: remove what you added most recently</h3>
+<p>Push on an opening bracket. Pop on a closing bracket, then compare it to the matching opener. The stack is the unmatched prefix of the parse, with the latest opening on top. <code>([)]</code> returns false even though the counts are balanced: the first closer cannot match the top. Typical push/pop operations on an array are amortized constant time; the whole scan is linear, with space proportional to nesting depth. This is a bracket drill, not a parser that ignores quotes or comments.</p>
+<h3>3. Queue and linked nodes: remove what arrived first</h3>
+<p>A node has a value and the next node. Track a head for removal and a tail for insertion. An empty queue has neither; on the first insert set both, and on removing the last node clear both. This is a bounded synchronous queue, not a concurrent or thread-safe queue. At capacity it rejects the new value without mutating existing contents; callers decide retry, spill or backpressure. Head/tail operations are constant in the number of nodes; no repeated array shifting is required.</p>
+<h3>4. Stable sorting: make order and ties explicit</h3>
+<p>Merge adjacent sorted runs of width one, two, four and so on. For descending urgency, compare numeric scores with a descending comparator. If the scores tie, take the left run’s item first, so earlier arrivals remain first. The invariant is that after each pass every resulting run is sorted; eventually the run spans the full array. This bottom-up version makes at most logarithmically many passes over all items, takes <code>O(n log n)</code> comparisons in the worst case and uses <code>O(n)</code> auxiliary storage. A caller-supplied comparator must be consistent. An already sorted array also enables the <a href="#model">binary search</a> used next.</p>
+<p>Read <a href="./examples/ticket-triage-foundations.mjs">the four implementations</a> and <a href="./examples/ticket-triage-foundations.test.mjs">their independent checks</a>. Run <code>node --test examples/ticket-triage-foundations.test.mjs</code>. Tests compare the bounded queue with an array on 2,048 operation traces, test stack nesting, reject conflicting duplicates and compare merge sort against stable built-in sorting on 729 short key sequences. These are correctness observations, not performance benchmarks.</p>
+<p><strong>Practice:</strong> trace head and tail after add/add/remove/remove/add; then implement queue peek without changing its size. For an interview, explain why <code>shift</code> is fine as a tiny reference oracle but a misleading strategy for high-throughput removal, and why stability matters when urgency ties must preserve arrival. Next: <a href="#dependencies">dependency ordering</a>, <a href="#least-cost-routing">weighted routes</a>, or the paired <a href="./typescript.html#entry-type-system">typed ticket boundary</a>.</p>
+<a class="next" href="#javascript-runtime-contracts"><span><small>Continue</small>JavaScript rules</span></a></section>
+<section id="javascript-runtime-contracts"><span class="lesson">Foundations · 03 / 27</span><h2>JavaScript behavior that changes DSA choices</h2>
 <p>ECMAScript specifies observable collection behavior, but not a universal O(1) implementation for every built-in. <code>Map</code> and <code>Set</code> must provide average access better than linear; an engine may use different internal structures. For object keys, <code>Map</code> compares identity (the same reference), not matching fields. <code>Set</code> uses SameValueZero, so repeated <code>NaN</code> and the pair <code>0/-0</code> each count as one value. Plain object property keys are strings or symbols, so converting arbitrary objects into keys can collapse distinct objects together.</p>
 <figure><pre tabindex="0" aria-label="Map key identity diagram"><code>const first = { id: 7 };
 const cache = new Map([[first, "hit"]]);
@@ -61,32 +202,19 @@ node --test examples/dsa-javascript-semantics.test.mjs examples/dsa-course-page.
 <details><summary>Interview Q&amp;A: does Map lookup always take O(1)?</summary><p>No. ECMAScript requires average access that is sublinear in collection size, not a specific hash table or worst-case constant time. State expected-cost assumptions when you analyze a Map-backed algorithm.</p></details>
 <details><summary>Debugging trace: why did the recursive sum never finish?</summary><p>For each call, inspect the index. The recursive branch must increase it, and the base case must match <code>index === values.length</code>. If the index does not progress, the call stack grows until the engine reports excessive recursion. Compare with the iterative sum when depth is input-controlled.</p></details>
 <p><strong>Official JavaScript references:</strong> <a href="https://tc39.es/ecma262/2026/#sec-keyed-collections">ECMAScript keyed collections</a>, <a href="https://tc39.es/ecma262/2026/#sec-numeric-types">Number and BigInt types</a>, <a href="https://tc39.es/ecma262/2026/#sec-number.max_safe_integer">Number.MAX_SAFE_INTEGER definition</a>, <a href="https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/Number/isSafeInteger">MDN safe integer range and collision examples</a>, <a href="https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/Map">MDN Map</a>, <a href="https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/Set">MDN Set</a>, and <a href="https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/Array/sort">MDN Array sort</a>.</p>
-</section>
-
-<section id="entry-data-structures"><h2>Start here: choose a data structure from the operation you need</h2>
-<p><strong>Prerequisite:</strong> if JavaScript is new to you, begin with the <a href="./javascript.html">language guide</a> for arrays, loops and functions. No graph or recursion knowledge is needed for this entry sequence. The running scenario is a help desk that must count distinct tickets, inspect a nested rule, dispatch ready work in order and display a stable urgency ranking.</p>
-<figure><pre tabindex="0" aria-label="Entry ticket triage flow"><code>Incoming records → Map of ticket ID to lane → count distinct IDs
-Nested rule      → stack of unmatched opens → compare the next closing token
-Ready tickets    → bounded linked FIFO      → reject that admission if full
-Display list     → stable merge sort        → retain arrival order among ties</code></pre><figcaption>Start by defining the required operation and failure policy; then choose the data structure, invariant and test.</figcaption></figure>
-<h3>1. Start with arrays, keys and invariants</h3>
-<p>An array preserves order and lets you address a slot by index. A scan from beginning to end is linear in the number of slots. A set answers “have I seen this key?”; a map answers “which value belongs to this key?” Use <code>Map.has</code> rather than truthiness when valid values can be zero, empty or false. The teaching tally keeps <em>one lane per ticket ID</em>; a repeated ID in the same lane is ignored, while the same ID in a different lane is reported as a conflict, not rejected silently.</p>
-<pre tabindex="0"><code>IDs: T1/access, T2/billing, T1/access, T3/access
-seen: T1 → access, T2 → billing, T3 → access
-counts: access → 2, billing → 1
-T1/billing arriving later → explicit conflict</code></pre>
-<p>In a typical hash-backed implementation the tally takes expected linear time and stores distinct IDs and lane counts; JavaScript does not specify worst-case constant map access. Do not present benchmark results for one engine as a language guarantee.</p>
-<h3>2. Stack: remove what you added most recently</h3>
-<p>Push on an opening bracket. Pop on a closing bracket, then compare it to the matching opener. The stack is the unmatched prefix of the parse, with the latest opening on top. <code>([)]</code> returns false even though the counts are balanced: the first closer cannot match the top. Typical push/pop operations on an array are amortized constant time; the whole scan is linear, with space proportional to nesting depth. This is a bracket drill, not a parser that ignores quotes or comments.</p>
-<h3>3. Queue and linked nodes: remove what arrived first</h3>
-<p>A node has a value and the next node. Track a head for removal and a tail for insertion. An empty queue has neither; on the first insert set both, and on removing the last node clear both. This is a bounded synchronous queue, not a concurrent or thread-safe queue. At capacity it rejects the new value without mutating existing contents; callers decide retry, spill or backpressure. Head/tail operations are constant in the number of nodes; no repeated array shifting is required.</p>
-<h3>4. Stable sorting: make order and ties explicit</h3>
-<p>Merge adjacent sorted runs of width one, two, four and so on. For descending urgency, compare numeric scores with a descending comparator. If the scores tie, take the left run’s item first, so earlier arrivals remain first. The invariant is that after each pass every resulting run is sorted; eventually the run spans the full array. This bottom-up version makes at most logarithmically many passes over all items, takes <code>O(n log n)</code> comparisons in the worst case and uses <code>O(n)</code> auxiliary storage. A caller-supplied comparator must be consistent. An already sorted array also enables the <a href="#model">binary search</a> used next.</p>
-<p>Read <a href="./examples/ticket-triage-foundations.mjs">the four implementations</a> and <a href="./examples/ticket-triage-foundations.test.mjs">their independent checks</a>. Run <code>node --test examples/ticket-triage-foundations.test.mjs</code>. Tests compare the bounded queue with an array on 2,048 operation traces, test stack nesting, reject conflicting duplicates and compare merge sort against stable built-in sorting on 729 short key sequences. These are correctness observations, not performance benchmarks.</p>
-<p><strong>Practice:</strong> trace head and tail after add/add/remove/remove/add; then implement queue peek without changing its size. For an interview, explain why <code>shift</code> is fine as a tiny reference oracle but a misleading strategy for high-throughput removal, and why stability matters when urgency ties must preserve arrival. Next: <a href="#dependencies">dependency ordering</a>, <a href="#least-cost-routing">weighted routes</a>, or the paired <a href="./typescript.html#entry-type-system">typed ticket boundary</a>.</p>
-</section>
-
-<section id="model"><h2>1. Define the contract</h2><p>Given an ascending dense array of finite numbers and a finite target, return the first index whose value is greater than or equal to the target, or the array's length when none qualifies. Duplicates matter: for <code>[1, 3, 3, 7]</code> and target <code>3</code>, return <code>1</code>, not just any matching index.</p>
+<a class="next" href="#merge"><span><small>Continue</small>Recursion and sorting</span></a></section>
+<section id="merge"><span class="lesson">Foundations · 04 / 27</span><h2>Trace the call stack with merge sort</h2>
+<p>Merge two queues sorted by arrival time. Compare the first unconsumed item in each queue. Append the earlier one, choosing the left on ties so equal timestamps stay in arrival order. Every appended item is now in its final position.</p>
+<pre tabindex="0"><code>split      [4a, 2, 4b, 1]
+           /            \
+        [4a, 2]      [4b, 1]
+base    [4a] [2]     [4b] [1]
+return  [2, 4a]      [1, 4b]
+merge      [1, 2, 4a, 4b]</code></pre>
+<p>Each call remembers its input and where to resume. The parent waits for the left result, then computes the right. Length zero or one returns immediately. Replacing that condition with length one makes an empty list recurse forever. Trace the return values before inspecting the next call.</p>
+<p>Each level processes n items and halving produces O(log n) levels. The <a href="./examples/dsa-extensions.mjs">mergeSort implementation</a> uses O(n) peak auxiliary elements and O(log n) stack frames. Arbitrarily deep trees may need an explicit stack.</p>
+<details><summary>Which sort would you use for nearly sorted tickets?</summary><p>Insertion sort shifts larger values right and is linear on sorted input, quadratic on reverse order. Merge sort gives predictable O(n log n) time. Quicksort partitions around a pivot and risks quadratic time with repeated poor splits. For production JavaScript, supply a numeric comparator and account for <a href="https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/Array/sort">in-place sort behavior</a>.</p></details><a class="next" href="#model"><span><small>Continue</small>Binary search</span></a></section>
+<section id="model"><span class="lesson">Foundations · 05 / 27</span><h2>Define the contract</h2><p>Given an ascending dense array of finite numbers and a finite target, return the first index whose value is greater than or equal to the target, or the array's length when none qualifies. Duplicates matter: for <code>[1, 3, 3, 7]</code> and target <code>3</code>, return <code>1</code>, not just any matching index.</p>
 <ul><li>A linear scan uses up to O(n) comparisons and does not need random access.</li><li>Binary search uses O(log n) comparisons with O(1) extra space when values are already sorted and array indexing is constant-time. Do not ignore the cost of sorting if you only need one query.</li></ul>
 <p><strong>Invariant:</strong> <code>[0, lo)</code> contains only values below target; <code>[hi, length)</code> contains only qualifying values. The candidate boundary lies from <code>lo</code> through <code>hi</code> inclusive. Move past <code>mid</code> if it is too small, or keep <code>mid</code> eligible by setting <code>hi = mid</code>. Each step shrinks the interval. When the endpoints meet, that position is the answer.</p>
 <pre tabindex="0" aria-label="Binary search example"><code>// Return the first index whose value is at least target.
@@ -100,267 +228,15 @@ export function lowerBound(values, target) {
   }
   return lo;
 }
-</code></pre></section>
-<section id="lab"><h2>2. Run the tests</h2><p>Save <a href="./examples/lower-bound.mjs" download>the algorithm</a> and <a href="./examples/lower-bound.test.mjs" download>the test file</a> beside each other, then run on Node 20 or later:</p><pre><code>node --test lower-bound.test.mjs</code></pre>
+</code></pre><a class="next" href="#lab"><span><small>Continue</small>Boundary tests</span></a></section>
+<section id="lab"><span class="lesson">Foundations · 06 / 27</span><h2>Run the tests</h2><p>Save <a href="./examples/lower-bound.mjs" download>the algorithm</a> and <a href="./examples/lower-bound.test.mjs" download>the test file</a> beside each other, then run on Node 20 or later:</p><pre><code>node --test lower-bound.test.mjs</code></pre>
 <p>Eight focused cases cover empty input, equality, duplicates, negatives, and edge positions. A ninth compares against a simpler linear reference over 1,764 sorted input/target pairs and checks both sides of the partition. Exhaustive on these small fixtures does not mean exhaustive on all possible numbers.</p>
-<details><summary>Exercise: Catch an off-by-one bug</summary><p>Change <code>&lt;</code> to <code>&lt;=</code> in the decision. Explain why the duplicate case now fails. That variant finds the first value strictly greater than the target. Add a separate <code>upperBound</code> function and test the count as <code>upperBound(values, target) - lowerBound(values, target)</code>.</p></details></section>
-<section id="production"><h2>3. Apply it to a real system</h2><p>Imagine selecting the first delivery slot at or after a chosen time. Keep the comparator consistent with the ordering. Canonicalize timestamps and define a deterministic tie-breaker before selecting or paginating. For a large table, use an indexed ordered query instead of loading it into memory.</p>
+<details><summary>Exercise: Catch an off-by-one bug</summary><p>Change <code>&lt;</code> to <code>&lt;=</code> in the decision. Explain why the duplicate case now fails. That variant finds the first value strictly greater than the target. Add a separate <code>upperBound</code> function and test the count as <code>upperBound(values, target) - lowerBound(values, target)</code>.</p></details><a class="next" href="#production"><span><small>Continue</small>Production checks</span></a></section>
+<section id="production"><span class="lesson">Foundations · 07 / 27</span><h2>Apply it to a real system</h2><p>Imagine selecting the first delivery slot at or after a chosen time. Keep the comparator consistent with the ordering. Canonicalize timestamps and define a deterministic tie-breaker before selecting or paginating. For a large table, use an indexed ordered query instead of loading it into memory.</p>
 <ul><li><strong>Unit:</strong> Verify exact matches, duplicate timestamps, absent values, and an empty set.</li><li><strong>Integration:</strong> With a real test database, verify that records with identical timestamps appear once across pages using a composite cursor and that the ordering matches the query contract.</li><li><strong>Browser:</strong> Choose a time using the keyboard, verify the first eligible slot, then simulate a failed refetch and check that the selected time is kept.</li><li><strong>Performance:</strong> Compare baselines on representative data. Log the observed distribution and measure query and serialization costs separately. A green correctness test is not a throughput guarantee.</li></ul>
-<details><summary>Interview: Is a binary search always the best first choice?</summary><p>No. Unsorted data, expensive random access, or only one lookup can make a scan or an indexed storage query a better choice. State the input contract and expected query volume before choosing.</p></details></section>
-<section id="trees-heaps-traversals"><h2>From linear structures to trees, routes and priorities</h2>
-<p>Continue from the <a href="#entry-data-structures">stack, queue and sorting foundations</a>. The shared scenario is a help-desk service map: staff inspect an ownership hierarchy, search directed links to the closest fallback service, and dispatch recovery jobs by urgency. Use a different structure for each query rather than sorting or scanning everything indiscriminately.</p>
-<figure><pre tabindex="0" aria-label="Choose the traversal or priority discipline"><code>Hierarchy with no repeated node → enter / between / exit → preorder / inorder / postorder
-Any reachable service?          → stack (DFS) → reachability, not shortest hops
-Minimum number of links?        → FIFO (BFS) → parent links reconstruct shortest hop path
-Weighted routes or urgent work? → minimum-priority heap → next smallest key, stable ties</code></pre><figcaption>The order of the frontier defines the result you can justify. A FIFO frontier is correct for equal-cost edges; it does not optimize weighted travel.</figcaption></figure>
-<h3>1. Trees: know when to visit the current node</h3>
-<p>Each node here has its own value, left and right fields, with null for an empty child. Cycles and shared node objects are rejected; distinct nodes may hold the same value. For root R with left L and right X: preorder is R, L, X; inorder is L, R, X; postorder is L, X, R. Inorder is sorted only for a binary <em>search</em> tree with the matching ordering invariant, not every binary tree. An explicit phase stack tracks when to emit each node, so a deep chain does not depend on the JavaScript call-stack limit. The traversal work is linear; live frames reflect tree height, while validation and collected outputs are linear extra storage.</p>
-<h3>2. Graphs: depth-first exploration answers reachability</h3>
-<p>A directed service link lets you move only along the recorded edge. In a dependency map, cycles and two different paths to the same node are normal. Mark vertices as seen when scheduling them so a cycle does not create unbounded work. A stack prioritizes the newest discovered frontier item; this fixture returns a reachability set and does not promise the exact order of a recursive DFS. Use it when your question is “can this service be reached?”, not “what is the fewest links?”</p>
-<h3>3. Breadth-first search returns a minimum-hop path</h3>
-<p>A queue processes every distance-d layer before any distance-(d+1) layer. When a vertex is first discovered, save its parent before enqueuing it. Trace that parent chain back from the target to reconstruct a shortest-hop path. An unreachable target is <code>null</code>; equal start/end gives a one-vertex path with zero hops. If two minimum-hop paths exist, adjacency order chooses one, so verify the path length and edges rather than demanding a particular tie outcome. Each traversal including validation scans at most <code>O(V + E)</code> input and uses <code>O(V)</code> frontier/visited storage; a queue head index avoids repeated array shift.</p>
-<h3>4. A heap maintains only the ordering that is needed</h3>
-<p>In an array-backed min-heap, each parent is no later than its children under the comparator. The root is the minimum, but the entire array is not sorted. Insert at the end and sift up; remove the root, move the last entry to that position and sift down by comparing both children. Equal priorities use a safe-integer insertion counter, so two jobs with the same urgency run FIFO. The teaching heap rejects further pushes if that lifetime counter is exhausted. Push/pop use <code>O(log n)</code> comparisons and store <code>O(n)</code> entries. This is the priority discipline used by algorithms such as the guide’s <a href="#least-cost-routing">weighted shortest-route exercise</a>, not a reason to run Dijkstra on graphs with negative edge costs.</p>
-<p>Open the <a href="./examples/service-map-algorithms.mjs">implementation</a> and <a href="./examples/service-map-algorithms.test.mjs">three independently modeled test groups</a>, then run <code>node --test examples/service-map-algorithms.test.mjs</code>. The tests include 65 tree shapes and one 6,000-node chain, 65,536 source-target comparisons from all 4,096 four-node directed graphs against an all-pairs matrix plus a five-node FIFO-vs-LIFO counterexample, and 2,187 mixed priority-queue traces against a stable sorted reference. Enumeration covers these bounded inputs, not every possible graph or an engine benchmark.</p>
-<p><strong>Interview:</strong> Find a case where DFS first reaches the target by a longer path than BFS. Explain how path reconstruction works, then modify the urgency example so lower priority numbers run first and older equal-priority jobs keep their order. For deeper derivations see <a href="https://ocw.mit.edu/courses/6-006-introduction-to-algorithms-spring-2020/">MIT Introduction to Algorithms</a>.</p>
-</section>
-
-<section id="dependencies"><h2>4. Plan deployment dependencies</h2>
-<p><strong>Problem:</strong> Compile must finish before both tests and image packaging. Deploy needs both. An inconsistent configuration must fail before any step starts. Model jobs as vertices, with an edge from each prerequisite to its dependent.</p>
-<figure><pre tabindex="0" aria-label="Release dependency graph"><code>compile -&gt; test  -&gt; deploy
-        +-&gt; image -&gt; deploy</code></pre><figcaption>Tests and image packaging are independent after compile; deploy waits for both. The same model applies to data migration prerequisites and build orchestration.</figcaption></figure>
-<h3>Queue and invariant</h3>
-<p>Count each node's remaining prerequisites (in-degree), queue those with zero, and visit their dependents once per edge. The next ready item always has no unfinished prerequisite: we reduce a count only when removing its prerequisite from the queue. A node enters the queue at most once, exactly when the count reaches zero. If the queue empties before all nodes are visited, the unresolved subgraph contains a cycle. The returned blocked list includes downstream nodes and is not an exact cycle trace. The planner produces an order, not a live deployment scheduler.</p>
-<p>On the conventional adjacency-list model this is O(V + E) time and space with constant-time map operations; declared duplicates still cost time to read. Using a head index instead of repeatedly shifting an array avoids copying its remaining entries. Repeatedly sorting the ready set changes the cost; use a priority queue when policy needs priority ordering.</p>
-<h3>Run the graph tests</h3>
-<p>Save the <a href="./examples/dependency-plan.mjs" download>planner</a> and <a href="./examples/dependency-plan.test.mjs" download>tests</a> to the same directory, then run <code>node --test dependency-plan.test.mjs</code>. Five tests cover input handling, fail-closed cycles, and a brute-force oracle across all 512 directed graphs on three nodes, including self-loops. The oracle tries every ordering and independently checks the prerequisites.</p>
-<ul><li><strong>Practice:</strong> Explain why DFS with gray/black states can return a concrete cycle, while this planner's blocked list cannot.</li><li><strong>Testing:</strong> Add independent jobs, multiple cycles and a long chain. Assert every dependency precedes its dependent rather than a single order unless tie-breaking is part of the contract.</li><li><strong>Production:</strong> Add durable step state, idempotent retries and failure propagation before using dependency plans to drive deployments. Plan validity alone cannot prove runtime success.</li></ul>
-<p>Primary references: <a href="https://algs4.cs.princeton.edu/42digraph/">Princeton directed graphs and topological order</a>; <a href="https://nodejs.org/api/test.html">Node.js test runner</a>.</p>
-</section>
-
-<section id="dependency-cycle-isolation" aria-labelledby="dependency-cycle-title">
-  <h2 id="dependency-cycle-title">Diagnose a stuck release: find the actual dependency cycles</h2>
-  <p><strong>Prerequisites:</strong> Complete <a href="#trees-heaps-traversals">directed reachability</a> and <a href="#dependencies">topological scheduling</a>. Use Node.js 22+ to run the exercise. An edge points from a prerequisite to its dependent.</p>
-  <p><strong>Incident:</strong> A release is stuck. Build and schema generation wait for each other; deploy and smoke tests cannot start. A topological scheduler can tell you it did not schedule everything, but treating each unfinished task as a cycle sends the wrong teams to fix the wrong code.</p>
-  <figure><pre tabindex="0"><code>lint -&gt; build &lt;-&gt; schema -&gt; deploy -&gt; smoke       docs (independent)
-            [actual cycle]     [blocked]   [blocked]
-
-Collapse mutually reachable tasks:
-lint -&gt; {build, schema} -&gt; deploy -&gt; smoke         {docs}</code></pre><figcaption>In the condensed graph, each group is a node. Lint is upstream of the cycle, not blocked by it.</figcaption></figure>
-  <p>A <strong>strongly connected component (SCC)</strong> is a maximal group of mutually reachable vertices. A group is cyclic if it has two or more vertices, or if its sole vertex has a self-loop. Cross-group links form the <strong>condensation DAG</strong>: a cycle among groups would make all those groups mutually reachable, contradicting maximality.</p>
-  <h3>Work through both passes</h3>
-  <ol>
-    <li>Depth-first search over the original directed graph. Record a vertex on exit, not on discovery. The last finish in a source component is later than the last finish in any component it can reach.</li>
-    <li>Reverse every edge (the transpose) and traverse from vertices in decreasing finish order. The next unassigned component has no outgoing edge to an unassigned component in the reversed graph, so that walk assigns one entire SCC.</li>
-    <li>Deduplicate cross-component edges. Walk forwards from all cyclic groups. Reached noncyclic groups are downstream blockers' dependents; reached cyclic groups are still reported as cycles.</li>
-  </ol>
-  <figure><pre tabindex="0"><code>Declared vertices + edges -&gt; forward DFS exit order
-                          -&gt; reversed graph + reverse finish order -&gt; SCC partition
-                          -&gt; SCC edges + cycle roots -&gt; downstream blocked nonmembers</code></pre><figcaption>The implementation uses explicit stacks rather than native recursion. The graph passes use expected O(V + E) time with hash-based collections and O(V + E) storage.</figcaption></figure>
-  <p>Read the <a href="./examples/dependency-cycles.mjs">implementation</a> and <a href="./examples/dependency-cycles.test.mjs">independent oracle</a>. From the repository root:</p>
-  <pre tabindex="0"><code>node --test examples/dependency-cycles.test.mjs</code></pre>
-  <p>The oracle uses matrix reachability on all 4,096 directed graphs with four labeled vertices and no self-loops. Separate fixtures exercise self-loops, duplicate edges, blocked dependents, invalid input and a 20,000-vertex chain. Compare what changes when you remove the edge from schema back to build: build and schema stop being a cycle, so their downstream tasks are no longer blocked by that cycle.</p>
-  <details><summary>Interview: Why not just check whether Kahn's algorithm leaves a vertex unscheduled?</summary><p>An unscheduled vertex may be in a cycle or merely depend on one. In the example, deploy and smoke remain unscheduled but never lead back to themselves. Assign each SCC first, then trace downstream on the condensed graph.</p></details>
-  <details><summary>Debugging: Why might every blocked task look like a cycle?</summary><p>Check graph direction and whether you treated ordinary connectivity as mutual reachability. Confirm the reverse pass walks the transpose in decreasing <em>finish</em> order. Check a singleton for a real self-loop before reporting it as cyclic.</p></details>
-  <p>For a reference implementation of the two-pass method, see <a href="https://algs4.cs.princeton.edu/42digraph/">Princeton's directed graph notes</a>.</p>
-</section>
-
-<section id="least-cost-routing"><h2>5. Find a least-cost route</h2>
-<p><strong>Scenario:</strong> A courier estimates transfer times from a depot to a pickup point. Road legs are directed and costs are nonnegative whole minutes. One direct leg takes 8 minutes, but a route through two transfer points takes 4. Fewer hops do not mean lower cost, so ordinary BFS does not solve this example. For equal nonnegative edge costs, BFS is sufficient.</p>
-<figure><pre tabindex="0"><code>depot ──8────────────────────────→ pickup
-  │                                  ↑
-  └─2→ transfer ──0→ hub ──2─────────┘</code></pre>
-<figcaption>Compare the direct 8-minute leg with depot to transfer (2), transfer to hub (0), and hub to pickup (2), for a total of 4 minutes.</figcaption></figure>
-<h3>From first idea to correctness</h3>
-<ol>
-<li>Keep the source at cost 0, unknown vertices at infinity, and an adjacency list for outgoing edges.</li>
-<li>Pop the lowest proposed cost from a min-heap. Skip it if the queue entry no longer equals the best known cost for that vertex.</li>
-<li>For each outgoing edge, try the settled cost plus the edge cost. Record and enqueue only strict improvements, storing a predecessor for path reconstruction.</li>
-<li>Return when the destination is <em>popped at its current best cost</em>, not when it first enters the heap. Trace predecessors back to the depot. An exhausted queue means no route.</li>
-</ol>
-<p><strong>Invariant:</strong> a current vertex popped at the lowest cost cannot have a cheaper undiscovered route. Any such route would have to cross from a settled predecessor to an unsettled vertex of smaller cost, which the relaxation would already have queued. Nonnegative costs are essential because after that crossing, later edges cannot lower the path cost. Zero-weight cycles are allowed: equal candidates never replace a predecessor.</p>
-<p><strong>Complexity:</strong> the lazy heap can retain old candidates and can grow to order <var>E</var> for <var>E</var> edges. Including validation and construction, the worst-case bound is <code>O(V + E log(E + 2))</code> time and <code>O(V + E)</code> space. An indexed heap instead keeps one heap entry per vertex. For negative edges, consider Bellman–Ford and detect negative cycles; this implementation rejects those edges. For a directed acyclic graph, topological relaxation is another option.</p>
-<h3>Run and interpret the tests</h3>
-<p>From the repository root with Node.js 20 or later, open the <a download href="./examples/cheapest-route.mjs">implementation</a> and <a download href="./examples/cheapest-route.test.mjs">test file</a>, then run:</p>
-<pre tabindex="0"><code>node --test examples/cheapest-route.test.mjs</code></pre>
-<p>Five tests check stale heap entries, delayed termination, zero cycles, parallel edges, malformed inputs, and a simple-path oracle. The oracle tries every simple path in each of 729 directed graphs and verifies cost and reconstructed path across 6,561 endpoint pairs. The case space is deliberately tiny; it does not measure large-graph latency or prove all future changes.</p>
-<p><strong>Professional boundary:</strong> the function accepts a static weighted snapshot, distinct node IDs and safe integer weights bounded by <code>floor(MAX_SAFE_INTEGER / V)</code>. It returns one optimal vertex route, not every route or a tie-break promise. If production edges represent scheduled departures, change over time, or are capped by vehicle capacity, model those constraints separately. Never round decimal prices implicitly; agree on an exact unit or type first.</p>
-<p>See <a href="https://ocw.mit.edu/courses/6-006-introduction-to-algorithms-spring-2020/ec187276db0faaa047d655979a44de7f_MIT6_006S20_r13.pdf">MIT 6.006 on Dijkstra and priority queues</a>.</p>
-</section>
-<section id="weighted-interval-dp"><h2>6. Maximize value with weighted interval scheduling</h2>
-<p>You have one editing studio. A job reserves a half-open interval <code>[start, end)</code> and contributes a nonnegative value. A job ending at time 4 can be followed by one starting at 4. Reject zero-length or reversed intervals and duplicate IDs; an empty schedule is legal. Return the maximum value and one optimal sequence of IDs.</p>
-<figure><pre tabindex="0" aria-label="Studio schedule; two small adjacent jobs or one valuable long job, followed by the last job"><code>Time   0----2----4----5
-A(2)   [----)
-B(2)        [----)
-C(9)   [---------)
-D(3)             [----)</code></pre><figcaption>Earliest finish picks A, then B, then D, worth 7. C and D do not overlap and are worth 12.</figcaption></figure>
-<ol>
-<li>Sort by end time, then start time, then ID. For each zero-based job <code>i</code>, binary-search the earlier jobs for the first end time strictly greater than <code>start[i]</code>. The index <code>p</code> is the count of compatible earlier jobs. Search only <code>[0, i)</code>; earlier jobs finishing exactly at the start belong in that compatible prefix.</li>
-<li>Let <code>best[k]</code> be the maximum over the first <code>k</code> sorted jobs, with <code>best[0] = 0</code>. Every optimum either skips job <code>i</code> and scores at most <code>best[i]</code>, or takes it and can combine it with an optimal subset of the compatible prefix, scoring <code>weight[i] + best[p]</code>. Both choices are feasible, so use the greater of those values.</li>
-<li>Store the chosen branch and compatible prefix for each state. Starting at the full prefix, step back one on a skip or jump to <code>p</code> on a take. Reverse the reconstructed IDs. On equal values this implementation skips the later sorted job; it does not minimize job count or promise a lexicographically smallest schedule.</li>
-</ol>
-<p>Sorting and one binary search per job take <code>O(n log n)</code> time. Stored jobs, states and reconstruction metadata use <code>O(n)</code> extra space. The lab requires safe integer values and rejects an aggregate outside that range rather than silently rounding.</p>
-<p>Run with Node.js 22+ using the <a href="./examples/weighted-schedule.mjs" download>implementation</a> and <a href="./examples/weighted-schedule.test.mjs" download>tests</a>. Keep both files together.</p>
-<pre><code>node --test examples/weighted-schedule.test.mjs</code></pre>
-<p>The bounded oracle uses all six positive-length interval shapes formed by endpoints 0, 1, 2 and 3. Each shape is absent or has weight 0, 1 or 2: 4,096 datasets. It independently enumerates feasible subsets and compares the optimum, then checks the returned IDs, order, pairwise compatibility and sum. Separate cases cover identical intervals, an earliest-finish counterexample, malformed inputs, and numeric limits. This is not a large-input benchmark.</p>
-<p><strong>Interview exercise:</strong> Change the objective to require at least one job and permit negative values. Show why returning zero for an all-negative input is now wrong. Define an impossible state and trace both the selected IDs and value for two overlapping jobs of weights -4 and -2 before modifying the implementation.</p>
-<p>Background: <a href="https://www.cs.princeton.edu/~wayne/kleinberg-tardos/">Algorithm Design lecture slides (Chapter 6: dynamic programming)</a>.</p>
-</section>
-<section id="offline-connectivity"><h2>7. Answer connectivity after scheduled link removals</h2>
-<p><strong>Scenario:</strong> A network team plans a series of maintenance removals. At each checkpoint, ask whether two sites can still reach each other. The complete timeline is known before the analysis; the graph is undirected and has no duplicate links.</p>
-<figure><pre tabindex="0"><code>Forward:   query A-D -&gt; delete A-C -&gt; query A-D -&gt; delete B-C -&gt; query A-D
-Answers:      yes                           yes                            no
-Backward:  start with the links that remain; undo each deletion with union()
-           record queries in reverse, then reverse the answer list</code></pre><figcaption>Start with links A-B, B-C, A-C and C-D. Removing the triangle edge A-C still leaves a path. Removing B-C later disconnects it. Reversing turns a split into a merge.</figcaption></figure>
-<p>Run the <a href="./examples/offline-connectivity.test.mjs">forward-oracle tests</a> against the <a href="./examples/offline-connectivity.mjs">reverse-scan implementation</a> on Node 22+:</p>
-<pre tabindex="0"><code>node --test examples/offline-connectivity.test.mjs</code></pre>
-<p><strong>Invariant:</strong> Just before reversing event <var>i</var>, the disjoint sets describe the graph immediately after forward event <var>i</var>. A query makes no change; reversing a deletion adds its edge back. Rank and path halving improve repeated root lookup. Under average constant-time map operations, <var>V</var> vertices, <var>E</var> initial links and <var>Q</var> events cost <code>O(V + (E+Q) α(V))</code> time and <code>O(V+E+Q)</code> auxiliary space in the worst allowed mix. The independent forward breadth-first oracle checks all 64 four-node graphs and 736 valid timelines, not just the example.</p>
-<p><strong>Practice:</strong> Add a fourth removal to a larger cycle-with-branch fixture and predict the forward answers by hand. <strong>Interview:</strong> Why does ordinary union-find not support online edge deletion? Separate this offline, deletion-only technique from a workload that interleaves insertion and deletion or answers requests before future events are known. This demonstration does not benchmark large workloads or handle directed reachability. See <a href="https://algs4.cs.princeton.edu/code/javadoc/edu/princeton/cs/algs4/UF.html">Princeton's union-find analysis</a>.</p></section>
-<section id="banded-edit-distance"><h2>8. Filter catalog candidates with thresholded edit distance</h2>
-<p>You already narrowed a product search to a handful of names. Keep a candidate only if it is within <code>k</code> single-character insertions, deletions or substitutions of the query. The fixture returns the exact distance inside the budget and <code>null</code> otherwise. It is a candidate verifier, not a search index or a ranking model.</p>
-<figure><pre tabindex="0" aria-label="Edit distance diagonal band"><code>row i (query prefix) vs. column j (candidate prefix)
-                |i - j| &gt; k → already requires more than k length-changing edits
-                |i - j| ≤ k → compare above, left, and diagonally above-left
-No viable cell in a row? Every full path crosses it: stop.</code></pre><figcaption>The implementation swaps inputs if needed so the shorter normalized string defines columns. A sampled cell's column index is offset by the moving band's start.</figcaption></figure>
-<p>Start with the empty-prefix distances. At each cell take the minimum of deleting, inserting, or matching/substituting the final code points. Think of these moves as paths with nonnegative cost: a path costing at most <code>k</code> cannot cross a cell where the prefix lengths already differ by more than <code>k</code>, and it cannot recover from a whole row outside the budget. Store only the previous and current band; use a sentinel for any missing neighbor.</p>
-<p>Read the <a href="./examples/bounded-edit-distance.mjs">implementation</a> and run the <a href="./examples/bounded-edit-distance.test.mjs">independent full-matrix oracle and work-budget checks</a> with Node 22+:</p>
-<pre tabindex="0"><code>node --test examples/bounded-edit-distance.test.mjs</code></pre>
-<p><b>Observed:</b> 112,903 cutoff comparisons cover every ordered pair of a two-letter alphabet through length six and seven thresholds. The oracle shares the normalization policy, while separate tests check selected emoji and combining-mark inputs. For two 10,000-code-point strings with a cutoff of two, the verifier counts 49,999 initialized/computed cells rather than 100,020,001 full-matrix cells, using two DP rows of width five. This counts algorithmic work, not wall-clock latency. For lengths <code>n ≥ m</code>, the DP costs at most <code>O((n + 1) × min(m + 1, 2k + 1))</code> cell visits and <code>O(min(m + 1, 2k + 1))</code> DP row storage; materializing normalized code points uses another <code>O(n + m)</code> storage. Large cutoffs can recover quadratic work, so bound both input length and cutoff in a real request path.</p>
-<p><b>Text contract:</b> this uses <a href="https://www.unicode.org/reports/tr15/">Unicode NFC normalization</a> and then compares code points. It does not case-fold or ignore accents, segment grapheme clusters, or treat a transposition as one edit. A multilingual user-facing ranking model needs its own locale and tokenizer policy and representative evaluation.</p>
-<p><b>Interview:</b> Explain the diagonal bound, why the rows can be reused, and why a row outside the budget cannot later improve. Then explain why applying even this verifier to every name in a large catalog is usually a bad index strategy.</p>
-</section>
-
-<section id="bounded-backtracking"><h2>Plan an exact change window with duplicate-aware backtracking</h2>
-<p>Continue from the <a href="#trees-heaps-traversals">tree and traversal work</a>. A change operator can combine distinct available jobs to fill an exact maintenance window. This fixture only plans combinations of positive observed durations, not a safe production calendar. Each position can be used once; two jobs may have the same duration, but teams want each distinct duration multiset once.</p>
-<figure><pre tabindex="0" aria-label="Backtracking branch decisions"><code>Sorted durations [1, 1, 2, 3], target 3
-choose first 1 → try second 1 → 1 remains, next 2 too large → backtrack
-choose first 1 → try 2 → [1, 2] uses the full budget → record a copy
-skip second 1 at the root: equivalent first value, not a new plan
-choose 3 → [3] → record a copy</code></pre><figcaption>Equal values at the same decision depth are interchangeable here. A second equal value at a deeper decision may be essential, for example [1,1] for target 2.</figcaption></figure>
-<h3>1. Define state and choose ownership of the path</h3>
-<p>Track the next allowed index, the remaining time and the mutable candidate path. Choosing index <code>i</code> moves the next search to <code>i + 1</code>. Push before recursion and pop afterward, so sibling branches start from exactly the same prefix. At an exact remaining time of zero, copy the path into the result before any later branch mutates it. Target zero admits the empty plan.</p>
-<h3>2. Prune only when the input contract justifies it</h3>
-<p>Sort a copy so later values never decrease. If the next duration is larger than the remainder, all later durations at that depth are too large. This argument assumes all values are positive; accepting negative jobs would make it false. Deduplicate equal choices only <em>within a single depth</em>. When jobs have different identities or constraints that matter to the operator, use that identity rather than suppressing equal durations.</p>
-<h3>3. Set an explicit workload budget</h3>
-<p>Even with pruning, arbitrary inputs can require exponentially many decision states, with exponential output. This teaching entry point limits input length, visited states and result count, and throws instead of returning silent partial results. Track the input sort separately from explored states, and account for the recursion path and the copies of completed plans. A search service with time budgets, cancellation or pagination needs its own contract; a finite recursion depth is not a wall-clock promise.</p>
-<h3>4. Verify completeness against a different method</h3>
-<p>Read the <a href="./examples/bounded-backtracking.mjs">search implementation</a> and <a href="./examples/bounded-backtracking.test.mjs">subset enumerator tests</a>; run <code>node --test examples/bounded-backtracking.test.mjs</code>. The independent reference enumerates positional subsets, then sorts and deduplicates results only after evaluating each sum. It checks 17,745 bounded decisions; separate checks cover zero, valid multiplicity, budget failures and the nine-state duplicate-heavy example. <strong>Interview:</strong> explain why a Boolean subset-sum DP can answer “is a plan possible?” more efficiently for some bounded targets, but cannot return every plan without paying for the output. See <a href="https://ocw.mit.edu/courses/6-006-introduction-to-algorithms-spring-2020/">MIT 6.006 algorithm analysis</a>.</p>
-</section>
-
-<section id="resource-budget-dp"><h2>Greedy or dynamic programming? Select jobs under a resource budget</h2>
-<p>Each distinct maintenance job has a positive time cost and a nonnegative stability score. The window is at most 50 units, a job can run only once, and there are no prerequisites or parallel slots. Choose the maximum total score without using more than the budget. This differs from <a href="#bounded-backtracking">enumerating every exact-duration plan</a> and from <a href="#weighted-interval-dp">choosing non-overlapping time intervals</a>.</p>
-<figure><pre tabindex="0" aria-label="Density greedy versus optimal selection"><code>Job   Cost   Value   Value per unit
-A       10      60       6
-B       20     100       5
-C       30     120       4
-
-Density order: A + B = cost 30, value 160; C does not fit
-Optimal:       B + C = cost 50, value 220</code></pre><figcaption>Density-first is not exact when each job is indivisible. The flexible “unused budget is fine” condition does not make it exact.</figcaption></figure>
-<h3>1. Define the state before optimizing memory</h3>
-<p>For the first <var>i</var> jobs, let <var>D[i,b]</var> be the best score using <strong>at most</strong> capacity <var>b</var>. Every optimum either skips the new job or includes it exactly once. If the job costs <var>w</var> and scores <var>v</var>, take the greater of <var>D[i-1,b]</var> and <var>v + D[i-1,b-w]</var> when it fits. The all-zero first row is correct because the empty subset is feasible; it would not represent “must fill every capacity” without an unreachable marker.</p>
-<figure><pre tabindex="0" aria-label="Previous-row ownership in a compact budget table"><code>new job (cost 2, value 5), capacity 4
-iterate b = 4, 3, 2
-  at b=4, read cell 2 BEFORE this job writes cell 2
-  at b=2, write 5 using previous cell 0
-result: one job may contribute at most 5
-
-mutant b = 2, 3, 4
-  at b=4, uses already updated cell 2
-result: 10, illegally counts the same job twice</code></pre><figcaption>Descending capacity protects previous-row ownership with one mutable array.</figcaption></figure>
-<h3>2. Verify with a different method and a bounded work model</h3>
-<p>Read the <a href="./examples/maintenance-budget.mjs">value-only implementation</a> and <a href="./examples/maintenance-budget.test.mjs">independent subset oracle</a>. The oracle enumerates positional subsets rather than reusing the recurrence. It checks 2,728 ordered option/budget cases, including equal jobs at different indices. Other tests reject invalid inputs, give an ascending-capacity counterexample, and count 262,144 updates at the maximum allowed workload.</p>
-<pre tabindex="0"><code>node --test examples/maintenance-budget.test.mjs</code></pre>
-<p><strong>Complexity:</strong> The recurrence uses at most O(nB) time and B+1 cells, where B is the numeric budget. O(nB) is pseudo-polynomial, not polynomial in the binary length of B. The teaching API caps jobs at 64, budget at 4,096, and score per job at 1,000,000, so scores fit its Uint32 cells. Timing, actual job scheduling, and ID reconstruction are not claimed. For selected IDs, keep decisions or justify a reconstruction strategy; a single overwritten value row is not a decision history.</p>
-<p><strong>Practice:</strong> Add a fifth available job that helps a small window but not the 50-unit example; predict both optima and assert them. <strong>Interview:</strong> How would the initialization and traversal change for exactly-full and unlimited-copy variants? Why might a small-n enumeration or a score-indexed recurrence be preferable when B is a huge input number? Reference: <a href="https://ocw.mit.edu/courses/6-006-introduction-to-algorithms-spring-2020/7232b0ff982f501556118a8552654762_MIT6_006S20_r19.pdf#page=1">MIT 6.006, Recitation 19 on knapsack and input size</a>.</p>
-</section>
-
-<section id="resource-budget-plan"><h2>Recover an optimal plan with an explicit tie policy</h2>
-<p>The value-only <a href="#resource-budget-dp">budget DP</a> answers “how much score is possible?”, not “which jobs should we run?” Return indices from the original options so repeated rows remain distinct. This exercise chooses higher total score, then fewer jobs, then the lexicographically earlier ascending index sequence. For equal scores and lengths, the first differing smaller index wins. Consuming the smallest amount of capacity is <em>not</em> a tiebreaker.</p>
-<figure><pre tabindex="0" aria-label="Suffix DP and forward plan reconstruction"><code>Each cell S(i,b) stores best (score, fewest jobs) among positions i and later
-Fill i from last toward first: skip i or take it once using row i+1
-Then walk i forward at the remaining budget
-  can take i AND keep both optimal fields? -&gt; record i; subtract its cost
-  otherwise -&gt; skip to the following suffix</code></pre><figcaption>If taking i and skipping i achieve the same score and count, the take choice starts at i and an equally short skip choice starts later.</figcaption></figure>
-<p>Try three jobs with costs/scores <code>[(1,3),(1,3),(2,6)]</code> and budget 2. Both plans score 6, but index 2 alone wins because the fewer-jobs rule runs before the earliest-index rule. With <code>[(3,5),(2,5),(2,5)]</code> and budget 3, index 0 wins although it uses more capacity. Predict an all-zero-score case: the empty plan wins.</p>
-<p>Run <code>node --test examples/maintenance-plan.test.mjs examples/maintenance-budget.test.mjs</code>. The <a href="./examples/maintenance-plan.mjs">plan implementation</a> preserves the value-only contract; the <a href="./examples/maintenance-plan.test.mjs">oracle</a> enumerates each positional subset independently, calculates the explicit tie rule and compares complete returned witnesses on 6,248 cases. The caps check 64 jobs and budget 4,096, with 266,305 table cells per field and 262,208 computed states at that endpoint.</p>
-<p><strong>Complexity:</strong> O((n+1)(B+1)) table space and O(n(B+1)) work plus initialization and the O(n) reconstruction pass. B is the numeric budget. A rolling value row saves space but no longer stores the suffix information this forward walk uses. The work counts are not latency or total heap estimates. See <a href="https://ocw.mit.edu/courses/6-006-introduction-to-algorithms-spring-2020/7232b0ff982f501556118a8552654762_MIT6_006S20_r19.pdf#page=1">MIT's 0/1 knapsack discussion</a>.</p>
-<p><strong>Interview:</strong> How would a different tie policy change the retained state? Explain why comparing only the optimal total score during reconstruction is insufficient, and when to retain decision bits instead of two full tables.</p>
-</section>
-<section id="resource-budget-sparse"><h2>Use a sparse frontier when the numeric budget is huge</h2>
-<p>The dense <a href="#resource-budget-plan">plan table</a> is predictable at small capacities. A budget of 100 billion units cannot reasonably index that many cells, but four options produce only a handful of distinct costs. Keep just the useful reachable cost/plan pairs. The ranking stays the same: greater score, then fewer jobs, then lexicographically earlier input indices.</p>
-<figure><pre tabindex="0" aria-label="Sparse reachable-state generation and pruning"><code>Start with (cost 0, empty plan)
-For each next position:
-  previous frontier -&gt; skip or append this position once
-  equal costs -&gt; keep the better ranked witness
-  scan by increasing cost -&gt; discard plans dominated by a cheaper one
-  check the frontier cap -&gt; fail, not an approximate result, if exceeded</code></pre><figcaption>A cheaper plan does not automatically dominate: it must rank at least as well under the complete tie policy.</figcaption></figure>
-<p>With budget 8 and jobs <code>[(8,5),(3,5)]</code>, the cheaper job cannot erase the earlier equal-score index: if no other jobs arrive the earlier index wins. Add <code>(4,2)</code> and the cheaper retained plan can take the new job for score 7. A genuine dominating plan can take any feasible future suffix of the dominated plan; adding the same later jobs preserves score, count, and the lexicographic order of equal-length prefixes.</p>
-<p>Run <code>node --test examples/maintenance-sparse-plan.test.mjs</code>. The <a href="./examples/maintenance-sparse-plan.mjs">implementation</a> checks remaining capacity before adding large safe-integer costs. The <a href="./examples/maintenance-sparse-plan.test.mjs">oracle</a> enumerates and sorts complete positional subsets on 3,276 small cases. A separate fixture uses budget 100 billion with a peak of three retained states and six candidates; another case checks a near-maximum safe integer boundary. Another supplies a frontier cap smaller than the exact search needs; it must refuse rather than return a lower score.</p>
-<p><strong>Work bounds:</strong> If a retained frontier has F states, one layer generates at most 2F candidates. Sorting costs O(F log F); storing and comparing witnesses adds at most O(nF) per layer. Without a cap the frontier can grow exponentially; with this cap the program may refuse an otherwise valid problem rather than estimate an optimum. The fixture reports peak candidate and retained-state counts, not total heap or timing. See <a href="https://ocw.mit.edu/courses/1-204-computer-algorithms-in-systems-engineering-spring-2010/MIT1_204S10_lec15.pdf#page=13">MIT’s knapsack set and dominance discussion</a>.</p>
-<p><strong>Interview:</strong> Why is “same score, lower cost” not sufficient dominance under this witness contract? What signal would trigger a switch to a dense table, a different exact solver or an explicitly approximate plan?</p>
-</section>
-<section id="kruskal-forest">
-<h2>Design and test a minimum spanning forest</h2>
-<p>A <strong>spanning tree</strong> connects every vertex of one connected component without cycles. A <strong>minimum spanning forest</strong> does that for every component, including isolated vertices, at minimum total edge cost. For example, if you are planning cable between buildings, the forest minimizes the installation bill. It does not minimize travel distance from a particular building, and it guarantees no redundant path if a link fails.</p>
-<p><strong>Trace:</strong> Label each link by cost. Building 3 is isolated. Kruskal accepts links 0-1 and 1-2, then rejects 0-2 because its endpoints are already connected. The result costs 1, spans two components, and contains two links.</p>
-<figure><pre><code>    -1       2
-0 ------ 1 ------ 2     3 (isolated)
- &#92;_______ 4 _____/
-
-Validate input &rarr; Sort edges by (weight, input index)
-               &rarr; Find endpoint roots for each edge
-                  |- Same root: skip (would form a cycle)
-                  \- Different roots: merge sets and record edge
-               &rarr; Return selected edges, total weight, component count</code></pre><figcaption>Weighted graph and Kruskal decision flow.</figcaption></figure>
-<h3>Why the greedy choice is safe</h3>
-<p>A disjoint-set union (DSU) tracks which vertices are already connected by accepted edges. Initially each vertex is its own component. When the next sorted edge joins two different DSU roots, take the cut that separates one of those components from all other vertices. No earlier edge crossing that cut could have been skipped: if it had crossed, its endpoints could not already have shared a root, because DSU components only grow. Therefore the chosen edge is a cheapest crossing edge. If a minimum forest that contains all previously chosen edges lacks this edge, adding it creates a cycle; remove an edge on that cycle that crosses the same cut. That removed edge cannot be previously chosen and cannot be cheaper. The exchange preserves an optimal forest. Repeat to prove the result.</p>
-<h3>Implementation and independent test</h3>
-<p>The <a href="./examples/kruskal-forest.mjs">JavaScript implementation</a> attaches the smaller DSU root to the larger root and halves parent paths during find. It returns original edge indices, makes equal-weight choices deterministic for a given input order, and does not mutate the input. It accepts negative costs, parallel links, and self-loops (which are never chosen); the integer input contract keeps the sum exact. It uses O(V + E) auxiliary space and O(V + E log(E + 1) + E α(V)) time, where α is the inverse Ackermann function. Directed graphs need a different algorithm.</p>
-<p>The <a href="./examples/kruskal-forest.test.mjs">tests</a> use a separate breadth-first search to count components. The tiny-graph oracle enumerates all subsets; a candidate must preserve the original component count and use exactly V minus that count edges. Since removing edges can only split components, these two checks establish that it is a spanning forest. The oracle compares the minimum cost, not an arbitrary tie-break. Its exponential cost is useful on small test graphs, not for real inputs.</p>
-<pre><code>node --test examples/kruskal-forest.test.mjs</code></pre>
-<h3>Interview and debugging checks</h3>
-<ul>
-  <li><strong>Why not take the V minus one cheapest edges?</strong> They can form a cycle or leave a component disconnected. Track roots and use V minus the final component count for the forest.</li>
-  <li><strong>Are negative costs a problem?</strong> No. The cut proof only compares edge costs and does not require nonnegative weights.</li>
-  <li><strong>How can you detect an invalid returned witness?</strong> Check that IDs are distinct, recompute the total, count the selected components independently, and check the V minus components invariant.</li>
-  <li><strong>Exercise:</strong> Given pre-installed links, contract their components first, then minimize cost for new links. Keep mandatory-edge validation distinct from choosing new links; existing cycles do not invalidate the installation.</li>
-</ul>
-<p>Reference: <a href="https://algs4.cs.princeton.edu/43mst/">Princeton Algorithms, 4th Edition: Minimum Spanning Trees</a>.</p>
-</section>
-<section id="resource-budget-choice"><h2>Choose a solver by input shape, not budget alone</h2>
-<p>Imagine a scheduler that must explain exactly which maintenance jobs it selected. Both solvers honor the same contract: maximize score, then take fewer jobs, then use the earlier sequence of input indices. Dense suffix DP stores a cell for every budget at every position. The sparse solver instead stores reachable plans that still have a chance to win. They use different resources, so compare the work they count, not the column numbers directly.</p>
-<figure><pre tabindex="0" aria-label="Exact solver selection and refusal"><code>Validate the request and its exact witness contract
-  estimate dense states and typed-array payload before allocating
-    fits the declared input, work and memory budgets? -&gt; dense is an option
-  need to support large numeric budgets? -&gt; try a bounded sparse frontier
-    exact result returned? -&gt; return the witness
-    frontier exceeds cap? -&gt; use another admitted exact solver or refuse</code></pre><figcaption>Validate and budget before selecting. A frontier cap limits retained states, not wall time or all allocations.</figcaption></figure>
-<div class="lesson-table-scroll" tabindex="0" role="region" aria-label="Deterministic maintenance fixtures table, horizontally scrollable"><table><caption>Deterministic maintenance fixtures: work and storage signals, not wall time</caption><thead><tr><th scope="col">Shape and budget</th><th scope="col">Dense states / typed-array bytes</th><th scope="col">Sparse peak candidates / retained</th><th scope="col">Sparse cap 128</th></tr></thead><tbody>
-<tr><th scope="row">12 equal cost/score jobs, budget 4,096</th><td>49,164 / 266,305</td><td>13 / 13</td><td>Exact</td></tr>
-<tr><th scope="row">9 jobs costing and scoring 1, 2, 4, …, 256; budget 511</th><td>4,608 / 25,600</td><td>512 / 512</td><td>Refuses</td></tr>
-<tr><th scope="row">4 jobs, budget 100 billion</th><td>Outside contract; not allocated</td><td>6 / 6</td><td>Exact; indices 0 and 2</td></tr>
-</tbody></table></div>
-<p>Why does this happen? In the overlap case, every plan with the same number of jobs has the same cost, so at most one witness per job count remains. In the powers-of-two case, each attainable cost is distinct, and a cheaper plan earns a strictly smaller score, so it cannot dominate a more expensive one. For huge capacity, few jobs still produce few reachable costs. The harness uses the default sparse cap for the counted run and repeats with the smaller cap to demonstrate refusal.</p>
-<p>Dense computed states are <code>n × (B + 1)</code>. Its score and count buffers hold <code>5 × (n + 1) × (B + 1)</code> bytes under these typed arrays, excluding object overhead and the result. Sparse figures count distinct-cost candidates after merging equivalent costs, and retained states after pruning. They omit transition attempts, sort comparisons, witness storage and temporary JS objects. Do not infer a universal break-even point, heap bound, or latency from these fixtures.</p>
-<pre tabindex="0"><code>node examples/maintenance-plan-budget-choice.mjs
-node --test examples/maintenance-plan-budget-choice.test.mjs</code></pre>
-<p>The <a href="./examples/maintenance-plan-budget-choice.mjs">comparison harness</a> drives both existing implementations without modifying them. The <a href="./examples/maintenance-plan-budget-choice.test.mjs">independent test</a> enumerates 4,624 positional subsets across the three fixtures and checks the score, cost and indices of every solver that completes. Try changing the distinct case’s scores to zero: predict the sole retained state and the exact empty witness before running it.</p>
-<p><strong>Interview:</strong> A budget fits the dense limit, but every sparse layer doubles. Which solver would you pick? <strong>Answer:</strong> Use dense only if the declared state and payload limits fit; its work is predictable while sparse can grow exponentially. For tiny job counts and huge binary-encoded budgets, bounded enumeration might be another exact strategy. When no exact strategy fits, return an explicit refusal; switch to approximation only under a separately agreed result contract. See <a href="https://ocw.mit.edu/courses/6-006-introduction-to-algorithms-spring-2020/7232b0ff982f501556118a8552654762_MIT6_006S20_r19.pdf#page=1">MIT 6.006 on knapsack and input size</a>.</p>
-</section>
-<section id="resource-budget-meet"><h2>Meet in the middle for few jobs and a huge numeric budget</h2>
-<p>Suppose costs are measured in million-unit blocks, but the budget can be 100 billion units. A dense table indexed by capacity is impractical here. A sparse frontier can also grow quickly when each higher cost buys more value. If the number of jobs is small, enumerate subsets of two disjoint halves instead, then join the best feasible pair. Jobs are indivisible and each original position can be picked once.</p>
-<figure><pre tabindex="0"><code>Jobs → split positions → feasible subsets for each half
-Right half → sort by cost → for every prefix remember its best witness
-Each feasible left choice → binary-search the last affordable right cost
-                           → append prefix witness → compare full plan</code></pre><figcaption>Cost is an affordability filter, not the tie-breaker.</figcaption></figure>
-<p>Example: with a left plan that spends 4 out of 10, inspect the right prefix with costs at most 6. If compatible right choices at costs 2 and 6 both score 8, fewer right jobs wins; if still tied, choose earlier original positions. The left choice is fixed, so score and count add and the shared left index prefix does not affect right-side lexicographic comparison. Evaluating every feasible left choice therefore considers the overall best witness. Using the last affordable <em>row</em> directly is incorrect: a higher-cost subset can have a lower score or worse tie order.</p>
-<p><a href="./examples/maintenance-plan-meet.mjs">Read the solver</a> and <a href="./examples/maintenance-plan-meet.test.mjs">its independent oracle and solver comparison</a>. In the repository run <code>node --test examples/maintenance-plan-meet.test.mjs</code>. The solver caps input at 20 jobs and rejects unsupported numeric ranges rather than returning an approximate answer. A declared 18-job workload at 100,000,000,000 units yields 512 left and 196 right feasible states; the exact plan scores 100,000. The existing dense fixture rejects its capacity domain and the sparse fixture refuses at its explicit 128-state frontier cap. These are fixture-specific comparisons, not a speed benchmark or a crossover rule.</p>
-<p>Each half has at most 2<sup>ceil(n/2)</sup> states. Sorting plus binary searches and up to <em>n</em> index copies/comparisons per state give this implementation an O(n × 2<sup>ceil(n/2)</sup>) time and storage upper bound; it avoids a loop or table indexed by numeric capacity. The tests compare against 648 independent exhaustive small-case results. Add an all-equal two-job case and check whether changing cost, score or position is allowed to change the result under the contract.</p>
-<details><summary>Interview: When is the half-enumeration approach worse?</summary><p>Growth is still exponential in job count. For a modest integer budget, dense DP may be more predictable; with a long list but few nondominated states, the sparse frontier may be preferable. State the input bounds and tie contract before choosing. Historical source: <a href="https://www.cise.ufl.edu/~sahni/papers/computingPartitions.pdf">Horowitz and Sahni, Computing Partitions with Applications to the Knapsack Problem</a>.</p></details>
-</section>
-
-<section id="pattern-roadmap"><h2>Twenty-pattern practice route</h2>
-<p>Choose a pattern by what it can safely discard, then explain the invariant and try a counterexample. Start from the existing exercises below instead of memorizing templates.</p><ol>
+<details><summary>Interview: Is a binary search always the best first choice?</summary><p>No. Unsorted data, expensive random access, or only one lookup can make a scan or an indexed storage query a better choice. State the input contract and expected query volume before choosing.</p></details><a class="next" href="#pattern-roadmap"><span><small>Continue</small>20 patterns</span></a></section>
+<section id="pattern-roadmap"><span class="lesson">Interview patterns · 08 / 27</span><h2>Twenty-pattern practice route</h2>
+<p>Choose a pattern by what it can safely discard, then explain the invariant and try a counterexample. For each pattern, test the smallest possible input and one case that breaks your first approach.</p><ol>
 <li><strong>Two pointers.</strong> On sorted costs, compare the endpoints and discard a side only when its remaining pairs cannot reach the target. O(n) time, O(1) space; if unsorted and original indices matter, a hash map is usually a better starting point. <a href="#pattern-kernels">Read or run the lesson.</a></li>
 <li><strong>Sliding window.</strong> Add the entering sample and subtract the departing sample. For variable length, prove that shrinking can repair invalidity before moving the left boundary. Negative charges break the usual sum-threshold shrink rule; fixed windows still work. <a href="#pattern-kernels">Read or run the lesson.</a></li>
 <li><strong>Fast and slow pointers.</strong> Track node identity, not the payload. A two-step pointer catches the one-step pointer on a cycle; O(n) time, O(1) space. On an index array, define legal successors and termination before adapting this. <a href="#pattern-kernels">Read or run the lesson.</a></li>
@@ -393,7 +269,399 @@ Ticket nodes → check cycle → reverse links → verify node identity</code></
 <p>For three sorted audit sources <code>A=[2,9], B=[2,6], C=[4]</code>, compare by timestamp then source order. Pop <code>A2</code>, push <code>A9</code>, and then pop <code>B2, C4, B6, A9</code>. The heap stores only current source heads; buffering or sorting all rows gives up streaming and increases memory. A late out-of-order record must be rejected, buffered under an explicit lateness policy, or handled by a separate reconciliation path.</p>
 <p>For the highest two queue waits from <code>[7,5,10,7]</code>, keep two elements in a min heap and replace its minimum when a new row ranks higher. Choose whether ties prefer earlier arrivals and test at K=0, K&gt;n and all equal. For reservation windows <code>[1,4), [3,5), [5,8)</code>, an overlaps-only merge returns <code>[1,5), [5,8)</code>; a continuous-coverage policy returns <code>[1,8)</code>. The linked tests compare both policies with an independent integer-occupancy model and cross-check heap results against sorting. Add a stable tie assertion if you adapt the stream to return records rather than numeric values.</p>
 <p><strong>Primary references:</strong> <a href="https://ocw.mit.edu/courses/6-006-introduction-to-algorithms-spring-2020/">MIT 6.006 lecture notes and exercises</a> and the <a href="https://tc39.es/ecma262/#sec-numeric-types">ECMAScript numeric-type specification</a>.</p>
+<h3>Interview project · Build an incident dashboard</h3>
+<p>Three regions publish sorted alerts. Produce a single timeline, locate the first alert at or after minute 4, then report the two longest waits. Decide whether equal timestamps preserve region order and what happens when the same alert ID is retried.</p>
+<pre tabindex="0"><code>A [2,9] ─┐
+B [2,6] ─┼→ merge → [2,2,4,6,9] → first time ≥ 4 at index 2
+C [4]   ─┘</code></pre>
+<p>Run this from the repository root. Waits are in timeline order. For this fixture every alert has a unique ID. For production, add an explicit deduplication policy before ranking.</p>
+<pre tabindex="0"><code>node --input-type=module -e "
+import {mergeSortedSources, topKIndices} from './examples/dsa-pattern-bridges.mjs'
+import {lowerBound} from './examples/lower-bound.mjs'
+const times = [...mergeSortedSources([[2,9],[2,6],[4]])]
+console.log(times, lowerBound(times,4), topKIndices([7,5,10,7,3],2))
+"</code></pre>
+<p>Expect times [2, 2, 4, 6, 9], boundary 2 and winner indices [2, 0]. Check the merged order before debugging the index. If the tied wait wins at the wrong position, inspect the ranking comparator. Add an empty region, then try a deadline beyond the last alert.</p>
+<details><summary>What changes if the timeline never ends?</summary><p>Keep one pending head per sorted source and a bounded heap for the winners. Define a reporting window and a maximum allowed delay. A silent source can stall an exact merge. Agree on when to emit provisional results and how to revise them. Persist a searchable index if operators need historical queries.</p></details>
+<a class="next" href="#trees-heaps-traversals"><span><small>Continue</small>Trees and heaps</span></a></section>
+<section id="trees-heaps-traversals"><span class="lesson">Interview patterns · 09 / 27</span><h2>From linear structures to trees, routes and priorities</h2>
+<p>Continue from the <a href="#entry-data-structures">stack, queue and sorting foundations</a>. The shared scenario is a help-desk service map: staff inspect an ownership hierarchy, search directed links to the closest fallback service, and dispatch recovery jobs by urgency. Use a different structure for each query rather than sorting or scanning everything indiscriminately.</p>
+<figure><pre tabindex="0" aria-label="Choose the traversal or priority discipline"><code>Hierarchy with no repeated node → enter / between / exit → preorder / inorder / postorder
+Any reachable service?          → stack (DFS) → reachability, not shortest hops
+Minimum number of links?        → FIFO (BFS) → parent links reconstruct shortest hop path
+Weighted routes or urgent work? → minimum-priority heap → next smallest key, stable ties</code></pre><figcaption>The order of the frontier defines the result you can justify. A FIFO frontier is correct for equal-cost edges; it does not optimize weighted travel.</figcaption></figure>
+<h3>1. Trees: know when to visit the current node</h3>
+<p>Each node here has its own value, left and right fields, with null for an empty child. Cycles and shared node objects are rejected; distinct nodes may hold the same value. For root R with left L and right X: preorder is R, L, X; inorder is L, R, X; postorder is L, X, R. Inorder is sorted only for a binary <em>search</em> tree with the matching ordering invariant, not every binary tree. An explicit phase stack tracks when to emit each node, so a deep chain does not depend on the JavaScript call-stack limit. The traversal work is linear; live frames reflect tree height, while validation and collected outputs are linear extra storage.</p>
+<h3>2. Graphs: depth-first exploration answers reachability</h3>
+<p>A directed service link lets you move only along the recorded edge. In a dependency map, cycles and two different paths to the same node are normal. Mark vertices as seen when scheduling them so a cycle does not create unbounded work. A stack prioritizes the newest discovered frontier item; this fixture returns a reachability set and does not promise the exact order of a recursive DFS. Use it when your question is “can this service be reached?”, not “what is the fewest links?”</p>
+<h3>3. Breadth-first search returns a minimum-hop path</h3>
+<p>A queue processes every distance-d layer before any distance-(d+1) layer. When a vertex is first discovered, save its parent before enqueuing it. Trace that parent chain back from the target to reconstruct a shortest-hop path. An unreachable target is <code>null</code>; equal start/end gives a one-vertex path with zero hops. If two minimum-hop paths exist, adjacency order chooses one, so verify the path length and edges rather than demanding a particular tie outcome. Each traversal including validation scans at most <code>O(V + E)</code> input and uses <code>O(V)</code> frontier/visited storage; a queue head index avoids repeated array shift.</p>
+<h3>4. A heap maintains only the ordering that is needed</h3>
+<p>In an array-backed min-heap, each parent is no later than its children under the comparator. The root is the minimum, but the entire array is not sorted. Insert at the end and sift up; remove the root, move the last entry to that position and sift down by comparing both children. Equal priorities use a safe-integer insertion counter, so two jobs with the same urgency run FIFO. The teaching heap rejects further pushes if that lifetime counter is exhausted. Push/pop use <code>O(log n)</code> comparisons and store <code>O(n)</code> entries. This is the priority discipline used by algorithms such as the guide’s <a href="#least-cost-routing">weighted shortest-route exercise</a>, not a reason to run Dijkstra on graphs with negative edge costs.</p>
+<p>Open the <a href="./examples/service-map-algorithms.mjs">implementation</a> and <a href="./examples/service-map-algorithms.test.mjs">three independently modeled test groups</a>, then run <code>node --test examples/service-map-algorithms.test.mjs</code>. The tests include 65 tree shapes and one 6,000-node chain, 65,536 source-target comparisons from all 4,096 four-node directed graphs against an all-pairs matrix plus a five-node FIFO-vs-LIFO counterexample, and 2,187 mixed priority-queue traces against a stable sorted reference. Enumeration covers these bounded inputs, not every possible graph or an engine benchmark.</p>
+<p><strong>Interview:</strong> Find a case where DFS first reaches the target by a longer path than BFS. Explain how path reconstruction works, then modify the urgency example so lower priority numbers run first and older equal-priority jobs keep their order. For deeper derivations see <a href="https://ocw.mit.edu/courses/6-006-introduction-to-algorithms-spring-2020/">MIT Introduction to Algorithms</a>.</p>
+<a class="next" href="#avl"><span><small>Continue</small>Balanced trees</span></a></section>
+<section id="avl"><span class="lesson">Interview patterns · 10 / 27</span><h2>Repair a skewed search tree</h2>
+<p>In a binary search tree, smaller keys go left and larger keys go right. Our set ignores duplicate keys. Sorted inserts can create a chain. An AVL tree keeps the two child heights within one at every node.</p>
+<pre tabindex="0"><code>Insert 30, 10, 20    Lift 20         Lift 20 again
+       30               30                20
+      /                /                 /  \
+    10                20               10    30
+      \              /
+       20           10</code></pre>
+<p>Start empty at height zero. Node 30 has left height two and right height zero. Its heavy child leans inward, so rotate left at 10 before rotating right at 30. An outward chain only needs the second rotation. Mirror these rules when the right side is heavy.</p>
+<p>Use <code>root = insert(root, key)</code> from the <a href="./examples/dsa-extensions.mjs">AVL lab</a>. Check the old root’s height before the pivot’s. After each insertion, verify the in-order keys, child heights and balance. The minimum nodes at height h grow as 1 + N(h−1) + N(h−2), so height and insertion work are O(log n).</p>
+<details><summary>Why can a rotation pass a search test but break the next insertion?</summary><p>Rewiring may preserve order while cached heights are stale. Recompute heights independently in the test. A red-black tree uses color rules instead, including equal black height on all paths to empty leaves and no adjacent red nodes. Those rules bound the longest path by twice the shortest.</p></details><a class="next" href="#text-index"><span><small>Continue</small>String search</span></a></section>
+<section id="text-index"><span class="lesson">Interview patterns · 11 / 27</span><h2>Build a search tool for incident logs</h2>
+<p>Use a trie for a command dictionary, KMP for a single pattern across a log and a suffix array for repeated searches on a fixed snapshot. Run the <a href="./examples/dsa-extensions.test.mjs">string tests</a> with the command from the first lesson. Use lowercase ASCII so positions have one meaning.</p>
+<h3>1. Separate a prefix from a command</h3>
+<pre tabindex="0"><code>root → c → a → r* → t*
+             ↳ t*       * ends a word</code></pre>
+<p>Insert car, cart and cat into <code>dictionary</code>. Following ca reaches a node without a terminal marker. It is a prefix. The node for car is terminal even though it has a child. Each lookup takes one map probe per character until a miss. Storage grows with distinct prefixes.</p>
+<h3>2. Keep overlapping matches</h3>
+<p>Search ababa for aba. The longest proper prefix that is also a suffix has lengths <code>[0,0,1]</code> across the three pattern prefixes. After finding aba at 0, retain the last a as the next match’s first character. Resetting to zero loses the match at 2.</p>
+<p>On mismatch, <code>matches</code> follows shorter borders until the current character fits or no border remains. The text cursor never reverses. Every fallback spends an earlier increase in matched length, so the total time is O(text length + pattern length), with one table entry per pattern character plus the output.</p>
+<h3>3. Index a fixed snapshot</h3>
+<p>Append a unique smallest marker to banana. Sorting suffixes gives positions <code>6, 5, 3, 1, 0, 4, 2</code>. The suffixes starting with ana sit together at positions 3 and 1. Binary search can find the start of that block. Reading the character before each sorted suffix, wrapping at zero, gives the Burrows–Wheeler transform <code>annb$aa</code>.</p>
+<p>The <code>suffixIndex</code> teaching model materializes Θ(n²) suffix characters. For large logs, store offsets and build ranks by doubling the compared prefix length. A suffix tree compresses single-child paths into substring ranges and trades implementation complexity for fast pattern walks.</p>
+<details><summary>How would you handle a match split across two log chunks?</summary><p>Carry the matched prefix length and total characters consumed across chunks. Test every split of ababa and require offsets 0 and 2. Reset at record boundaries if cross-record matches are forbidden.</p></details><a class="next" href="#banded-edit-distance"><span><small>Continue</small>Edit distance</span></a></section>
+<section id="banded-edit-distance"><span class="lesson">Interview patterns · 12 / 27</span><h2>Filter catalog candidates with thresholded edit distance</h2>
+<p>You already narrowed a product search to a handful of names. Keep a candidate only if it is within <code>k</code> single-character insertions, deletions or substitutions of the query. The fixture returns the exact distance inside the budget and <code>null</code> otherwise. It is a candidate verifier, not a search index or a ranking model.</p>
+<figure><pre tabindex="0" aria-label="Edit distance diagonal band"><code>row i (query prefix) vs. column j (candidate prefix)
+                |i - j| &gt; k → already requires more than k length-changing edits
+                |i - j| ≤ k → compare above, left, and diagonally above-left
+No viable cell in a row? Every full path crosses it: stop.</code></pre><figcaption>The implementation swaps inputs if needed so the shorter normalized string defines columns. A sampled cell's column index is offset by the moving band's start.</figcaption></figure>
+<p>Start with the empty-prefix distances. At each cell take the minimum of deleting, inserting, or matching/substituting the final code points. Think of these moves as paths with nonnegative cost: a path costing at most <code>k</code> cannot cross a cell where the prefix lengths already differ by more than <code>k</code>, and it cannot recover from a whole row outside the budget. Store only the previous and current band; use a sentinel for any missing neighbor.</p>
+<p>Read the <a href="./examples/bounded-edit-distance.mjs">implementation</a> and run the <a href="./examples/bounded-edit-distance.test.mjs">independent full-matrix oracle and work-budget checks</a> with Node 22+:</p>
+<pre tabindex="0"><code>node --test examples/bounded-edit-distance.test.mjs</code></pre>
+<p><b>Observed:</b> 112,903 cutoff comparisons cover every ordered pair of a two-letter alphabet through length six and seven thresholds. The oracle shares the normalization policy, while separate tests check selected emoji and combining-mark inputs. For two 10,000-code-point strings with a cutoff of two, the verifier counts 49,999 initialized/computed cells rather than 100,020,001 full-matrix cells, using two DP rows of width five. This counts algorithmic work, not wall-clock latency. For lengths <code>n ≥ m</code>, the DP costs at most <code>O((n + 1) × min(m + 1, 2k + 1))</code> cell visits and <code>O(min(m + 1, 2k + 1))</code> DP row storage; materializing normalized code points uses another <code>O(n + m)</code> storage. Large cutoffs can recover quadratic work, so bound both input length and cutoff in a real request path.</p>
+<p><b>Text contract:</b> this uses <a href="https://www.unicode.org/reports/tr15/">Unicode NFC normalization</a> and then compares code points. It does not case-fold or ignore accents, segment grapheme clusters, or treat a transposition as one edit. A multilingual user-facing ranking model needs its own locale and tokenizer policy and representative evaluation.</p>
+<p><b>Interview:</b> Explain the diagonal bound, why the rows can be reused, and why a row outside the budget cannot later improve. Then explain why applying even this verifier to every name in a large catalog is usually a bad index strategy.</p>
+<a class="next" href="#dependencies"><span><small>Continue</small>Deployment order</span></a></section>
+<section id="dependencies"><span class="lesson">Networks · 13 / 27</span><h2>Plan deployment dependencies</h2>
+<p><strong>Problem:</strong> Compile must finish before both tests and image packaging. Deploy needs both. An inconsistent configuration must fail before any step starts. Model jobs as vertices, with an edge from each prerequisite to its dependent.</p>
+<figure><pre tabindex="0" aria-label="Release dependency graph"><code>compile -&gt; test  -&gt; deploy
+        +-&gt; image -&gt; deploy</code></pre><figcaption>Tests and image packaging are independent after compile; deploy waits for both. The same model applies to data migration prerequisites and build orchestration.</figcaption></figure>
+<h3>Queue and invariant</h3>
+<p>Count each node's remaining prerequisites (in-degree), queue those with zero, and visit their dependents once per edge. The next ready item always has no unfinished prerequisite: we reduce a count only when removing its prerequisite from the queue. A node enters the queue at most once, exactly when the count reaches zero. If the queue empties before all nodes are visited, the unresolved subgraph contains a cycle. The returned blocked list includes downstream nodes and is not an exact cycle trace. The planner produces an order, not a live deployment scheduler.</p>
+<p>On the conventional adjacency-list model this is O(V + E) time and space with constant-time map operations; declared duplicates still cost time to read. Using a head index instead of repeatedly shifting an array avoids copying its remaining entries. Repeatedly sorting the ready set changes the cost; use a priority queue when policy needs priority ordering.</p>
+<h3>Run the graph tests</h3>
+<p>Save the <a href="./examples/dependency-plan.mjs" download>planner</a> and <a href="./examples/dependency-plan.test.mjs" download>tests</a> to the same directory, then run <code>node --test dependency-plan.test.mjs</code>. Five tests cover input handling, fail-closed cycles, and a brute-force oracle across all 512 directed graphs on three nodes, including self-loops. The oracle tries every ordering and independently checks the prerequisites.</p>
+<ul><li><strong>Practice:</strong> Explain why DFS with gray/black states can return a concrete cycle, while this planner's blocked list cannot.</li><li><strong>Testing:</strong> Add independent jobs, multiple cycles and a long chain. Assert every dependency precedes its dependent rather than a single order unless tie-breaking is part of the contract.</li><li><strong>Production:</strong> Add durable step state, idempotent retries and failure propagation before using dependency plans to drive deployments. Plan validity alone cannot prove runtime success.</li></ul>
+<p>Primary references: <a href="https://algs4.cs.princeton.edu/42digraph/">Princeton directed graphs and topological order</a>; <a href="https://nodejs.org/api/test.html">Node.js test runner</a>.</p>
+<a class="next" href="#dependency-cycle-isolation"><span><small>Continue</small>Cycle diagnosis</span></a></section>
+<section id="dependency-cycle-isolation" aria-labelledby="dependency-cycle-title">
+  <span class="lesson">Networks · 14 / 27</span><h2 id="dependency-cycle-title">Diagnose a stuck release: find the actual dependency cycles</h2>
+  <p><strong>Prerequisites:</strong> Complete <a href="#trees-heaps-traversals">directed reachability</a> and <a href="#dependencies">topological scheduling</a>. Use Node.js 22+ to run the exercise. An edge points from a prerequisite to its dependent.</p>
+  <p><strong>Incident:</strong> A release is stuck. Build and schema generation wait for each other; deploy and smoke tests cannot start. A topological scheduler can tell you it did not schedule everything, but treating each unfinished task as a cycle sends the wrong teams to fix the wrong code.</p>
+  <figure><pre tabindex="0"><code>lint -&gt; build &lt;-&gt; schema -&gt; deploy -&gt; smoke       docs (independent)
+            [actual cycle]     [blocked]   [blocked]
+
+Collapse mutually reachable tasks:
+lint -&gt; {build, schema} -&gt; deploy -&gt; smoke         {docs}</code></pre><figcaption>In the condensed graph, each group is a node. Lint is upstream of the cycle, not blocked by it.</figcaption></figure>
+  <p>A <strong>strongly connected component (SCC)</strong> is a maximal group of mutually reachable vertices. A group is cyclic if it has two or more vertices, or if its sole vertex has a self-loop. Cross-group links form the <strong>condensation DAG</strong>: a cycle among groups would make all those groups mutually reachable, contradicting maximality.</p>
+  <h3>Work through both passes</h3>
+  <ol>
+    <li>Depth-first search over the original directed graph. Record a vertex on exit, not on discovery. The last finish in a source component is later than the last finish in any component it can reach.</li>
+    <li>Reverse every edge (the transpose) and traverse from vertices in decreasing finish order. The next unassigned component has no outgoing edge to an unassigned component in the reversed graph, so that walk assigns one entire SCC.</li>
+    <li>Deduplicate cross-component edges. Walk forwards from all cyclic groups. Reached noncyclic groups are downstream blockers' dependents; reached cyclic groups are still reported as cycles.</li>
+  </ol>
+  <figure><pre tabindex="0"><code>Declared vertices + edges -&gt; forward DFS exit order
+                          -&gt; reversed graph + reverse finish order -&gt; SCC partition
+                          -&gt; SCC edges + cycle roots -&gt; downstream blocked nonmembers</code></pre><figcaption>The implementation uses explicit stacks rather than native recursion. The graph passes use expected O(V + E) time with hash-based collections and O(V + E) storage.</figcaption></figure>
+  <p>Read the <a href="./examples/dependency-cycles.mjs">implementation</a> and <a href="./examples/dependency-cycles.test.mjs">independent oracle</a>. From the repository root:</p>
+  <pre tabindex="0"><code>node --test examples/dependency-cycles.test.mjs</code></pre>
+  <p>The oracle uses matrix reachability on all 4,096 directed graphs with four labeled vertices and no self-loops. Separate fixtures exercise self-loops, duplicate edges, blocked dependents, invalid input and a 20,000-vertex chain. Compare what changes when you remove the edge from schema back to build: build and schema stop being a cycle, so their downstream tasks are no longer blocked by that cycle.</p>
+  <details><summary>Interview: Why not just check whether Kahn's algorithm leaves a vertex unscheduled?</summary><p>An unscheduled vertex may be in a cycle or merely depend on one. In the example, deploy and smoke remain unscheduled but never lead back to themselves. Assign each SCC first, then trace downstream on the condensed graph.</p></details>
+  <details><summary>Debugging: Why might every blocked task look like a cycle?</summary><p>Check graph direction and whether you treated ordinary connectivity as mutual reachability. Confirm the reverse pass walks the transpose in decreasing <em>finish</em> order. Check a singleton for a real self-loop before reporting it as cyclic.</p></details>
+  <p>For a reference implementation of the two-pass method, see <a href="https://algs4.cs.princeton.edu/42digraph/">Princeton's directed graph notes</a>.</p>
+<a class="next" href="#least-cost-routing"><span><small>Continue</small>Shortest paths</span></a></section>
+<section id="least-cost-routing"><span class="lesson">Networks · 15 / 27</span><h2>Find a least-cost route</h2>
+<p><strong>Scenario:</strong> A courier estimates transfer times from a depot to a pickup point. Road legs are directed and costs are nonnegative whole minutes. One direct leg takes 8 minutes, but a route through two transfer points takes 4. Fewer hops do not mean lower cost, so ordinary BFS does not solve this example. For equal nonnegative edge costs, BFS is sufficient.</p>
+<figure><pre tabindex="0"><code>depot ──8────────────────────────→ pickup
+  │                                  ↑
+  └─2→ transfer ──0→ hub ──2─────────┘</code></pre>
+<figcaption>Compare the direct 8-minute leg with depot to transfer (2), transfer to hub (0), and hub to pickup (2), for a total of 4 minutes.</figcaption></figure>
+<h3>From first idea to correctness</h3>
+<ol>
+<li>Keep the source at cost 0, unknown vertices at infinity, and an adjacency list for outgoing edges.</li>
+<li>Pop the lowest proposed cost from a min-heap. Skip it if the queue entry no longer equals the best known cost for that vertex.</li>
+<li>For each outgoing edge, try the settled cost plus the edge cost. Record and enqueue only strict improvements, storing a predecessor for path reconstruction.</li>
+<li>Return when the destination is <em>popped at its current best cost</em>, not when it first enters the heap. Trace predecessors back to the depot. An exhausted queue means no route.</li>
+</ol>
+<p><strong>Invariant:</strong> a current vertex popped at the lowest cost cannot have a cheaper undiscovered route. Any such route would have to cross from a settled predecessor to an unsettled vertex of smaller cost, which the relaxation would already have queued. Nonnegative costs are essential because after that crossing, later edges cannot lower the path cost. Zero-weight cycles are allowed: equal candidates never replace a predecessor.</p>
+<p><strong>Complexity:</strong> the lazy heap can retain old candidates and can grow to order <var>E</var> for <var>E</var> edges. Including validation and construction, the worst-case bound is <code>O(V + E log(E + 2))</code> time and <code>O(V + E)</code> space. An indexed heap instead keeps one heap entry per vertex. For negative edges, consider Bellman–Ford and detect negative cycles; this implementation rejects those edges. For a directed acyclic graph, topological relaxation is another option.</p>
+<h3>Run and interpret the tests</h3>
+<p>From the repository root with Node.js 20 or later, open the <a download href="./examples/cheapest-route.mjs">implementation</a> and <a download href="./examples/cheapest-route.test.mjs">test file</a>, then run:</p>
+<pre tabindex="0"><code>node --test examples/cheapest-route.test.mjs</code></pre>
+<p>Five tests check stale heap entries, delayed termination, zero cycles, parallel edges, malformed inputs, and a simple-path oracle. The oracle tries every simple path in each of 729 directed graphs and verifies cost and reconstructed path across 6,561 endpoint pairs. The case space is deliberately tiny; it does not measure large-graph latency or prove all future changes.</p>
+<p><strong>Professional boundary:</strong> the function accepts a static weighted snapshot, distinct node IDs and safe integer weights bounded by <code>floor(MAX_SAFE_INTEGER / V)</code>. It returns one optimal vertex route, not every route or a tie-break promise. If production edges represent scheduled departures, change over time, or are capped by vehicle capacity, model those constraints separately. Never round decimal prices implicitly; agree on an exact unit or type first.</p>
+<p>See <a href="https://ocw.mit.edu/courses/6-006-introduction-to-algorithms-spring-2020/ec187276db0faaa047d655979a44de7f_MIT6_006S20_r13.pdf">MIT 6.006 on Dijkstra and priority queues</a>.</p>
+<a class="next" href="#offline-connectivity"><span><small>Continue</small>Connectivity</span></a></section>
+<section id="offline-connectivity"><span class="lesson">Networks · 16 / 27</span><h2>Answer connectivity after scheduled link removals</h2>
+<p><strong>Scenario:</strong> A network team plans a series of maintenance removals. At each checkpoint, ask whether two sites can still reach each other. The complete timeline is known before the analysis; the graph is undirected and has no duplicate links.</p>
+<figure><pre tabindex="0"><code>Forward:   query A-D -&gt; delete A-C -&gt; query A-D -&gt; delete B-C -&gt; query A-D
+Answers:      yes                           yes                            no
+Backward:  start with the links that remain; undo each deletion with union()
+           record queries in reverse, then reverse the answer list</code></pre><figcaption>Start with links A-B, B-C, A-C and C-D. Removing the triangle edge A-C still leaves a path. Removing B-C later disconnects it. Reversing turns a split into a merge.</figcaption></figure>
+<p>Run the <a href="./examples/offline-connectivity.test.mjs">forward-oracle tests</a> against the <a href="./examples/offline-connectivity.mjs">reverse-scan implementation</a> on Node 22+:</p>
+<pre tabindex="0"><code>node --test examples/offline-connectivity.test.mjs</code></pre>
+<p><strong>Invariant:</strong> Just before reversing event <var>i</var>, the disjoint sets describe the graph immediately after forward event <var>i</var>. A query makes no change; reversing a deletion adds its edge back. Rank and path halving improve repeated root lookup. Under average constant-time map operations, <var>V</var> vertices, <var>E</var> initial links and <var>Q</var> events cost <code>O(V + (E+Q) α(V))</code> time and <code>O(V+E+Q)</code> auxiliary space in the worst allowed mix. The independent forward breadth-first oracle checks all 64 four-node graphs and 736 valid timelines, not just the example.</p>
+<p><strong>Practice:</strong> Add a fourth removal to a larger cycle-with-branch fixture and predict the forward answers by hand. <strong>Interview:</strong> Why does ordinary union-find not support online edge deletion? Separate this offline, deletion-only technique from a workload that interleaves insertion and deletion or answers requests before future events are known. This demonstration does not benchmark large workloads or handle directed reachability. See <a href="https://algs4.cs.princeton.edu/code/javadoc/edu/princeton/cs/algs4/UF.html">Princeton's union-find analysis</a>.</p><a class="next" href="#kruskal-forest"><span><small>Continue</small>Spanning forests</span></a></section>
+<section id="kruskal-forest">
+<span class="lesson">Networks · 17 / 27</span><h2>Design and test a minimum spanning forest</h2>
+<p>A <strong>spanning tree</strong> connects every vertex of one connected component without cycles. A <strong>minimum spanning forest</strong> does that for every component, including isolated vertices, at minimum total edge cost. For example, if you are planning cable between buildings, the forest minimizes the installation bill. It does not minimize travel distance from a particular building, and it guarantees no redundant path if a link fails.</p>
+<p><strong>Trace:</strong> Label each link by cost. Building 3 is isolated. Kruskal accepts links 0-1 and 1-2, then rejects 0-2 because its endpoints are already connected. The result costs 1, spans two components, and contains two links.</p>
+<figure><pre><code>    -1       2
+0 ------ 1 ------ 2     3 (isolated)
+ &#92;_______ 4 _____/
+
+Validate input &rarr; Sort edges by (weight, input index)
+               &rarr; Find endpoint roots for each edge
+                  |- Same root: skip (would form a cycle)
+                  \- Different roots: merge sets and record edge
+               &rarr; Return selected edges, total weight, component count</code></pre><figcaption>Weighted graph and Kruskal decision flow.</figcaption></figure>
+<h3>Why the greedy choice is safe</h3>
+<p>A disjoint-set union (DSU) tracks which vertices are already connected by accepted edges. Initially each vertex is its own component. When the next sorted edge joins two different DSU roots, take the cut that separates one of those components from all other vertices. No earlier edge crossing that cut could have been skipped: if it had crossed, its endpoints could not already have shared a root, because DSU components only grow. Therefore the chosen edge is a cheapest crossing edge. If a minimum forest that contains all previously chosen edges lacks this edge, adding it creates a cycle; remove an edge on that cycle that crosses the same cut. That removed edge cannot be previously chosen and cannot be cheaper. The exchange preserves an optimal forest. Repeat to prove the result.</p>
+<h3>Implementation and independent test</h3>
+<p>The <a href="./examples/kruskal-forest.mjs">JavaScript implementation</a> attaches the smaller DSU root to the larger root and halves parent paths during find. It returns original edge indices, makes equal-weight choices deterministic for a given input order, and does not mutate the input. It accepts negative costs, parallel links, and self-loops (which are never chosen); the integer input contract keeps the sum exact. It uses O(V + E) auxiliary space and O(V + E log(E + 1) + E α(V)) time, where α is the inverse Ackermann function. Directed graphs need a different algorithm.</p>
+<p>The <a href="./examples/kruskal-forest.test.mjs">tests</a> use a separate breadth-first search to count components. The tiny-graph oracle enumerates all subsets; a candidate must preserve the original component count and use exactly V minus that count edges. Since removing edges can only split components, these two checks establish that it is a spanning forest. The oracle compares the minimum cost, not an arbitrary tie-break. Its exponential cost is useful on small test graphs, not for real inputs.</p>
+<pre><code>node --test examples/kruskal-forest.test.mjs</code></pre>
+<h3>Interview and debugging checks</h3>
+<ul>
+  <li><strong>Why not take the V minus one cheapest edges?</strong> They can form a cycle or leave a component disconnected. Track roots and use V minus the final component count for the forest.</li>
+  <li><strong>Are negative costs a problem?</strong> No. The cut proof only compares edge costs and does not require nonnegative weights.</li>
+  <li><strong>How can you detect an invalid returned witness?</strong> Check that IDs are distinct, recompute the total, count the selected components independently, and check the V minus components invariant.</li>
+  <li><strong>Exercise:</strong> Given pre-installed links, contract their components first, then minimize cost for new links. Keep mandatory-edge validation distinct from choosing new links; existing cycles do not invalidate the installation.</li>
+</ul>
+<p>Reference: <a href="https://algs4.cs.princeton.edu/43mst/">Princeton Algorithms, 4th Edition: Minimum Spanning Trees</a>.</p>
+<a class="next" href="#flow"><span><small>Continue</small>Maximum flow</span></a></section>
+<section id="flow"><span class="lesson">Networks · 18 / 27</span><h2>Allocate support agents with maximum flow</h2>
+<p>Agent A can cover queues X or Y. B can only cover X. Each agent and queue has capacity one. Add a source with one edge to each agent and connect both queues to a sink. Try <code>maxFlow</code> in the <a href="./examples/dsa-extensions.test.mjs">six-vertex fixture</a>.</p>
+<pre tabindex="0"><code>First path   S → A → X → T
+Repair       S → B → X → A → Y → T
+Result           B → X   A → Y</code></pre>
+<p>After the first assignment, X → A is a reverse residual edge. It cancels A’s claim so B can take X. Breadth-first search finds a path of positive remaining capacity. Send its smallest capacity along it, subtract that amount forward and add it backward. Repeat until the sink is unreachable.</p>
+<p>At termination the reachable vertices define a cut. Every forward crossing is saturated and no positive flow can return across it, or another residual edge would be reachable. The flow equals that cut’s capacity, proving optimality. This matrix uses O(V²) space and O(V²) work per BFS. Use small integer capacities.</p>
+<details><summary>What if travel costs differ?</summary><p>Any maximum assignment meets the headcount goal. To break ties on total cost use minimum-cost maximum flow and include the negated cost on cancellation edges.</p></details><a class="next" href="#huffman"><span><small>Continue</small>Huffman coding</span></a></section>
+<section id="huffman"><span class="lesson">Optimization · 19 / 27</span><h2>Compress a stream of event codes</h2>
+<p>For <code>aaaaabbc</code>, counts are 5, 2 and 1. Join the two smallest to make a subtree of weight 3. Join that with 5. Assign 0 to each left edge and 1 to each right edge. In our lab a gets 1, c gets 00 and b gets 01. No leaf code begins another code.</p>
+<p>Five one-bit events and three two-bit events cost 11 bits, compared with 16 for fixed two-bit codes. A decoder walks until a leaf, emits its symbol and starts again. Test the one-symbol convention separately. The lab uses 0 so repetitions remain countable.</p>
+<p>Why greedy works: take deepest sibling leaves in an optimal full tree. Swapping the two smallest frequencies into those positions cannot increase weighted depth. Collapse them into one symbol. Expanding later adds their combined weight regardless of the remaining tree, leaving a smaller optimal problem.</p>
+<p>The <a href="./examples/dsa-extensions.mjs">huffman example</a> repeatedly sorts for clarity. With k distinct symbols, a min heap reduces tree construction to O(k log k) after counting. Include codebook size when measuring the real payload.</p>
+<details><summary>Would you compress an eight-event alert?</summary><p>Only if the receiver already knows the codebook or measured savings exceed its transmission overhead. Verify a round trip with ties and malformed tails before deployment.</p></details><a class="next" href="#bounded-backtracking"><span><small>Continue</small>Backtracking</span></a></section>
+<section id="bounded-backtracking"><span class="lesson">Optimization · 20 / 27</span><h2>Plan an exact change window with duplicate-aware backtracking</h2>
+<p>Continue from the <a href="#trees-heaps-traversals">tree and traversal work</a>. A change operator can combine distinct available jobs to fill an exact maintenance window. This fixture only plans combinations of positive observed durations, not a safe production calendar. Each position can be used once; two jobs may have the same duration, but teams want each distinct duration multiset once.</p>
+<figure><pre tabindex="0" aria-label="Backtracking branch decisions"><code>Sorted durations [1, 1, 2, 3], target 3
+choose first 1 → try second 1 → 1 remains, next 2 too large → backtrack
+choose first 1 → try 2 → [1, 2] uses the full budget → record a copy
+skip second 1 at the root: equivalent first value, not a new plan
+choose 3 → [3] → record a copy</code></pre><figcaption>Equal values at the same decision depth are interchangeable here. A second equal value at a deeper decision may be essential, for example [1,1] for target 2.</figcaption></figure>
+<h3>1. Define state and choose ownership of the path</h3>
+<p>Track the next allowed index, the remaining time and the mutable candidate path. Choosing index <code>i</code> moves the next search to <code>i + 1</code>. Push before recursion and pop afterward, so sibling branches start from exactly the same prefix. At an exact remaining time of zero, copy the path into the result before any later branch mutates it. Target zero admits the empty plan.</p>
+<h3>2. Prune only when the input contract justifies it</h3>
+<p>Sort a copy so later values never decrease. If the next duration is larger than the remainder, all later durations at that depth are too large. This argument assumes all values are positive; accepting negative jobs would make it false. Deduplicate equal choices only <em>within a single depth</em>. When jobs have different identities or constraints that matter to the operator, use that identity rather than suppressing equal durations.</p>
+<h3>3. Set an explicit workload budget</h3>
+<p>Even with pruning, arbitrary inputs can require exponentially many decision states, with exponential output. This teaching entry point limits input length, visited states and result count, and throws instead of returning silent partial results. Track the input sort separately from explored states, and account for the recursion path and the copies of completed plans. A search service with time budgets, cancellation or pagination needs its own contract; a finite recursion depth is not a wall-clock promise.</p>
+<h3>4. Verify completeness against a different method</h3>
+<p>Read the <a href="./examples/bounded-backtracking.mjs">search implementation</a> and <a href="./examples/bounded-backtracking.test.mjs">subset enumerator tests</a>; run <code>node --test examples/bounded-backtracking.test.mjs</code>. The independent reference enumerates positional subsets, then sorts and deduplicates results only after evaluating each sum. It checks 17,745 bounded decisions; separate checks cover zero, valid multiplicity, budget failures and the nine-state duplicate-heavy example. <strong>Interview:</strong> explain why a Boolean subset-sum DP can answer “is a plan possible?” more efficiently for some bounded targets, but cannot return every plan without paying for the output. See <a href="https://ocw.mit.edu/courses/6-006-introduction-to-algorithms-spring-2020/">MIT 6.006 algorithm analysis</a>.</p>
+<a class="next" href="#weighted-interval-dp"><span><small>Continue</small>Weighted intervals</span></a></section>
+<section id="weighted-interval-dp"><span class="lesson">Optimization · 21 / 27</span><h2>Maximize value with weighted interval scheduling</h2>
+<p>You have one editing studio. A job reserves a half-open interval <code>[start, end)</code> and contributes a nonnegative value. A job ending at time 4 can be followed by one starting at 4. Reject zero-length or reversed intervals and duplicate IDs; an empty schedule is legal. Return the maximum value and one optimal sequence of IDs.</p>
+<figure><pre tabindex="0" aria-label="Studio schedule; two small adjacent jobs or one valuable long job, followed by the last job"><code>Time   0----2----4----5
+A(2)   [----)
+B(2)        [----)
+C(9)   [---------)
+D(3)             [----)</code></pre><figcaption>Earliest finish picks A, then B, then D, worth 7. C and D do not overlap and are worth 12.</figcaption></figure>
+<ol>
+<li>Sort by end time, then start time, then ID. For each zero-based job <code>i</code>, binary-search the earlier jobs for the first end time strictly greater than <code>start[i]</code>. The index <code>p</code> is the count of compatible earlier jobs. Search only <code>[0, i)</code>; earlier jobs finishing exactly at the start belong in that compatible prefix.</li>
+<li>Let <code>best[k]</code> be the maximum over the first <code>k</code> sorted jobs, with <code>best[0] = 0</code>. Every optimum either skips job <code>i</code> and scores at most <code>best[i]</code>, or takes it and can combine it with an optimal subset of the compatible prefix, scoring <code>weight[i] + best[p]</code>. Both choices are feasible, so use the greater of those values.</li>
+<li>Store the chosen branch and compatible prefix for each state. Starting at the full prefix, step back one on a skip or jump to <code>p</code> on a take. Reverse the reconstructed IDs. On equal values this implementation skips the later sorted job; it does not minimize job count or promise a lexicographically smallest schedule.</li>
+</ol>
+<p>Sorting and one binary search per job take <code>O(n log n)</code> time. Stored jobs, states and reconstruction metadata use <code>O(n)</code> extra space. The lab requires safe integer values and rejects an aggregate outside that range rather than silently rounding.</p>
+<p>Run with Node.js 22+ using the <a href="./examples/weighted-schedule.mjs" download>implementation</a> and <a href="./examples/weighted-schedule.test.mjs" download>tests</a>. Keep both files together.</p>
+<pre><code>node --test examples/weighted-schedule.test.mjs</code></pre>
+<p>The bounded oracle uses all six positive-length interval shapes formed by endpoints 0, 1, 2 and 3. Each shape is absent or has weight 0, 1 or 2: 4,096 datasets. It independently enumerates feasible subsets and compares the optimum, then checks the returned IDs, order, pairwise compatibility and sum. Separate cases cover identical intervals, an earliest-finish counterexample, malformed inputs, and numeric limits. This is not a large-input benchmark.</p>
+<p><strong>Interview exercise:</strong> Change the objective to require at least one job and permit negative values. Show why returning zero for an all-negative input is now wrong. Define an impossible state and trace both the selected IDs and value for two overlapping jobs of weights -4 and -2 before modifying the implementation.</p>
+<p>Background: <a href="https://www.cs.princeton.edu/~wayne/kleinberg-tardos/">Algorithm Design lecture slides (Chapter 6: dynamic programming)</a>.</p>
+<a class="next" href="#resource-budget-dp"><span><small>Continue</small>Job selection</span></a></section>
+<section id="resource-budget-dp"><span class="lesson">Optimization · 22 / 27</span><h2>Greedy or dynamic programming? Select jobs under a resource budget</h2>
+<p>Each distinct maintenance job has a positive time cost and a nonnegative stability score. The window is at most 50 units, a job can run only once, and there are no prerequisites or parallel slots. Choose the maximum total score without using more than the budget. This differs from <a href="#bounded-backtracking">enumerating every exact-duration plan</a> and from <a href="#weighted-interval-dp">choosing non-overlapping time intervals</a>.</p>
+<figure><pre tabindex="0" aria-label="Density greedy versus optimal selection"><code>Job   Cost   Value   Value per unit
+A       10      60       6
+B       20     100       5
+C       30     120       4
+
+Density order: A + B = cost 30, value 160; C does not fit
+Optimal:       B + C = cost 50, value 220</code></pre><figcaption>Density-first is not exact when each job is indivisible. The flexible “unused budget is fine” condition does not make it exact.</figcaption></figure>
+<h3>1. Define the state before optimizing memory</h3>
+<p>For the first <var>i</var> jobs, let <var>D[i,b]</var> be the best score using <strong>at most</strong> capacity <var>b</var>. Every optimum either skips the new job or includes it exactly once. If the job costs <var>w</var> and scores <var>v</var>, take the greater of <var>D[i-1,b]</var> and <var>v + D[i-1,b-w]</var> when it fits. The all-zero first row is correct because the empty subset is feasible; it would not represent “must fill every capacity” without an unreachable marker.</p>
+<figure><pre tabindex="0" aria-label="Previous-row ownership in a compact budget table"><code>new job (cost 2, value 5), capacity 4
+iterate b = 4, 3, 2
+  at b=4, read cell 2 BEFORE this job writes cell 2
+  at b=2, write 5 using previous cell 0
+result: one job may contribute at most 5
+
+mutant b = 2, 3, 4
+  at b=4, uses already updated cell 2
+result: 10, illegally counts the same job twice</code></pre><figcaption>Descending capacity protects previous-row ownership with one mutable array.</figcaption></figure>
+<h3>2. Verify with a different method and a bounded work model</h3>
+<p>Read the <a href="./examples/maintenance-budget.mjs">value-only implementation</a> and <a href="./examples/maintenance-budget.test.mjs">independent subset oracle</a>. The oracle enumerates positional subsets rather than reusing the recurrence. It checks 2,728 ordered option/budget cases, including equal jobs at different indices. Other tests reject invalid inputs, give an ascending-capacity counterexample, and count 262,144 updates at the maximum allowed workload.</p>
+<pre tabindex="0"><code>node --test examples/maintenance-budget.test.mjs</code></pre>
+<p><strong>Complexity:</strong> The recurrence uses at most O(nB) time and B+1 cells, where B is the numeric budget. O(nB) is pseudo-polynomial, not polynomial in the binary length of B. The teaching API caps jobs at 64, budget at 4,096, and score per job at 1,000,000, so scores fit its Uint32 cells. Timing, actual job scheduling, and ID reconstruction are not claimed. For selected IDs, keep decisions or justify a reconstruction strategy; a single overwritten value row is not a decision history.</p>
+<p><strong>Practice:</strong> Add a fifth available job that helps a small window but not the 50-unit example; predict both optima and assert them. <strong>Interview:</strong> How would the initialization and traversal change for exactly-full and unlimited-copy variants? Why might a small-n enumeration or a score-indexed recurrence be preferable when B is a huge input number? Reference: <a href="https://ocw.mit.edu/courses/6-006-introduction-to-algorithms-spring-2020/7232b0ff982f501556118a8552654762_MIT6_006S20_r19.pdf#page=1">MIT 6.006, Recitation 19 on knapsack and input size</a>.</p>
+<a class="next" href="#resource-budget-plan"><span><small>Continue</small>Recover a plan</span></a></section>
+<section id="resource-budget-plan"><span class="lesson">Optimization · 23 / 27</span><h2>Recover an optimal plan with an explicit tie policy</h2>
+<p>The value-only <a href="#resource-budget-dp">budget DP</a> answers “how much score is possible?”, not “which jobs should we run?” Return indices from the original options so repeated rows remain distinct. This exercise chooses higher total score, then fewer jobs, then the lexicographically earlier ascending index sequence. For equal scores and lengths, the first differing smaller index wins. Consuming the smallest amount of capacity is <em>not</em> a tiebreaker.</p>
+<figure><pre tabindex="0" aria-label="Suffix DP and forward plan reconstruction"><code>Each cell S(i,b) stores best (score, fewest jobs) among positions i and later
+Fill i from last toward first: skip i or take it once using row i+1
+Then walk i forward at the remaining budget
+  can take i AND keep both optimal fields? -&gt; record i; subtract its cost
+  otherwise -&gt; skip to the following suffix</code></pre><figcaption>If taking i and skipping i achieve the same score and count, the take choice starts at i and an equally short skip choice starts later.</figcaption></figure>
+<p>Try three jobs with costs/scores <code>[(1,3),(1,3),(2,6)]</code> and budget 2. Both plans score 6, but index 2 alone wins because the fewer-jobs rule runs before the earliest-index rule. With <code>[(3,5),(2,5),(2,5)]</code> and budget 3, index 0 wins although it uses more capacity. Predict an all-zero-score case: the empty plan wins.</p>
+<p>Run <code>node --test examples/maintenance-plan.test.mjs examples/maintenance-budget.test.mjs</code>. The <a href="./examples/maintenance-plan.mjs">plan implementation</a> preserves the value-only contract; the <a href="./examples/maintenance-plan.test.mjs">oracle</a> enumerates each positional subset independently, calculates the explicit tie rule and compares complete returned witnesses on 6,248 cases. The caps check 64 jobs and budget 4,096, with 266,305 table cells per field and 262,208 computed states at that endpoint.</p>
+<p><strong>Complexity:</strong> O((n+1)(B+1)) table space and O(n(B+1)) work plus initialization and the O(n) reconstruction pass. B is the numeric budget. A rolling value row saves space but no longer stores the suffix information this forward walk uses. The work counts are not latency or total heap estimates. See <a href="https://ocw.mit.edu/courses/6-006-introduction-to-algorithms-spring-2020/7232b0ff982f501556118a8552654762_MIT6_006S20_r19.pdf#page=1">MIT's 0/1 knapsack discussion</a>.</p>
+<p><strong>Interview:</strong> How would a different tie policy change the retained state? Explain why comparing only the optimal total score during reconstruction is insufficient, and when to retain decision bits instead of two full tables.</p>
+<a class="next" href="#resource-budget-sparse"><span><small>Continue</small>Sparse states</span></a></section>
+<section id="resource-budget-sparse"><span class="lesson">Optimization · 24 / 27</span><h2>Use a sparse frontier when the numeric budget is huge</h2>
+<p>The dense <a href="#resource-budget-plan">plan table</a> is predictable at small capacities. A budget of 100 billion units cannot reasonably index that many cells, but four options produce only a handful of distinct costs. Keep just the useful reachable cost/plan pairs. The ranking stays the same: greater score, then fewer jobs, then lexicographically earlier input indices.</p>
+<figure><pre tabindex="0" aria-label="Sparse reachable-state generation and pruning"><code>Start with (cost 0, empty plan)
+For each next position:
+  previous frontier -&gt; skip or append this position once
+  equal costs -&gt; keep the better ranked witness
+  scan by increasing cost -&gt; discard plans dominated by a cheaper one
+  check the frontier cap -&gt; fail, not an approximate result, if exceeded</code></pre><figcaption>A cheaper plan does not automatically dominate: it must rank at least as well under the complete tie policy.</figcaption></figure>
+<p>With budget 8 and jobs <code>[(8,5),(3,5)]</code>, the cheaper job cannot erase the earlier equal-score index: if no other jobs arrive the earlier index wins. Add <code>(4,2)</code> and the cheaper retained plan can take the new job for score 7. A genuine dominating plan can take any feasible future suffix of the dominated plan; adding the same later jobs preserves score, count, and the lexicographic order of equal-length prefixes.</p>
+<p>Run <code>node --test examples/maintenance-sparse-plan.test.mjs</code>. The <a href="./examples/maintenance-sparse-plan.mjs">implementation</a> checks remaining capacity before adding large safe-integer costs. The <a href="./examples/maintenance-sparse-plan.test.mjs">oracle</a> enumerates and sorts complete positional subsets on 3,276 small cases. A separate fixture uses budget 100 billion with a peak of three retained states and six candidates; another case checks a near-maximum safe integer boundary. Another supplies a frontier cap smaller than the exact search needs; it must refuse rather than return a lower score.</p>
+<p><strong>Work bounds:</strong> If a retained frontier has F states, one layer generates at most 2F candidates. Sorting costs O(F log F); storing and comparing witnesses adds at most O(nF) per layer. Without a cap the frontier can grow exponentially; with this cap the program may refuse an otherwise valid problem rather than estimate an optimum. The fixture reports peak candidate and retained-state counts, not total heap or timing. See <a href="https://ocw.mit.edu/courses/1-204-computer-algorithms-in-systems-engineering-spring-2010/MIT1_204S10_lec15.pdf#page=13">MIT’s knapsack set and dominance discussion</a>.</p>
+<p><strong>Interview:</strong> Why is “same score, lower cost” not sufficient dominance under this witness contract? What signal would trigger a switch to a dense table, a different exact solver or an explicitly approximate plan?</p>
+<a class="next" href="#resource-budget-meet"><span><small>Continue</small>Meet in the middle</span></a></section>
+<section id="resource-budget-meet"><span class="lesson">Optimization · 25 / 27</span><h2>Meet in the middle for few jobs and a huge numeric budget</h2>
+<p>Suppose costs are measured in million-unit blocks, but the budget can be 100 billion units. A dense table indexed by capacity is impractical here. A sparse frontier can also grow quickly when each higher cost buys more value. If the number of jobs is small, enumerate subsets of two disjoint halves instead, then join the best feasible pair. Jobs are indivisible and each original position can be picked once.</p>
+<figure><pre tabindex="0"><code>Jobs → split positions → feasible subsets for each half
+Right half → sort by cost → for every prefix remember its best witness
+Each feasible left choice → binary-search the last affordable right cost
+                           → append prefix witness → compare full plan</code></pre><figcaption>Cost is an affordability filter, not the tie-breaker.</figcaption></figure>
+<p>Example: with a left plan that spends 4 out of 10, inspect the right prefix with costs at most 6. If compatible right choices at costs 2 and 6 both score 8, fewer right jobs wins; if still tied, choose earlier original positions. The left choice is fixed, so score and count add and the shared left index prefix does not affect right-side lexicographic comparison. Evaluating every feasible left choice therefore considers the overall best witness. Using the last affordable <em>row</em> directly is incorrect: a higher-cost subset can have a lower score or worse tie order.</p>
+<p><a href="./examples/maintenance-plan-meet.mjs">Read the solver</a> and <a href="./examples/maintenance-plan-meet.test.mjs">its independent oracle and solver comparison</a>. In the repository run <code>node --test examples/maintenance-plan-meet.test.mjs</code>. The solver caps input at 20 jobs and rejects unsupported numeric ranges rather than returning an approximate answer. A declared 18-job workload at 100,000,000,000 units yields 512 left and 196 right feasible states; the exact plan scores 100,000. The existing dense fixture rejects its capacity domain and the sparse fixture refuses at its explicit 128-state frontier cap. These are fixture-specific comparisons, not a speed benchmark or a crossover rule.</p>
+<p>Each half has at most 2<sup>ceil(n/2)</sup> states. Sorting plus binary searches and up to <em>n</em> index copies/comparisons per state give this implementation an O(n × 2<sup>ceil(n/2)</sup>) time and storage upper bound; it avoids a loop or table indexed by numeric capacity. The tests compare against 648 independent exhaustive small-case results. Add an all-equal two-job case and check whether changing cost, score or position is allowed to change the result under the contract.</p>
+<details><summary>Interview: When is the half-enumeration approach worse?</summary><p>Growth is still exponential in job count. For a modest integer budget, dense DP may be more predictable; with a long list but few nondominated states, the sparse frontier may be preferable. State the input bounds and tie contract before choosing. Historical source: <a href="https://www.cise.ufl.edu/~sahni/papers/computingPartitions.pdf">Horowitz and Sahni, Computing Partitions with Applications to the Knapsack Problem</a>.</p></details>
+<a class="next" href="#resource-budget-choice"><span><small>Continue</small>Solver selection</span></a></section>
+<section id="resource-budget-choice"><span class="lesson">Optimization · 26 / 27</span><h2>Choose a solver by input shape, not budget alone</h2>
+<p>Imagine a scheduler that must explain exactly which maintenance jobs it selected. Both solvers honor the same contract: maximize score, then take fewer jobs, then use the earlier sequence of input indices. Dense suffix DP stores a cell for every budget at every position. The sparse solver instead stores reachable plans that still have a chance to win. They use different resources, so compare the work they count, not the column numbers directly.</p>
+<figure><pre tabindex="0" aria-label="Exact solver selection and refusal"><code>Validate the request and its exact witness contract
+  estimate dense states and typed-array payload before allocating
+    fits the declared input, work and memory budgets? -&gt; dense is an option
+  need to support large numeric budgets? -&gt; try a bounded sparse frontier
+    exact result returned? -&gt; return the witness
+    frontier exceeds cap? -&gt; use another admitted exact solver or refuse</code></pre><figcaption>Validate and budget before selecting. A frontier cap limits retained states, not wall time or all allocations.</figcaption></figure>
+<div class="lesson-table-scroll" tabindex="0" role="region" aria-label="Deterministic maintenance fixtures table, horizontally scrollable"><table><caption>Deterministic maintenance fixtures: work and storage signals, not wall time</caption><thead><tr><th scope="col">Shape and budget</th><th scope="col">Dense states / typed-array bytes</th><th scope="col">Sparse peak candidates / retained</th><th scope="col">Sparse cap 128</th></tr></thead><tbody>
+<tr><th scope="row">12 equal cost/score jobs, budget 4,096</th><td>49,164 / 266,305</td><td>13 / 13</td><td>Exact</td></tr>
+<tr><th scope="row">9 jobs costing and scoring 1, 2, 4, …, 256; budget 511</th><td>4,608 / 25,600</td><td>512 / 512</td><td>Refuses</td></tr>
+<tr><th scope="row">4 jobs, budget 100 billion</th><td>Outside contract; not allocated</td><td>6 / 6</td><td>Exact; indices 0 and 2</td></tr>
+</tbody></table></div>
+<p>Why does this happen? In the overlap case, every plan with the same number of jobs has the same cost, so at most one witness per job count remains. In the powers-of-two case, each attainable cost is distinct, and a cheaper plan earns a strictly smaller score, so it cannot dominate a more expensive one. For huge capacity, few jobs still produce few reachable costs. The harness uses the default sparse cap for the counted run and repeats with the smaller cap to demonstrate refusal.</p>
+<p>Dense computed states are <code>n × (B + 1)</code>. Its score and count buffers hold <code>5 × (n + 1) × (B + 1)</code> bytes under these typed arrays, excluding object overhead and the result. Sparse figures count distinct-cost candidates after merging equivalent costs, and retained states after pruning. They omit transition attempts, sort comparisons, witness storage and temporary JS objects. Do not infer a universal break-even point, heap bound, or latency from these fixtures.</p>
+<pre tabindex="0"><code>node examples/maintenance-plan-budget-choice.mjs
+node --test examples/maintenance-plan-budget-choice.test.mjs</code></pre>
+<p>The <a href="./examples/maintenance-plan-budget-choice.mjs">comparison harness</a> drives both existing implementations without modifying them. The <a href="./examples/maintenance-plan-budget-choice.test.mjs">independent test</a> enumerates 4,624 positional subsets across the three fixtures and checks the score, cost and indices of every solver that completes. Try changing the distinct case’s scores to zero: predict the sole retained state and the exact empty witness before running it.</p>
+<p><strong>Interview:</strong> A budget fits the dense limit, but every sparse layer doubles. Which solver would you pick? <strong>Answer:</strong> Use dense only if the declared state and payload limits fit; its work is predictable while sparse can grow exponentially. For tiny job counts and huge binary-encoded budgets, bounded enumeration might be another exact strategy. When no exact strategy fits, return an explicit refusal; switch to approximation only under a separately agreed result contract. See <a href="https://ocw.mit.edu/courses/6-006-introduction-to-algorithms-spring-2020/7232b0ff982f501556118a8552654762_MIT6_006S20_r19.pdf#page=1">MIT 6.006 on knapsack and input size</a>.</p>
+<a class="next" href="#source-audit"><span><small>Continue</small>Syllabus review</span></a></section>
+<section id="source-audit"><span class="lesson">Optimization · 27 / 27</span><h2>Compare the public syllabi</h2>
+<p>Use the comparison to pick your next exercise. Each row describes the scope of the worked examples. A named technique may have other variants beyond this course.</p>
+<div class="lesson-table-scroll" tabindex="0" aria-label="Scrollable DSA coverage comparison"><table><caption>Existing Training DSA page compared with the public course outlines</caption><thead><tr><th scope="col">Topic</th><th scope="col">Training page now</th><th scope="col">Colt Steele, Udemy</th><th scope="col">Coursera</th><th scope="col">W3Schools DSA</th><th scope="col">Action for this course</th></tr></thead><tbody>
+<tr><th scope="row">Complexity and trade-offs</th><td><strong>covered</strong>: explicit operation counts and costs across algorithms</td><td>Covered: Big O, time/space, logs, array/object costs</td><td>Covered: efficient algorithms and analysis</td><td>Covered: time-complexity lessons and examples</td><td>Preserve the existing analysis; clarify where JavaScript runtime guarantees stop.</td></tr>
+<tr><th scope="row">Arrays, objects, Map/Set semantics</th><td><strong>covered</strong> — key identity, equality and sorting</td><td>Covered: array/object performance and frequency patterns</td><td>Covered: dynamic arrays and hash-table implementation trade-offs</td><td>Covered: arrays, hash maps and sets; language examples are Python, C and Java</td><td>Run the JavaScript behavior lab.</td></tr>
+<tr><th scope="row">Recursion and call stack</th><td><strong>covered</strong> — merge sort and recursive backtracking</td><td>Covered: call stack, base cases, pitfalls and problem set</td><td>Covered in implementation and problem practice</td><td>Not listed as a named syllabus topic</td><td>Trace empty and duplicate inputs.</td></tr>
+<tr><th scope="row">Search, sorting and interview patterns</th><td><strong>covered</strong>: lower bound, 20-pattern route, executable bridges</td><td>Covered: search/sort, frequency, pointers, windows, divide and conquer</td><td>Covered: algorithms, graph search and programming assignments</td><td>Covered: linear/binary search and comparison/non-comparison sorts</td><td>Retain current examples and their independent oracles.</td></tr>
+<tr><th scope="row">Trees and traversals</th><td><strong>covered</strong>: preorder/inorder/postorder and iterative deep-tree guard</td><td>Covered: BST and traversal</td><td>Covered: tree structures and traversals</td><td>Covered: binary trees, BST, traversals and array representation</td><td>Clarify that this page teaches binary traversal, not balanced BST operations.</td></tr>
+<tr><th scope="row">BST balancing</th><td><strong>covered</strong> — AVL insertion and rotation checks, with a red-black comparison</td><td>Not listed in public course outline checked</td><td>Covered: balancing strategies and Red-Black Trees/rotations</td><td>Covered: AVL rotations</td><td>Check stored heights after each rotation.</td></tr>
+<tr><th scope="row">Heaps and priority queues</th><td><strong>covered</strong>: stable min heap plus top-K and merge applications</td><td>Covered: binary heaps and priority queues</td><td>Covered: priority queues and heap implementation</td><td>Covered: heaps and heap sort</td><td>Preserve current implementation and tie-policy checks.</td></tr>
+<tr><th scope="row">Graphs and traversal</th><td><strong>covered</strong>: directed reachability, BFS shortest hops, Dijkstra, Kruskal, offline connectivity</td><td>Covered: graph traversal and Dijkstra</td><td>Covered: BFS/DFS, shortest paths, MST and connectivity</td><td>Covered: graph representation/traversal, shortest paths and MST; max-flow is a separate advanced topic</td><td>Retain separate weighted/unweighted contracts and existing oracles; track max-flow separately.</td></tr>
+<tr><th scope="row">Dynamic programming</th><td><strong>covered</strong>: weighted interval, bounded budget and witness recovery</td><td>Covered: dedicated DP section</td><td>Covered: greedy, MST and DP specialization modules</td><td>Covered: memoization, tabulation and 0/1 knapsack</td><td>Keep each state, recurrence, tie rule and declared work cap explicit.</td></tr>
+<tr><th scope="row">Tries and exact pattern matching</th><td><strong>covered</strong> — trie lookup and overlapping KMP matches</td><td>Not listed in the public outline checked</td><td>Covered in Algorithms on Strings: tries and KMP, with programming assignments</td><td>Tries appear in the DSA course; KMP not listed in its syllabus</td><td>Test prefixes and overlaps.</td></tr>
+<tr><th scope="row">Advanced algorithms</th><td><strong>covered</strong> — suffix array and BWT construction, maximum flow and Huffman coding</td><td>Not listed in the public outline checked</td><td>Suffix arrays/trees/BWT are in Algorithms on Strings; not used to infer flow/Huffman coverage</td><td>Syllabus lists max-flow and Huffman Coding</td><td>Explain the memory limit of explicit suffixes.</td></tr>
+<tr><th scope="row">Debugging, exercises and runnable checks</th><td><strong>covered</strong>: stepwise invariants, boundary cases, independent oracles and runnable Node tests</td><td>Covered: coding exercises and quizzes</td><td>Covered: programming assignments and assessments</td><td>Exercises and a syllabus-wide exam are provided</td><td>Run the numeric boundary and course link tests.</td></tr>
+</tbody></table></div>
+<p><strong>Public outlines</strong> <a href="https://www.udemy.com/course/js-algorithms-and-data-structures-masterclass/">Colt Steele’s Udemy masterclass</a> publicly lists Big O, arrays/objects, recursion, search/sort, trees/heaps, graphs, Dijkstra and dynamic programming; absence claims above mean “not listed in the public outline checked,” not “never mentioned in private course material.” Coursera’s <a href="https://www.coursera.org/learn/data-structures/">Data Structures</a>, <a href="https://www.coursera.org/learn/algorithms-graphs-data-structures">Graph Search, Shortest Paths, and Data Structures</a>, and <a href="https://www.coursera.org/learn/algorithms-on-strings">Algorithms on Strings</a> course outlines cover the comparison topics including red-black trees, tries, KMP, suffix structures and BWT. The <a href="https://www.w3schools.com/dsa/dsa_syllabus.php">W3Schools DSA syllabus</a> and <a href="https://www.w3schools.com/dsa/">topic index</a> list AVL trees, graph traversal, max-flow, Huffman, and DP topics; its DSA examples use Python, C and Java, so they inform topic coverage rather than JavaScript runtime behavior. The source list is a topic comparison, not a claim that the courses use identical depth or programming language.</p>
 </section>
 </main><footer><p>Continue with the <a href="./learning-path.html">four-week learning path</a> and the <a href="./typescript.html">TypeScript boundary lab</a>.</p></footer>
-</body>
-</html>
+<script>
+const toggle = document.querySelector('#contents')
+const links = [...document.querySelectorAll('#chapters a')]
+const sections = links.map(link => document.querySelector(link.hash))
+function collapse() { toggle.setAttribute('aria-expanded','false') }
+collapse()
+toggle.onclick = () => {
+  toggle.setAttribute('aria-expanded', String(toggle.getAttribute('aria-expanded') !== 'true'))
+  toggle.parentElement.scrollTop = 0
+}
+links.forEach(link => link.addEventListener('click', collapse))
+document.addEventListener('keydown', event => {
+  if (event.key === 'Escape' && toggle.getAttribute('aria-expanded') === 'true') {
+    collapse()
+    toggle.focus()
+  }
+})
+let current
+function updateChapter() {
+  const active = sections.filter(section => section.getBoundingClientRect().top <= 110).pop()
+  const index = window.innerHeight + window.scrollY >= document.documentElement.scrollHeight - 2 ? links.length - 1 : Math.max(0,sections.indexOf(active))
+  if (current === index) return
+  if (current !== undefined) links[current].removeAttribute('aria-current')
+  links[index].setAttribute('aria-current','location')
+  const item = links[index]
+  const outline = toggle.parentElement
+  if (toggle.offsetWidth === 0 && !outline.matches(':hover, :focus-within')) {
+    const bounds = item.getBoundingClientRect()
+    if (bounds.bottom > outline.clientHeight || bounds.top < 0)
+      outline.scrollTop += bounds.top - outline.clientHeight / 2
+  }
+  current = index
+}
+window.addEventListener('scroll', updateChapter, {passive:true})
+updateChapter()
+
+const demo = document.querySelector('.debug')
+const pick = document.querySelector('#case')
+const cells = document.querySelector('#cells')
+const trace = document.querySelector('#trace')
+const step = document.querySelector('#step')
+const back = document.querySelector('#back')
+let turn = 0
+function render() {
+  const values = pick.selectedIndex === 4 ? [] : [1,3,5,5,8,13]
+  const target = [5,6,15,0,5][pick.selectedIndex]
+  let lo = 0, hi = values.length
+  for (let i = 0; i < turn && lo < hi; i++) {
+    const mid = Math.floor((lo + hi) / 2)
+    if (values[mid] < target) lo = mid + 1
+    else hi = mid
+  }
+  const done = lo === hi
+  const mid = Math.floor((lo + hi) / 2)
+  cells.replaceChildren()
+  values.forEach((value,i) => {
+    const cell = document.createElement('span')
+    cell.className = i === mid ? 'probe' : i < lo || i >= hi ? 'off' : ''
+    cell.textContent = value
+    const index = document.createElement('small')
+    index.textContent = '['+i+']'
+    cell.append(index)
+    cells.append(cell)
+  })
+  back.disabled = turn === 0
+  step.disabled = done
+  const result = lo === values.length ? 'No qualifying ticket.' : 'First qualifying wait is '+values[lo]+' minutes.'
+  const action = values[mid] < target ? 'Move lo to '+(mid+1) : 'Move hi to '+mid
+  trace.textContent = done ? 'Index '+lo+'. '+result :
+    'Range ['+lo+', '+hi+'). Check index '+mid+' ('+values[mid]+'). '+action+'.'
+}
+function restart() { turn = 0; render() }
+pick.onchange = restart
+document.querySelector('#reset').onclick = restart
+back.onclick = () => { turn--; render() }
+step.onclick = () => { turn++; render() }
+demo.hidden = false
+restart()
+</script></body></html>

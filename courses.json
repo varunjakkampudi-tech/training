@@ -11,7 +11,7 @@
           "href": "./dsa-testing.html",
           "status": "wip",
           "live": true,
-          "desc": "Binary search, deployment dependency ordering, weighted shortest paths, and verification with independent oracles.",
+          "desc": "Trace binary search, practice 20 JavaScript interview patterns and test solutions for routing, text search and job scheduling.",
           "tags": [
             "Binary Search",
             "Node Test",
