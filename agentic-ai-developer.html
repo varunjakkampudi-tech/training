@@ -151,6 +151,12 @@ py -3.12 -m venv .venv
 .\.venv\Scripts\python -m unittest discover -s tests -v
 $env:PYTHONPATH = "src"
 .\.venv\Scripts\python -m agentic_course.evaluate</code></pre>
+<h3>Run on macOS or Linux</h3>
+<pre tabindex="0"><code>cd examples/agentic-ai-developer
+python3 -m venv .venv
+.venv/bin/python -m pip install -e .
+.venv/bin/python -m unittest discover -s tests -v
+.venv/bin/python -m agentic_course.evaluate</code></pre>
 <p>Expected fixture result: <code>dataset_cases: 5</code>, retrieval recall, citation accuracy and abstention accuracy each <code>1.0</code>, maximum tool calls per case <code>1</code>. Tests verify these values.</p>
 <p>Review the <a href="./examples/agentic-ai-developer/README.md">project README</a>, <a href="./examples/agentic-ai-developer/src/agentic_course/graph.py">graph</a>, <a href="./examples/agentic-ai-developer/src/agentic_course/tools.py">bounded tool</a>, <a href="./examples/agentic-ai-developer/src/agentic_course/evaluate.py">evaluator</a>, <a href="./examples/agentic-ai-developer/data/eval.json">eval dataset</a> and <a href="./examples/agentic-ai-developer/tests/test_agentic_course.py">tests</a>.</p>
 </section>
@@ -186,7 +192,7 @@ $env:PYTHONPATH = "src"
 </ul>
 <p>Vendor outlines and documentation were reviewed on 2026-12-16. Public descriptions can change and do not prove private exercise quality. The existing local course is <a href="./ai-engineering.html">AI foundations and engineering</a>; this page is a separate agentic systems deep dive. It is intentionally not registered in <code>courses.json</code> or generated indexes because shared catalog files are out of scope.</p>
 </section>
-<footer class="footer"><p>Standalone course page for independent review · No catalog entry, merge, push or deployment made.</p><p><a href="#main">Back to top</a> · <a href="./ai-engineering.html">AI foundations course</a></p></footer>
+<footer class="footer"><p>Part of the Tech Learning Library.</p><p><a href="#main">Back to top</a> · <a href="./ai-engineering.html">AI foundations course</a></p></footer>
 </main>
 </div>
 </body>

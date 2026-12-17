@@ -43,6 +43,70 @@
     if (other.children.length) select.append(other);
     nav.classList.add('reader-old-outline');
   }
+  const course = document.querySelector('h1').textContent.trim().replace(/\s+/g, ' ');
+  const header = element('header', '', 'reader-header');
+  const home = element('a', 'Tech Learning Library');
+  home.href = './index.html';
+  const outlineButton = element('button', 'Lessons');
+  const size = element('button', 'A+');
+  size.setAttribute('aria-label', 'Larger text');
+  const focus = element('button', 'Focus');
+  header.append(home, element('span', course, 'reader-course'), outlineButton, size, focus);
+  const outline = element('nav', '', 'reader-outline');
+  outline.id = 'lesson-outline';
+  outline.setAttribute('aria-label', 'Course lessons');
+  outlineButton.setAttribute('aria-controls', outline.id);
+  outlineButton.setAttribute('aria-expanded', 'false');
+  outline.append(element('strong', course), element('p', lessons.length + ' lessons'));
+  const groups = new Map();
+  let category = '';
+  const categories = new Map();
+  for (const node of document.querySelectorAll('#nav .section-title, #nav a[href^="#"]')) {
+    if (node.matches('.section-title')) category = title(node);
+    else categories.set(node.hash, category);
+  }
+  const groupNames = [];
+  const choices = lessons.map((lesson, i) => {
+    const label = lesson.querySelector('.lesson')?.textContent.split('·')[0].split('/')[0].trim();
+    const group = categories.get('#' + lesson.id) || label ||
+      (lessons.length <= 12 ? 'Course lessons' : 'Lessons ' + (Math.floor(i / 8) * 8 + 1) + '–' + Math.min(lessons.length, Math.floor(i / 8) * 8 + 8));
+    groupNames.push(group);
+    if (!groups.has(group)) {
+      const node = element('details');
+      node.append(element('summary', group));
+      outline.append(node);
+      groups.set(group, node);
+    }
+    const link = element('a', labels[i]);
+    link.href = '#' + lesson.id;
+    groups.get(group).append(link);
+    return link;
+  });
+  const crumb = element('span', '', 'reader-crumb');
+  bar.prepend(crumb);
+  outlineButton.onclick = () => {
+    const open = outlineButton.getAttribute('aria-expanded') !== 'true';
+    outlineButton.setAttribute('aria-expanded', String(open));
+    outline.classList.toggle('reader-open', open);
+  };
+  outline.addEventListener('click', event => {
+    if (event.target.closest('a') && outline.classList.contains('reader-open')) outlineButton.click();
+  });
+  document.addEventListener('keydown', event => {
+    if (event.key === 'Escape' && outline.classList.contains('reader-open')) {
+      outlineButton.click();
+      outlineButton.focus();
+    }
+  });
+  size.onclick = () => size.setAttribute('aria-pressed', String(document.body.classList.toggle('reader-large')));
+  focus.onclick = () => {
+    focus.setAttribute('aria-pressed', String(document.body.classList.toggle('reader-focus')));
+    outline.classList.remove('reader-open');
+    outlineButton.setAttribute('aria-expanded', 'false');
+  };
+  size.setAttribute('aria-pressed', 'false');
+  focus.setAttribute('aria-pressed', 'false');
+  document.body.prepend(header, outline);
   const first = lessons[0];
   first.before(bar);
   let all = false;
@@ -61,7 +125,14 @@
     }
     const current = lessons[index];
     lessons.forEach((lesson,i) => lesson.classList.toggle('reader-away', !all && i !== index));
-    count.textContent = all ? lessons.length + ' lessons' : (index+1) + ' of ' + lessons.length;
+    count.textContent = all ? lessons.length + ' lessons' : 'Lesson ' + (index+1) + ' of ' + lessons.length;
+    crumb.textContent = groupNames[index] + ' / ' + labels[index];
+    choices.forEach((link, i) => {
+      if (i === index) {
+        link.setAttribute('aria-current', 'location');
+        link.parentElement.open = true;
+      } else link.removeAttribute('aria-current');
+    });
     step.value = index+1;
     step.hidden = all;
     mode.textContent = all ? 'One lesson' : 'Full guide';
@@ -94,23 +165,6 @@
     const link = e.target.closest('a[href^="#"]');
     if (link && link.hash === location.hash && !e.defaultPrevented) show(getTarget(),true);
   });
-  // Keep the existing menu's active marker in sync when other sections are hidden.
-  const drawer = document.querySelector('#sidebar');
-  if (drawer) {
-    const sync = () => {
-      if (all) return;
-      const active = '#' + lessons[index].id;
-      for (const a of drawer.querySelectorAll('a[href^="#"]')) {
-        a.classList.toggle('active', a.hash === active);
-        if (a.hash === active) a.setAttribute('aria-current','location');
-        else a.removeAttribute('aria-current');
-      }
-    };
-    window.addEventListener('scroll', sync, {passive:true});
-    window.addEventListener('hashchange',sync);
-    mode.addEventListener('click',sync);
-    requestAnimationFrame(sync);
-  }
   document.body.classList.add('reading-course');
   const target = getTarget();
   show(target, !!target);
