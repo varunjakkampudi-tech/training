@@ -1417,7 +1417,7 @@ user.name;      <span class="tok-com">// "&lt;no name&gt;"</span></pre></div>
 }</pre></div>
         </details>
       </div></div>
-      <div class="problem"><div class="p-head">Promise.all: protocol before implementation <span class="tag">Hard</span></div><div class="p-body">
+      <div class="problem" id="javascript-promise-all-contract"><div class="p-head">Promise.all: protocol before implementation <span class="tag">Hard</span></div><div class="p-body">
         <p class="prompt"><b>Task:</b> Explain why a <code class="inline">forEach</code>-based helper is not a Promise.all implementation. Native <code class="inline">Promise.all</code> accepts sync iterables, including arrays with holes and Sets; it fulfills empty input; it preserves iteration order rather than completion order; and it rejects when an input rejects.</p>
         <details class="solution"><summary>Show solution</summary>
           <div class="code"><div class="code-head"><span>Use the native operation in production</span><button class="copy">Copy</button></div><pre><span class="tok-key">const</span> values = <span class="tok-key">await</span> Promise.<span class="tok-fn">all</span>(iterable);
