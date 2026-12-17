@@ -6,33 +6,65 @@
 <meta name="description" content="Learn Git locally, then collaborate through reviewed and protected GitHub pull requests with a complete conflict-and-revert lab.">
 <title>Git and GitHub team workflows | Tech Learning Library</title>
 <style>
-:root{color-scheme:dark;background:#0b1a2b;color:#eef5ff;font:100%/1.65 system-ui,sans-serif}
-body{max-width:54rem;margin:auto;padding:1.25rem}a{color:#9bd0ff;text-underline-offset:.2em}
+*{box-sizing:border-box}
+:root{background:#0c1320;color:#d8e2ef;font:106.25%/1.72 system-ui,sans-serif;color-scheme:dark}
+body{margin:auto;max-width:72rem;padding:0 2rem 6rem;display:grid;grid-template-columns:14rem minmax(0,1fr);column-gap:3.5rem}
+body>a{position:absolute;top:-8rem}body>a:focus{top:.5rem;background:#0c1320;z-index:4}
+header{grid-column:1/-1;padding:1.1rem 0 2rem;border-bottom:1px solid #304057}
+header>a{text-decoration:none;color:#c8d6ea;font-weight:600;font-size:.86rem}
+header>a:before{content:"←  "}
+.hero{display:flex;align-items:center;gap:2rem;margin-top:1.7rem}
+.hero svg{width:24%;flex:none}
+.eyebrow,nav h2{color:#66dfbe;font-size:.72rem;font-weight:750;letter-spacing:.13em;text-transform:uppercase;margin:0}
+h1,h2,h3{color:#f3f7ff;line-height:1.22;letter-spacing:-.028em;text-wrap:balance}
+h1{font-size:clamp(2rem,4.2vw,3.35rem);margin:.45rem 0 .8rem}
+.hero p:last-child{margin:0;color:#bccbe0;max-width:62ch}
+nav{position:sticky;top:0;align-self:start;max-height:100vh;overflow:auto;padding:1.75rem 0;scrollbar-width:thin}
+nav ul{list-style:none;margin:.75rem 0;padding:0}
+nav a{display:block;padding:.38rem .7rem;text-decoration:none;color:#b6c6dc;font-size:.83rem;border-left:2px solid #293850}
+nav a:hover,nav a[aria-current]{background:#153338;color:#84f4d6;border-color:#69e5c5}
+main{min-width:0}section{padding:2rem 0;border-bottom:1px solid #304057}
+h2{font-size:clamp(1.5rem,3vw,2rem);margin:0 0 1rem}h3{margin:2rem 0 .7rem}
+p,li{max-width:74ch}main li+li{margin-top:.5rem}
+a{color:#91caff;text-underline-offset:.19em}a:hover{color:white}
 :focus-visible{outline:3px solid #aadfff;outline-offset:3px}
-h1{line-height:1.15;font-size:clamp(1.8rem,5vw,3rem)}h2{line-height:1.25;margin-top:2.1rem}
-figure{margin:1rem 0}pre{background:#142940;border:1px solid #527a9a;padding:1rem;overflow:auto;border-radius:.5rem}code{font-family:ui-monospace,monospace}li+li{margin-top:.35rem}
-
-nav ul{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,15rem),1fr));list-style:none;padding:0;gap:.5rem}
-nav li+li{margin:0}nav a,summary{display:block;padding:.65rem .9rem;background:#163149;border-radius:.5rem}
-summary{display:list-item;cursor:pointer;color:#bce6ff;font-weight:600}details{margin:.75rem 0}
-section{border-top:1px solid #34546c;margin-top:2rem;scroll-margin-top:1rem}
-h2,dt{color:#8de3ce}dt{margin-top:1rem;font-weight:bold}dd{margin:0}
-.flow{display:flex;flex-wrap:wrap;gap:.75rem;align-items:center;text-align:center}
-.flow div{background:#12363e;padding:1rem;flex:1;border:1px solid #579e98;border-radius:.6rem}
+figure{margin:1rem 0}figcaption{font-size:.91rem;color:#b5c5db}
+code{font: .91em/1.65 ui-monospace,monospace;color:#91ead4}
+pre{background:#070e18;border:1px solid #2b4158;border-radius:.8rem;padding:1rem 1.25rem;overflow:auto}
+pre code{color:#deebff}dt{margin-top:1.5rem;font-size:1.18rem}dd{margin:0}
+summary{padding:.75rem 1rem;background:#192b42;border-radius:.5rem;cursor:pointer;color:#bcdeff;font-weight:600}details{margin:.75rem 0}
+.flow{display:flex;flex-wrap:wrap;gap:.65rem;align-items:center;text-align:center}
+.flow div{background:#12363e;padding:.75rem;flex:1;border:1px solid #579e98;border-radius:.6rem}
 .flow figcaption{width:100%;text-align:left}
-@media(max-width:38rem){body{padding:.9rem}.flow{display:block}.flow span{display:block;padding:.4rem}pre{font-size:.925rem;padding:.8rem}.flow figcaption{margin-top:.75rem}}
+#contents{display:none}
+@media(max-width:52rem){
+body{display:block;padding:0 1.1rem 4rem}header{padding-bottom:1.3rem}.hero{margin-top:1rem}.hero svg{display:none}
+nav{background:#0c1320;z-index:2;padding:.5rem 0;border-bottom:1px solid #304057;max-height:70vh}
+nav:has(#contents[aria-expanded=true]){position:fixed;top:0;left:0;right:0;padding:.5rem 1.1rem}nav h2{display:none}#contents{display:block;width:100%;text-align:left;padding:.65rem .8rem;background:#183144;color:#96f4dc;font:600 .9rem system-ui;border:0;border-radius:.45rem}
+#contents:after{content:"+";float:right}#contents[aria-expanded=true]:after{content:"−"}
+#contents[aria-expanded=false]+ul{display:none}nav a{padding:.62rem}
+section{scroll-margin-top:4rem;padding:1.4rem 0}pre{font-size:.94rem;padding:.85rem}
+.flow{display:block}.flow span{display:block;padding:.4rem}.flow figcaption{margin-top:.75rem}
+}
 </style>
 <link rel="stylesheet" href="./lesson-reflow.css">
 <script defer src="./lesson-reading.js"></script>
 </head>
 <body>
 <a href="#main">Skip to content</a>
-<header><a href="./index.html">Learning Library</a><p>Foundations → professional practice · 3 sessions</p>
-<h1>Git and GitHub team workflows</h1><p>Trace a change from your working files to a protected branch, resolve a real conflict, and roll back a broken release without rewriting teammates’ history.</p>
-<p>Git records versions, locally. GitHub hosts repositories and adds pull requests, checks and access rules around Git commits. You can run every required lab without a network account.</p></header>
-<nav aria-label="On this page"><h2>Choose a session</h2>
-<p>Start with the first commit and sections 1–5. Next, debug the incidents in sections 6–10. Finish with command practice and the release project.</p><ul><li><a href="#start">First commit</a></li>
+<header><a href="./index.html">Learning Library</a>
+<div class="hero"><div><p class="eyebrow">Version control · 3 sessions</p>
+<h1>Git and GitHub team workflows</h1>
+<p>Make your first commit, resolve a conflict and ship a hotfix while a feature is still in progress. Practice locally without a GitHub account.</p></div>
+<svg viewBox="0 0 280 154" fill="none" stroke-width="4" aria-hidden="true">
+<path stroke="#78aaff" d="M16 45H264"/>
+<path stroke="#61dfbb" d="M56 45 C88 45 72 116 110 116 H174 C208 116 196 45 234 45"/>
+<g fill="#0c1320" stroke="#78aaff"><circle cx="56" cy="45" r="9"/><circle cx="145" cy="45" r="9"/><circle cx="234" cy="45" r="9"/></g>
+<g fill="#0c1320" stroke="#61dfbb"><circle cx="110" cy="116" r="9"/><circle cx="174" cy="116" r="9"/></g></svg></div></header>
+<nav aria-label="On this page"><h2>Course outline</h2>
+<button id="contents" aria-controls="chapters">Course outline</button><ul id="chapters"><li><a href="#start">First commit</a></li>
 <li><a href="#model">Three local views</a></li>
+<li><a href="#internals">Objects and patches</a></li>
 <li><a href="#team">Team workflow</a></li>
 <li><a href="#history">Branches and history</a></li>
 <li><a href="#recovery">Recovery</a></li>
@@ -108,7 +140,49 @@ python --version</code></pre>
 <li>After that push, the peer still has the old <code>origin/main</code>. Fetch advances the peer’s remote-tracking ref, not its checked-out <code>HEAD</code> or its working file. The peer’s separate <code>merge --ff-only</code> advances the branch only if no divergence needs resolution.</li></ol>
 <p><a href="./examples/git-snapshot-boundaries.py">Read the disposable fixture and assertions</a>. This verifies Git behavior with the local file transport; it does not test hosting authentication, branch protections, or CI.</p></aside>
 </section>
+<section id="internals"><h2>Inspect a snapshot and send a patch</h2>
+<p>Try this optional exercise in a separate Bash terminal. A teammate needs a one-line fix and cannot access your repository. How can they review it before applying it?</p>
+<pre tabindex="0"><code>cd "$(mktemp -d)" &amp;&amp; pwd</code></pre>
+<p>Confirm you are inside the new temporary folder before proceeding.</p>
+<pre tabindex="0"><code id="patch-demo">git init -b main
+git config user.name "Lab"
+git config user.email "lab@example.invalid"
+echo 'timeout=2' &gt; service.ini
+git add service.ini
+git commit -m "Set timeout"
+git cat-file -p HEAD
+git ls-tree HEAD
+git cat-file -p HEAD:service.ini</code></pre>
+<p>Read from the outside in. The commit points to a tree and records authorship and a message. A tree maps names and modes to objects. The blob holds the bytes of <code>timeout=2</code>. Equal contents can share a blob even under different filenames.</p>
+<pre tabindex="0"><code id="patch-send">git config alias.timeline 'log --oneline --graph'
+git commit --amend -m "Set initial timeout to two seconds"
+git timeline
+git cat-file -p HEAD
+echo 'timeout=5' &gt; service.ini
+git diff &gt; timeout.patch
+git restore -- service.ini
+git apply --check timeout.patch
+git apply timeout.patch
+git diff
+git blame service.ini</code></pre>
+<p>The local alias shortens a frequent history query. Amending a private commit replaces it with a new ID even when only its message changes. Compare the tree ID before and after. On a shared branch, make a follow-up commit instead.</p>
+<p>Here you play both teammates. Restore discards the demo edit after saving its patch. On the receiving side, inspect the patch and run the check first. If context differs, compare the source revision with your base before retrying. Applying a plain diff changes files without recording a commit. Expect <code>+timeout=5</code> and an uncommitted line in blame. For a committed line, use its ID with <code>git show</code> to investigate the rationale. The last editor may only have reformatted the line.</p>
+</section>
 <section id="team"><h2>2. Collaborate without guessing which revision shipped</h2>
+<p>Git records versions on your computer. GitHub hosts repositories and adds issues, reviews, permissions and automation.</p>
+<h3>From a fork to a reviewed change</h3>
+<p>Imagine you can read the routing service but cannot push to it. A fork is your hosted copy. Clone the fork so <code>origin</code> points there. Use <a href="https://docs.github.com/en/pull-requests/collaborating-with-pull-requests/working-with-forks/configuring-a-remote-repository-for-a-fork">GitHub’s fork setup</a> to name the original project <code>upstream</code>. Fetch upstream, branch from its current default branch, then push the topic branch to your fork. In the pull request, verify that the base is the original project and the head is your topic branch.</p>
+<details><summary>Why can I clone a public project but cannot push?</summary>
+<p>Public reads can be anonymous. Check the destination first. For HTTPS, verify which account your credential manager uses. For SSH, register the public key, keep its private half local and follow the <a href="https://docs.github.com/en/authentication/connecting-to-github-with-ssh/testing-your-ssh-connection">SSH connection test</a>. Verify the host fingerprint before trusting it. A greeting with the right username confirms identity. Repository write access and branch rules are separate checks.</p></details>
+<h3>Practice a review handoff</h3>
+<p>Write an issue describing a missed billing alert. Include steps to reproduce, expected behavior and the observed queue. Draft this Markdown in a README and preview it. A leading # makes a heading. Each dash starts a list item.</p>
+<pre tabindex="0"><code># Billing routing
+- Input: a ticket marked billing
+- Expected queue: oncall
+- Regression check: refunds still reach review</code></pre>
+<p>Ask a reviewer whether the ticket needs an escalation deadline. Record the decision in the issue, link it from the pull request and add the agreed condition to your tests. For a public project, check the license and contribution guide before reusing or submitting code.</p>
+<details><summary>The README changed but the documentation site still looks old. Why?</summary>
+<p>Inspect <a href="https://docs.github.com/en/pages/getting-started-with-github-pages/configuring-a-publishing-source-for-your-github-pages-site">Settings → Pages</a>. A branch source publishes from the selected branch and directory. A custom Actions workflow publishes its built artifact. Check that the edited file feeds the entry page, compare the deployed SHA with the intended revision and inspect the build log. If they match, check the URL and cached assets.</p></details>
 <p><code>git clone</code> creates a local copy and ordinarily sets up <code>origin</code>. Know whether that remote points at the canonical repository or your fork; <code>git remote -v</code> shows URLs, not permission to write. Fetch and inspect before integrating. <code>git pull</code> fetches and integrates according to options/configuration; <code>git pull --ff-only</code> stops on divergence rather than making an integration choice for you.</p>
 <ol><li>Fetch <code>main</code>, branch from the intended base, and work outside the protected release branch. Open a pull request with the problem, scope, tests, rollout, recovery and linked context. Never commit production credentials or private data to the example.</li>
 <li>Review the actual changes and the immutable commit SHA. Require meaningful automated checks, review and appropriate push rules on the protected branch, if supported by the repository. When a new commit changes the PR, re-check the evidence rather than relying on an earlier green run.</li>
@@ -142,11 +216,6 @@ Base -----------                       /
 <li>Explain why the revert left the bad commit as an ancestor. State what would need independent verification to deploy the fix to a real environment.</li></ol>
 <p>Go further: in a separate practice repo, introduce a fault between known-good and bad commits and bisect using a deterministic test. Write a mock pull request describing the conflict resolution, passing exact-SHA checks, and how you would abort a rollout.</p>
 </section>
-<section id="sources"><h2>Official references</h2><ul>
-<li><a href="https://git-scm.com/book/en/v2/Git-Branching-Basic-Branching-and-Merging">Pro Git: branching and merging</a></li>
-<li><a href="https://git-scm.com/docs/git-revert">git revert</a> and <a href="https://git-scm.com/docs/git-bisect">git bisect</a></li>
-<li><a href="https://docs.github.com/en/repositories/configuring-branches-and-merges-in-your-repository/managing-protected-branches/about-protected-branches">GitHub protected branches</a></li>
-</ul></section>
 <section id="bisect-incident"><h2>6. Triage a release regression with Git bisect</h2>
 <p>A two-unit order used to pass routing, but the last release rejects it. First reproduce the same request at a known-good and known-bad revision. Then let Git narrow the history using that one stable test.</p>
 <figure><pre tabindex="0"><code>Known good -- good -- probe cannot read policy -- bad -- deployed (bad)
@@ -320,6 +389,41 @@ git worktree remove "$fix"</code></pre>
 <details><summary>A fresh clone lacks the routing library. Why did CI pass?</summary><p>If the library is a submodule, the parent records a specific commit in another repository. A warm runner may already have it. Inspect <code>git submodule status</code>, review the URLs in <code>.gitmodules</code>, then use <code>git submodule update --init --recursive</code> in a trusted clean checkout. Verify access and availability of the pinned commit on a fresh runner.</p></details>
 <p>Check the manuals for <a href="https://git-scm.com/docs/gitignore">ignore rules</a>, <a href="https://git-scm.com/docs/git-check-ignore">rule diagnosis</a>, <a href="https://git-scm.com/docs/git-worktree">linked worktrees</a>, <a href="https://git-scm.com/docs/git-rebase">interactive rebase</a>, <a href="https://git-scm.com/docs/githooks">hooks</a> and <a href="https://git-scm.com/docs/git-submodule">submodules</a>.</p>
 </section>
+<section id="sources"><h2>Official references</h2><ul>
+<li><a href="https://git-scm.com/docs/git-cat-file">Inspect objects</a>, <a href="https://git-scm.com/docs/git-commit">amend commits</a> and <a href="https://git-scm.com/docs/git-blame">trace line history</a></li>
+<li><a href="https://git-scm.com/book/en/v2/Git-Branching-Basic-Branching-and-Merging">Pro Git: branching and merging</a></li>
+<li><a href="https://git-scm.com/docs/git-revert">git revert</a> and <a href="https://git-scm.com/docs/git-bisect">git bisect</a></li>
+<li><a href="https://docs.github.com/en/repositories/configuring-branches-and-merges-in-your-repository/managing-protected-branches/about-protected-branches">GitHub protected branches</a></li>
+</ul></section>
 </main>
+<script>
+const toggle = document.querySelector('#contents')
+const links = [...document.querySelectorAll('#chapters a')]
+const sections = links.map(link => document.querySelector(link.hash))
+function collapse() { toggle.setAttribute('aria-expanded','false') }
+collapse()
+toggle.onclick = () => {
+  toggle.setAttribute('aria-expanded', String(toggle.getAttribute('aria-expanded') !== 'true'))
+  toggle.parentElement.scrollTop = 0
+}
+links.forEach(link => link.addEventListener('click', collapse))
+document.addEventListener('keydown', event => {
+  if (event.key === 'Escape' && toggle.getAttribute('aria-expanded') === 'true') {
+    collapse()
+    toggle.focus()
+  }
+})
+let current
+function updateChapter() {
+  const active = sections.filter(section => section.getBoundingClientRect().top <= 110).pop()
+  const index = window.innerHeight + window.scrollY >= document.documentElement.scrollHeight - 2 ? links.length - 1 : Math.max(0,sections.indexOf(active))
+  if (current === index) return
+  if (current !== undefined) links[current].removeAttribute('aria-current')
+  links[index].setAttribute('aria-current','location')
+  current = index
+}
+window.addEventListener('scroll', updateChapter, {passive:true})
+updateChapter()
+</script>
 </body>
 </html>
