@@ -167,11 +167,11 @@ footer { padding-block:1rem } .skip { position:absolute; left:1rem; top:0; trans
 </article>
 <article id="interview-typescript">
 <h3>TypeScript</h3>
-<p><strong>Scenario:</strong> An external API response satisfies a TypeScript type assertion but omits a required field.</p>
-<p><strong>Beginner:</strong> Runtime boundaries receive unknown; static types do not validate JSON.</p>
-<p><strong>Practice:</strong> Put a missing ID, unexpected enum and valid record through a runtime parser; then compile a separate consumer of the packed package.</p>
-<p><strong>Interview question:</strong> What would break if a public package silently narrowed an exported discriminated union?</p>
-<details><summary>Compare your answer</summary><p>Exhaustive consumers and valid callers may break. Keep shape validation explicit, update declarations with implementation, and test packed files as a clean consumer before choosing a versioning strategy.</p></details>
+<p><strong>Scenario:</strong> API responses are typed with an interface, yet production crashes on missing fields.</p>
+<p><strong>Beginner:</strong> Types are erased; parse unknown input at the boundary with guards or a schema, model outcomes as discriminated unions, and prove exhaustiveness with never.</p>
+<p><strong>Practice:</strong> Run the capstone tests and explain why satisfies differs from as and from an annotation.</p>
+<p><strong>Interview question:</strong> unknown vs any vs never — when is each correct?</p>
+<details><summary>Compare your answer</summary><p>unknown for unvalidated input that must be narrowed; any only as a governed escape hatch; never for impossible states and exhaustive checks.</p></details>
 <p><a href="./typescript.html">Read the TypeScript guide</a> · <a href="./practice.html#practice-typescript">Find its runnable lab</a></p>
 </article>
 <article id="interview-react">

@@ -192,6 +192,67 @@ console.log("9 assertions passed");
 </code></pre>
 <p>The parser copies only validated fields. This example validates the data shape, not whether the caller is allowed to read the ticket or whether a referenced ID exists. For larger contracts, prefer a maintained runtime schema and test it against real producer versions.</p>
 </section>
+<section id="complete-syllabus">
+<h2>Complete syllabus check (verified 17 December 2026)</h2>
+<p>Cross-verified against Udemy/Coursera public TypeScript syllabi, W3Schools and JavaTpoint/Tpoint Tech indexes, the official TypeScript Handbook, and YouTube full-course outlines. Coverage references only; content here is original. The labs in this guide cover typed boundaries, declarations, decorators, and project references; this supplement closes the remaining gaps: everyday types, narrowing, generics, type manipulation, utility types, tsconfig mastery, migration, and a capstone.</p>
+<figure><svg viewBox="0 0 720 150" role="img" aria-labelledby="ts-title ts-desc" style="width:100%;height:auto"><title id="ts-title">TypeScript compile pipeline</title><desc id="ts-desc">TypeScript source is type-checked, types are erased, and plain JavaScript is emitted. Runtime input still needs validation because types do not exist at runtime.</desc><defs><marker id="tsarr" markerWidth="8" markerHeight="8" refX="7" refY="3" orient="auto"><path d="M0 0L7 3L0 6z" fill="#0855a0"/></marker></defs><g font-family="system-ui" font-size="15" text-anchor="middle"><rect x="10" y="45" width="130" height="60" rx="10" fill="#e7f2ff" stroke="#0855a0"/><text x="75" y="80">.ts source</text><rect x="185" y="45" width="150" height="60" rx="10" fill="#e6f7ef" stroke="#08776f"/><text x="260" y="72">Type check</text><text x="260" y="92" font-size="13">structural types</text><rect x="380" y="45" width="150" height="60" rx="10" fill="#fff4e0" stroke="#b36b00"/><text x="455" y="72">Erase types</text><text x="455" y="92" font-size="13">emit JavaScript</text><rect x="575" y="45" width="135" height="60" rx="10" fill="#f3e8ff" stroke="#6b21a8"/><text x="642" y="72">Runtime</text><text x="642" y="92" font-size="13">validate input</text><path d="M140 75h40M335 75h40M530 75h40" stroke="#0855a0" stroke-width="2" marker-end="url(#tsarr)"/></g></svg><figcaption>Types are erased at compile time. TypeScript proves your code is consistent; it does not validate network or user input at runtime.</figcaption></figure>
+<h3>Everyday types, aliases, interfaces, functions</h3>
+<p>Annotate boundaries, let inference work inside functions. Types: <code>string/number/boolean</code>, arrays, tuples (readonly, labelled, rest elements), <code>any</code> (escape hatch — avoid), <code>unknown</code> (safe top type, narrow before use), <code>never</code> (impossible), <code>void</code>, <code>null/undefined</code>, literal types, unions, intersections. Enums exist, but union-of-literals plus <code>as const</code> objects are usually lighter and erasable. Type aliases vs interfaces: interfaces merge and extend naturally for object shapes and public APIs; aliases handle unions, tuples, and computed types. Object types: optional/readonly properties, index signatures, excess property checks on fresh literals. Functions: parameter/return types, optional/default/rest, overloads, <code>this</code> parameter typing, contextual typing for callbacks. Assertions (<code>as</code>, non-null <code>!</code>) silence the compiler — govern them; prefer narrowing and <code>satisfies</code> (checks shape without widening).</p>
+<h3>Narrowing and discriminated unions</h3>
+<p>Narrow with <code>typeof</code>, truthiness, equality, <code>in</code>, <code>instanceof</code>, aliased conditions, type predicates (<code>x is T</code>), and assertion functions (<code>asserts x is T</code>). Model state as discriminated unions (<code>{status:"loading"} | {status:"ok", data} | {status:"error", error}</code>) and prove exhaustiveness with a <code>never</code> check in the default branch — adding a variant then breaks compilation everywhere it must be handled. That is the single highest-value TypeScript pattern in production code.</p>
+<h3>Generics and type manipulation</h3>
+<p>Generics: type parameters with constraints (<code>extends</code>), defaults, <code>const</code> type parameters, inference sites, generic interfaces/classes/functions, built-ins (<code>Array&lt;T&gt;, Promise&lt;T&gt;, Map&lt;K,V&gt;</code>). Creating types from types: <code>keyof</code>, <code>typeof</code>, indexed access <code>T[K]</code>, conditional types with distributive behaviour and <code>infer</code>, mapped types with modifier changes (<code>-readonly</code>, <code>-?</code>) and key remapping (<code>as</code>), template literal types with intrinsic string types. Utility types: <code>Partial, Required, Readonly, Record, Pick, Omit, Exclude, Extract, NonNullable, ReturnType, Parameters, Awaited, NoInfer</code>. Compatibility is structural: extra properties are fine except fresh-literal excess checks; function parameters are checked contravariantly under <code>strictFunctionTypes</code> (methods remain bivariant). Branded types (<code>string &amp; {__brand:"UserId"}</code>) add nominal safety for IDs and units. Type-level programming is powerful — and a compile-time cost; keep public types readable.</p>
+<pre tabindex="0"><code>type Result&lt;T, E = string&gt; =
+  | { ok: true; value: T }
+  | { ok: false; error: E };
+
+type Patch&lt;T&gt; = { [K in keyof T]?: T[K] };        // mapped type
+type KeysOf&lt;T&gt; = keyof T;                          // keyof
+type ValueOf&lt;T&gt; = T[keyof T];                      // indexed access
+type Unwrap&lt;P&gt; = P extends Promise&lt;infer U&gt; ? U : P; // conditional + infer
+type EventName = `user:${"created" | "updated"}`;   // template literal type</code></pre>
+</section>
+<section id="tsconfig-migration">
+<h2>tsconfig mastery, modules, declarations, migration</h2>
+<p>Start from <code>strict: true</code> and add deliberately: <code>exactOptionalPropertyTypes</code> (missing ≠ undefined), <code>noUncheckedIndexedAccess</code> (indexing may be undefined), <code>noImplicitOverride</code>, <code>noUnusedLocals/Parameters</code>, <code>verbatimModuleSyntax</code> (type-only imports explicit), <code>isolatedModules</code> for bundler-safe code, <code>erasableSyntaxOnly</code> where Node type-stripping must work. Know <code>target/lib/module/moduleResolution</code> (bundler vs nodenext), source maps, declaration emit, composite project references for monorepos, path aliases (and their runtime counterpart), and <code>skipLibCheck</code> trade-offs. Modules: ESM/CJS interop, <code>esModuleInterop</code>, type-only imports/exports, import attributes for JSON. Declaration files: consume <code>@types</code>, write <code>.d.ts</code> for JS libraries, module augmentation, publish types via package <code>exports</code> conditions. Migration JS → TS: rename gradually, <code>allowJs/checkJs</code> with JSDoc first, enable strict flags one at a time, fix boundaries before internals, never big-bang. React/Node typing: props/state/hooks generics, event types, Express request/response augmentation, env-var validation at startup. Runtime validation: parse unknown input with a schema (Zod-style) or hand-written type guards — types alone validate nothing.</p>
+</section>
+<section id="ts-debugging">
+<h2>Debugging playbook</h2>
+<ol>
+<li><strong>“Type X is not assignable to type Y.”</strong> Read from the deepest nested cause upward; check optionality, readonly, and union members. Fix the model, not with <code>as</code>.</li>
+<li><strong>Object literal excess property.</strong> Fresh literals are checked strictly; rename the typo or extend the type deliberately.</li>
+<li><strong>Possibly undefined.</strong> Narrow, early-return, or model absence in the type; avoid non-null <code>!</code> unless an invariant proves it.</li>
+<li><strong>Generic inference picks unknown/never.</strong> Add constraints, check inference sites, use <code>NoInfer</code> where a parameter must not drive inference.</li>
+<li><strong>Types pass, runtime crashes.</strong> Boundary data was never validated, or an assertion lied. Parse unknown input; audit <code>as</code> usage.</li>
+<li><strong>Slow type checking.</strong> Deep conditional/mapped types, huge unions, project without references. Measure with <code>--extendedDiagnostics</code>, simplify public types.</li>
+<li><strong>Module resolution differs build vs runtime.</strong> Align <code>module/moduleResolution</code> with the actual bundler/Node mode; check exports conditions and extensions.</li>
+</ol>
+</section>
+<section id="ts-capstone">
+<h2>Capstone project: typed API boundary</h2>
+<p>Run <a href="./examples/typescript-capstone/api-client.ts">examples/typescript-capstone/api-client.ts</a>: branded <code>UserId</code>, discriminated-union <code>Result</code>, utility/mapped/template-literal types, <code>satisfies</code> permission table, runtime parser for <code>unknown</code> input, exhaustive <code>never</code> handling, async fetch wrapper — verified by <code>node --test examples/typescript-capstone.test.mjs</code> and type-checkable with <code>tsc --strict</code>. Extend it with schema validation, pagination generics, and a React hook wrapper; keep erasable syntax so Node runs it directly.</p>
+</section>
+<section id="ts-interview-qa">
+<h2>Interview Q&amp;A</h2>
+<details><summary>unknown vs any vs never?</summary><p>any disables checking. unknown accepts anything but forces narrowing before use. never is the empty type: impossible values, exhaustive checks, functions that never return.</p></details>
+<details><summary>Interface vs type alias?</summary><p>Interfaces: object shapes, declaration merging, extends. Aliases: unions, tuples, primitives, computed types. Either is fine for props; be consistent.</p></details>
+<details><summary>Structural typing?</summary><p>Compatibility depends on shape, not declared name. Extra properties are allowed except excess checks on fresh literals. Branded types simulate nominal typing.</p></details>
+<details><summary>Generics vs any?</summary><p>Generics preserve the relationship between input and output types; any erases it. Constraints limit what T may be.</p></details>
+<details><summary>Discriminated unions?</summary><p>Union members share a literal tag; narrowing on the tag gives each variant's fields, and never proves exhaustiveness.</p></details>
+<details><summary>satisfies vs as vs annotation?</summary><p>Annotation widens to the declared type. as asserts without checking. satisfies checks compatibility while keeping the narrow inferred type.</p></details>
+<details><summary>Do types validate API responses?</summary><p>No — types are erased. Parse unknown data at runtime with guards or a schema, then trust the typed value inside.</p></details>
+<details><summary>Which strict flags beyond strict?</summary><p>exactOptionalPropertyTypes, noUncheckedIndexedAccess, noImplicitOverride, verbatimModuleSyntax, noUnusedLocals — enabled deliberately with fixes.</p></details>
+</section>
+<section id="ts-revision">
+<h2>Revision checklist and sources</h2>
+<ul>
+<li>Can model API/state with discriminated unions and prove exhaustiveness.</li>
+<li>Can write generics, conditional/mapped/template-literal types and explain inference.</li>
+<li>Can configure strict tsconfig, declarations, project references, and migrate JS incrementally.</li>
+<li>Capstone tests pass and the file type-checks under strict mode.</li>
+</ul>
+<p>Primary references: <a href="https://www.typescriptlang.org/docs/handbook/intro.html">TypeScript Handbook</a>, <a href="https://www.typescriptlang.org/tsconfig/">TSConfig Reference</a>. Coverage compared against Udemy/Coursera public syllabi, W3Schools, JavaTpoint/Tpoint Tech, and YouTube outlines on 17 December 2026; paywalled detail not verified or claimed. Verify current compiler version/defaults before publishing version-specific claims.</p>
+</section>
 <section id="practice"><h2>3. Practice and interview questions</h2>
 <ol><li>Add a <code>not-found</code> screen state. Observe the error at <code>unreachable</code>; implement its label and add a test.</li>
 <li>Add a third supported priority, then add one test for it and keep one test for an unsupported priority.</li>
