@@ -2131,6 +2131,8 @@
     <nav id="nav">
       <a class="section-title">Get Started</a>
       <a href="#overview">Overview &amp; Cloud Basics</a>
+      <a class="section-title">Core services</a>
+      <a href="#aws-core-services">15 AWS service decisions</a>
       <a class="section-title">Modules</a>
       <a href="#module-1">1 · AWS Foundations</a>
       <a href="#module-2">2 · Compute, Scaling &amp; Monitoring</a>
@@ -2155,6 +2157,9 @@
       <a href="#one-line">One-Line Recap</a>
       <a href="#memory-tricks">Memory Tricks</a>
       <a href="#daily-cheatsheet">Cheat Sheet</a>
+      <a class="section-title">Project</a>
+      <a href="#batch-recovery">Recover a failed order batch</a>
+      <a href="#operations-rollout">Verify a rollout</a>
     </nav>
   </aside>
 
@@ -12753,6 +12758,26 @@ Return  Query DB
                     </ul>
                 </div>
             </section>
+<section class="section section-anchor" id="batch-recovery">
+<h2>Recover a failed order batch</h2>
+<p>An order API sends receipt jobs to SQS. One Lambda batch contains a healthy order and an order whose data is temporarily unavailable. Your goal is to retry the failed job while keeping one receipt per order.</p>
+<pre tabindex="0"><code>Order API → SQS Standard → Lambda worker → unique receipt
+                 ↑             │
+                 └ failed IDs ─┘
+                 repeated failure → dead-letter queue</code></pre>
+<h3>Run the offline fixture</h3>
+<p>From the Training checkout, run the <a href="./examples/aws_batch_recovery.py">Python fixture</a>. It uses an in-memory SQLite table to model a unique receipt. The project runs without an AWS account.</p>
+<pre tabindex="0"><code>python -B examples/aws_batch_recovery.py -v</code></pre>
+<h3>Debug the two failure modes</h3>
+<ol>
+<li><b>One record fails.</b> Trace m1 and m2 separately. The handler returns m2 in <code>batchItemFailures</code> after recording m1. On AWS, enable <code>ReportBatchItemFailures</code> on the event source mapping. A thrown exception makes Lambda treat the whole batch as failed.</li>
+<li><b>The response is lost after commit.</b> The test forces a timeout at that boundary. Redelivery leaves one receipt because the unique key is the order ID. A producer retry can create a different SQS message ID for the same order.</li>
+<li><b>The backlog rises.</b> Compare queue age and dead-letter queue depth in CloudWatch with application-level failure counts and downstream latency. Replay a small sample after repairing the cause. Watch the database’s write capacity before increasing worker concurrency.</li>
+</ol>
+<details><summary>Senior interview · Can a unique database row prevent duplicate email?</summary><p>Only if the external effect shares a durable idempotency boundary. A receipt row and an email send in separate systems leave a crash window. Use a transactional outbox with a stable delivery ID and a provider that supports idempotency, or reconcile unknown results before replay.</p></details>
+<p>For platform details, read <a href="https://docs.aws.amazon.com/lambda/latest/dg/services-sqs-errorhandling.html">Lambda error handling for SQS</a> and <a href="https://docs.aws.amazon.com/AWSSimpleQueueService/latest/SQSDeveloperGuide/standard-queues-at-least-once-delivery.html">SQS Standard delivery guarantees</a>.</p>
+<p>Compare the foundations and sequencing in the <a href="https://www.coursera.org/learn/aws-cloud-technical-essentials">AWS Cloud Technical Essentials</a> and <a href="https://www.udemy.com/course/aws-certified-solutions-architect-associate-saa-c03/">Solutions Architect Associate</a> public outlines.</p>
+</section>
             <section class="section section-anchor" id="operations-rollout" data-searchable>
                 <div class="section-header">
                     <div>
