@@ -156,6 +156,15 @@ footer { padding-block:1rem } .skip { position:absolute; left:1rem; top:0; trans
 </article>
 </section>
 <section id="frontend" aria-labelledby="frontend-title"><h2 id="frontend-title">Frontend</h2>
+<article id="interview-nextjs">
+<h3>Next.js</h3>
+<p><strong>Scenario:</strong> Product pages show stale prices after an admin update, but only for some visitors.</p>
+<p><strong>Beginner:</strong> Identify the serving cache layer, revalidate product tags/paths on mutation, keep personalized data out of shared cache, and verify router-cache behaviour.</p>
+<p><strong>Practice:</strong> Run the capstone tests and defend static vs ISR vs dynamic for three routes.</p>
+<p><strong>Interview question:</strong> Why is proxy/middleware not an authorization boundary?</p>
+<details><summary>Compare your answer</summary><p>It runs before routing with limited context and can be bypassed by direct data access paths; authorize close to data in server components, actions, and handlers.</p></details>
+<p><a href="./nextjs.html">Read the Next.js guide</a> · <a href="./practice.html#practice-nextjs">Find its runnable lab</a></p>
+</article>
 <article id="interview-javascript">
 <h3>JavaScript</h3>
 <p><strong>Scenario:</strong> A search box fires fetch on every keystroke and stale results sometimes paint over newer ones.</p>

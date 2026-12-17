@@ -222,5 +222,12 @@
     "practice": "Run the offline LangGraph lab: verify the bounded lookup trace, reject and approve the interrupt, and check abstention when evidence is missing.",
     "question": "Why is a checkpointed interrupt safer than letting the model call a write tool directly?",
     "answer": "The graph pauses with durable state and an explicit resume decision, so approval, identity and scope can be checked outside the model. Bound tool inputs/outputs, validate citations, cap steps and cost, and evaluate grounding, abstention and tool misuse separately."
+  },
+  "nextjs": {
+    "scenario": "Product pages show stale prices after an admin update, but only for some visitors.",
+    "foundation": "Identify the serving cache layer, revalidate product tags/paths on mutation, keep personalized data out of shared cache, and verify router-cache behaviour.",
+    "practice": "Run the capstone tests and defend static vs ISR vs dynamic for three routes.",
+    "question": "Why is proxy/middleware not an authorization boundary?",
+    "answer": "It runs before routing with limited context and can be bypassed by direct data access paths; authorize close to data in server components, actions, and handlers."
   }
 }

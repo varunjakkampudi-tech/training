@@ -4,8 +4,8 @@ Goal: every course 100% complete, production-ready, and verified. Progress is
 counted per course against the definition below — never by page size, heading
 count, or build status alone.
 
-**Current state (17 Dec 2026): 11 of 34 courses individually reviewed and
-deployed; 23 pending individual review. 32 courses are live, 2 hidden
+**Current state (17 Dec 2026): 12 of 34 courses individually reviewed and
+deployed; 22 pending individual review. 32 courses are live, 2 hidden
 (Next.js, Kafka) until their review passes.**
 
 ## Definition of 100% for one course
@@ -37,7 +37,7 @@ deployed; 23 pending individual review. 32 courses are live, 2 hidden
 - [x] MIT LICENSE, CONTRIBUTING, SECURITY, CODE_OF_CONDUCT, CHANGELOG
 - [x] Unwanted/unsafe files removed (public admin page with a printed
       default password and token-paste flow; unreferenced raw notes file)
-- [x] Catalog validator green: 34 routes, 32 listed, 2,105 guide links
+- [x] Catalog validator green: 34 routes, 33 listed, 2,105 guide links
 - [ ] CI on `develop` pushes as well as pull requests
 - [ ] Lighthouse/accessibility budget gate for the library and course reader
 - [ ] Stale remote branches cleaned up (about 310; keep `main` + `develop`)
@@ -50,7 +50,7 @@ deployed; 23 pending individual review. 32 courses are live, 2 hidden
 | Course | Category | Visibility | Review status |
 | --- | --- | --- | --- |
 | DSA and Testing | Algorithms and Testing | Live | Reviewed 17 Dec 2026 (re-verify at final audit) |
-| Next.js | Frontend | Hidden | Pending individual review |
+| Next.js | Frontend | Hidden | Reviewed 17 Dec 2026 (re-verify at final audit) |
 | JavaScript | Frontend | Live | Reviewed 17 Dec 2026 (re-verify at final audit) |
 | TypeScript | Frontend | Live | Reviewed 17 Dec 2026 (re-verify at final audit) |
 | React | Frontend | Live | Reviewed 17 Dec 2026 (re-verify at final audit) |

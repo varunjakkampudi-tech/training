@@ -5,6 +5,8 @@ All notable changes to the Training Library are recorded here. Work lands on
 
 ## 2026-12-17
 
+- Completed and published Next.js as course 12 of 34 (33 listed): syllabus cross-verified, caching/security supplement, request-flow diagram, debugging playbook, capstone cache core with tests, interview Q&A.
+
 - Completed React as course 11 of 34: syllabus cross-verified, hooks/state/data/TypeScript/testing/a11y/performance supplement, render-commit diagram, debugging playbook, capstone state core with tests, interview Q&A.
 
 - Completed TypeScript as course 10 of 34 and polished the shared course reader to the reference design (lesson states, numbered modules, duration, percent complete, code line numbers).

@@ -30,7 +30,7 @@
           "title": "Next.js",
           "href": "./nextjs.html",
           "status": "done",
-          "live": false,
+          "live": true,
           "desc": "App Router, Server & Client Components, SSR/SSG/ISR/PPR, caching, Server Actions, streaming, middleware, auth, deployment.",
           "tags": [
             "App Router",

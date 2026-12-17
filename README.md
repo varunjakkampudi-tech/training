@@ -10,7 +10,7 @@ readable on mobile and desktop.
 
 [![Live site](https://img.shields.io/badge/live-GitHub%20Pages-2ea44f)](https://varunjakkampudi-tech.github.io/training/)
 [![Courses](https://img.shields.io/badge/courses-34-blue)](#course-catalog)
-[![Reviewed](https://img.shields.io/badge/individually%20reviewed-11%20of%2034-orange)](docs/PRODUCTION_CHECKLIST.md)
+[![Reviewed](https://img.shields.io/badge/individually%20reviewed-12%20of%2034-orange)](docs/PRODUCTION_CHECKLIST.md)
 [![License: MIT](https://img.shields.io/badge/license-MIT-yellow.svg)](LICENSE)
 
 🔗 **Live site:** https://varunjakkampudi-tech.github.io/training/
@@ -19,9 +19,9 @@ readable on mobile and desktop.
 🎤 [Interview prep](https://varunjakkampudi-tech.github.io/training/interview-practice.html) ·
 🗺️ [Syllabus audit](https://varunjakkampudi-tech.github.io/training/syllabus-audit.html)
 
-> **Honest progress:** 11 of 34 courses have been individually reviewed
+> **Honest progress:** 12 of 34 courses have been individually reviewed
 > against external syllabi and deployed (Git, Backend System Design, DSA,
-> AI Engineering, Agentic AI, Linux, AWS, Web Platform Foundations, JavaScript, TypeScript). The remaining 23 are live as
+> AI Engineering, Agentic AI, Linux, AWS, Web Platform Foundations, JavaScript, TypeScript). The remaining 22 are live as
 > reference guides and are being completed one by one to the same standard.
 > See the [production checklist](docs/PRODUCTION_CHECKLIST.md) — progress is
 > counted per verified course, never inflated.
@@ -55,7 +55,7 @@ readable on mobile and desktop.
 
 | Course | What you will learn | Status |
 | --- | --- | --- |
-| [Next.js](https://varunjakkampudi-tech.github.io/training/nextjs.html) | App Router, Server & Client Components, SSR/SSG/ISR/PPR, caching, Server Actions, streaming, middleware, auth, deployment. | 🔒 Hidden until review |
+| [Next.js](https://varunjakkampudi-tech.github.io/training/nextjs.html) | App Router, Server & Client Components, SSR/SSG/ISR/PPR, caching, Server Actions, streaming, middleware, auth, deployment. | ✅ Reviewed & live |
 | [JavaScript](https://varunjakkampudi-tech.github.io/training/javascript.html) | Engine internals, closures, prototypes, async, event loop, patterns, machine coding. | ✅ Reviewed & live |
 | [TypeScript](https://varunjakkampudi-tech.github.io/training/typescript.html) | Strict types, unknown JSON, runtime narrowing, discriminated unions, and a tested API-boundary lab. | 🛠️ In progress |
 | [React](https://varunjakkampudi-tech.github.io/training/react.html) | JSX, hooks, custom hooks, Router, Redux Toolkit, RTK Query, performance, patterns. | ✅ Reviewed & live |
@@ -167,7 +167,7 @@ node --test examples/dsa-pattern-bridges.test.mjs examples/kruskal-forest.test.m
 ```
 
 The validator checks the catalog, generated indexes, and guide links
-(currently **34 routes, 32 listed, 2,105 links**). Pull requests run the same
+(currently **34 routes, 33 listed, 2,105 links**). Pull requests run the same
 checks on Linux and Windows; optional browser/Docker/cloud labs are separate
 and documented in each guide. No paid cloud resources are created by tests.
 
