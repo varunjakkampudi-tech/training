@@ -28,11 +28,11 @@
     "answer": "Context for low-frequency shared values, Redux Toolkit for complex client state, TanStack Query for cached server state; keep URL and form state separate."
   },
   "materialui": {
-    "scenario": "A dialog is usable at desktop width but a text field and actions crowd a narrow viewport.",
-    "foundation": "Theme slots and semantic props are different from container spacing.",
-    "practice": "Open the dialog by keyboard at 320 CSS pixels; intentionally fail validation and check focus, label, helper text and closing behavior.",
-    "question": "When is a theme override preferable to repeated local sx rules, and what does the test still miss?",
-    "answer": "Use a theme override for a shared semantic rule and local styles for one layout. Test both breakpoint sides, keyboard focus, contrast states and manual assistive technology separately."
+    "scenario": "A rebrand needs new colors, dark mode, and denser tables without touching every component.",
+    "foundation": "Change design tokens in createTheme, use color schemes/CSS variables for dark mode, density and component overrides for tables; sx only for one-offs.",
+    "practice": "Run the capstone tests and explain the contrast gate.",
+    "question": "sx vs styled vs theme overrides — when each?",
+    "answer": "Theme for global defaults, styled for reusable variants, sx for one-off layout. That order prevents specificity debt."
   },
   "mongodb": {
     "scenario": "A list by tenant and status gets slow even though a single-field index exists.",
