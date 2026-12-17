@@ -46,6 +46,35 @@ nav:has(#contents[aria-expanded=true]){position:fixed;top:0;left:0;right:0;paddi
 section{scroll-margin-top:4rem;padding:1.4rem 0}pre{font-size:.94rem;padding:.85rem}
 .flow{display:block}.flow span{display:block;padding:.4rem}.flow figcaption{margin-top:.75rem}
 }
+
+.hero{position:relative;isolation:isolate;overflow:hidden;padding:clamp(1.2rem,3vw,2.5rem);border-radius:1.3rem;border:1px solid #334b68;background:radial-gradient(ellipse at 95% 10%,#253766,transparent 58%),linear-gradient(120deg,#14243a,#101b32)}
+.hero:after{content:"";position:absolute;inset:0;z-index:-1;background:radial-gradient(#9cb7ee44 1px,transparent 1px) 0 0/18px 18px;mask-image:linear-gradient(90deg,transparent 38%,black)}
+.hero svg{width:34%}
+header{border:0;padding-bottom:.4rem}
+h1{font-size:clamp(2rem,4vw,3rem);letter-spacing:-.045em}
+.hero p:last-child{font-size:.98rem;line-height:1.6}
+nav h2{color:#e9f1ff}
+.group,.lesson{display:block;color:#8fa8ca;letter-spacing:.1em;font-size:.69rem;line-height:1.5;text-transform:uppercase;font-weight:700;margin:1.25rem 0 .45rem}
+.lesson{color:#68dcc5;margin:0 0 .6rem}
+nav a{display:flex;align-items:baseline;gap:.65rem;line-height:1.45;border:0;border-radius:.5rem;padding:.48rem .55rem}
+nav a:before{content:attr(data-number);color:#8b9eba;font: .74rem ui-monospace,monospace}
+nav a[aria-current]:before{color:inherit}
+nav a[aria-current]{box-shadow:inset 3px 0 #65dfc1}
+section h2{letter-spacing:-.035em}
+main p{color:#cbd6e7}
+main strong{color:#ecf3ff}
+pre{border-top:2px solid #39516e}
+.next{display:flex;align-items:center;justify-content:space-between;gap:1rem;border:1px solid #324761;padding:.9rem 1.15rem;border-radius:.7rem;text-decoration:none;background:#142238;color:#eff6ff;font-weight:600;margin-top:2rem}
+.next small{display:block;color:#7cdec9;font-weight:500}
+.next:hover{border-color:#70dfc5}
+.next:after{content:"→";color:#7cdec9;font-size:1.5rem}
+@media(max-width:52rem){
+.hero{margin-top:.7rem}.hero:after{opacity:.45}
+.hero p:last-child{font-size:.94rem}nav a{padding:.7rem}
+#contents{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+nav:has(#contents[aria-expanded=true]){box-shadow:0 1rem 3rem #0009}
+}
+@media(max-width:25rem){h1{font-size:1.75rem}.hero{padding:1rem}body{padding-inline:.85rem}}
 </style>
 <link rel="stylesheet" href="./lesson-reflow.css">
 <script defer src="./lesson-reading.js"></script>
@@ -53,36 +82,40 @@ section{scroll-margin-top:4rem;padding:1.4rem 0}pre{font-size:.94rem;padding:.85
 <body>
 <a href="#main">Skip to content</a>
 <header><a href="./index.html">Learning Library</a>
-<div class="hero"><div><p class="eyebrow">Version control · 3 sessions</p>
+<div class="hero"><div><p class="eyebrow">Version control · 3 sessions · 16 lessons</p>
 <h1>Git and GitHub team workflows</h1>
 <p>Make your first commit, resolve a conflict and ship a hotfix while a feature is still in progress. Practice locally without a GitHub account.</p></div>
-<svg viewBox="0 0 280 154" fill="none" stroke-width="4" aria-hidden="true">
-<path stroke="#78aaff" d="M16 45H264"/>
-<path stroke="#61dfbb" d="M56 45 C88 45 72 116 110 116 H174 C208 116 196 45 234 45"/>
-<g fill="#0c1320" stroke="#78aaff"><circle cx="56" cy="45" r="9"/><circle cx="145" cy="45" r="9"/><circle cx="234" cy="45" r="9"/></g>
-<g fill="#0c1320" stroke="#61dfbb"><circle cx="110" cy="116" r="9"/><circle cx="174" cy="116" r="9"/></g></svg></div></header>
+<svg viewBox="0 0 360 220" role="img" aria-label="A feature branch splits from main, adds two commits and merges back." fill="none">
+<defs><linearGradient id="branch" x2="1" y2="0"><stop stop-color="#93afff"/><stop offset=".5" stop-color="#5cebc3"/><stop offset="1" stop-color="#93afff"/></linearGradient></defs>
+<g stroke-width="4" stroke-linecap="round">
+<path stroke="#8eaaff" d="M8 74H352"/>
+<path stroke="url(#branch)" d="M48 74C100 74 66 162 128 162H229C291 162 257 74 312 74"/>
+<g stroke="#92afff" fill="#1b2d52"><circle cx="48" cy="74" r="10"/><circle cx="180" cy="74" r="10"/><circle cx="312" cy="74" r="10"/></g>
+<circle cx="312" cy="74" r="21" stroke="#91afff" opacity=".35"/>
+<g stroke="#66e8c9" fill="#133742"><circle cx="128" cy="162" r="10"/><circle cx="229" cy="162" r="10"/></g></g>
+<g text-anchor="middle" font-family="monospace" font-size="15"><text x="48" y="44" fill="#c5d6ff">main</text><text x="312" y="36" fill="#c5d6ff">merge</text><text x="180" y="199" fill="#81f3d8">feature</text></g></svg></div></header>
 <nav aria-label="On this page"><h2>Course outline</h2>
-<button id="contents" aria-controls="chapters">Course outline</button><ul id="chapters"><li><a href="#start">First commit</a></li>
-<li><a href="#model">Three local views</a></li>
-<li><a href="#internals">Objects and patches</a></li>
-<li><a href="#team">Team workflow</a></li>
-<li><a href="#history">Branches and history</a></li>
-<li><a href="#recovery">Recovery</a></li>
-<li><a href="#lab">Ticket routing</a></li>
-<li><a href="#bisect-incident">Regression search</a></li>
-<li><a href="#integration-topology">Integration strategies</a></li>
-<li><a href="#stash-index-recovery">Stash recovery</a></li>
-<li><a href="#backport-dependency">Backport safety</a></li>
-<li><a href="#divergent-remote">Divergent remote</a></li>
-<li><a href="#git-command-workshops">20 command workshops</a></li>
-<li><a href="#patch-equivalence">Patch equivalence</a></li>
-<li><a href="#reflog-rescue">Reflog rescue</a></li>
-<li><a href="#release">Release project and interview</a></li>
-<li><a href="#sources">References</a></li>
+<button id="contents" aria-controls="chapters">Course outline</button><ul id="chapters"><li><span class="group">01 / Foundations</span><a data-number="01" href="#start">First commit</a></li>
+<li><a data-number="02" href="#model">Three local views</a></li>
+<li><a data-number="03" href="#internals">Objects and patches</a></li>
+<li><a data-number="04" href="#team">Team workflow</a></li>
+<li><a data-number="05" href="#history">Branches and history</a></li>
+<li><a data-number="06" href="#recovery">Recovery</a></li>
+<li><a data-number="07" href="#lab">Ticket routing</a></li>
+<li><span class="group">02 / Debugging and recovery</span><a data-number="08" href="#bisect-incident">Regression search</a></li>
+<li><a data-number="09" href="#integration-topology">Integration strategies</a></li>
+<li><a data-number="10" href="#stash-index-recovery">Stash recovery</a></li>
+<li><a data-number="11" href="#backport-dependency">Backport safety</a></li>
+<li><a data-number="12" href="#divergent-remote">Divergent remote</a></li>
+<li><span class="group">03 / Release practice</span><a data-number="13" href="#git-command-workshops">20 command workshops</a></li>
+<li><a data-number="14" href="#patch-equivalence">Patch equivalence</a></li>
+<li><a data-number="15" href="#reflog-rescue">Reflog rescue</a></li>
+<li><a data-number="16" href="#release">Release project and interview</a></li>
+<li><a data-number="↗" href="#sources">References</a></li>
 </ul></nav>
 <main id="main" tabindex="-1">
 <section id="start">
-<h2>Start here · Ship one routing rule</h2>
+<span class="lesson">Session 1 &nbsp; / &nbsp; Lesson 01 of 16</span><h2>Ship one routing rule</h2>
 <p>A support team wants billing tickets to reach Finance. Your laptop also writes a private log. Can you save the rule, leave the log out and prove exactly what a colleague will receive?</p>
 <p>Install <a href="https://git-scm.com/downloads">Git</a> (2.28+). Open Bash on Linux, macOS or WSL. Run each block in order in the same terminal, starting outside any repository. Stop on unexpected errors. The release exercise deliberately creates a merge conflict. This creates a fresh folder each time. Keep it for the release exercise.</p>
 <pre data-lab tabindex="0"><code>git --version
@@ -112,8 +145,9 @@ git ls-tree --name-only HEAD</code></pre>
 <p>The log still prints <code>demo only</code>. The matching rule should point to line 1 of <code>.gitignore</code>. Press <kbd>q</kbd> if Git opens a pager. The commit tree must contain exactly the rule file and the ignore file. If a real credential was shared, revoke or rotate it immediately and coordinate incident response. Removing a path from the next snapshot leaves earlier copies accessible.</p>
 <figure class="flow"><div>Working files<br><strong>3 files</strong></div><span>git add →</span><div>Index after repair<br><strong>2 paths</strong></div><span>git commit →</span><div>HEAD<br><strong>2 paths</strong></div><figcaption>The local log stays on disk. Only the two staged paths enter this first commit.</figcaption></figure>
 <p>Next, study <a href="#model">what changes after staging</a>. Return to this terminal for the <a href="#release">release project</a>.</p>
+<a class="next" href="#model"><span><small>Next lesson</small>Three local views</span></a>
 </section>
-<section id="model"><h2>1. Understand the three local views</h2>
+<section id="model"><span class="lesson">Session 1 &nbsp; / &nbsp; Lesson 02 of 16</span><h2>Understand the three local views</h2>
 <p>Use Git 2.28 or later and a terminal. A repository stores commits and references; a checkout includes working files. A commit records a snapshot of what was staged, its parent(s), and metadata. A branch names a moving commit reference; <code>HEAD</code> usually names the checked-out branch. Detached <code>HEAD</code> points at a commit directly, so create a branch if you want to retain new commits.</p>
 <figure><pre tabindex="0" aria-label="Git local and remote flow"><code>Working tree --git add--&gt; index --git commit--&gt; local branch
       ^                      ^                          |
@@ -139,8 +173,9 @@ python --version</code></pre>
 <li>A normal commit records <code>queue=staged</code>. <code>queue=working</code> stays on disk and the bare repository still points to the baseline until the push.</li>
 <li>After that push, the peer still has the old <code>origin/main</code>. Fetch advances the peer’s remote-tracking ref, not its checked-out <code>HEAD</code> or its working file. The peer’s separate <code>merge --ff-only</code> advances the branch only if no divergence needs resolution.</li></ol>
 <p><a href="./examples/git-snapshot-boundaries.py">Read the disposable fixture and assertions</a>. This verifies Git behavior with the local file transport; it does not test hosting authentication, branch protections, or CI.</p></aside>
+<a class="next" href="#internals"><span><small>Next lesson</small>Objects and patches</span></a>
 </section>
-<section id="internals"><h2>Inspect a snapshot and send a patch</h2>
+<section id="internals"><span class="lesson">Session 1 &nbsp; / &nbsp; Lesson 03 of 16</span><h2>Inspect a snapshot and send a patch</h2>
 <p>Try this optional exercise in a separate Bash terminal. A teammate needs a one-line fix and cannot access your repository. How can they review it before applying it?</p>
 <pre tabindex="0"><code>cd "$(mktemp -d)" &amp;&amp; pwd</code></pre>
 <p>Confirm you are inside the new temporary folder before proceeding.</p>
@@ -167,8 +202,9 @@ git diff
 git blame service.ini</code></pre>
 <p>The local alias shortens a frequent history query. Amending a private commit replaces it with a new ID even when only its message changes. Compare the tree ID before and after. On a shared branch, make a follow-up commit instead.</p>
 <p>Here you play both teammates. Restore discards the demo edit after saving its patch. On the receiving side, inspect the patch and run the check first. If context differs, compare the source revision with your base before retrying. Applying a plain diff changes files without recording a commit. Expect <code>+timeout=5</code> and an uncommitted line in blame. For a committed line, use its ID with <code>git show</code> to investigate the rationale. The last editor may only have reformatted the line.</p>
+<a class="next" href="#team"><span><small>Next lesson</small>Team workflow</span></a>
 </section>
-<section id="team"><h2>2. Collaborate without guessing which revision shipped</h2>
+<section id="team"><span class="lesson">Session 1 &nbsp; / &nbsp; Lesson 04 of 16</span><h2>Collaborate without guessing which revision shipped</h2>
 <p>Git records versions on your computer. GitHub hosts repositories and adds issues, reviews, permissions and automation.</p>
 <h3>From a fork to a reviewed change</h3>
 <p>Imagine you can read the routing service but cannot push to it. A fork is your hosted copy. Clone the fork so <code>origin</code> points there. Use <a href="https://docs.github.com/en/pull-requests/collaborating-with-pull-requests/working-with-forks/configuring-a-remote-repository-for-a-fork">GitHub’s fork setup</a> to name the original project <code>upstream</code>. Fetch upstream, branch from its current default branch, then push the topic branch to your fork. In the pull request, verify that the base is the original project and the head is your topic branch.</p>
@@ -189,8 +225,9 @@ git blame service.ini</code></pre>
 <li>Choose a merge mode intentionally. A merge commit preserves branch ancestry; squash groups changes into one new commit; rebase-and-merge replays commits on the base and may produce new hashes. Record the resulting release SHA separately from the reviewed PR head.</li>
 <li>Prefer isolated environments and minimal CI permissions. Keep untrusted PR checks away from production credentials. Promote a build tied to the intended SHA, collect smoke evidence, and have a recovery plan before changing production.</li></ol>
 <p><strong>Real scenario:</strong> A ticket routing feature changes how urgent incidents reach on-call. An audit requirement lands first. Preserve both intents at the conflict and retest the complete routing behavior, not merely whether conflict markers are gone.</p>
+<a class="next" href="#history"><span><small>Next lesson</small>Branches and history</span></a>
 </section>
-<section id="history"><h2>3. Read history, choose the right integration</h2>
+<section id="history"><span class="lesson">Session 1 &nbsp; / &nbsp; Lesson 05 of 16</span><h2>Read history, choose the right integration</h2>
 <figure><pre tabindex="0" aria-label="Branch divergence and merge diagram"><code>                 A (audit on main) ---- M (resolved, two parents)
                 /                       /
 Base -----------                       /
@@ -199,15 +236,17 @@ Base -----------                       /
 <li><strong>Rebase:</strong> Useful for your own unpublished work when a team prefers linear history. Replaying onto another base changes parent links and ordinarily commit IDs. Do not rewrite a teammate’s/shared branch; verify team policy before any non-fast-forward update.</li>
 <li><strong>Cherry-pick:</strong> Useful for transplanting a selected fix to a maintained release line. It creates a commit on a different base and can omit dependencies; run tests on the resulting release branch.</li>
 <li><strong>Tags:</strong> Tag release revisions intentionally. A tag name alone is not proof of deployed software; also record immutable revision and artifact identifiers, and use signing where your release trust process requires it.</li></ul>
+<a class="next" href="#recovery"><span><small>Next lesson</small>Recovery</span></a>
 </section>
-<section id="recovery"><h2>4. Diagnose first, then recover without surprise</h2>
+<section id="recovery"><span class="lesson">Session 1 &nbsp; / &nbsp; Lesson 06 of 16</span><h2>Diagnose first, then recover without surprise</h2>
 <ul><li><strong>Unstage without losing the working edit:</strong> <code>git restore --staged -- FILE</code>. Restoring the working-tree copy is a different operation and can discard unstaged work.</li>
 <li><strong>Undo a shared single-parent commit:</strong> <code>git revert SHA</code> records an inverse commit. It may conflict; test the resulting behavior. Do not blindly revert a merge: choosing a mainline parent changes the meaning and affects later merge ancestry.</li>
 <li><strong>Find a regression:</strong> Save unrelated changes, use a known good and bad revision with <code>git bisect</code>, and check each candidate with a reproducible test. Ambiguous, flaky or unsupported candidates can invalidate a diagnosis; reset the bisect session afterwards.</li>
 <li><strong>Find a lost local commit:</strong> Inspect the local reflog and create a protective reference to the right SHA before modifying anything. Reflogs are local and expire; they are not a backup strategy.</li></ul>
 <p>Resume service only after checking the result, including migration compatibility. A Git revert can restore code; it cannot automatically undo a database migration, message delivery or deployment configuration change. The <a href="./aws-devops-track.html">AWS DevOps track</a> explores that release boundary in depth.</p>
+<a class="next" href="#lab"><span><small>Next lesson</small>Ticket routing</span></a>
 </section>
-<section id="lab"><h2>5. Run the ticket routing lab</h2>
+<section id="lab"><span class="lesson">Session 1 &nbsp; / &nbsp; Lesson 07 of 16</span><h2>Run the ticket routing lab</h2>
 <p>Download <a href="./examples/git-team-workflow.py" download>git-team-workflow.py</a> and run it with Python 3.10+ and Git 2.28+ installed:</p>
 <pre><code>python git-team-workflow.py</code></pre>
 <p>The script runs only against a disposable temporary repository with synthetic data and isolated Git configuration. It never touches a remote, makes a conflicting local edit in two branches, resolves it, verifies the fast-forward keeps the exact reviewed merge commit, and demonstrates a later single-parent revert. Expect a line starting with <code>PASS: conflict resolved</code>.</p>
@@ -215,8 +254,9 @@ Base -----------                       /
 <li>Change the conflict solution in a copy of the script so that audit is lost. Add a check for both requirements immediately after resolution; it should fail even if Git declares the merge clean.</li>
 <li>Explain why the revert left the bad commit as an ancestor. State what would need independent verification to deploy the fix to a real environment.</li></ol>
 <p>Go further: in a separate practice repo, introduce a fault between known-good and bad commits and bisect using a deterministic test. Write a mock pull request describing the conflict resolution, passing exact-SHA checks, and how you would abort a rollout.</p>
+<a class="next" href="#bisect-incident"><span><small>Next lesson</small>Regression search</span></a>
 </section>
-<section id="bisect-incident"><h2>6. Triage a release regression with Git bisect</h2>
+<section id="bisect-incident"><span class="lesson">Session 2 &nbsp; / &nbsp; Lesson 08 of 16</span><h2>Triage a release regression with Git bisect</h2>
 <p>A two-unit order used to pass routing, but the last release rejects it. First reproduce the same request at a known-good and known-bad revision. Then let Git narrow the history using that one stable test.</p>
 <figure><pre tabindex="0"><code>Known good -- good -- probe cannot read policy -- bad -- deployed (bad)
                              |                     |
@@ -227,8 +267,9 @@ If the probe can test that revision and passes, only B is the first bad commit.<
 <pre tabindex="0"><code>python -B examples/git-bisect-incident.py</code></pre>
 <p>Inspect the verifier's <code>git bisect start --no-checkout</code>, <code>git bisect run</code>, <code>git bisect log</code>, and <code>git bisect reset</code> calls. A stable probe outside the fixture history reads the candidate's data from <code>BISECT_HEAD</code>. It returns 0 for a pass, 1 for the reproduced failure, 125 for the one unsupported schema, or 128 to abort on an unexpected error. Run both paths and compare the result with the actual commit history.</p>
 <p><strong>Practice:</strong> In a disposable copy, teach the probe to interpret <code>legacy_limit</code> as a maximum. Predict why the skipped case no longer meets the verifier's inconclusive assertion. Do not report an exact change from the original run: first rerun against the repaired probe and reproduce the request on each suspect revision.</p>
-<p><strong>Interview:</strong> A candidate fails to build. Why not call it bad? Explain how it differs from reproducing the incident, when to abort instead of skip, and how testing the candidate with its historical toolchain could resolve uncertainty. This exercise verifies a synthetic, linear history; merge topology and flaky builds require separate evidence. See the <a href="https://git-scm.com/docs/git-bisect">official Git bisect reference</a>.</p></section>
-<section id="integration-topology"><h2>7. Compare merge, squash, rebase and recovery</h2>
+<p><strong>Interview:</strong> A candidate fails to build. Why not call it bad? Explain how it differs from reproducing the incident, when to abort instead of skip, and how testing the candidate with its historical toolchain could resolve uncertainty. This exercise verifies a synthetic, linear history; merge topology and flaky builds require separate evidence. See the <a href="https://git-scm.com/docs/git-bisect">official Git bisect reference</a>.</p><a class="next" href="#integration-topology"><span><small>Next lesson</small>Integration strategies</span></a>
+</section>
+<section id="integration-topology"><span class="lesson">Session 2 &nbsp; / &nbsp; Lesson 09 of 16</span><h2>Compare merge, squash, rebase and recovery</h2>
 <p>A two-commit topic adds a route and its test while main adds an operator note. No changes overlap, so produced file content should be identical for each integration, but the commit graph and recovery choice differ. Run the <a href="./examples/git-integration-topology.py">disposable verifier</a> from a clone with Python 3.10+ and Git 2.28+:</p>
 <pre tabindex="0"><code>python -B examples/git-integration-topology.py</code></pre>
 <figure><pre tabindex="0" aria-label="Three integration graphs"><code>Start: B - M     main adds the note
@@ -243,9 +284,10 @@ Rebase:  M - T1' - T2'; replay on a private copy, then fast-forward.</code></pre
 <p>For the two-parent merge, first confirm which parent is the pre-integration main revision. In this fixture <code>revert -m 1</code> keeps that parent's viewpoint, while <code>-m 2</code> produces the topic tree and removes the independent operator note. A test reproduces this negative case in its own temporary repo. The squash needs one inverse commit; the replayed sequence can be reversed tip first into one new inverse commit. Each recovery preserves ancestry, so Git will not automatically reapply the same reverted merge's already-merged source tip. Reverting Git content cannot undo migrations, notifications or deployment side effects.</p>
 <p><strong>Interview:</strong> If two PR strategies produce identical trees, why might a gate still require fresh exact-commit evidence? What evidence tells you which merge parent to use? What happens when the team wants the same reverted change later?</p>
 <p><strong>Primary references:</strong> <a href="https://git-scm.com/docs/git-merge">git merge</a>, <a href="https://git-scm.com/docs/git-rebase">git rebase</a>, <a href="https://git-scm.com/docs/git-revert">git revert</a>.</p>
+<a class="next" href="#stash-index-recovery"><span><small>Next lesson</small>Stash recovery</span></a>
 </section>
 
-<section id="stash-index-recovery"><h2>8. Recover a stash without accidentally staging the experiment</h2>
+<section id="stash-index-recovery"><span class="lesson">Session 2 &nbsp; / &nbsp; Lesson 10 of 16</span><h2>Recover a stash without accidentally staging the experiment</h2>
 <p>You stage a reviewed routing change, then add an experimental line to the same file without staging it. A support call interrupts you. After recovery, the file looks right in your editor, but does the index still contain only the reviewed change?</p>
 <figure><pre tabindex="0" aria-label="Working file and staging outcomes after applying the same stash"><code>Before saving: HEAD=baseline  | index=reviewed | file=reviewed + experiment
 Apply:         HEAD=baseline  | index=baseline | file=reviewed + experiment
@@ -254,9 +296,10 @@ Apply --index: HEAD=baseline  | index=reviewed | file=reviewed + experiment</cod
 <ol><li>Start from the same clean base in two disposable worktrees. Apply the same saved object with <code>git stash apply</code> in one and <code>git stash apply --index</code> in the other.</li><li>Compare <code>git status --short</code>, <code>git diff --cached -- route.txt</code>, and <code>git diff -- route.txt</code>. Plain apply shows <code> M route.txt</code>; apply with the index shows <code>MM route.txt</code>. Both files currently contain the experiment, but the second index contains only the previously staged line.</li><li>Confirm the stash is still listed and that the unrelated untracked notes were never restored by either apply. As a negative control, remove <code>--index</code> from the second invocation and predict which assertion now fails.</li></ol>
 <details><summary>Interview: When would you avoid dropping the stash?</summary><p>Keep it until you verify both staged and unstaged content and recover any unrelated work. The index restoration is attempted, not guaranteed: applying to a different base or unclean worktree can conflict. Inspect or recover on a disposable worktree from the original base before committing anything. This lab covers only clean replay from an identical base, not conflict resolution.</p></details>
 <p>See Git's <a href="https://git-scm.com/docs/git-stash">stash documentation</a> for path-scoped saving, untracked options, and index restoration.</p>
+<a class="next" href="#backport-dependency"><span><small>Next lesson</small>Backport safety</span></a>
 </section>
 
-<section id="backport-dependency"><h2>9. Backport a fix without dropping its prerequisite</h2>
+<section id="backport-dependency"><span class="lesson">Session 2 &nbsp; / &nbsp; Lesson 11 of 16</span><h2>Backport a fix without dropping its prerequisite</h2>
 <p>A <strong>backport</strong> brings a change to an older maintained release line. Unlike merging a source branch, <code>git cherry-pick</code> replays the changes introduced by selected commits. Git can apply a patch cleanly even when the release lacks behavior that patch relies on.</p>
 <figure><pre tabindex="0" aria-label="Branch histories for a fix-only and dependency-first backport"><code>main:               base → normalize inputs → dispatch priority
 release:            base → maintenance note
@@ -270,9 +313,10 @@ dependency-first:           maintenance note → normalize → dispatch priority
 <p><strong>Practice:</strong> From the training checkout, inspect the <a href="./examples/test_git_backport_dependency.py" download>backport verifier</a> and run it with Git 2.28+ and Python 3.10+: <code>python -B examples/test_git_backport_dependency.py -v</code> from the training repository, or point Python at your downloaded file. It creates a disposable repo with no remote. For a negative control, remove the prerequisite argument from the final pick and rerun: the representative input should fail even though Git exits successfully.</p>
 <details><summary>Interview: Why rerun CI if the picked file is identical?</summary><p>The new commit has its target-side parent and may see different callers, config, schemas or dependency versions. The source CI ran against a different tree. Run target-side regression and integration tests on the exact reviewed backport commit. <code>-x</code> records provenance for clean picks between public branches, not approval, patch equivalence or test evidence.</p></details>
 <p>Primary references: <a href="https://git-scm.com/docs/git-cherry-pick">git cherry-pick</a> and <a href="https://git-scm.com/docs/git-show">git show</a>.</p>
+<a class="next" href="#divergent-remote"><span><small>Next lesson</small>Divergent remote</span></a>
 </section>
 
-<section id="divergent-remote"><h2>10. Recover when pull and push both refuse</h2>
+<section id="divergent-remote"><span class="lesson">Session 2 &nbsp; / &nbsp; Lesson 12 of 16</span><h2>Recover when pull and push both refuse</h2>
 <p>Your teammate updated the shared branch while you committed an independent change locally. The two tips are <strong>divergent</strong>: each has a commit the other lacks. A <strong>fast-forward</strong> only moves a ref to a descendant, retaining its existing history. Neither original tip is a descendant of the other.</p>
 <figure><pre tabindex="0" aria-label="Divergent local and remote commits both become parents of the merge"><code>      L  local tip
      / \
@@ -288,9 +332,10 @@ base     M  merged tip
 <details><summary>Interview: Why can a failed pull still change origin/main?</summary><p>Pull combines fetch with integration. Fetch can succeed and record the observed remote tip before the fast-forward constraint rejects integration. Compare the checked-out branch with the remote-tracking ref; do not assume a failed exit code rolls back the whole command.</p></details>
 <p>This exercise uses only a disposable file remote. It does not verify hosted authentication, branch protections, required CI on the current SHA, merge queues or a deployment.</p>
 <p>Primary references: <a href="https://git-scm.com/docs/git-pull">git pull</a>, <a href="https://git-scm.com/docs/git-push">git push</a> and <a href="https://git-scm.com/docs/git-merge">git merge</a>.</p>
+<a class="next" href="#git-command-workshops"><span><small>Next lesson</small>20 command workshops</span></a>
 </section>
 
-<section id="git-command-workshops"><h2>Git command workshops: from first snapshot to release</h2>
+<section id="git-command-workshops"><span class="lesson">Session 3 &nbsp; / &nbsp; Lesson 13 of 16</span><h2>Git command workshops: from first snapshot to release</h2>
 <p>For scripts under <code>examples/</code>, open a separate terminal at the root of the <a href="https://github.com/varunjakkampudi-tech/training/tree/develop">training checkout</a>. Run the snapshot lab first. Then, on Linux or WSL with Python 3.10+ and Git 2.28+ in the standard system tool directory, run this local-only extension for path-scoped reset/stash, legacy checkout, fast-forward pull, and transferring a single fix to a release line. Nothing is published to GitHub.</p>
 <figure><pre tabindex="0"><code>Two working directories → published commit → fetched remote-tracking ref → explicitly integrated branch.</code></pre><figcaption>Read before changing state; record each before and after check.</figcaption></figure>
 <p><strong>Practice setup:</strong> Run the verifier before copying commands. Its temporary root corresponds to <code>$fixture</code>; substitute reviewed commit IDs for placeholders in a separate scratch repository only. The local file remote needs no credentials. In a real repository first run <code>git status --short --branch</code> and check the remote and target branch.</p>
@@ -327,22 +372,25 @@ base     M  merged tip
 <details><summary>Beginner: why did the last edit not reach the commit?</summary><p>The index held an earlier snapshot. Check both unstaged and staged diffs before committing.</p></details>
 <details><summary>Builder: fetch updated origin/main but not my files. Is that a failure?</summary><p>No. A fetch updates remote-tracking refs; fast-forward or choose explicit integration only after reviewing divergence.</p></details>
 <details><summary>Professional: can I use reset to undo a shared deployment?</summary><p>Prefer a reviewed revert commit for shared history and verify delivery separately. Neither action guarantees rollback of data or downstream effects.</p></details>
-<p>Primary references: <a href="https://git-scm.com/docs">Git command manual</a>, <a href="https://git-scm.com/docs/git-reset">reset modes</a>, and <a href="https://git-scm.com/docs/git-pull">pull integration options</a>.</p></section>
-<section id="patch-equivalence"><h2>Recognize the same patch on a different branch</h2>
+<p>Primary references: <a href="https://git-scm.com/docs">Git command manual</a>, <a href="https://git-scm.com/docs/git-reset">reset modes</a>, and <a href="https://git-scm.com/docs/git-pull">pull integration options</a>.</p><a class="next" href="#patch-equivalence"><span><small>Next lesson</small>Patch equivalence</span></a>
+</section>
+<section id="patch-equivalence"><span class="lesson">Session 3 &nbsp; / &nbsp; Lesson 14 of 16</span><h2>Recognize the same patch on a different branch</h2>
 <p>A maintenance branch can contain a fix without containing its original commit ID. Cherry-picking replays a diff on a different parent; reachability answers whether the original commit is in the branch history, not whether an equivalent change is already present.</p>
 <p><strong>Review flow:</strong> Identify the source fix and likely backport → compare their single-commit diffs with <code>git show --no-ext-diff --format= &lt;sha&gt; | git patch-id --stable</code> → inspect the resulting release snapshot → run the release branch's regression tests before deciding whether to replay anything.</p>
 <p><strong>Practice:</strong> The <a download href="./examples/test_git_patch_equivalence.py">disposable Git worksheet</a> verifies that a retry correction and its backport have different commit IDs but matching stable patch IDs. Their trees still differ because the release kept a compatibility setting. A different retry change produces a different patch ID.</p>
 <pre tabindex="0"><code>python -B -m unittest discover -s examples -p test_git_patch_equivalence.py -v</code></pre>
-<p><strong>Interview:</strong> Does an equal ID prove equal behavior? No. Stable patch IDs ignore whitespace and hunk line numbers. Whitespace can affect meaning (for example in Python), and dependencies and surrounding code can differ. Treat a match as a duplicate-review signal, not proof that the release works. See the <a href="https://git-scm.com/docs/git-patch-id">Git patch-id manual</a>.</p></section>
-<section id="reflog-rescue"><h2>Recover a deleted local branch with the reflog</h2>
+<p><strong>Interview:</strong> Does an equal ID prove equal behavior? No. Stable patch IDs ignore whitespace and hunk line numbers. Whitespace can affect meaning (for example in Python), and dependencies and surrounding code can differ. Treat a match as a duplicate-review signal, not proof that the release works. See the <a href="https://git-scm.com/docs/git-patch-id">Git patch-id manual</a>.</p><a class="next" href="#reflog-rescue"><span><small>Next lesson</small>Reflog rescue</span></a>
+</section>
+<section id="reflog-rescue"><span class="lesson">Session 3 &nbsp; / &nbsp; Lesson 15 of 16</span><h2>Recover a deleted local branch with the reflog</h2>
 <p>A reflog records local reference movements. If a branch is deleted before its commits are merged, normal branch history won't list those commits. The deleted branch's own reflog is removed, but the local <code>HEAD</code> reflog can retain its earlier checkout and commit activity.</p>
 <p><strong>Recovery flow:</strong> Scan <code>git reflog show HEAD</code> → inspect a candidate with <code>git show &lt;sha&gt;</code> → verify its changes and parent → create a new branch reference with <code>git branch rescue/retry-note &lt;sha&gt;</code> → review or integrate separately. Use the inspected full commit ID, not a rolling position like <code>HEAD@{2}</code>, which changes as the log grows. A new branch reference does not switch your working tree or rewrite the current branch.</p>
 <p><strong>Practice:</strong> An unmerged retry note disappeared with its draft branch. Run the <a download href="./examples/test_git_reflog_rescue.py">disposable verification exercise</a> with Python 3.10+ and Git 2.28+. It confirms the original commit is unreachable from refs after branch deletion, still visible in the local <code>HEAD</code> reflog, and reachable again after rescue. The current branch and working tree stay unchanged.</p>
 <pre tabindex="0"><code>python -B -m unittest discover -s examples -p test_git_reflog_rescue.py -v</code></pre>
 <p><strong>Interview:</strong> Would this work on a colleague's fresh clone? No guarantee: the reflog is local, isn't transferred by clone, and entries can expire. Unreachable objects can later be pruned. Reflog recovery also cannot promise to restore uncommitted working-copy edits. Preserve valuable work with deliberate commits and authorized backups, not reflog retention alone.</p>
-<p><a href="https://git-scm.com/docs/git-reflog">Official Git reflog reference</a> · <a href="https://git-scm.com/docs/git-branch">Official Git branch reference</a>.</p></section>
+<p><a href="https://git-scm.com/docs/git-reflog">Official Git reflog reference</a> · <a href="https://git-scm.com/docs/git-branch">Official Git branch reference</a>.</p><a class="next" href="#release"><span><small>Next lesson</small>Release project and interview</span></a>
+</section>
 <section id="release">
-<h2>Release project · A hotfix during feature work</h2>
+<span class="lesson">Session 3 &nbsp; / &nbsp; Lesson 16 of 16</span><h2>Release project · A hotfix during feature work</h2>
 <p>Continue from <a href="#start">the first lab</a>. Support wants a refunds queue. While you are experimenting, a production incident requires billing to go to the on-call team. Keep the unfinished feature out of the release.</p>
 <h3>1. Isolate the emergency change</h3>
 <pre data-lab tabindex="0"><code>git switch -c refunds
@@ -388,6 +436,7 @@ git worktree remove "$fix"</code></pre>
 <details><summary>Billing errors spike after deployment. What would you restore?</summary><p>Confirm the running artifact and incident window. If compatible, redeploy the last known good artifact, then revert the faulty change through review. Check billing error rate and queue age against baseline. Moving a tag cannot change a running process.</p></details>
 <details><summary>A fresh clone lacks the routing library. Why did CI pass?</summary><p>If the library is a submodule, the parent records a specific commit in another repository. A warm runner may already have it. Inspect <code>git submodule status</code>, review the URLs in <code>.gitmodules</code>, then use <code>git submodule update --init --recursive</code> in a trusted clean checkout. Verify access and availability of the pinned commit on a fresh runner.</p></details>
 <p>Check the manuals for <a href="https://git-scm.com/docs/gitignore">ignore rules</a>, <a href="https://git-scm.com/docs/git-check-ignore">rule diagnosis</a>, <a href="https://git-scm.com/docs/git-worktree">linked worktrees</a>, <a href="https://git-scm.com/docs/git-rebase">interactive rebase</a>, <a href="https://git-scm.com/docs/githooks">hooks</a> and <a href="https://git-scm.com/docs/git-submodule">submodules</a>.</p>
+<a class="next" href="#sources"><span><small>Further reading</small>References</span></a>
 </section>
 <section id="sources"><h2>Official references</h2><ul>
 <li><a href="https://git-scm.com/docs/git-cat-file">Inspect objects</a>, <a href="https://git-scm.com/docs/git-commit">amend commits</a> and <a href="https://git-scm.com/docs/git-blame">trace line history</a></li>
@@ -420,6 +469,13 @@ function updateChapter() {
   if (current === index) return
   if (current !== undefined) links[current].removeAttribute('aria-current')
   links[index].setAttribute('aria-current','location')
+  const item = links[index]
+  const outline = toggle.parentElement
+  if (toggle.offsetWidth === 0 && !outline.matches(':hover, :focus-within')) {
+    const bounds = item.getBoundingClientRect()
+    if (bounds.bottom > outline.clientHeight || bounds.top < 0)
+      outline.scrollTop += bounds.top - outline.clientHeight / 2
+  }
   current = index
 }
 window.addEventListener('scroll', updateChapter, {passive:true})
