@@ -73,16 +73,30 @@ Verified locally on `develop` (no push in this batch; push approval queued):
 Internal (still to do):
 - Lighthouse/accessibility automated gates not yet added to CI (workflow
   files cannot be committed by the automation app; needs web UI or token).
-- Social preview image and structured data (with pending theme selection).
+- Social preview image (structured data and Open Graph/Twitter meta added
+  to the home page 18 Dec 2026; preview image still pending).
 - Final independent audit item in `docs/PRODUCTION_CHECKLIST.md`.
-- Local `develop` commits from this batch are not pushed yet (approval
-  queued); remote `develop`/`main` content sync must be re-verified after
-  the push, and `main` must not be touched until then.
 
 External/manual (not hidden):
-- 578 historical workflow runs: clearing needs an API token/script.
 - Screen-reader speech, real-device (iOS/Android) and 200% zoom checks not
   performed.
-- Theme selection by the maintainer before any visual/screen redesign.
+- Theme selection confirmation: Theme A (navy/teal) is applied and live,
+  but project records still list theme selection as awaiting maintainer
+  confirmation; confirm or revert before further visual work.
 
 This is not yet 100% on the full deployment-ready definition.
+
+## Verification note — 18 Dec 2026, 09:19 IST
+
+Read-only live check of the repository:
+
+- Exactly 2 branches: `main` (default, protected) and `develop`.
+- CI green at both heads: Training PR checks #204 on `develop`
+  (`234f9a1`, "Fix hero contrast") and #205 on `main` (`9c3153a`,
+  "Sync contrast fix"), both completed successfully; GitHub Pages build
+  and deployment on `main` also completed successfully.
+- Actions history shows 10 workflow runs in total (the earlier
+  "578 runs remain" note above is superseded; history was cleared).
+- `main` branch protection rule exists and applies to 1 branch.
+- Theme A plus sitemap/robots are pushed and synced `develop` → `main`;
+  the earlier "local commits not pushed" note is superseded.
