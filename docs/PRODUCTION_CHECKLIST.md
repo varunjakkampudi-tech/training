@@ -36,11 +36,16 @@ deployed; 0 pending individual review. All 34 courses are live.**
 - [x] MIT LICENSE, CONTRIBUTING, SECURITY, CODE_OF_CONDUCT, CHANGELOG
 - [x] Unwanted/unsafe files removed (public admin page with a printed
       default password and token-paste flow; unreferenced raw notes file)
-- [x] Catalog validator green: 34 routes, 33 listed, 2,105 guide links
-- [ ] CI on `develop` pushes as well as pull requests
+- [x] Catalog validator green: 34 routes, 34 listed, 2,105 guide links
+      (re-verified 18 Dec 2026)
+- [x] CI on `develop`/`main` pushes as well as pull requests (enabled via
+      GitHub web UI 17 Dec 2026; see `docs/FINAL_AUDIT.md`)
 - [ ] Lighthouse/accessibility budget gate for the library and course reader
-- [ ] Stale remote branches cleaned up (about 310; keep `main` + `develop`)
-- [ ] Sitemap, social preview image, and structured data for the live site
+- [x] Stale remote branches cleaned up (322 deleted 17 Dec 2026; exactly
+      `main` + `develop` remain)
+- [x] Sitemap (`sitemap.xml`, 39 URLs) and `robots.txt` added 18 Dec 2026
+- [ ] Social preview image and structured data for the live site (with the
+      pending theme selection; no visual changes before that)
 - [ ] Final independent audit: re-verify the 7 reviewed courses, all links,
       live pages on real mobile/desktop, and this checklist
 
@@ -49,7 +54,7 @@ deployed; 0 pending individual review. All 34 courses are live.**
 | Course | Category | Visibility | Review status |
 | --- | --- | --- | --- |
 | DSA and Testing | Algorithms and Testing | Live | Reviewed 17 Dec 2026 (re-verify at final audit) |
-| Next.js | Frontend | Hidden | Reviewed 17 Dec 2026 (re-verify at final audit) |
+| Next.js | Frontend | Live | Reviewed 17 Dec 2026 (re-verify at final audit) |
 | JavaScript | Frontend | Live | Reviewed 17 Dec 2026 (re-verify at final audit) |
 | TypeScript | Frontend | Live | Reviewed 17 Dec 2026 (re-verify at final audit) |
 | React | Frontend | Live | Reviewed 17 Dec 2026 (re-verify at final audit) |

@@ -167,7 +167,7 @@ node --test examples/dsa-pattern-bridges.test.mjs examples/kruskal-forest.test.m
 ```
 
 The validator checks the catalog, generated indexes, and guide links
-(currently **34 routes, 33 listed, 2,105 links**). Pull requests run the same
+(currently **34 routes, 34 listed, 2,105 links**). Pull requests run the same
 checks on Linux and Windows; optional browser/Docker/cloud labs are separate
 and documented in each guide. No paid cloud resources are created by tests.
 
