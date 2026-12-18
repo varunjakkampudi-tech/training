@@ -303,3 +303,5 @@ body.reading-course main{max-width:68rem;margin-inline:auto}
 
 html::-webkit-scrollbar-thumb,body::-webkit-scrollbar-thumb{background:#c3d0dd!important}
 html{scrollbar-color:#c3d0dd transparent}
+.reading-course pre.reader-numbered .reader-line{display:block!important}
+*::-webkit-scrollbar-thumb{background:#c3d0dd!important}
