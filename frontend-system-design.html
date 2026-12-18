@@ -137,6 +137,7 @@
 <script defer src="./lesson-reading.js"></script>
 <link rel="stylesheet" href="./course-reader.css?v=4">
 <script defer src="./course-reader.js?v=4"></script>
+<link rel="stylesheet" href="./ui-standard.css" />
 </head>
 <body>
 <a class="course-skip" href="#course-content">Skip to course content</a>
@@ -1495,5 +1496,6 @@ Video:       Browser → CDN(HLS/DASH segments) → adaptive bitrate
   document.getElementById("menuBtn").addEventListener("click", () => sidebar.classList.toggle("open"));
   document.querySelectorAll("#nav a[href^='#']").forEach(a => a.addEventListener("click", () => sidebar.classList.remove("open")));
 </script>
+<script defer src="./ui-standard.js"></script>
 </body>
 </html>
