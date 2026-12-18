@@ -37,6 +37,8 @@ jobs:
           package-manager-cache: false
       - name: Validate catalog, generated indexes and guide links
         run: python -B examples/check_training.py
+      - name: Accessibility and page-weight budget gate
+        run: python -B examples/check_a11y_budget.py
       - name: Run Python example and validator tests
         run: python -B -m unittest discover -s examples -p "test_*.py"
       - name: Probe optional native systemd user-service lifecycle
