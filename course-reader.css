@@ -370,3 +370,5 @@ body.reading-course main{max-width:74rem;padding-inline:clamp(1rem,3.5vw,3rem)}
   .reader-pager a{width:auto;flex:1;text-align:center;padding-inline:.8rem}
   .reading-course main pre{font-size:.86rem;padding:1rem}
 }
+.reader-bar,.reader-bar *{color:#e8f1f8!important}
+.reader-bar strong,.reader-crumb strong{color:#fff!important}
