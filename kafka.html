@@ -457,13 +457,17 @@ A "tombstone" (key with null value) marks a key for deletion.</div>
     <section id="producers">
       <h2><span class="num"></span> Producers</h2>
       <p class="lead">A producer publishes events to a topic. It batches records, compresses them, chooses a partition, and sends them to the partition leader — asynchronously for throughput.</p>
-      <div class="code"><div class="code-head"><span>java — a producer</span><button class="copy">Copy</button></div><pre tabindex="0" aria-label="Code sample">props.<span class="tok-fn">put</span>(<span class="tok-str">"bootstrap.servers"</span>, <span class="tok-str">"broker1:9092"</span>);
-props.<span class="tok-fn">put</span>(<span class="tok-str">"acks"</span>, <span class="tok-str">"all"</span>);              <span class="tok-com">// durability</span>
-props.<span class="tok-fn">put</span>(<span class="tok-str">"enable.idempotence"</span>, <span class="tok-key">true</span>);  <span class="tok-com">// no duplicates on retry</span>
-props.<span class="tok-fn">put</span>(<span class="tok-str">"linger.ms"</span>, <span class="tok-num">10</span>);            <span class="tok-com">// wait to batch</span>
-props.<span class="tok-fn">put</span>(<span class="tok-str">"compression.type"</span>, <span class="tok-str">"lz4"</span>);
-<span class="tok-key">var</span> p = <span class="tok-key">new</span> <span class="tok-fn">KafkaProducer</span>&lt;&gt;(props);
-p.<span class="tok-fn">send</span>(<span class="tok-key">new</span> <span class="tok-fn">ProducerRecord</span>&lt;&gt;(<span class="tok-str">"orders"</span>, order.id, order.json));</pre></div>
+      <div class="code"><div class="code-head"><span>java — a producer</span><button class="copy">Copy</button></div><pre tabindex="0" aria-label="Code sample">props.put(&quot;bootstrap.servers&quot;, &quot;broker1:9092,broker2:9092,broker3:9092&quot;);
+props.put(&quot;key.serializer&quot;, StringSerializer.class.getName());
+props.put(&quot;value.serializer&quot;, StringSerializer.class.getName());
+props.put(&quot;acks&quot;, &quot;all&quot;);               // wait for all in-sync replicas
+props.put(&quot;enable.idempotence&quot;, true);  // dedupe this producer&#x27;s retries
+props.put(&quot;linger.ms&quot;, 10);             // wait to batch
+props.put(&quot;compression.type&quot;, &quot;lz4&quot;);
+var p = new KafkaProducer&lt;String, String&gt;(props);
+// Check the result: send() is async, an ignored Future hides loss.
+p.send(new ProducerRecord&lt;&gt;(&quot;orders&quot;, order.id, order.json),
+       (metadata, error) -&gt; { if (error != null) handleSendFailure(order, error); });</pre></div>
       <div class="table-scroll" tabindex="0" role="region" aria-label="Table: Producers"><table>
         <tr><th>Tuning knob</th><th>Effect</th></tr>
         <tr><td><code>batch.size</code> + <code>linger.ms</code></td><td>Bigger batches = higher throughput, slightly higher latency</td></tr>
@@ -478,7 +482,7 @@ p.<span class="tok-fn">send</span>(<span class="tok-key">new</span> <span class=
       <h2><span class="num"></span> Partitioning &amp; Keys (ordering)</h2>
       <p class="lead">How a producer picks a partition determines both load balance and ordering. The message <b>key</b> is the lever.</p>
       <ul>
-        <li><b>With a key:</b> partition = <code class="inline">hash(key) % numPartitions</code>. All events with the same key land on the same partition → <b>per-key ordering</b> is guaranteed.</li>
+        <li><b>With a key:</b> the default partitioner hashes the key (murmur2) modulo the partition count, so the same key lands on the same partition while the partition count and partitioner stay unchanged. That gives <b>per-key ordering within that partition</b> only if the producer does not reorder retries (idempotence on, <code class="inline">max.in.flight.requests.per.connection</code> ≤ 5) and consumers process a partition sequentially.</li>
         <li><b>Without a key:</b> records are spread (sticky/round-robin) for even load, but no ordering across them.</li>
       </ul>
       <div class="diagram" tabindex="0" role="region" aria-label="Diagram: Partitioning &amp; Keys (ordering)">key = orderId  →  hash → same partition for that order
@@ -505,15 +509,29 @@ Different orders parallelize across partitions; each order stays ordered.</div>
     <section id="idempotent-producer">
       <h2><span class="num"></span> Idempotent &amp; Transactional Producers</h2>
       <p class="lead">Retries can create duplicates: a producer sends a batch, the ack is lost, it resends — now the event is written twice. Idempotent and transactional producers fix this.</p>
-      <h3>Idempotent producer (no duplicates)</h3>
-      <p><code class="inline">enable.idempotence=true</code> assigns each producer a PID and each message a sequence number. The broker dedupes retries per partition, guaranteeing <b>exactly-once writes to a partition</b> even with retries. It's cheap and on by default in modern Kafka — always keep it on.</p>
+      <h3>Idempotent producer (no duplicates from its own retries)</h3>
+      <p><code class="inline">enable.idempotence=true</code> assigns each producer a PID and each batch a sequence number per partition. The broker dedupes retries from that producer session, so a retried batch is not appended twice. It does <b>not</b> dedupe an application-level resend, a new producer after a crash, or the same event published twice by two services — that still needs a durable event ID / idempotent consumer. It is on by default in modern Kafka (with <code class="inline">acks=all</code>); keep it on.</p>
       <h3>Transactional producer (atomic multi-partition writes)</h3>
-      <p>Transactions let a producer write to <b>multiple partitions/topics atomically</b> — all appear or none do. This is the foundation of exactly-once stream processing (read → process → write, atomically with offset commits).</p>
-      <div class="code"><div class="code-head"><span>java — a Kafka transaction</span><button class="copy">Copy</button></div><pre tabindex="0" aria-label="Code sample">producer.<span class="tok-fn">initTransactions</span>();
-producer.<span class="tok-fn">beginTransaction</span>();
-producer.<span class="tok-fn">send</span>(rec1);  producer.<span class="tok-fn">send</span>(rec2);   <span class="tok-com">// to different topics</span>
-producer.<span class="tok-fn">sendOffsetsToTransaction</span>(offsets, groupMeta); <span class="tok-com">// atomic with consume</span>
-producer.<span class="tok-fn">commitTransaction</span>();               <span class="tok-com">// all-or-nothing</span></pre></div>
+      <p>Transactions let a producer write to <b>multiple partitions/topics atomically</b> — for <code class="inline">read_committed</code> consumers, all appear or none do (a <code class="inline">read_uncommitted</code> consumer can see aborted records). This is the foundation of exactly-once stream processing (read → process → write, atomically with offset commits).</p>
+      <div class="code"><div class="code-head"><span>java — a Kafka transaction</span><button class="copy">Copy</button></div><pre tabindex="0" aria-label="Code sample">// Requires a stable, unique transactional.id in producer config
+// (one per logical producer instance) and idempotence enabled.
+producer.initTransactions();            // once, at startup
+try {
+  producer.beginTransaction();
+  producer.send(rec1);  producer.send(rec2);   // to different topics
+  // Offsets must be the next offset to read (record.offset() + 1),
+  // with the consumer group&#x27;s metadata, in the same transaction.
+  producer.sendOffsetsToTransaction(offsets, consumer.groupMetadata());
+  producer.commitTransaction();         // all-or-nothing within Kafka
+} catch (ProducerFencedException | OutOfOrderSequenceException
+         | AuthorizationException e) {
+  producer.close();                     // fenced/fatal: do not retry as-is
+  throw e;
+} catch (KafkaException e) {
+  producer.abortTransaction();          // nothing becomes visible
+  throw e;
+}
+// Consumers must set isolation.level=read_committed to skip aborted data.</pre></div>
       <div class="callout tip"><b>Consumers must opt in:</b> to only see committed transactional data, set <code class="inline">isolation.level=read_committed</code> — otherwise they'd read aborted messages too.</div>
     </section>
 
@@ -521,13 +539,19 @@ producer.<span class="tok-fn">commitTransaction</span>();               <span cl
     <section id="consumers">
       <h2><span class="num"></span> Consumers</h2>
       <p class="lead">A consumer reads events from partitions, tracking its offset. It pulls in batches (poll loop) and processes them, then commits progress.</p>
-      <div class="code"><div class="code-head"><span>java — a consumer poll loop</span><button class="copy">Copy</button></div><pre tabindex="0" aria-label="Code sample">props.<span class="tok-fn">put</span>(<span class="tok-str">"group.id"</span>, <span class="tok-str">"order-processors"</span>);
-props.<span class="tok-fn">put</span>(<span class="tok-str">"enable.auto.commit"</span>, <span class="tok-key">false</span>);   <span class="tok-com">// commit manually</span>
-consumer.<span class="tok-fn">subscribe</span>(<span class="tok-fn">List</span>.<span class="tok-fn">of</span>(<span class="tok-str">"orders"</span>));
-<span class="tok-key">while</span> (running) {
-  <span class="tok-key">var</span> records = consumer.<span class="tok-fn">poll</span>(<span class="tok-fn">Duration</span>.<span class="tok-fn">ofMillis</span>(<span class="tok-num">100</span>));
-  <span class="tok-key">for</span> (<span class="tok-key">var</span> r : records) <span class="tok-fn">process</span>(r);
-  consumer.<span class="tok-fn">commitSync</span>();                    <span class="tok-com">// commit AFTER processing</span>
+      <div class="code"><div class="code-head"><span>java — a consumer poll loop</span><button class="copy">Copy</button></div><pre tabindex="0" aria-label="Code sample">props.put(&quot;group.id&quot;, &quot;order-processors&quot;);
+props.put(&quot;key.deserializer&quot;, StringDeserializer.class.getName());
+props.put(&quot;value.deserializer&quot;, StringDeserializer.class.getName());
+props.put(&quot;enable.auto.commit&quot;, false);   // commit manually
+props.put(&quot;isolation.level&quot;, &quot;read_committed&quot;); // skip aborted tx data
+consumer.subscribe(List.of(&quot;orders&quot;));
+while (running) {
+  var records = consumer.poll(Duration.ofMillis(100));
+  for (var r : records) process(r);       // must be idempotent
+  // Commits the polled positions for all assigned partitions, so only
+  // commit after every record above is durably handled. A crash before
+  // this line replays the batch: at-least-once, not exactly-once.
+  consumer.commitSync();
 }</pre></div>
       <div class="callout warn"><b>The poll loop must keep polling.</b> If processing a batch takes longer than <code class="inline">max.poll.interval.ms</code>, the broker thinks the consumer died and triggers a rebalance. For slow work, reduce <code class="inline">max.poll.records</code> or process asynchronously.</div>
     </section>
@@ -621,9 +645,9 @@ audit:      read 0, 1, 2 separately without committing
       <p class="lead">Three levels, chosen by how you configure producers, consumers, and offset commits.</p>
       <div class="table-scroll" tabindex="0" role="region" aria-label="Table: Delivery Guarantees"><table>
         <tr><th>Guarantee</th><th>Meaning</th><th>How</th></tr>
-        <tr><td><b>At-most-once</b></td><td>May lose, never duplicates</td><td>Commit offset before processing; acks=0/1</td></tr>
-        <tr><td><b>At-least-once</b></td><td>Never lose, may duplicate</td><td>acks=all + commit after processing (the common default)</td></tr>
-        <tr><td><b>Exactly-once</b></td><td>Never lose, never duplicate</td><td>Idempotent + transactional producer + read_committed (EOS)</td></tr>
+        <tr><td><b>At-most-once</b></td><td>May lose; no redelivery of a committed offset</td><td>Commit offset before processing; producer retries disabled / acks=0 (acks=1 with retries can still duplicate)</td></tr>
+        <tr><td><b>At-least-once</b></td><td>May duplicate; loss only outside the stated durability/retention bounds</td><td>acks=all + min.insync.replicas + unclean leader election off, commit after processing, retention longer than consumer downtime</td></tr>
+        <tr><td><b>Exactly-once</b></td><td>Each record affects the Kafka-to-Kafka result once, within EOS scope</td><td>Idempotent + transactional producer + read_committed (EOS); external side effects still need idempotency</td></tr>
       </table></div>
       <div class="callout warn"><b>Exactly-once has a scope.</b> Kafka's EOS covers Kafka-to-Kafka processing (read → transform → write atomically). The moment you touch an external system (a DB, an email API), you're back to needing <b>idempotent</b> writes. Most real systems use at-least-once + idempotent consumers.</div>
     </section>
@@ -990,7 +1014,7 @@ Why: eliminates dual writes; every service stays eventually consistent via event
       <div class="table-scroll" tabindex="0" role="region" aria-label="Table: Decision Matrix"><table>
         <tr><th>Question</th><th>Answer</th></tr>
         <tr><td>How many copies of each partition?</td><td>RF=3 (min.insync.replicas=2)</td></tr>
-        <tr><td>How to guarantee no data loss on producing?</td><td>acks=all + idempotence on</td></tr>
+        <tr><td>How to guarantee no data loss on producing?</td><td>acks=all + min.insync.replicas=2 + RF=3 + unclean.leader.election=false + idempotence, and check the send result; that bounds acknowledged loss, it is not an absolute no-loss promise</td></tr>
         <tr><td>How to keep per-entity events ordered?</td><td>Key by the entity ID (same key → same partition)</td></tr>
         <tr><td>How to process faster?</td><td>More partitions + more consumers in the group</td></tr>
         <tr><td>Multiple teams need the same events?</td><td>Separate consumer groups (each gets the full stream)</td></tr>
@@ -1057,7 +1081,8 @@ Why: eliminates dual writes; every service stays eventually consistent via event
 </section>
 <section id="kafka-capstone">
 <h2>Capstone project: idempotent consumer core</h2>
-<p>Run <a href="./examples/kafka-capstone/consumer.mjs">examples/kafka-capstone/consumer.mjs</a> — dedup, retry/DLQ, offset discipline, key partitioning, verified by <code>node --test examples/kafka-capstone.test.mjs</code>. Extend against real KRaft cluster with Testcontainers.</p>
+<p>Run <a href="./examples/kafka-capstone/consumer.mjs">examples/kafka-capstone/consumer.mjs</a> — dedup (including duplicates that arrive while the first copy is still being handled), retry/DLQ, per-partition offset discipline, key partitioning, verified by <code>node --test examples/kafka-capstone.test.mjs</code>. Extend against real KRaft cluster with Testcontainers.</p>
+<p><strong>Durability limits:</strong> this example keeps its dedup set, in-flight map, dead letters, and offset watermarks in memory only. A restart forgets every processed event ID, so redelivered records run the handler again, and recording "processed" is not atomic with the handler's side effect — a crash after the effect but before the offset commit also means redelivery. It therefore demonstrates the mechanics, not a production guarantee: in production, persist the event ID in a database unique key inside the same transaction as the business write, persist dead letters, bound dedup retention to at least the redelivery window, and commit offsets only after that transaction succeeds. The handler must still be idempotent. Within a run, a partition's committed offset advances only over the contiguous run of completed offsets, so an unfinished record is never committed past; the first record seen for a partition is taken as the start of the assignment unless the caller states the true initial offset.</p>
 </section>
 <section id="kafka-interview-qa">
 <h2>Interview Q&amp;A</h2>

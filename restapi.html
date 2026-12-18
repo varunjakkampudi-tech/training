@@ -324,12 +324,15 @@ Content-Type: application/json
     <!-- IDEMPOTENCY -->
     <section id="idempotency">
       <h2><span class="num"></span> Idempotency &amp; Safety</h2>
-      <p class="lead"><b>Safe</b> = no side effects (GET). <b>Idempotent</b> = repeating gives the same result (GET, PUT, DELETE). Critical for reliable retries.</p>
+      <p class="lead"><b>Safe</b> = no intended state change (GET, HEAD, OPTIONS). <b>Idempotent</b> = repeating has the same intended effect as once (GET, HEAD, PUT, DELETE); status codes may differ, e.g. a second DELETE can return 404. Critical for reliable retries.</p>
       <div class="code"><div class="code-head"><span>Idempotency-Key for POST</span><button class="copy">Copy</button></div><pre>POST /payments
+Authorization: Bearer &lt;token&gt;
 Idempotency-Key: 4f8c-...-a1
 
-<span class="tok-com"># Server stores the key + result. A retry with the same key</span>
-<span class="tok-com"># returns the original response instead of charging twice.</span></pre></div>
+# Scope the key to (authenticated actor/tenant, endpoint) and store a
+# hash of the request with the result. Same key + same request returns
+# the original response; same key + different request -&gt; 409.
+# A key alone, unscoped, would let one caller replay another&#x27;s result.</pre></div>
       <div class="callout tip"><b>Why it matters:</b> Networks retry. Idempotent design (or idempotency keys) prevents duplicate orders/charges.</div>
     </section>
 
@@ -348,12 +351,14 @@ Idempotency-Key: 4f8c-...-a1
     <!-- PAGINATION -->
     <section id="pagination">
       <h2><span class="num"></span> Pagination, Filtering, Sorting</h2>
-      <div class="code"><div class="code-head"><span>Query conventions</span><button class="copy">Copy</button></div><pre>GET /products?category=phones&amp;price_gte=100    <span class="tok-com"># filter</span>
-GET /products?sort=-price,name                 <span class="tok-com"># sort (desc price, asc name)</span>
-GET /products?page=2&amp;limit=20                   <span class="tok-com"># offset pagination</span>
-GET /products?cursor=eyJpZCI6MTIzfQ&amp;limit=20    <span class="tok-com"># cursor pagination</span></pre></div>
+      <div class="code"><div class="code-head"><span>Query conventions</span><button class="copy">Copy</button></div><pre>GET /products?category=phones&amp;price_gte=100    # filter (allowlisted fields only)
+GET /products?sort=-price,name                 # sort (allowlisted fields only)
+GET /products?page=2&amp;limit=20                  # offset; server caps limit (e.g. &lt;=100)
+GET /products?cursor=eyJpZCI6MTIzfQ&amp;limit=20    # cursor; validate/sign opaque cursor
+# Never pass raw query objects into a database filter: operator
+# injection (e.g. ?price[$gt]=0) and unbounded limit are classic holes.</pre></div>
       <div class="vs-grid">
-        <div class="vs-card a"><h4>Offset</h4><ul><li>Simple <code>page/limit</code></li><li>Slow on deep pages; can skip/duplicate on writes</li></ul></div>
+        <div class="vs-card a"><h3>Offset</h3><ul><li>Simple <code>page/limit</code></li><li>Slow on deep pages; can skip/duplicate on writes</li></ul></div>
         <div class="vs-card b"><h4>Cursor (keyset)</h4><ul><li>Stable &amp; fast for large/real-time data</li><li>Opaque cursor from the last item</li></ul></div>
       </div>
     </section>
@@ -404,11 +409,14 @@ Content-Type: application/problem+json
     <section id="caching">
       <h2><span class="num"></span> Caching</h2>
       <div class="code"><div class="code-head"><span>ETag validation (304)</span><button class="copy">Copy</button></div><pre>GET /products/42
-&lt;- 200 OK  ETag: "v3"  Cache-Control: max-age=60
+&lt;- 200 OK  ETag: &quot;v3&quot;  Cache-Control: public, max-age=60
+# public only because this representation is identical for everyone.
+# Personalized/authorized responses need private or no-store, plus
+# Vary on the headers that change the representation.
 
 GET /products/42
-   If-None-Match: "v3"
-&lt;- 304 Not Modified  <span class="tok-com"># unchanged, no body -> bandwidth saved</span></pre></div>
+   If-None-Match: &quot;v3&quot;
+&lt;- 304 Not Modified  # unchanged, no body -&gt; bandwidth saved</pre></div>
       <div class="lesson-table-scroll" tabindex="0" role="group" aria-label="Scrollable table 8"><table>
         <tr><th>Directive</th><th>Effect</th></tr>
         <tr><td><code>Cache-Control: max-age=60</code></td><td>Fresh for 60s</td></tr>
@@ -450,15 +458,18 @@ GET /products/42
       <div class="code"><div class="code-head"><span>OpenAPI snippet</span><button class="copy">Copy</button></div><pre>paths:
   /users/{id}:
     get:
-      summary: Get a user
+      summary: Get a user (self or an authorized role only)
+      security: [{ bearerAuth: [] }]
       parameters:
         - name: id
           in: path
           required: true
-          schema: { type: integer }
+          schema: { type: integer, minimum: 1 }
       responses:
-        <span class="tok-str">"200"</span>: { description: OK }
-        <span class="tok-str">"404"</span>: { description: Not found }</pre></div>
+        &quot;200&quot;: { description: OK }
+        &quot;401&quot;: { description: Unauthenticated }
+        &quot;403&quot;: { description: Authenticated but not allowed }
+        &quot;404&quot;: { description: Not found (also used to avoid leaking existence) }</pre></div>
       <div class="callout tip"><b>Contract-first:</b> OpenAPI drives interactive docs (Swagger UI), client SDK generation, mock servers, and contract testing.</div>
     </section>
 
@@ -628,14 +639,23 @@ Wait, then try again using the same idempotency key when applicable.</pre></div>
     <section id="webhooks">
       <h2><span class="num"></span> Webhooks &amp; Async APIs</h2>
       <div class="vs-grid">
-        <div class="vs-card a"><h4>Webhooks (push)</h4><ul><li>Server calls your URL when an event happens</li><li>Real-time, no polling overhead</li><li>Needs a public endpoint + retries</li></ul></div>
+        <div class="vs-card a"><h3>Webhooks (push)</h3><ul><li>Server calls your URL when an event happens</li><li>Real-time, no polling overhead</li><li>Needs a public endpoint + retries</li></ul></div>
         <div class="vs-card b"><h4>Polling (pull)</h4><ul><li>Client repeatedly asks "any updates?"</li><li>Simple; wasteful; delayed</li><li>Use with cursors/ETags</li></ul></div>
       </div>
-      <div class="code"><div class="code-head"><span>Verify a webhook signature (HMAC)</span><button class="copy">Copy</button></div><pre><span class="tok-com">// Provider signs the payload; you verify to prevent spoofing</span>
-<span class="tok-key">const</span> expected = hmacSHA256(secret, rawBody);
-<span class="tok-key">if</span> (!timingSafeEqual(expected, req.headers[<span class="tok-str">"x-signature"</span>]))
-  <span class="tok-key">return</span> res.<span class="tok-fn">sendStatus</span>(<span class="tok-num">401</span>);
-<span class="tok-com">// respond 2xx fast; process async; dedupe by event id (idempotent)</span></pre></div>
+      <div class="code"><div class="code-head"><span>Verify a webhook signature (HMAC)</span><button class="copy">Copy</button></div><pre>// Verify over the exact raw body bytes, before JSON parsing.
+// Provider format assumed here: hex HMAC-SHA256 in x-signature,
+// plus a signed timestamp header to bound replay.
+const { createHmac, timingSafeEqual } = require(&quot;node:crypto&quot;);
+const given = Buffer.from(req.headers[&quot;x-signature&quot;] ?? &quot;&quot;, &quot;hex&quot;);
+const expected = createHmac(&quot;sha256&quot;, secret)
+  .update(`${req.headers[&quot;x-timestamp&quot;]}.${rawBody}`) // rawBody: Buffer
+  .digest();
+const fresh = Math.abs(Date.now() / 1000 - Number(req.headers[&quot;x-timestamp&quot;])) &lt; 300;
+if (!fresh || given.length !== expected.length ||
+    !timingSafeEqual(given, expected))
+  return res.sendStatus(401);
+// timingSafeEqual throws on length mismatch, so check length first.
+// Then dedupe by event ID, store durably, and only then reply 2xx.</pre></div>
       <div class="code"><div class="code-head"><span>Async long-running job (202 + polling)</span><button class="copy">Copy</button></div><pre>POST /reports            -&gt; 202 Accepted  Location: /reports/7/status
 GET  /reports/7/status   -&gt; 200 { state: <span class="tok-str">"processing"</span> }
 GET  /reports/7/status   -&gt; 303 See Other  Location: /reports/7</pre></div>

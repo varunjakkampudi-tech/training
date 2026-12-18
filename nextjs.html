@@ -542,7 +542,7 @@ router.<span class="tok-fn">push</span>(<span class="tok-str">"/login"</span>); 
 <span class="tok-key">const</span> inter = <span class="tok-fn">Inter</span>({ subsets: [<span class="tok-str">"latin"</span>] }); <span class="tok-com">// self-hosted, zero layout shift, no external request</span></pre></div>
       <div class="keytk"><h4>✅ Key takeaways</h4><ul>
         <li><code class="inline">metadata</code> / <code class="inline">generateMetadata</code> handle SEO head tags (static or per-request).</li>
-        <li><code class="inline">next/image</code> prevents layout shift and serves optimized formats; <code class="inline">next/font</code> self-hosts fonts for speed + no CLS.</li>
+        <li><code class="inline">next/image</code> prevents layout shift and serves optimized formats; <code class="inline">next/font</code> self-hosts fonts for speed + no CLS. For remote images, allow-list exact hosts/paths in <code class="inline">images.remotePatterns</code> — a wildcard turns the optimizer into an open image proxy for arbitrary URLs.</li>
       </ul></div>
     </section>
 
@@ -649,7 +649,7 @@ ISR:  build ──▶ [HTML on CDN] ──(after N s)──▶ regenerate in bac
 SSR:  request ──▶ server renders HTML ──▶ user (some data can still be cached)
 CSR:  load JS ──▶ browser fetches + renders (no SEO for that data)
 PPR:  static shell now  +  dynamic parts streamed in  (best of both)</div>
-      <div class="keytk"><h4>✅ Key takeaways</h4><ul>
+      <div class="keytk"><h3>✅ Key takeaways</h3><ul>
         <li>Choose when to render the route separately from when to refresh each data read.</li>
         <li>Static/ISR for shareable output; request-time rendering for per-request output; Cache Components can combine a static shell with streamed content.</li>
       </ul></div>
@@ -701,7 +701,7 @@ PPR:  static shell now  +  dynamic parts streamed in  (best of both)</div>
 <span class="tok-fn">revalidatePath</span>(<span class="tok-str">"/blog"</span>);         <span class="tok-com">// invalidate the specified path; from a Route Handler, refresh on next visit</span></pre></div>
       <div class="callout warn"><b>Common mistake:</b> expecting fresh data but a cached <code class="inline">fetch</code> silently serves stale results. When data must be live (dashboards, cart), use <code class="inline">no-store</code>; when it changes on an event, use tags + <code class="inline">revalidateTag</code>.</div>
       <div class="callout tip"><b>Version and mode:</b> Since Next.js 15, fetches and GET Route Handlers do not opt into persistent caching by default. This does not mean every page must render per request. With <code class="inline">cacheComponents: true</code> in Next.js 16, use <code class="inline">'use cache'</code>, <code class="inline">cacheLife</code> and <code class="inline">cacheTag</code> for reusable work, and Suspense for request-time work. See <a href="https://nextjs.org/docs/app/guides/caching-without-cache-components">caching without Cache Components</a> and <a href="https://nextjs.org/docs/app/getting-started/caching">caching with Cache Components</a>.</div>
-      <div class="keytk"><h4>✅ Key takeaways</h4><ul>
+      <div class="keytk"><h3>✅ Key takeaways</h3><ul>
         <li>Four caches: request-memo, data, full-route, router. Learn what busts each.</li>
         <li>Choose per fetch: <code class="inline">force-cache</code> (cached data), <code class="inline">revalidate</code> (time-based), <code class="inline">no-store</code> (bypass the Data Cache), <code class="inline">tags</code> (label cached entries for on-demand revalidation; not a cache opt-in).</li>
       </ul></div>
@@ -756,8 +756,11 @@ npm run verify</code></pre>
 <span class="tok-str">"use server"</span>;
 <span class="tok-key">import</span> { revalidatePath } <span class="tok-key">from</span> <span class="tok-str">"next/cache"</span>;
 <span class="tok-key">export</span> <span class="tok-key">async</span> <span class="tok-key">function</span> <span class="tok-fn">addTodo</span>(formData: <span class="tok-key">FormData</span>) {
-  <span class="tok-key">const</span> title = formData.<span class="tok-fn">get</span>(<span class="tok-str">"title"</span>) <span class="tok-key">as</span> <span class="tok-key">string</span>;
-  <span class="tok-key">await</span> db.todo.<span class="tok-fn">create</span>({ data: { title } });
+  <span class="tok-com">// A Server Action is a public endpoint: authenticate + validate inside it.</span>
+  <span class="tok-key">const</span> session = <span class="tok-key">await</span> <span class="tok-fn">requireSession</span>(); <span class="tok-com">// throws/redirects when signed out</span>
+  <span class="tok-key">const</span> raw = formData.<span class="tok-fn">get</span>(<span class="tok-str">"title"</span>);
+  <span class="tok-key">if</span> (<span class="tok-key">typeof</span> raw !== <span class="tok-str">"string"</span> || !raw.<span class="tok-fn">trim</span>() || raw.length &gt; <span class="tok-num">200</span>) <span class="tok-key">return</span> { error: <span class="tok-str">"Title is required (max 200 chars)"</span> };
+  <span class="tok-key">await</span> db.todo.<span class="tok-fn">create</span>({ data: { title: raw.<span class="tok-fn">trim</span>(), ownerId: session.userId } });
   <span class="tok-fn">revalidatePath</span>(<span class="tok-str">"/todos"</span>);        <span class="tok-com">// refresh the list</span>
 }
 
@@ -772,7 +775,7 @@ npm run verify</code></pre>
       </ul>
       <div class="callout warn"><b>Common mistake:</b> trusting Server Action input. Anyone can invoke it; always authenticate and validate server-side.</div>
       <div class="callout tip"><b><code class="inline">"use server"</code> placement:</b> put it at the <b>top of a file</b> to make every exported function an action, or <b>inline</b> as the first line inside a function for a single action. Actions must be <code class="inline">async</code> and can be imported into Client Components and passed to <code class="inline">&lt;form action={...}&gt;</code>.</div>
-      <div class="keytk"><h4>✅ Key takeaways</h4><ul>
+      <div class="keytk"><h3>✅ Key takeaways</h3><ul>
         <li>Server Actions = server mutations callable from components/forms, no API boilerplate.</li>
         <li>They enable progressive enhancement; still require auth + validation server-side.</li>
       </ul></div>
@@ -862,7 +865,8 @@ node verify-streaming.mjs</code></pre>
       <div class="code"><div class="code-head"><span>cookies() &amp; headers() (async in Next 15)</span><button class="copy">Copy</button></div><pre tabindex="0"><span class="tok-key">import</span> { cookies, headers } <span class="tok-key">from</span> <span class="tok-str">"next/headers"</span>;
 <span class="tok-key">const</span> cookieStore = <span class="tok-key">await</span> <span class="tok-fn">cookies</span>();
 <span class="tok-key">const</span> session = cookieStore.<span class="tok-fn">get</span>(<span class="tok-str">"session"</span>)?.value;
-cookieStore.<span class="tok-fn">set</span>(<span class="tok-str">"theme"</span>, <span class="tok-str">"dark"</span>, { httpOnly: <span class="tok-key">true</span>, secure: <span class="tok-key">true</span>, sameSite: <span class="tok-str">"lax"</span> });
+<span class="tok-com">// `session` is only a value from the client: verify it server-side before trusting it.</span>
+cookieStore.<span class="tok-fn">set</span>(<span class="tok-str">"theme"</span>, <span class="tok-str">"dark"</span>, { httpOnly: <span class="tok-key">true</span>, secure: <span class="tok-key">true</span>, sameSite: <span class="tok-str">"lax"</span>, path: <span class="tok-str">"/"</span> });
 
 <span class="tok-key">const</span> h = <span class="tok-key">await</span> <span class="tok-fn">headers</span>();
 <span class="tok-key">const</span> ua = h.<span class="tok-fn">get</span>(<span class="tok-str">"user-agent"</span>);</pre></div>
@@ -887,7 +891,7 @@ Mutation ──▶ Server Action: re-verify session + role  (never trust the cli
       </table>
       </div>
       <div class="callout warn"><b>Golden rule:</b> Proxy is an optional convenience layer. Verify session, permissions and resource ownership as close to the data as possible, and independently authorize each protected Route Handler or Server Action.</div>
-      <div class="keytk"><h4>✅ Key takeaways</h4><ul>
+      <div class="keytk"><h3>✅ Key takeaways</h3><ul>
         <li>Store sessions in httpOnly cookies; use Proxy only for early redirects; enforce for real on the server.</li>
         <li>Authentication = who you are; authorization = what you're allowed to do (check both).</li>
       </ul></div>
@@ -908,7 +912,7 @@ NEXT_PUBLIC_API_URL=https://api... <span class="tok-com"># exposed to the browse
       <h2><span class="num"></span> Security</h2>
       <p class="lead">Next.js closes some holes (JSX escaping, server-only secrets) but you own the rest.</p>
       <ul>
-        <li><b>XSS:</b> JSX auto-escapes; never use <code class="inline">dangerouslySetInnerHTML</code> with untrusted input (sanitize with DOMPurify).</li>
+        <li><b>XSS:</b> React escapes text children; that does not sanitize URLs or markup — validate <code class="inline">href</code>/<code class="inline">src</code> schemes from untrusted data, and never use <code class="inline">dangerouslySetInnerHTML</code> with untrusted input (sanitize with DOMPurify, including when embedding JSON-LD built from user data: escape <code class="inline">&lt;</code> so a value cannot close the script element).</li>
         <li><b>Server Action / Route Handler abuse:</b> validate (Zod) + authenticate + authorize every one.</li>
         <li><b>Secrets:</b> server-only env; never in <code class="inline">NEXT_PUBLIC_</code> or client components.</li>
         <li><b>Cookies:</b> <code class="inline">httpOnly</code>, <code class="inline">Secure</code>, <code class="inline">SameSite</code>; CSRF protection for cookie-based mutations.</li>
@@ -966,7 +970,7 @@ module.exports = { output: <span class="tok-str">"standalone"</span> };  <span c
         <li><b>Docker/Node:</b> <code class="inline">output: "standalone"</code> → tiny image; run behind a reverse proxy.</li>
         <li><b>Monitoring:</b> Web Vitals reporting (<code class="inline">useReportWebVitals</code>), OpenTelemetry hooks, error tracking (Sentry), structured server logs.</li>
       </ul>
-      <div class="keytk"><h4>✅ Key takeaways</h4><ul>
+      <div class="keytk"><h3>✅ Key takeaways</h3><ul>
         <li>Vercel = zero-config; self-host with <code class="inline">output: "standalone"</code>.</li>
         <li>Monitor Web Vitals + errors; wire OpenTelemetry/Sentry for production visibility.</li>
       </ul></div>
@@ -1048,7 +1052,7 @@ Hydration             (Client Components attach state + event handlers)
    ↓
 Interactive</div>
       <div class="callout"><b>Read it as two halves:</b> the <b>server half</b> (optional Proxy → render → data → HTML/RSC) produces content fast and SEO-friendly; the <b>client half</b> (stream → hydrate) makes it interactive. Prerendered output can skip request-time rendering; a dynamic route renders per request, but still may reuse public cached data.</div>
-      <div class="keytk"><h4>✅ Key takeaways</h4><ul>
+      <div class="keytk"><h3>✅ Key takeaways</h3><ul>
         <li>Order: optional Proxy → routing → server render → data/cache → HTML+RSC → stream → hydrate → interactive.</li>
         <li>Static = precomputed; dynamic = per-request; PPR = static shell + streamed dynamic holes.</li>
       </ul></div>
@@ -1266,8 +1270,8 @@ Server Action runs on the server
       <div class="callout warn"><b>Keep Proxy lightweight:</b> it runs on matched requests, including applicable prefetches. Prefer inexpensive routing decisions; verify sessions and enforce access at the protected operation, not just in Proxy.</div>
       <h3>Server Action security internals</h3>
       <ul>
-        <li><b>Encrypted action references:</b> Next generates an encrypted ID/closure for each action; the client can only invoke it by ID and can't read or forge the server code.</li>
-        <li><b>Origin validation:</b> Next checks the request Origin/Host against the app to block cross-site invocation (a built-in CSRF-style guard); still add your own CSRF token for cookie auth.</li>
+        <li><b>Action references are not authorization:</b> Next identifies each action by a generated ID (bound arguments are encrypted), but anyone who obtains an ID can invoke that action with their own input — obscurity of the ID protects nothing, so authenticate, authorize and validate inside every action.</li>
+        <li><b>Origin validation:</b> Next checks the request Origin against the Host (plus any configured <code class="inline">serverActions.allowedOrigins</code>) to block cross-site invocation — a CSRF-style guard for Server Actions specifically. It does not cover your Route Handlers or other cookie-authenticated mutations, which still need their own CSRF protection; keep <code class="inline">allowedOrigins</code> narrow, never a wildcard.</li>
         <li><b>Serialization restrictions:</b> only serializable args/returns cross the boundary — you can't smuggle functions; bind trusted values (e.g. the current user id) on the server, not from client input.</li>
         <li><b>Replay/authorization:</b> treat every call as a fresh untrusted request — re-verify session + RBAC and validate the body (Zod) every time.</li>
       </ul>

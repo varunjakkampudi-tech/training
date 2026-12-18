@@ -282,7 +282,7 @@ app.<span class="tok-fn">get</span>(<span class="tok-str">"/report"</span>, (req
     <section id="modules">
       <h2><span class="num"></span> Modules &amp; NPM</h2>
       <div class="vs-grid">
-        <div class="vs-card a"><h4>CommonJS</h4>
+        <div class="vs-card a"><h3>CommonJS</h3>
           <div class="code"><div class="code-head"><span>require</span><button class="copy">Copy</button></div><pre>module.exports = { add };
 <span class="tok-key">const</span> { add } = <span class="tok-fn">require</span>(<span class="tok-str">"./math"</span>);</pre></div>
         </div>
@@ -513,7 +513,7 @@ Worker completes:                                      chunk 2 → checksum</pre
   <span class="tok-key">await</span> redis.<span class="tok-fn">set</span>(<span class="tok-str">`user:${id}`</span>, JSON.<span class="tok-fn">stringify</span>(user), <span class="tok-str">"EX"</span>, <span class="tok-num">300</span>);
   <span class="tok-key">return</span> user;
 }</pre></div>
-      <div class="callout"><b>Use Redis for:</b> caching, sessions, rate limiting, pub/sub, queues, distributed locks.</div>
+      <div class="callout"><b>Use Redis for:</b> caching, sessions, rate limiting, pub/sub, queues, distributed locks. Cache only the fields callers need — never password hashes, tokens or other secrets — and authorize the caller for that record before serving a cached copy; invalidate on update so a revoked/changed record is not served stale.</div>
     </section>
 
     <!-- SECURITY -->
@@ -523,15 +523,20 @@ Worker completes:                                      chunk 2 → checksum</pre
         <tr><th>Threat</th><th>Mitigation</th></tr>
         <tr><td>Auth</td><td>JWT / sessions, bcrypt password hashing</td></tr>
         <tr><td>Headers</td><td><code>helmet</code></td></tr>
-        <tr><td>CORS</td><td><code>cors</code> with an allow-list</td></tr>
+        <tr><td>CORS</td><td><code>cors</code> with an exact-origin allow-list; with <code>credentials: true</code> reflect only allow-listed origins (never <code>*</code> or any reflected origin) and send <code>Vary: Origin</code>. CORS controls what browsers may <em>read</em> — it is not authentication or CSRF protection</td></tr>
         <tr><td>Injection</td><td>Parameterized queries, input validation (zod/joi)</td></tr>
         <tr><td>Brute force</td><td>Rate limiting</td></tr>
         <tr><td>Secrets</td><td>Env vars / secrets manager, never in git</td></tr>
         <tr><td>Deps</td><td><code>npm audit</code>, keep updated</td></tr>
       </table></div>
-      <div class="code"><div class="code-head"><span>JWT + refresh</span><button class="copy">Copy</button></div><pre><span class="tok-key">const</span> token = jwt.<span class="tok-fn">sign</span>({ id }, process.env.SECRET, { expiresIn: <span class="tok-str">"15m"</span> });
-<span class="tok-key">const</span> payload = jwt.<span class="tok-fn">verify</span>(token, process.env.SECRET);
-<span class="tok-com">// Store refresh token in HttpOnly, Secure, SameSite cookie</span></pre></div>
+      <div class="code"><div class="code-head"><span>JWT + refresh</span><button class="copy">Copy</button></div><pre><span class="tok-com">// Fail fast at boot if the signing secret is missing/weak (long random value from a secrets manager).</span>
+<span class="tok-key">const</span> secret = process.env.JWT_SECRET;
+<span class="tok-key">if</span> (!secret || secret.length &lt; <span class="tok-num">32</span>) <span class="tok-key">throw new</span> <span class="tok-fn">Error</span>(<span class="tok-str">"JWT_SECRET is not configured"</span>);
+<span class="tok-key">const</span> token = jwt.<span class="tok-fn">sign</span>({ sub: id }, secret, { algorithm: <span class="tok-str">"HS256"</span>, expiresIn: <span class="tok-str">"15m"</span>, issuer: <span class="tok-str">"api"</span>, audience: <span class="tok-str">"web"</span> });
+<span class="tok-com">// Pin the algorithm + issuer/audience on verify; never trust the token header to choose.</span>
+<span class="tok-key">const</span> payload = jwt.<span class="tok-fn">verify</span>(token, secret, { algorithms: [<span class="tok-str">"HS256"</span>], issuer: <span class="tok-str">"api"</span>, audience: <span class="tok-str">"web"</span> });
+<span class="tok-com">// Short-lived access token above; store the rotating refresh token only in an</span>
+<span class="tok-com">// HttpOnly, Secure, SameSite cookie — never in localStorage or a response body read by JS.</span></pre></div>
     </section>
 
     <!-- ERRORS -->
@@ -540,7 +545,9 @@ Worker completes:                                      chunk 2 → checksum</pre
       <div class="code"><div class="code-head"><span>Central handler + global safety nets</span><button class="copy">Copy</button></div><pre><span class="tok-com">// Express error middleware (4 args)</span>
 app.<span class="tok-fn">use</span>((err, req, res, next) =&gt; {
   logger.<span class="tok-fn">error</span>(err);
-  res.<span class="tok-fn">status</span>(err.status || <span class="tok-num">500</span>).<span class="tok-fn">json</span>({ error: err.message });
+  <span class="tok-key">const</span> status = err.status &amp;&amp; err.status &lt; <span class="tok-num">500</span> ? err.status : <span class="tok-num">500</span>;
+  <span class="tok-com">// Never echo internal error messages (SQL, paths, upstream details) to clients.</span>
+  res.<span class="tok-fn">status</span>(status).<span class="tok-fn">json</span>({ error: status === <span class="tok-num">500</span> ? <span class="tok-str">"Internal server error"</span> : err.message });
 });
 
 process.<span class="tok-fn">on</span>(<span class="tok-str">"unhandledRejection"</span>, (e) =&gt; logger.<span class="tok-fn">error</span>(e));
@@ -561,9 +568,12 @@ process.<span class="tok-fn">on</span>(<span class="tok-str">"uncaughtException"
 <span class="tok-key">const</span> { randomUUID } = <span class="tok-fn">require</span>(<span class="tok-str">"crypto"</span>);
 
 app.<span class="tok-fn">use</span>((req, res, next) =&gt; {
-  req.id = req.headers[<span class="tok-str">"x-request-id"</span>] || <span class="tok-fn">randomUUID</span>();
+  <span class="tok-com">// Only accept a bounded, well-formed incoming ID; otherwise mint one (log/cardinality abuse).</span>
+  <span class="tok-key">const</span> incoming = req.headers[<span class="tok-str">"x-request-id"</span>];
+  req.id = <span class="tok-key">typeof</span> incoming === <span class="tok-str">"string"</span> &amp;&amp; /^[A-Za-z0-9-]{1,64}$/.<span class="tok-fn">test</span>(incoming) ? incoming : <span class="tok-fn">randomUUID</span>();
   req.log = pino.<span class="tok-fn">child</span>({ reqId: req.id });   <span class="tok-com">// every log ties back to this request</span>
-  req.log.<span class="tok-fn">info</span>({ method: req.method, url: req.url }, <span class="tok-str">"request"</span>);
+  <span class="tok-com">// Log the path only: query strings can carry tokens/PII.</span>
+  req.log.<span class="tok-fn">info</span>({ method: req.method, path: req.path }, <span class="tok-str">"request"</span>);
   <span class="tok-fn">next</span>();
 });
 
@@ -581,10 +591,18 @@ app.<span class="tok-fn">use</span>((req, res, next) =&gt; {
     <!-- FILE UPLOAD -->
     <section id="fileupload">
       <h2><span class="num"></span> File Upload</h2>
-      <div class="code"><div class="code-head"><span>Multer</span><button class="copy">Copy</button></div><pre><span class="tok-key">const</span> upload = <span class="tok-fn">multer</span>({ limits: { fileSize: <span class="tok-num">5</span> * <span class="tok-num">1024</span> * <span class="tok-num">1024</span> } });
-app.<span class="tok-fn">post</span>(<span class="tok-str">"/upload"</span>, upload.<span class="tok-fn">single</span>(<span class="tok-str">"file"</span>), (req, res) =&gt; {
-  <span class="tok-com">// stream to S3; store URL, validate mime type</span>
-  res.<span class="tok-fn">json</span>({ name: req.file.originalname });
+      <div class="code"><div class="code-head"><span>Multer</span><button class="copy">Copy</button></div><pre><span class="tok-key">const</span> upload = <span class="tok-fn">multer</span>({
+  limits: { fileSize: <span class="tok-num">5</span> * <span class="tok-num">1024</span> * <span class="tok-num">1024</span>, files: <span class="tok-num">1</span>, fields: <span class="tok-num">10</span> },
+  <span class="tok-com">// Allow-list by declared type as a first filter only — it is client-supplied and spoofable.</span>
+  fileFilter: (req, file, cb) =&gt; cb(<span class="tok-key">null</span>, [<span class="tok-str">"image/png"</span>, <span class="tok-str">"image/jpeg"</span>].<span class="tok-fn">includes</span>(file.mimetype)),
+});
+app.<span class="tok-fn">post</span>(<span class="tok-str">"/upload"</span>, requireAuth, upload.<span class="tok-fn">single</span>(<span class="tok-str">"file"</span>), <span class="tok-key">async</span> (req, res) =&gt; {
+  <span class="tok-key">if</span> (!req.file) <span class="tok-key">return</span> res.<span class="tok-fn">status</span>(<span class="tok-num">400</span>).<span class="tok-fn">json</span>({ error: <span class="tok-str">"No valid file"</span> });
+  <span class="tok-com">// Verify the actual content type, scan/re-encode, and store privately under a</span>
+  <span class="tok-com">// server-generated name. Never use originalname as a path or render it as HTML:</span>
+  <span class="tok-com">// it is untrusted (path traversal / stored XSS) and the extension proves nothing.</span>
+  <span class="tok-key">const</span> stored = <span class="tok-key">await</span> <span class="tok-fn">storeUpload</span>(req.file, { ownerId: req.user.id });
+  res.<span class="tok-fn">json</span>({ id: stored.id });
 });</pre></div>
       <div class="callout tip"><b>Best practice:</b> Stream large files to object storage (S3) rather than buffering in memory; validate type/size.</div>
     </section>

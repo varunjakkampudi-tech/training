@@ -335,7 +335,7 @@ storage: 600M × 300B/tweet × 365 ≈ 65 TB/year (text)  → sharding needed</p
         <li><b>API gateway</b> handles auth, rate limiting, routing, aggregation.</li>
         <li><b>Services</b> run business logic; <b>cache</b> shields the DB; <b>queue</b> defers slow work.</li>
       </ul>
-      <div class="callout"><b>Design instinct:</b> for any feature, ask "which hop does this belong in?" Auth → gateway; hot reads → cache; heavy/slow work → queue + workers; durable data → DB.</div>
+      <div class="callout"><b>Design instinct:</b> for any feature, ask "which hop does this belong in?" Authenticate at the edge <em>and</em> authorize in the service at the data — a gateway check alone is bypassed if a service is reachable directly or trusts a caller-supplied identity header. Hot reads → cache; heavy/slow work → queue + workers; durable data → DB.</div>
     </section>
 
     <!-- 4 -->
@@ -343,7 +343,7 @@ storage: 600M × 300B/tweet × 365 ≈ 65 TB/year (text)  → sharding needed</p
       <h2><span class="num"></span> Monolith</h2>
       <p class="lead">One deployable app containing all features. The right default for most new products.</p>
       <div class="vs-grid">
-        <div class="vs-card a"><h4>✅ Strengths</h4><ul>
+        <div class="vs-card a"><h3>✅ Strengths</h3><ul>
           <li>Simple to build, test, deploy, debug</li>
           <li>No network between modules (fast, transactional)</li>
           <li>One codebase, one CI/CD</li>
@@ -415,7 +415,7 @@ Dependency Rule: source code dependencies point INWARD only.</div>
       <h2><span class="num"></span> Microservices</h2>
       <p class="lead">Split a system into small, independently-deployable services owned by different teams, each with its <b>own database</b>. Solves org + scaling problems — at real cost.</p>
       <div class="vs-grid">
-        <div class="vs-card a"><h4>✅ Benefits</h4><ul>
+        <div class="vs-card a"><h3>✅ Benefits</h3><ul>
           <li>Independent deploy &amp; scale per service</li>
           <li>Team autonomy; tech per service</li>
           <li>Fault isolation (one service down ≠ all down)</li>
@@ -445,7 +445,7 @@ Dependency Rule: source code dependencies point INWARD only.</div>
       <h2><span class="num"></span> Communication: Sync vs Async</h2>
       <p class="lead">Two services can talk synchronously (request/response) or asynchronously (events/messages). Choosing well is core to a resilient design.</p>
       <div class="vs-grid">
-        <div class="vs-card b"><h4>Synchronous (REST/gRPC)</h4><ul>
+        <div class="vs-card b"><h3>Synchronous (REST/gRPC)</h3><ul>
           <li>Caller waits for a response</li>
           <li>Simple, immediate result</li>
           <li>Tight coupling; failures cascade; slower is slower</li>
@@ -600,7 +600,7 @@ Reader B:                         delete only → cache hit revision 1 (wrong)
         <tr><td>Session store</td><td>Shared state for stateless services</td></tr>
         <tr><td>Rate limiter</td><td><code>INCR</code> + <code>EXPIRE</code> / sorted sets (sliding window)</td></tr>
         <tr><td>Leaderboard</td><td>Sorted set (ZADD/ZRANGE)</td></tr>
-        <tr><td>Distributed lock</td><td><code>SET key val NX PX</code> (Redlock)</td></tr>
+        <tr><td>Distributed lock</td><td><code>SET key &lt;random-token&gt; NX PX</code> on one node, released by token-checked Lua. That is not Redlock (a majority-of-independent-nodes algorithm), and neither stops a paused holder acting after expiry without a fencing token</td></tr>
         <tr><td>Queue / stream</td><td>Lists / Redis Streams</td></tr>
         <tr><td>Pub/Sub</td><td>Real-time fan-out</td></tr>
       </table></div>
@@ -627,7 +627,7 @@ Reader B:                         delete only → cache hit revision 1 (wrong)
     <section id="sql-nosql">
       <h2><span class="num"></span> SQL vs NoSQL</h2>
       <div class="vs-grid">
-        <div class="vs-card a"><h4>SQL (relational)</h4><ul>
+        <div class="vs-card a"><h3>SQL (relational)</h3><ul>
           <li>Fixed schema, JOINs, ACID transactions</li>
           <li>Strong consistency; great for money/orders</li>
           <li>Vertical scale first; sharding is harder</li>
@@ -690,7 +690,7 @@ Reads: from leader (fresh) or followers (scale, but replication lag = stale)</di
         <tr><td>Directory / lookup</td><td>A service maps key→shard</td><td>Flexible; the lookup is a dependency</td></tr>
       </table></div>
       <div class="callout warn"><b>Hard parts:</b> choosing a shard key (avoid hotspots — don't shard by <code class="inline">country</code> if one country dominates), cross-shard queries/joins (fan-out + merge), cross-shard transactions (avoid; use sagas), and <b>rebalancing</b> when you add nodes (consistent hashing helps).</div>
-      <div class="keytk"><h4>✅ Key takeaways</h4><ul>
+      <div class="keytk"><h3>✅ Key takeaways</h3><ul>
         <li>Sharding scales writes/storage; replication scales reads/availability — usually combine both.</li>
         <li>The shard key choice makes or breaks it — pick one with high cardinality and even distribution.</li>
       </ul></div>
@@ -791,18 +791,18 @@ worker free, quota remains? → accept start and use one unit</code></pre>
       <h2><span class="num"></span> Authentication</h2>
       <p class="lead">Proving <em>who</em> a request is from. Two dominant models: server <b>sessions</b> and stateless <b>JWT</b>.</p>
       <div class="vs-grid">
-        <div class="vs-card b"><h4>Sessions</h4><ul>
-          <li>Opaque session id in a cookie → server store (Redis)</li>
+        <div class="vs-card b"><h3>Sessions</h3><ul>
+          <li>Opaque, long random session id in a cookie (<code>HttpOnly; Secure; SameSite</code>) → server store (Redis), keyed by a hash of the id; rotate it after login and privilege changes, and add CSRF protection for cookie-authenticated writes</li>
           <li>Easy to revoke; server holds state</li>
           <li>Store lookup per request; sticky/shared store at scale</li>
         </ul></div>
         <div class="vs-card a"><h4>JWT (stateless)</h4><ul>
           <li>Signed token holds claims; server verifies signature</li>
           <li>No lookup; scales horizontally</li>
-          <li>Hard to revoke early; keep short-lived + refresh token</li>
+          <li>Hard to revoke early; keep short-lived + refresh token. Verify signature with an allowlisted algorithm plus <code>iss</code>, <code>aud</code> and <code>exp</code> — never trust claims from an unverified token</li>
         </ul></div>
       </div>
-      <div class="diagram">Login → verify creds → issue access(15m JWT) + refresh(7d, rotated)
+      <div class="diagram">Login → verify password against a slow salted hash (Argon2id/bcrypt) → issue access(15m JWT) + refresh(7d, rotated, stored hashed)
 Request → verify access token signature → allow
 Access expired → exchange refresh → new access; refresh reuse → revoke (theft detection)</div>
       <div class="callout tip"><b>OAuth2 / OIDC</b> delegate auth to a provider (Google, Okta) — OAuth2 = authorization framework, OIDC adds identity (login). Use them for social/enterprise SSO instead of rolling your own.</div>
@@ -819,7 +819,7 @@ Access expired → exchange refresh → new access; refresh reuse → revoke (th
         <tr><td><b>ReBAC</b></td><td>Relationship graph (Google Zanzibar)</td><td>Sharing/"who can access this doc"</td></tr>
       </table></div>
       <div class="callout warn"><b>Golden rule:</b> authorization must be enforced <b>on the server at the point the data is accessed</b> — never trust the client, and don't rely only on hiding UI. Check ownership (does this order belong to this user?) on every request.</div>
-      <div class="keytk"><h4>✅ Key takeaways</h4><ul>
+      <div class="keytk"><h3>✅ Key takeaways</h3><ul>
         <li>AuthN = who you are (sessions/JWT/OAuth); AuthZ = what you can do (RBAC/ABAC/ReBAC).</li>
         <li>Enforce AuthZ server-side at the data; short-lived JWT + rotating refresh for scale.</li>
       </ul></div>
@@ -891,7 +891,7 @@ Each span: service, operation, start/duration, trace-id (propagated via headers)
         <tr><td>Deployment</td><td>Declarative replicas + rolling updates/rollback</td></tr>
         <tr><td>Service</td><td>Stable virtual IP + load balancing to pods</td></tr>
         <tr><td>Ingress</td><td>HTTP routing into the cluster</td></tr>
-        <tr><td>ConfigMap / Secret</td><td>Config &amp; secrets injection</td></tr>
+        <tr><td>ConfigMap / Secret</td><td>Config &amp; secrets injection. A Secret is only base64-encoded by default — restrict RBAC access to it and enable encryption at rest; never put secrets in a ConfigMap</td></tr>
         <tr><td>HPA</td><td>Horizontal Pod Autoscaler (scale on CPU/metrics)</td></tr>
       </table></div>
       <div class="diagram">Desired state (YAML) → Control plane → reconcile → actual state
@@ -1321,7 +1321,7 @@ Fresh consumer reads [3, 4, 5] despite the first consumer's acknowledgements</co
       <p>Use Docker with Linux containers and a Python 3.10+ virtual environment. From the repository root, activate the environment first (PowerShell: <code>.venv/Scripts/Activate.ps1</code>; POSIX shell: <code>source .venv/bin/activate</code>), then run the <a href="./examples/nats-durable-retention.py">executable exercise</a>. The image is digest-pinned and the client version is fixed. After installation, the exercise contacts only its own loopback broker. It creates a uniquely named container and volume, limits resources, and removes both in normal and handled failure paths. Never point it at a shared broker.</p>
       <pre tabindex="0"><code>python -m venv .venv
 # Activate this disposable environment before installing the dependency.
-python -m pip install nats-py==2.12.0
+python -m pip install nats-py==2.12.0  # exact pin for the lab; production installs should also verify hashes
 docker pull docker.io/library/nats:2.11.8-alpine@sha256:71092f77d707a4a81b12aca5096d6b2d2e07ad16aa57c84066940a17af74f61a
 python -B examples/nats-durable-retention.py</code></pre>
       <p>First predict the unmatched subject's effect on stream count, then the oldest sequence still available after the fifth publish. The executable checks both predictions, verifies a real disconnect and reconnect on the same client, then uses a second connection to verify exact retained payloads and sequences. If another local process takes the randomly selected port before Docker binds it, rerun the exercise; do not change a shared broker or expose the test port.</p>
@@ -1502,7 +1502,7 @@ Reliability: multi-AZ · read replicas · backups/DR · circuit breakers</div>
 
       <h3>🔗 Design a URL Shortener (TinyURL / bit.ly)</h3>
       <div class="diagram">Requirements: shorten URL, redirect fast, analytics; read-heavy (100:1)
-Key gen:  base62(counter) or hash(long URL) → 7 chars = 62^7 ≈ 3.5T
+Key gen:  base62(counter) or hash(long URL) → 7 chars = 62^7 ≈ 3.5T (a counter makes links enumerable and a plain hash collides/leaks equality — use a random or keyed token when links must not be guessable; validate redirect targets to http/https and never fetch an untrusted URL server-side without SSRF controls; prefer 302/307 over 301 if links must be revocable or clicks counted)
 Data:     KV store {short → long}; write-once, read-many
 Arch:     API → cache(Redis) → DB(KV, e.g. Dynamo); redirect = cache hit (301/302)
 Scale:    heavy caching + CDN; sharded KV; async analytics via queue
@@ -1511,7 +1511,7 @@ Bottleneck: redirect latency → cache everything; ID collisions → counter/uni
       <h3>🚦 Design a Distributed Rate Limiter</h3>
       <div class="diagram">Requirements: N req/user/window across many gateway instances
 Algo:      token bucket / sliding window
-State:     shared counters in Redis (atomic INCR + EXPIRE, or Lua for sliding)
+State:     shared counters in Redis (a Lua script that increments and sets expiry only on the first request — separate INCR then EXPIRE is not atomic and resetting EXPIRE extends the window — or Lua for sliding)
 Arch:      gateway → Redis check → allow / 429 + Retry-After
 Scale:     Redis Cluster; local pre-check + async sync to reduce Redis load</div>
 
@@ -1599,7 +1599,7 @@ Data: posts (KV/Cassandra), feed cache (Redis), media (S3+CDN); rank + paginate 
       <details class="qa"><summary>How do you prevent cascading failures?</summary><div class="ans"><p>Timeouts on every dependency, retries with exponential backoff + jitter, a circuit breaker to fail fast when a service is down, bulkheads to isolate resource pools, load shedding under overload, and graceful degradation (serve cached/partial data).</p></div></details>
       <details class="qa"><summary>How do you make a system observable?</summary><div class="ans"><p>The three pillars: structured logs with correlation IDs, metrics (RED/USE, alert on SLOs and p99), and distributed tracing (OpenTelemetry) to follow a request across services. Alert on user-facing symptoms, not every resource blip.</p></div></details>
       <details class="qa"><summary>What are RPO and RTO?</summary><div class="ans"><p>RPO = how much data you can lose (drives backup frequency); RTO = how long recovery may take (drives standby strategy: backup/restore → pilot light → warm standby → active-active). Test restores regularly — untested backups don't count.</p></div></details>
-      <details class="qa"><summary>Design a rate limiter for a distributed API.</summary><div class="ans"><p>Token bucket or sliding window with counters in Redis (atomic INCR + EXPIRE, or a Lua script for accuracy) so all gateway instances share state. Return 429 + Retry-After; enforce at the gateway; shard/replicate Redis and consider a local pre-check to cut Redis load.</p></div></details>
+      <details class="qa"><summary>Design a rate limiter for a distributed API.</summary><div class="ans"><p>Token bucket or sliding window with counters in Redis, updated by one Lua script so the check, increment and first-request expiry are atomic across all gateway instances. Key by an authenticated identity where possible; a client IP alone is shared behind NAT and spoofable through forwarded headers unless only trusted proxies may set them. Return 429 + Retry-After; shard/replicate Redis and consider a local pre-check to cut Redis load.</p></div></details>
     </section>
 
     <!-- 49 -->

@@ -163,9 +163,7 @@ body.reading-course.reader-focus{padding-left:0}
 /* Reference-design polish: lesson states, code chips, pager */
 .reader-outline a{position:relative;padding-left:2.15rem}
 .reader-outline a:before{position:absolute;left:.55rem;top:50%;transform:translateY(-50%);width:1.05rem;height:1.05rem;border-radius:50%;display:grid;place-items:center;font-size:.68rem;font-weight:800}
-.reader-outline a.reader-done:before{content:"✓";background:#18a957;color:#fff}
 .reader-outline a.reader-current:before{content:"";border:2px solid #087465;background:radial-gradient(circle,#087465 0 38%,transparent 42%)}
-.reader-outline a.reader-todo:before{content:"";border:2px solid #9aa8b8}
 .reader-outline a[aria-current]:before{margin:0}
 .reading-course main :not(pre) > code{background:#eceff3;color:#162232;border-radius:.35rem;padding:.08rem .38rem;font-size:.92em}
 .reading-course main pre{border-radius:.8rem;padding:1.1rem 1.2rem;line-height:1.65;box-shadow:inset 0 0 0 1px #2c3a4d}
@@ -204,9 +202,7 @@ body.reading-course,body.reading-course:has(#chapters){
 .reader-outline a{color:#33465e;border-radius:.55rem;transition:background-color .12s ease}
 .reader-outline a:hover{background:#edf2f6}
 .reader-outline a[aria-current]{background:var(--theme-mint);color:#0a5c5b;box-shadow:inset 0 0 0 1px #bfe6e2}
-.reader-outline a.reader-done:before{background:#16a34a}
 .reader-outline a.reader-current:before{border-color:#0e9594;background:radial-gradient(circle,#0e9594 0 38%,transparent 42%)}
-.reader-outline a.reader-todo:before{border-color:#b3c0cf}
 body.reading-course main,.reading-course main>.content{background:#fff}
 .reading-course main section>h2{color:#0f1e33;letter-spacing:-.03em}
 .reading-course main :is(h3,h4){color:#16283d;letter-spacing:-.015em}
@@ -241,4 +237,18 @@ body.reading-course main,.reading-course main>.content{background:#fff}
 @media (forced-colors:active){
   .reading-course .reader-header,.reading-course .reader-bar,.reading-course main pre{forced-color-adjust:none}
   .reader-outline a[aria-current]{outline:2px solid Highlight}
+}
+
+/* Accessibility and honest-position refinements */
+.reader-header h1.reader-course{display:block;font-size:1rem;line-height:1.25;margin:0 auto 0 0;color:#fff;font-weight:650}
+.reader-outline a.reader-before:before{content:"";border:2px solid #5b6b7c;background:#dbe4ee}
+.reader-outline a.reader-after:before{content:"";border:2px solid #8a9aad;background:#fff}
+.reading-course main pre{overflow-x:auto;max-width:100%}
+.reading-course main :is(img,svg,video){max-width:100%;height:auto}
+.reading-course main table{display:block;max-width:100%;overflow-x:auto}
+@media(max-width:900px){
+  .reading-course .reader-header{flex-wrap:wrap;row-gap:.35rem}
+  .reader-header h1.reader-course{order:5;flex:1 1 100%;border-left:0;padding-left:0;white-space:normal;overflow:visible;text-overflow:clip;font-size:.95rem}
+  .reading-course .reader-outline{inset-block-start:6.2rem}
+  .reading-course .reader-bar{top:6.2rem}
 }

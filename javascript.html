@@ -816,7 +816,7 @@ p.<span class="tok-fn">then</span>(v =&gt; v.<span class="tok-fn">toUpperCase</s
 }</pre></div>
       <div class="code"><div class="code-head"><span>async/await with error handling</span><button class="copy">Copy</button></div><pre><span class="tok-key">async</span> <span class="tok-key">function</span> <span class="tok-fn">getUser</span>(id) {
   <span class="tok-key">try</span> {
-    <span class="tok-key">const</span> res = <span class="tok-key">await</span> <span class="tok-fn">fetch</span>(<span class="tok-str">`/api/users/${id}`</span>);
+    <span class="tok-key">const</span> res = <span class="tok-key">await</span> <span class="tok-fn">fetch</span>(<span class="tok-str">`/api/users/${encodeURIComponent(id)}`</span>);
     <span class="tok-key">if</span> (!res.ok) <span class="tok-key">throw</span> <span class="tok-key">new</span> <span class="tok-fn">Error</span>(res.status);
     <span class="tok-key">return</span> <span class="tok-key">await</span> res.<span class="tok-fn">json</span>();
   } <span class="tok-key">catch</span> (e) {
@@ -960,7 +960,7 @@ label: <span class="tok-key">for</span> (...) { <span class="tok-key">continue</
     <section id="modules">
       <h2><span class="num"></span> Modules</h2>
       <div class="vs-grid">
-        <div class="vs-card a"><h4>ES Modules (ESM)</h4>
+        <div class="vs-card a"><h3>ES Modules (ESM)</h3>
           <div class="code"><div class="code-head"><span>import / export</span><button class="copy">Copy</button></div><pre><span class="tok-key">export</span> <span class="tok-key">const</span> pi = <span class="tok-num">3.14</span>;
 <span class="tok-key">export</span> <span class="tok-key">default</span> <span class="tok-key">function</span> <span class="tok-fn">f</span>(){}
 <span class="tok-key">import</span> f, { pi } <span class="tok-key">from</span> <span class="tok-str">"./m.js"</span>;</pre></div>
@@ -1017,7 +1017,7 @@ m.<span class="tok-fn">set</span>(<span class="tok-str">"a"</span>, <span class=
       <h2><span class="num"></span> Debounce &amp; Throttle</h2>
       <p class="lead">Two of the most-asked machine-coding questions. Both limit how often a function runs.</p>
       <div class="vs-grid">
-        <div class="vs-card a"><h4>Debounce</h4><p>Runs after activity <b>stops</b> for N ms. Use for search-as-you-type, resize.</p>
+        <div class="vs-card a"><h3>Debounce</h3><p>Runs after activity <b>stops</b> for N ms. Use for search-as-you-type, resize.</p>
           <div class="code"><div class="code-head"><span>debounce</span><button class="copy">Copy</button></div><pre><span class="tok-key">function</span> <span class="tok-fn">debounce</span>(fn, delay) {
   <span class="tok-key">let</span> t;
   <span class="tok-key">return</span> (...args) =&gt; {
@@ -1147,7 +1147,7 @@ JSON.<span class="tok-fn">stringify</span>(user, [<span class="tok-str">"name"</
 
 <span class="tok-com">// toJSON() lets a class control its own serialization</span>
 <span class="tok-key">class</span> <span class="tok-fn">Money</span> { <span class="tok-fn">constructor</span>(c){ this.cents = c; } <span class="tok-fn">toJSON</span>(){ <span class="tok-key">return</span> this.cents / <span class="tok-num">100</span>; } }</pre></div>
-      <div class="callout warn"><b>Security:</b> never build objects from untrusted JSON keys without care — assigning a <code class="inline">__proto__</code> key can cause <b>prototype pollution</b>. Validate the shape (Zod/JSON Schema) and never <code class="inline">eval()</code> JSON.</div>
+      <div class="callout warn"><b>Security:</b> parsing JSON is not the danger by itself; <b>merging</b> untrusted keys into an existing object can cause <b>prototype pollution</b> via <code class="inline">__proto__</code>/<code class="inline">constructor</code>/<code class="inline">prototype</code>. Validate the shape (Zod/JSON Schema), reject those keys in merges, prefer allow-listed fields (or a <code class="inline">Map</code>/null-prototype object for arbitrary keys), and never <code class="inline">eval()</code> JSON.</div>
     </section>
 
     <!-- GC -->
@@ -1187,7 +1187,7 @@ list.<span class="tok-fn">addEventListener</span>(<span class="tok-str">"click"<
         <tr><td>Cookies</td><td>~4KB</td><td>Configurable</td><td>Yes (every request)</td></tr>
         <tr><td>IndexedDB</td><td>Large</td><td>Persistent</td><td>No</td></tr>
       </table></div>
-      <div class="callout warn"><b>Security:</b> Never store tokens/secrets in <code class="inline">localStorage</code> (XSS-readable). Use <code class="inline">HttpOnly</code>, <code class="inline">Secure</code>, <code class="inline">SameSite</code> cookies for auth.</div>
+      <div class="callout warn"><b>Security:</b> Never store tokens/secrets in <code class="inline">localStorage</code> (XSS-readable). Use <code class="inline">HttpOnly</code>, <code class="inline">Secure</code>, <code class="inline">SameSite</code> cookies for auth — <code class="inline">HttpOnly</code> stops scripts <em>reading</em> the token, but injected script could still act as the user, so preventing XSS still matters.</div>
     </section>
 
     <!-- WORKERS -->
@@ -1200,7 +1200,12 @@ w.<span class="tok-fn">postMessage</span>({ n: <span class="tok-num">40</span> }
 w.onmessage = (e) =&gt; console.<span class="tok-fn">log</span>(e.data);
 
 <span class="tok-com">// worker.js</span>
-onmessage = (e) =&gt; postMessage(<span class="tok-fn">fib</span>(e.data.n));</pre></div>
+<span class="tok-com">// validate message shape/range: a huge n would pin the worker</span>
+onmessage = (e) =&gt; {
+  <span class="tok-key">const</span> n = e.data?.n;
+  <span class="tok-key">if</span> (!Number.<span class="tok-fn">isInteger</span>(n) || n &lt; <span class="tok-num">0</span> || n &gt; <span class="tok-num">40</span>) <span class="tok-key">return</span> postMessage({ error: <span class="tok-str">"n must be an integer 0–40"</span> });
+  postMessage(<span class="tok-fn">fib</span>(n));
+};</pre></div>
       <div class="callout"><b>No DOM access</b> in workers. Great for parsing, image processing, crypto, big loops.</div>
     </section>
 

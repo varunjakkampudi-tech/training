@@ -237,11 +237,11 @@
       <h2><span class="num"></span> File &amp; Directory Commands</h2>
       <div class="code"><div class="code-head"><span>Navigation &amp; manipulation</span><button class="copy">Copy</button></div><pre><span class="tok-cmd">ls</span> -lah          <span class="tok-com"># list all, long, human sizes</span>
 <span class="tok-cmd">cd</span> /var/log; <span class="tok-cmd">pwd</span>
-<span class="tok-cmd">cp</span> -r src dst      <span class="tok-com"># recursive copy</span>
-<span class="tok-cmd">mv</span> a b            <span class="tok-com"># move/rename</span>
+<span class="tok-cmd">cp</span> -r -- src dst   <span class="tok-com"># recursive copy (check whether dst exists first)</span>
+<span class="tok-cmd">mv</span> -i -- a b       <span class="tok-com"># move/rename; -i prompts before overwriting</span>
 <span class="tok-cmd">rm</span> -i -- sample.tmp  <span class="tok-com"># prompt for one reviewed scratch file</span>
 <span class="tok-cmd">mkdir</span> -p a/b/c    <span class="tok-com"># create nested dirs</span>
-<span class="tok-cmd">ln</span> -s target link <span class="tok-com"># symbolic link</span>
+<span class="tok-cmd">ln</span> -s -- target link <span class="tok-com"># symbolic link; later writes through it hit target</span>
 <span class="tok-cmd">find</span> ./scratch -type f -name <span class="tok-str">"*.log"</span> -print <span class="tok-com"># inspect only</span></pre></div>
       <div class="code"><div class="code-head"><span>Viewing files</span><button class="copy">Copy</button></div><pre><span class="tok-cmd">cat</span> file        <span class="tok-com"># whole file</span>
 <span class="tok-cmd">less</span> file       <span class="tok-com"># paged viewer</span>
@@ -288,10 +288,10 @@
  │ │  └── group:  r-x  (read, execute)
  │ └───── owner:  rwx  (read, write, execute)
  └─────── type: - file, d dir, l link</pre></div>
-      <div class="code"><div class="code-head"><span>chmod / chown / umask</span><button class="copy">Copy</button></div><pre><span class="tok-cmd">chmod</span> 755 script.sh   <span class="tok-com"># rwx r-x r-x (owner all, others read+exec)</span>
+      <div class="code"><div class="code-head"><span>chmod / chown / umask</span><button class="copy">Copy</button></div><pre><span class="tok-cmd">chmod</span> 755 script.sh   <span class="tok-com"># rwx r-x r-x; use 700 if it contains secrets</span>
 <span class="tok-cmd">chmod</span> u+x,g-w file    <span class="tok-com"># symbolic</span>
-<span class="tok-cmd">chown</span> alice:devs file <span class="tok-com"># owner:group</span>
-<span class="tok-cmd">umask</span> 022            <span class="tok-com"># default: new files 644, dirs 755</span></pre></div>
+<span class="tok-cmd">sudo</span> <span class="tok-cmd">chown</span> alice:devs -- file <span class="tok-com"># owner:group (usually needs privilege)</span>
+<span class="tok-cmd">umask</span> 022            <span class="tok-com"># masks bits from the requested mode: typically files 644, dirs 755</span></pre></div>
       <div class="lesson-table-scroll" tabindex="0" role="group" aria-label="Scrollable table 3"><table>
         <tr><th>Octal</th><th>Perm</th></tr>
         <tr><td>7</td><td>rwx</td></tr>
@@ -299,7 +299,7 @@
         <tr><td>5</td><td>r-x</td></tr>
         <tr><td>4</td><td>r--</td></tr>
       </table></div>
-      <div class="callout tip"><b>Special bits:</b> <code class="inline">setuid</code> (4xxx) runs as owner, <code class="inline">setgid</code> (2xxx) inherits group, <code class="inline">sticky</code> (1xxx, on <code class="inline">/tmp</code>) only owner can delete their files.</div>
+      <div class="callout tip"><b>Special bits:</b> <code class="inline">setuid</code> (4xxx) runs as owner, <code class="inline">setgid</code> (2xxx) inherits group, <code class="inline">sticky</code> (1xxx, on <code class="inline">/tmp</code>) only owner can delete their files. Treat setuid/setgid binaries as privileged code: never make them writable by unprivileged users, and note setuid is ignored for scripts on Linux.</div>
     </section>
 
     <section id="directory-search-permission">
@@ -316,15 +316,20 @@ search  search    search   read</code></pre>
     <!-- USERS -->
     <section id="users">
       <h2><span class="num"></span> Users &amp; Groups</h2>
-      <div class="code"><div class="code-head"><span>User management</span><button class="copy">Copy</button></div><pre><span class="tok-cmd">sudo</span> useradd -m -s /bin/bash alice  <span class="tok-com"># create with home + shell</span>
-<span class="tok-cmd">sudo</span> passwd alice
-<span class="tok-cmd">sudo</span> usermod -aG sudo alice        <span class="tok-com"># add to sudo group</span>
-<span class="tok-cmd">sudo</span> userdel -r alice             <span class="tok-com"># delete + home</span>
+      <div class="code"><div class="code-head"><span>User management</span><button class="copy">Copy</button></div><pre><span class="tok-com"># Separate examples — do not run this block top to bottom.</span>
+<span class="tok-cmd">sudo</span> useradd -m -s /bin/bash alice  <span class="tok-com"># create with home + shell</span>
+<span class="tok-cmd">sudo</span> passwd alice                  <span class="tok-com"># set a password interactively</span>
+<span class="tok-com"># Only if this person must administer the machine (group is</span>
+<span class="tok-com"># "sudo" on Debian/Ubuntu, usually "wheel" on RHEL-family):</span>
+<span class="tok-cmd">sudo</span> usermod -aG sudo alice
+<span class="tok-com"># Deletion is destructive: lock the account, stop its processes and</span>
+<span class="tok-com"># review its files first; -r also removes the home directory.</span>
+<span class="tok-cmd">sudo</span> userdel -r alice
 <span class="tok-cmd">id</span> alice;  <span class="tok-cmd">groups</span> alice;  <span class="tok-cmd">whoami</span></pre></div>
       <div class="lesson-table-scroll" tabindex="0" role="group" aria-label="Scrollable table 4"><table>
         <tr><th>File</th><th>Holds</th></tr>
         <tr><td><code>/etc/passwd</code></td><td>User accounts</td></tr>
-        <tr><td><code>/etc/shadow</code></td><td>Password hashes</td></tr>
+        <tr><td><code>/etc/shadow</code></td><td>Password hashes (root-readable only; never copy or share it)</td></tr>
         <tr><td><code>/etc/group</code></td><td>Groups</td></tr>
         <tr><td><code>/etc/sudoers</code></td><td>sudo rules (edit with <code>visudo</code>)</td></tr>
       </table></div>
@@ -333,8 +338,8 @@ search  search    search   read</code></pre>
     <!-- PROCESSES -->
     <section id="processes">
       <h2><span class="num"></span> Processes &amp; Signals</h2>
-      <div class="code"><div class="code-head"><span>Inspect &amp; control</span><button class="copy">Copy</button></div><pre><span class="tok-cmd">ps</span> aux              <span class="tok-com"># all processes</span>
-<span class="tok-cmd">top</span> / <span class="tok-cmd">htop</span>          <span class="tok-com"># live resource view</span>
+      <div class="code"><div class="code-head"><span>Inspect &amp; control</span><button class="copy">Copy</button></div><pre><span class="tok-cmd">ps</span> aux              <span class="tok-com"># all processes; command lines can contain secrets, so never put credentials in argv</span>
+<span class="tok-cmd">top</span>                 <span class="tok-com"># live resource view (htop is an alternative)</span>
 <span class="tok-cmd">kill</span> -15 &lt;pid&gt;      <span class="tok-com"># SIGTERM (graceful)</span>
 <span class="tok-cmd">nice</span> -n 10 cmd;  <span class="tok-cmd">renice</span> -n 5 -p &lt;pid&gt; <span class="tok-com"># priority</span>
 <span class="tok-cmd">jobs</span>;  <span class="tok-cmd">bg</span>;  <span class="tok-cmd">fg</span>;  cmd &amp;   <span class="tok-com"># job control</span>
@@ -343,7 +348,7 @@ search  search    search   read</code></pre>
         <tr><th>Signal</th><th>Meaning</th></tr>
         <tr><td>SIGTERM (15)</td><td>Ask to stop gracefully</td></tr>
         <tr><td>SIGKILL (9)</td><td>Force kill (can't be caught)</td></tr>
-        <tr><td>SIGHUP (1)</td><td>Reload config</td></tr>
+        <tr><td>SIGHUP (1)</td><td>Hangup; some daemons reload config on it, others terminate — check the service docs</td></tr>
         <tr><td>SIGINT (2)</td><td>Ctrl+C interrupt</td></tr>
       </table></div>
     </section>
@@ -370,7 +375,7 @@ search  search    search   read</code></pre>
     <!-- SYSTEMD -->
     <section id="systemd">
       <h2><span class="num"></span> systemd &amp; Services</h2>
-      <div class="code"><div class="code-head"><span>Manage services</span><button class="copy">Copy</button></div><pre><span class="tok-cmd">sudo</span> systemctl start|stop|restart nginx
+      <div class="code"><div class="code-head"><span>Manage services</span><button class="copy">Copy</button></div><pre><span class="tok-cmd">sudo</span> systemctl restart nginx   <span class="tok-com"># or: start / stop (one verb per command)</span>
 <span class="tok-cmd">sudo</span> systemctl enable nginx    <span class="tok-com"># start on boot</span>
 <span class="tok-cmd">systemctl</span> status nginx
 <span class="tok-cmd">systemctl</span> list-units --type=service --state=running
@@ -381,20 +386,29 @@ After=network.target
 
 [Service]
 ExecStart=/usr/bin/node /srv/app/server.js
-Restart=always
+Restart=on-failure
+RestartSec=5s
 User=app
+Group=app
 Environment=NODE_ENV=production
+NoNewPrivileges=true
+PrivateTmp=true
+ProtectSystem=strict
+ProtectHome=true
+# Add ReadWritePaths=/srv/app/data only if the app must write there.
+# Keep secrets in a mode-600 EnvironmentFile or a secrets manager,
+# not in this unit file.
 
 [Install]
 WantedBy=multi-user.target</pre></div>
-      <div class="callout tip"><b>After editing units:</b> <code class="inline">sudo systemctl daemon-reload</code> then <code class="inline">enable --now app</code>. Use <code class="inline">Restart=always</code> for crash recovery.</div>
+      <div class="callout tip"><b>After editing units:</b> <code class="inline">sudo systemctl daemon-reload</code> then <code class="inline">enable --now app</code>. Use <code class="inline">Restart=on-failure</code> with a restart delay for crash recovery; <code class="inline">always</code> also restarts after a clean exit and can loop a broken configuration.</div>
     </section>
 
     <!-- PACKAGES -->
     <section id="packages">
       <h2><span class="num"></span> Package Management</h2>
       <div class="vs-grid">
-        <div class="vs-card a"><h4>Debian/Ubuntu (apt)</h4>
+        <div class="vs-card a"><h3>Debian/Ubuntu (apt)</h3>
           <div class="code"><div class="code-head"><span>apt</span><button class="copy">Copy</button></div><pre><span class="tok-cmd">sudo</span> apt update &amp;&amp; sudo apt upgrade
 <span class="tok-cmd">sudo</span> apt install nginx
 <span class="tok-cmd">sudo</span> apt remove nginx
@@ -407,7 +421,7 @@ WantedBy=multi-user.target</pre></div>
 <span class="tok-cmd">dnf</span> search &lt;pkg&gt;</pre></div>
         </div>
       </div>
-      <div class="callout"><b>Also:</b> <code class="inline">apk</code> (Alpine), <code class="inline">snap</code>/<code class="inline">flatpak</code> (universal), <code class="inline">dpkg -i</code>/<code class="inline">rpm -i</code> (local packages).</div>
+      <div class="callout"><b>Also:</b> <code class="inline">apk</code> (Alpine), <code class="inline">snap</code>/<code class="inline">flatpak</code> (universal). Installing a local package file (<code class="inline">dpkg -i</code>/<code class="inline">rpm -i</code>, or <code class="inline">apt install ./file.deb</code>) runs its maintainer scripts as root and bypasses repository selection, so only install files from a trusted source after verifying the signature/checksum.</div>
     </section>
 
     <!-- NETWORKING -->
@@ -423,9 +437,9 @@ WantedBy=multi-user.target</pre></div>
       <div class="lesson-table-scroll" tabindex="0" role="group" aria-label="Scrollable table 6"><table>
         <tr><th>Task</th><th>Command</th></tr>
         <tr><td>Who's on a port</td><td><code>ss -tulpn | grep :80</code></td></tr>
-        <tr><td>Test HTTP</td><td><code>curl -v host</code></td></tr>
+        <tr><td>Test HTTPS</td><td><code>curl -v https://host/</code> (never disable certificate verification to make it pass)</td></tr>
         <tr><td>DNS lookup</td><td><code>dig +short host</code></td></tr>
-        <tr><td>Download</td><td><code>wget</code> / <code>curl -O</code></td></tr>
+        <tr><td>Download</td><td><code>curl -fLO https://host/file</code> — check the remote filename cannot overwrite a local file, then verify a published checksum/signature before running it</td></tr>
       </table></div>
     </section>
 
@@ -480,8 +494,8 @@ python -B -m unittest discover -s examples -p 'test_linux_open_log_lab.py'</code
     <section id="text">
       <h2><span class="num"></span> Text Processing (grep/sed/awk)</h2>
       <p class="lead">On Linux you process text by piping small tools together. <code class="inline">grep</code> filters lines, <code class="inline">sed</code> edits streams, <code class="inline">awk</code> works with columns, and <code class="inline">cut/sort/uniq</code> slice and count.</p>
-      <div class="code"><div class="code-head"><span>The power trio + pipes</span><button class="copy">Copy</button></div><pre><span class="tok-cmd">grep</span> -rin <span class="tok-str">"error"</span> /var/log   <span class="tok-com"># recursive, case-insensitive, line #</span>
-<span class="tok-cmd">sed</span> -i <span class="tok-str">'s/old/new/g'</span> file    <span class="tok-com"># in-place replace</span>
+      <div class="code"><div class="code-head"><span>The power trio + pipes</span><button class="copy">Copy</button></div><pre><span class="tok-cmd">grep</span> -rIn <span class="tok-str">"error"</span> /var/log/app   <span class="tok-com"># recursive, skip binaries, line #; scope the path — logs can contain secrets</span>
+<span class="tok-cmd">sed</span> -i.bak <span class="tok-str">'s/old/new/g'</span> file  <span class="tok-com"># in-place with backup; review the diff, note symlinks are replaced</span>
 <span class="tok-cmd">awk</span> <span class="tok-str">'{print $1, $9}'</span> access.log  <span class="tok-com"># columns</span>
 
 <span class="tok-com"># pipeline: top 10 IPs hitting the server</span>
@@ -489,9 +503,9 @@ python -B -m unittest discover -s examples -p 'test_linux_open_log_lab.py'</code
       <div class="code"><div class="code-head"><span>More everyday one-liners</span><button class="copy">Copy</button></div><pre><span class="tok-cmd">grep</span> -v <span class="tok-str">"INFO"</span> app.log            <span class="tok-com"># invert: hide INFO lines</span>
 <span class="tok-cmd">grep</span> -E <span class="tok-str">"warn|error"</span> app.log        <span class="tok-com"># regex alternation</span>
 <span class="tok-cmd">cut</span> -d: -f1 /etc/passwd            <span class="tok-com"># field 1, ':' delimiter -> usernames</span>
-<span class="tok-cmd">awk</span> -F, <span class="tok-str">'$3 &gt; 100 {print $1}'</span> data.csv <span class="tok-com"># filter rows by a column value</span>
+<span class="tok-cmd">awk</span> -F, <span class="tok-str">'$3 &gt; 100 {print $1}'</span> data.csv <span class="tok-com"># simple CSV only; quoted commas need a real CSV parser</span>
 <span class="tok-cmd">sed</span> -n <span class="tok-str">'10,20p'</span> file               <span class="tok-com"># print only lines 10-20</span></pre></div>
-      <div class="callout tip"><b>Backups &amp; sync:</b> pair these with <code class="inline">tar -czf backup.tar.gz /srv/app</code> (archive) and <code class="inline">rsync -avz --delete /srv/app/ user@host:/backups/app/</code> (efficient incremental copy, local or remote). Automate with <code class="inline">cron</code> and keep dated copies for point-in-time restore.</div>
+      <div class="callout tip"><b>Backups &amp; sync:</b> pair these with <code class="inline">tar -czf backup.tar.gz /srv/app</code> (archive). <code class="inline">rsync -avz --delete /srv/app/ user@host:/backups/app/</code> mirrors deletions too, so a wrong or empty source can wipe the copy: verify both paths (note the trailing slash), run <code class="inline">--dry-run</code> first, and keep dated snapshots rather than a single mirror. Automate with <code class="inline">cron</code>, encrypt archives that may contain secrets, store a copy off-host, and test restores.</div>
     </section>
 
     <!-- SCRIPTING -->
@@ -500,18 +514,25 @@ python -B -m unittest discover -s examples -p 'test_linux_open_log_lab.py'</code
       <div class="code"><div class="code-head"><span>backup.sh</span><button class="copy">Copy</button></div><pre>#!/usr/bin/env bash
 set -euo pipefail            <span class="tok-com"># exit on error/unset/pipe fail</span>
 
+umask 077                    <span class="tok-com"># archives may contain secrets</span>
 SRC=<span class="tok-str">"/srv/app"</span>
 DEST=<span class="tok-str">"/backups"</span>
 DATE=$(date +%F)
+ARCHIVE=<span class="tok-str">"$DEST/app-$DATE.tar.gz"</span>
 
 <span class="tok-key">if</span> [[ ! -d <span class="tok-str">"$DEST"</span> ]]; <span class="tok-key">then</span> mkdir -p <span class="tok-str">"$DEST"</span>; <span class="tok-key">fi</span>
 
-tar -czf <span class="tok-str">"$DEST/app-$DATE.tar.gz"</span> <span class="tok-str">"$SRC"</span>
+<span class="tok-com"># Write to a temporary name, then rename, so a failed run cannot</span>
+<span class="tok-com"># replace a good archive with a partial one.</span>
+tar -czf <span class="tok-str">"$ARCHIVE.tmp"</span> <span class="tok-str">"$SRC"</span>
+mv -- <span class="tok-str">"$ARCHIVE.tmp"</span> <span class="tok-str">"$ARCHIVE"</span>
+sha256sum -- <span class="tok-str">"$ARCHIVE"</span> &gt; <span class="tok-str">"$ARCHIVE.sha256"</span>
+shopt -s nullglob
 <span class="tok-key">for</span> f <span class="tok-key">in</span> <span class="tok-str">"$DEST"</span>/*.tar.gz; <span class="tok-key">do</span>
   echo <span class="tok-str">"backup: $f"</span>
 <span class="tok-key">done</span>
 echo <span class="tok-str">"Done ✓"</span></pre></div>
-      <div class="callout tip"><b>Always</b> start scripts with <code class="inline">set -euo pipefail</code>, quote variables (<code class="inline">"$var"</code>), and check with <b>shellcheck</b>.</div>
+      <div class="callout tip"><b>Always</b> start scripts with <code class="inline">set -euo pipefail</code>, quote variables (<code class="inline">"$var"</code>), and check with <b>shellcheck</b>. Note <code class="inline">set -e</code> has exceptions (conditions, pipelines), so check critical commands explicitly. A checksum detects corruption only if it is stored somewhere an attacker cannot also rewrite; encrypt and copy backups off-host.</div>
     </section>
 
     <!-- CRON -->
@@ -525,25 +546,30 @@ echo <span class="tok-str">"Done ✓"</span></pre></div>
       <p>A command can work interactively because your shell supplies a custom <code>PATH</code> and you are already in the application directory. A scheduled job may start with different values. Investigate the exit status, the resolved executable and the working directory separately; do not assume the schedule itself failed.</p>
       <p><strong>Try it:</strong> Run <code>python -B examples/test_linux_sparse_job.py</code> on Linux or another POSIX system with <code>/bin/sh</code>. <a href="./examples/test_linux_sparse_job.py" download>Download the sparse job lab</a>. The fixture starts four bounded child processes. A missing command returns 127; an absolute command with the wrong directory exits 65 (chosen by this fixture) because its relative input is missing. An absolute executable and explicit working directory pass even with no usable directories in <code>PATH</code>.</p>
       <p><strong>Interview check:</strong> What evidence would distinguish a launch failure from an application failure? Capture the exit code and safe diagnostics from one controlled invocation, then compare its environment with the scheduler configuration. If the program itself depends on other commands, provide a narrow, explicit <code>PATH</code> too. This exercise models a one-shot launch; it does not test a cron daemon, timer semantics, or production scheduling.</p>
-      <div class="callout"><b>Alternatives:</b> systemd <b>timers</b> (better logging/dependencies), <code class="inline">at</code> for one-off jobs, <code class="inline">anacron</code> for machines not always on.</div>
+      <div class="callout"><b>Alternatives:</b> systemd <b>timers</b> (better logging/dependencies), <code class="inline">at</code> for one-off jobs, <code class="inline">anacron</code> for machines not always on. A script run by root's cron must not be writable by unprivileged users, and frequent jobs should use a lock (for example <code class="inline">flock</code>) so overlapping runs cannot corrupt shared output.</div>
     </section>
 
     <!-- SSH -->
     <section id="ssh">
       <h2><span class="num"></span> SSH &amp; Remote Access</h2>
-      <div class="code"><div class="code-head"><span>Key-based login &amp; transfer</span><button class="copy">Copy</button></div><pre><span class="tok-cmd">ssh-keygen</span> -t ed25519          <span class="tok-com"># generate key pair</span>
-<span class="tok-cmd">ssh-copy-id</span> user@host           <span class="tok-com"># install public key</span>
+      <div class="code"><div class="code-head"><span>Key-based login &amp; transfer</span><button class="copy">Copy</button></div><pre><span class="tok-cmd">ssh-keygen</span> -t ed25519 -f ~/.ssh/id_ed25519   <span class="tok-com"># set a passphrase; keep the private key mode 600</span>
+<span class="tok-cmd">ssh-copy-id</span> user@host           <span class="tok-com"># install public key; verify the host fingerprint first</span>
 <span class="tok-cmd">ssh</span> -p 2222 user@host
-<span class="tok-cmd">scp</span> file user@host:/path        <span class="tok-com"># copy over ssh</span>
-<span class="tok-cmd">rsync</span> -avz src/ user@host:/dst  <span class="tok-com"># efficient sync</span></pre></div>
-      <div class="callout warn"><b>Harden SSH</b> (<code class="inline">/etc/ssh/sshd_config</code>): disable root login (<code class="inline">PermitRootLogin no</code>), disable password auth (keys only), change default port, and use <b>fail2ban</b>.</div>
+<span class="tok-cmd">scp</span> -- file user@host:/path     <span class="tok-com"># copy over ssh</span>
+<span class="tok-cmd">rsync</span> -avz -- src/ user@host:/dst  <span class="tok-com"># efficient sync; check trailing slashes</span></pre></div>
+      <div class="callout warn"><b>Harden SSH</b> (<code class="inline">/etc/ssh/sshd_config</code>): disable root login (<code class="inline">PermitRootLogin no</code>), disable password auth (keys only) and restrict source addresses in the firewall. Changing the port only reduces log noise; it is not a security control. Before reloading, test key login in a second session, keep the current session open, and validate with <code class="inline">sshd -t</code> so you cannot lock yourself out.</div>
     </section>
 
     <!-- FIREWALL -->
     <section id="firewall">
       <h2><span class="num"></span> Firewall &amp; Hardening</h2>
-      <div class="code"><div class="code-head"><span>ufw / firewalld</span><button class="copy">Copy</button></div><pre><span class="tok-cmd">sudo</span> ufw allow 22/tcp;  sudo ufw allow 443/tcp
-<span class="tok-cmd">sudo</span> ufw enable;  sudo ufw status
+      <div class="code"><div class="code-head"><span>ufw / firewalld</span><button class="copy">Copy</button></div><pre><span class="tok-cmd">sudo</span> ufw default deny incoming
+<span class="tok-cmd">sudo</span> ufw allow from &lt;admin-address&gt; to any port 22 proto tcp
+<span class="tok-cmd">sudo</span> ufw allow 443/tcp
+<span class="tok-cmd">sudo</span> ufw enable;  sudo ufw status numbered
+<span class="tok-com"># Confirm the SSH rule matches your current source address before</span>
+<span class="tok-com"># enabling, or a remote session can be locked out. Note that ports</span>
+<span class="tok-com"># published by Docker can bypass ufw rules.</span>
 <span class="tok-com"># RHEL: firewall-cmd --add-service=https --permanent; --reload</span></pre></div>
       <ul>
         <li>Least privilege: only open needed ports; deny by default.</li>
@@ -556,12 +582,12 @@ echo <span class="tok-str">"Done ✓"</span></pre></div>
     <!-- MONITORING -->
     <section id="monitoring">
       <h2><span class="num"></span> Monitoring &amp; Troubleshooting</h2>
-      <div class="code"><div class="code-head"><span>Resource inspection</span><button class="copy">Copy</button></div><pre><span class="tok-cmd">top</span> / <span class="tok-cmd">htop</span>       <span class="tok-com"># CPU/mem live</span>
+      <div class="code"><div class="code-head"><span>Resource inspection</span><button class="copy">Copy</button></div><pre><span class="tok-cmd">top</span>                 <span class="tok-com"># CPU/mem live (htop is an alternative)</span>
 <span class="tok-cmd">free</span> -h          <span class="tok-com"># memory</span>
 <span class="tok-cmd">vmstat</span> 1;  <span class="tok-cmd">iostat</span>  <span class="tok-com"># CPU/IO</span>
 <span class="tok-cmd">uptime</span>;  <span class="tok-cmd">w</span>       <span class="tok-com"># load average, who's on</span>
 <span class="tok-cmd">lsof</span> -i :8080     <span class="tok-com"># what's using a port</span>
-<span class="tok-cmd">strace</span> -p &lt;pid&gt;    <span class="tok-com"># syscalls of a process</span></pre></div>
+<span class="tok-cmd">strace</span> -p &lt;pid&gt;    <span class="tok-com"># syscalls; can slow the process and expose sensitive data</span></pre></div>
       <div class="callout tip"><b>Load average</b> (1/5/15 min) &gt; number of CPU cores = overloaded. Correlate with <code class="inline">top</code> (CPU vs IO wait) to find the cause.</div>
     </section>
 
@@ -602,7 +628,7 @@ alias ────┘</code></pre>
       </div></div>
       <div class="problem"><div class="p-head">Scenario 4 — Can't reach a service on a port <span class="tag">Networking</span></div><div class="p-body">
         <p class="prompt"><b>Q:</b> A client can't connect to your app on :8080.</p>
-        <details class="solution"><summary>Show approach</summary><p>Is it listening? <code class="inline">ss -tulpn | grep 8080</code>. Bound to <code class="inline">0.0.0.0</code> or just localhost? Firewall open? <code class="inline">ufw status</code>. Test locally (<code class="inline">curl localhost:8080</code>) then remotely (<code class="inline">nc -zv host 8080</code>). Check security groups if cloud.</p></details>
+        <details class="solution"><summary>Show approach</summary><p>Is it listening? <code class="inline">ss -tulpn | grep 8080</code>. Bound to <code class="inline">0.0.0.0</code> or just localhost? Firewall open? <code class="inline">ufw status</code>. Test locally (<code class="inline">curl http://127.0.0.1:8080/</code>) then remotely (<code class="inline">nc -zv host 8080</code>). Check security groups if cloud.</p></details>
       </div></div>
     </section>
 
@@ -622,7 +648,7 @@ alias ────┘</code></pre>
       <details class="qa"><summary>What is the difference between apt and dnf?</summary><div class="ans"><p>Package managers for different families: <code class="inline">apt</code> (Debian/Ubuntu, .deb) and <code class="inline">dnf</code>/<code class="inline">yum</code> (RHEL/Fedora, .rpm). Both install/update/remove and resolve dependencies.</p></div></details>
       <details class="qa"><summary>How do you view live logs?</summary><div class="ans"><p><code class="inline">tail -f /var/log/...</code> or <code class="inline">journalctl -u service -f</code> for systemd-managed services.</p></div></details>
       <details class="qa"><summary>What is a runlevel / target?</summary><div class="ans"><p>systemd "targets" replace SysV runlevels — e.g. <code class="inline">multi-user.target</code> (server) vs <code class="inline">graphical.target</code> (desktop). Set with <code class="inline">systemctl set-default</code>.</p></div></details>
-      <details class="qa"><summary>How do you secure an SSH server?</summary><div class="ans"><p>Key-only auth (disable passwords), <code class="inline">PermitRootLogin no</code>, non-default port, firewall, and fail2ban against brute force.</p></div></details>
+      <details class="qa"><summary>How do you secure an SSH server?</summary><div class="ans"><p>Key-only auth (disable passwords), <code class="inline">PermitRootLogin no</code>, firewall source restrictions, prompt patching, and fail2ban/rate limiting against brute force. A non-default port only reduces noise.</p></div></details>
       <details class="qa"><summary>What does set -euo pipefail do?</summary><div class="ans"><p>In bash: <code class="inline">-e</code> exit on error, <code class="inline">-u</code> error on unset variables, <code class="inline">-o pipefail</code> fail if any command in a pipe fails — making scripts safer.</p></div></details>
     </section>
 
@@ -633,8 +659,8 @@ alias ────┘</code></pre>
         <tr><th>Task</th><th>Command</th></tr>
         <tr><td>Permissions</td><td><code>chmod 755 f</code></td></tr>
         <tr><td>Ownership</td><td><code>chown u:g f</code></td></tr>
-        <tr><td>Find files</td><td><code>find / -name x</code></td></tr>
-        <tr><td>Search text</td><td><code>grep -rin x .</code></td></tr>
+        <tr><td>Find files</td><td><code>find /srv -xdev -name x</code> (scope the search; scanning all of / is slow and noisy)</td></tr>
+        <tr><td>Search text</td><td><code>grep -rIn --exclude-dir=.git x .</code></td></tr>
         <tr><td>Processes</td><td><code>ps aux</code> / <code>top</code></td></tr>
         <tr><td>Kill</td><td><code>kill -15 pid</code></td></tr>
         <tr><td>Service</td><td><code>systemctl status x</code></td></tr>

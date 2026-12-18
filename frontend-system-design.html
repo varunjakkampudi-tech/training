@@ -426,7 +426,7 @@ GET /client
       <h2><span class="num"></span> Folder Architecture</h2>
       <p class="lead">Structure by <b>feature</b>, not by file type, so a feature is understandable and movable in isolation — critical for large teams.</p>
       <div class="vs-grid">
-        <div class="vs-card b"><h4>❌ Type-based (breaks at scale)</h4>
+        <div class="vs-card b"><h3>❌ Type-based (breaks at scale)</h3>
           <div class="code"><div class="code-head"><span>by type</span><button class="copy">Copy</button></div><pre>src/
   components/  (500 files)
   hooks/       (200 files)
@@ -563,7 +563,7 @@ python -m http.server 8000 --bind 127.0.0.1</code></pre>
       <p><strong>Measure before choosing.</strong> Select Compare, which uses the same renderer and synthetic data for both cases. It warms both modes, alternates the order, and reports the median of seven measured operations per mode. The timer covers row creation, insertion and a forced synchronous layout read in a separate offscreen list; no paint, network, field INP or accessible virtual scroll is measured. The full fixture uses 1,200 list rows and 2,400 descendant elements; the paged fixture uses 40 rows and 80 elements. Two headless Chrome 158 runs on Windows observed 41.2–44.4 ms full versus 1.3–1.4 ms paged. Treat this as one local synthetic observation, not an SLA or expected speedup. Timings differ by browser, viewport and machine.</p>
       <p>Prefer explicit pagination when users need stable location, reachable page controls and a simple reading order. Virtualization trades more coordinate/focus complexity for uninterrupted scrolling; validate it separately, especially for variable row heights, keyboard navigation and assistive technology. This fixture holds all data in memory, so it does not prove server pagination, cursor stability, scroll restoration or screen-reader behavior. See <a href="https://web.dev/articles/avoid-large-complex-layouts-and-layout-thrashing">browser layout cost</a> and <a href="https://developer.mozilla.org/en-US/docs/Web/API/Performance/now">performance.now() resolution</a>.</p>
       <div class="vs-grid">
-        <div class="vs-card b"><h4>Offset / page</h4><ul>
+        <div class="vs-card b"><h3>Offset / page</h3><ul>
           <li><code>?page=2&amp;limit=20</code> / <code>?offset=20</code></li>
           <li>Simple; can jump to any page</li>
           <li>Slow deep in large tables; <b>items shift</b> if data changes (duplicates/skips)</li>
@@ -615,7 +615,7 @@ Retention evicts that generation -&gt; 410 + explicit restart signal</code></pre
 }, []);
 <span class="tok-com">// &lt;div ref={ref} /&gt; sentinel at the end of the list</span></pre></div>
       <div class="callout warn"><b>Combine with virtualization:</b> infinite scroll keeps <em>appending</em> DOM — after thousands of items the page dies. Pair it with virtualization (§18) so only visible rows are in the DOM. Also preserve scroll position and provide a "back to top" + real footer access.</div>
-      <div class="realworld"><h4>🌍 Real-world</h4><p>Twitter/Instagram feeds = cursor pagination + IntersectionObserver + virtualization + optimistic likes + image lazy-load. This combination is a canonical frontend SD answer.</p></div>
+      <div class="realworld"><h3>🌍 Real-world</h3><p>Twitter/Instagram feeds = cursor pagination + IntersectionObserver + virtualization + optimistic likes + image lazy-load. This combination is a canonical frontend SD answer.</p></div>
     </section>
 
     <!-- 16 -->
@@ -643,7 +643,7 @@ Retention evicts that generation -&gt; 410 + explicit restart signal</code></pre
       <h2><span class="num"></span> Debounce &amp; Throttle</h2>
       <p class="lead">Both limit how often a function runs — the difference is <em>when</em>.</p>
       <div class="vs-grid">
-        <div class="vs-card a"><h4>Debounce</h4><p>Runs after activity <b>stops</b> for N ms. Use: search input, resize, autosave.</p>
+        <div class="vs-card a"><h3>Debounce</h3><p>Runs after activity <b>stops</b> for N ms. Use: search input, resize, autosave.</p>
           <div class="code"><div class="code-head"><span>debounce</span><button class="copy">Copy</button></div><pre><span class="tok-key">function</span> <span class="tok-fn">debounce</span>(fn, d) {
   <span class="tok-key">let</span> t;
   <span class="tok-key">return</span> (...a) =&gt; { <span class="tok-fn">clearTimeout</span>(t); t = <span class="tok-fn">setTimeout</span>(() =&gt; <span class="tok-fn">fn</span>(...a), d); };
@@ -846,7 +846,7 @@ initial load ships only the current route's JS; rest loads on navigation</div>
         <li><b>Edge compute</b> — run logic (auth, A/B, personalization, SSR) at the edge for low latency.</li>
         <li><b>Benefits:</b> lower latency, less origin load, DDoS absorption, TLS termination.</li>
       </ul>
-      <div class="callout tip"><b>Cache strategy:</b> immutable hashed assets → <code class="inline">Cache-Control: max-age=31536000, immutable</code>. HTML → short TTL or revalidate so deploys go live. Purge the CDN on deploy for anything cached long.</div>
+      <div class="callout tip"><b>Cache strategy:</b> immutable hashed assets → <code class="inline">Cache-Control: max-age=31536000, immutable</code>. HTML → short TTL or revalidate so deploys go live. Purge the CDN on deploy for anything cached long. Authenticated/personalized HTML and API responses must be <code class="inline">private, no-store</code> (or vary correctly) — a shared cache must never serve one user's page to another.</div>
     </section>
 
     <!-- 24 -->
@@ -855,9 +855,10 @@ initial load ships only the current route's JS; rest loads on navigation</div>
       <p class="lead">The browser is a hostile environment. Design against the OWASP-relevant frontend threats.</p>
       <div class="lesson-table-scroll" tabindex="0" role="group" aria-label="Scrollable table 14"><table>
         <tr><th>Threat</th><th>Defense</th></tr>
-        <tr><td><b>XSS</b> (script injection)</td><td>Framework auto-escaping; never <code>dangerouslySetInnerHTML</code> with untrusted input (sanitize w/ DOMPurify); a strict <b>CSP</b></td></tr>
+        <tr><td><b>XSS</b> (script injection)</td><td>Framework text-escaping; validate URL schemes in untrusted <code>href</code>/<code>src</code>; never <code>dangerouslySetInnerHTML</code> with untrusted input (sanitize w/ DOMPurify); a strict <b>CSP</b> as defense in depth</td></tr>
+        <tr><td><b>CORS misconfiguration</b></td><td>Exact-origin allow-list on the API; credentialed requests only for allow-listed origins, never <code>*</code> or reflected-any-origin. CORS is not authentication or CSRF protection</td></tr>
         <tr><td><b>CSRF</b></td><td><code>SameSite</code> cookies + CSRF tokens for cookie-based auth</td></tr>
-        <tr><td><b>Token theft</b></td><td>Store tokens in <code>httpOnly</code> cookies, not <code>localStorage</code> (XSS-readable)</td></tr>
+        <tr><td><b>Token theft</b></td><td>Store tokens in <code>httpOnly</code>, <code>Secure</code>, <code>SameSite</code> cookies, not <code>localStorage</code> (XSS-readable). <code>httpOnly</code> prevents token <em>reading</em>; XSS could still act as the user, so XSS prevention and CSRF protection remain necessary</td></tr>
         <tr><td><b>Clickjacking</b></td><td><code>X-Frame-Options</code> / CSP <code>frame-ancestors</code></td></tr>
         <tr><td><b>Supply chain</b></td><td>Lockfiles, SRI on external scripts, audit deps, pin versions</td></tr>
         <tr><td><b>Sensitive data</b></td><td>Never trust the client; enforce authZ on the server; don't ship secrets to the bundle</td></tr>
@@ -947,7 +948,7 @@ initial load ships only the current route's JS; rest loads on navigation</div>
         <tr><td>Deployment</td><td>Independent deploys; version the remote entry; canary per remote</td></tr>
         <tr><td>MF pitfalls</td><td>Duplicated bundles, CSS collisions, version drift, debugging across remotes</td></tr>
       </table></div>
-      <div class="keytk"><h4>✅ Key takeaways</h4><ul>
+      <div class="keytk"><h3>✅ Key takeaways</h3><ul>
         <li>Micro-frontends = independent deploys per team; use Module Federation for runtime composition.</li>
         <li>They're an org-scaling tool, not a default — they add real integration cost.</li>
       </ul></div>

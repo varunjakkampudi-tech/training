@@ -286,7 +286,7 @@
   background: theme.palette.primary.main
 }));</pre></div>
       <div class="vs-grid">
-        <div class="vs-card a"><h4>sx prop</h4><ul><li>Inline, quick, one-offs</li><li>Runtime cost per render</li></ul></div>
+        <div class="vs-card a"><h3>sx prop</h3><ul><li>Inline, quick, one-offs</li><li>Runtime cost per render</li></ul></div>
         <div class="vs-card b"><h4>styled</h4><ul><li>Reusable styled components</li><li>Better for repeated use</li></ul></div>
       </div>
       <div class="callout"><b>Legacy note:</b> <code class="inline">makeStyles</code>/<code class="inline">withStyles</code> (JSS) are deprecated (MUI v5+ uses Emotion). Migrate to <code class="inline">sx</code>/<code class="inline">styled</code>.</div>
@@ -364,14 +364,14 @@
 
 <span class="tok-com">// respect OS preference</span>
 <span class="tok-key">const</span> prefersDark = <span class="tok-fn">useMediaQuery</span>(<span class="tok-str">"(prefers-color-scheme: dark)"</span>);</pre></div>
-      <div class="callout tip"><b>MUI computes</b> appropriate text/background colors per mode automatically when you set <code class="inline">palette.mode</code>. Persist the choice in <code class="inline">localStorage</code>.</div>
+      <div class="callout tip"><b>MUI computes</b> appropriate text/background colors per mode automatically when you set <code class="inline">palette.mode</code>. Persist the choice in <code class="inline">localStorage</code> (a non-sensitive preference only), and validate the stored value on read — accept only <code class="inline">"light"</code>/<code class="inline">"dark"</code> and fall back otherwise, since stored values can be stale or tampered with.</div>
     </section>
 
     <!-- FORMS -->
     <section id="forms">
       <h2><span class="num"></span> Forms</h2>
       <div class="code"><div class="code-head"><span>Controlled form + React Hook Form</span><button class="copy">Copy</button></div><pre><span class="tok-tag">&lt;TextField</span>
-  label=<span class="tok-str">"Email"</span>
+  label=<span class="tok-str">"Email"</span> type=<span class="tok-str">"email"</span> autoComplete=<span class="tok-str">"email"</span>
   {...register(<span class="tok-str">"email"</span>, { required: <span class="tok-key">true</span> })}
   error={!!errors.email}
   helperText={errors.email &amp;&amp; <span class="tok-str">"Required"</span>}

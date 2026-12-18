@@ -71,3 +71,19 @@ h1{font-family:inherit}
 body>header .intro h1,body>header h1{color:#fff}
 .catalog-action{background:transparent}
 pre{overflow-x:auto}
+
+/* Link contrast on dark and light surfaces */
+body>header a{color:#e6edf5}
+body>header a.catalog-action--primary{color:#fff}
+main a,.card{color:#0a5c5b}
+.card h3{color:#0f1e33}
+.card p{color:#42586c}
+footer a{color:#0a5c5b;text-decoration:underline}
+img,svg,video{max-width:100%;height:auto}
+pre,table{max-width:100%;overflow-x:auto}
+/* Header navigation stays on the dark hero surface */
+body>header nav{background:transparent}
+body>header .catalog-action{background:transparent;color:#e6edf5;border-color:#7d93ab}
+body>header .catalog-action:hover{background:#1a2f49;color:#fff}
+body>header .catalog-action--primary{background:#0b7f7e;color:#fff;border-color:#0b7f7e}
+body>header .catalog-action--primary:hover{background:#096b6a;color:#fff}

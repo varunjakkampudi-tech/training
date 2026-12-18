@@ -223,12 +223,12 @@
       <h2><span class="num"></span> Semantic HTML (First!)</h2>
       <p class="lead">The #1 rule: use the right native element. Semantic HTML gives you accessibility (roles, states, keyboard) for free.</p>
       <div class="vs-grid">
-        <div class="vs-card a"><h4>✅ Do</h4>
-          <div class="code"><div class="code-head"><span>native</span><button class="copy">Copy</button></div><pre><span class="tok-tag">&lt;button</span> onclick=<span class="tok-str">"save()"</span><span class="tok-tag">&gt;</span>Save<span class="tok-tag">&lt;/button&gt;</span>
+        <div class="vs-card a"><h3>✅ Do</h3>
+          <div class="code"><div class="code-head"><span>native</span><button class="copy">Copy</button></div><pre><span class="tok-tag">&lt;button</span> type=<span class="tok-str">"button"</span> id=<span class="tok-str">"save"</span><span class="tok-tag">&gt;</span>Save<span class="tok-tag">&lt;/button&gt;</span> <span class="tok-com">&lt;!-- bind with addEventListener; inline onclick needs a CSP exception --&gt;</span>
 <span class="tok-tag">&lt;nav&gt;</span> <span class="tok-tag">&lt;main&gt;</span> <span class="tok-tag">&lt;header&gt;</span> <span class="tok-tag">&lt;footer&gt;</span></pre></div>
         </div>
         <div class="vs-card b"><h4>❌ Avoid</h4>
-          <div class="code"><div class="code-head"><span>div soup</span><button class="copy">Copy</button></div><pre><span class="tok-tag">&lt;div</span> class=<span class="tok-str">"btn"</span> onclick=<span class="tok-str">"save()"</span><span class="tok-tag">&gt;</span>Save<span class="tok-tag">&lt;/div&gt;</span>
+          <div class="code"><div class="code-head"><span>div soup</span><button class="copy">Copy</button></div><pre><span class="tok-tag">&lt;div</span> class=<span class="tok-str">"btn"</span><span class="tok-tag">&gt;</span>Save<span class="tok-tag">&lt;/div&gt;</span>
 <span class="tok-com">&lt;!-- not focusable, no role, no Enter/Space --&gt;</span></pre></div>
         </div>
       </div>
@@ -242,7 +242,8 @@
       <div class="code"><div class="code-head"><span>Custom toggle with ARIA</span><button class="copy">Copy</button></div><pre><span class="tok-tag">&lt;button</span> role=<span class="tok-str">"switch"</span> aria-checked=<span class="tok-str">"false"</span> aria-label=<span class="tok-str">"Dark mode"</span><span class="tok-tag">&gt;</span><span class="tok-tag">&lt;/button&gt;</span>
 
 <span class="tok-com">&lt;!-- relationships --&gt;</span>
-<span class="tok-tag">&lt;input</span> aria-describedby=<span class="tok-str">"hint"</span> aria-invalid=<span class="tok-str">"true"</span><span class="tok-tag">&gt;</span>
+<span class="tok-tag">&lt;label</span> for=<span class="tok-str">"password"</span><span class="tok-tag">&gt;</span>Password<span class="tok-tag">&lt;/label&gt;</span>
+<span class="tok-tag">&lt;input</span> id=<span class="tok-str">"password"</span> type=<span class="tok-str">"password"</span> autocomplete=<span class="tok-str">"new-password"</span> aria-describedby=<span class="tok-str">"hint"</span> aria-invalid=<span class="tok-str">"true"</span><span class="tok-tag">&gt;</span>
 <span class="tok-tag">&lt;p</span> id=<span class="tok-str">"hint"</span><span class="tok-tag">&gt;</span>Min 8 characters<span class="tok-tag">&lt;/p&gt;</span></pre></div>
       <div class="lesson-table-scroll" tabindex="0" role="group" aria-label="Scrollable table 2"><table>
         <tr><th>Type</th><th>Examples</th></tr>
