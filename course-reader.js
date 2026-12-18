@@ -24,7 +24,7 @@
   const step = element('progress');
   step.max = lessons.length;
   step.setAttribute('aria-label','Position in course');
-  bar.append(count, select, mode, step);
+  bar.append(count, select, step);
   const pager = element('div', '', 'reader-pager');
   const prev = element('a');
   const next = element('a');
@@ -46,15 +46,35 @@
   const courseHeading = document.querySelector('h1');
   const course = courseHeading.textContent.trim().replace(/\s+/g, ' ');
   const header = element('header', '', 'reader-header');
-  const home = element('a', 'Tech Learning Library');
+  const home = element('a');
+  home.innerHTML = '<svg class="reader-logo" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2 4h6a4 4 0 0 1 4 4v12a3 3 0 0 0-3-3H2z"/><path d="M22 4h-6a4 4 0 0 0-4 4v12a3 3 0 0 1 3-3h7z"/></svg><span>Tech Learning Library</span>';
   home.href = './index.html';
   const outlineButton = element('button', 'Lessons');
   const size = element('button', 'A+');
   size.setAttribute('aria-label', 'Larger text');
-  const focus = element('button', 'Focus');
+  const focus = element('button', '◎ Focus');
   courseHeading.classList.add('reader-course');
   courseHeading.textContent = course;
-  header.append(home, courseHeading, outlineButton, size, focus);
+  const menuButton = element('button', '⋮', 'reader-menu-button');
+  menuButton.setAttribute('aria-label', 'More options');
+  menuButton.setAttribute('aria-haspopup', 'true');
+  menuButton.setAttribute('aria-expanded', 'false');
+  const menu = element('div', '', 'reader-menu');
+  menu.hidden = true;
+  const libraryLink = element('a', 'Back to library');
+  libraryLink.href = './index.html';
+  menu.append(mode, libraryLink);
+  header.append(home, courseHeading, outlineButton, size, focus, menuButton, menu);
+  menuButton.onclick = () => {
+    menu.hidden = !menu.hidden;
+    menuButton.setAttribute('aria-expanded', String(!menu.hidden));
+  };
+  document.addEventListener('click', e => {
+    if (!menu.hidden && !menu.contains(e.target) && e.target !== menuButton) {
+      menu.hidden = true;
+      menuButton.setAttribute('aria-expanded', 'false');
+    }
+  });
   const outline = element('nav', '', 'reader-outline');
   outline.id = 'lesson-outline';
   outline.setAttribute('aria-label', 'Course lessons');
@@ -140,7 +160,8 @@
     const current = lessons[index];
     lessons.forEach((lesson,i) => lesson.classList.toggle('reader-away', !all && i !== index));
     count.textContent = all ? lessons.length + ' lessons' : 'Lesson ' + (index+1) + ' of ' + lessons.length + '  |  position in course';
-    crumb.textContent = course + '  /  ' + groupNames[index] + '  /  ' + labels[index];
+    crumb.innerHTML = '';
+    crumb.append(course + '  /  ' + groupNames[index] + '  /  ', element('strong', labels[index]));
     markVisited(current.id);
     choices.forEach((link, i) => {
       const seen = visited.has(lessons[i].id) && i !== index;
@@ -163,7 +184,8 @@
     prev.href = index ? '#' + lessons[index-1].id : './index.html';
     prev.textContent = index ? '← Previous' : '← Library';
     next.href = index+1 < lessons.length ? '#' + lessons[index+1].id : './index.html';
-    next.textContent = index+1 < lessons.length ? 'Next · ' + labels[index+1] + ' →' : 'Back to library →';
+    next.textContent = index+1 < lessons.length ? 'Next  →' : 'Back to library  →';
+    next.setAttribute('aria-label', index+1 < lessons.length ? 'Next lesson: ' + labels[index+1] : 'Back to library');
     pager.hidden = all;
     current.after(pager);
     if (move && target) {
