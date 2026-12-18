@@ -1,0 +1,26 @@
+/* Unified design system: desktop / tablet / mobile (Mobile 1) */
+:root{--ui-navy:#0f1e33;--ui-teal:#0e9594;--ui-teal-dark:#0a6e6d;--ui-ink:#21344a;--ui-font:system-ui,-apple-system,"Segoe UI",Roboto,"Helvetica Neue",Arial,sans-serif;--ui-mono:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace}
+html{scrollbar-color:#c3d0dd transparent}
+body{font-family:var(--ui-font)!important;color:var(--ui-ink)}
+code,pre,kbd{font-family:var(--ui-mono)}
+img,svg,video,iframe{max-width:100%}
+pre,table{display:block;max-width:100%;overflow-x:auto}
+*{overflow-wrap:break-word}
+/* Loader skeleton */
+#ui-loader{position:fixed;inset:0;z-index:9999;background:#f7f9fb;display:grid;place-items:center;transition:opacity .25s ease}
+#ui-loader.done{opacity:0;pointer-events:none}
+#ui-loader .sk{width:min(34rem,88vw)}
+#ui-loader .brand{display:flex;align-items:center;gap:.6rem;color:var(--ui-navy);font-weight:750;margin-bottom:1.2rem}
+#ui-loader .mark{width:2rem;height:2rem;border-radius:.5rem;background:var(--ui-navy);color:#7fe3e2;display:grid;place-items:center;font-weight:800}
+#ui-loader .bar{height:1rem;border-radius:.5rem;background:linear-gradient(90deg,#e3ebf2 25%,#f2f7fa 50%,#e3ebf2 75%);background-size:200% 100%;animation:ui-shimmer 1.2s infinite;margin:.7rem 0}
+#ui-loader .bar.short{width:55%}
+@keyframes ui-shimmer{to{background-position:-200% 0}}
+/* Lazy reveal */
+.ui-reveal{opacity:0;transform:translateY(14px);transition:opacity .45s ease,transform .45s ease}
+.ui-reveal.in{opacity:1;transform:none}
+/* Breakpoints: tablet + mobile */
+@media(max-width:1024px){body{font-size:15.5px}main{padding-inline:1rem}}
+@media(max-width:768px){body{font-size:15px}h1{font-size:1.9rem!important;line-height:1.2}h2{font-size:1.45rem}.grid{grid-template-columns:1fr!important}}
+@media(max-width:480px){body{font-size:14.5px}button,a.catalog-action{min-height:44px}pre{font-size:.82rem}}
+@media(prefers-reduced-motion:reduce){#ui-loader .bar{animation:none}.ui-reveal{opacity:1;transform:none;transition:none}#ui-loader{transition:none}}
+@media(forced-colors:active){#ui-loader{background:Canvas}.ui-reveal{opacity:1;transform:none}}

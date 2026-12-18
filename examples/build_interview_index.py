@@ -85,7 +85,8 @@ details { background:#e7effb; padding:.65rem .9rem; border-radius:.4rem } detail
 footer { padding-block:1rem } .skip { position:absolute; left:1rem; top:0; transform:translateY(-200%); background:#fff; padding:.5rem }
 .skip:focus { transform:none }
 </style>
-<link rel="stylesheet" href="./theme-a.css"></head>
+<link rel="stylesheet" href="./theme-a.css">
+<link rel="stylesheet" href="./ui-standard.css" /></head>
 <body><a class="skip" href="#content">Skip to interview practice</a>
 <header><p><a href="./index.html">All guides</a> · <a href="./practice.html">Practice index</a></p>
 <h1>From fundamentals to interview practice</h1>
@@ -93,7 +94,7 @@ footer { padding-block:1rem } .skip { position:absolute; left:1rem; top:0; trans
 <p>Review your answer in three parts: mechanism, evidence, remaining risk. One exercise does not establish full-course mastery or interview readiness.</p></header>
 <nav aria-label="Course groups">
 """
-FOOTER = '\n</main><footer><p><a href="./practice.html">Return to runnable practice</a></p><p>Optional for frontend performance: <a href="https://www.youtube.com/watch?v=cmtfM4emG5k">Chrome for Developers: Optimizing INP</a>. Use <a href="https://web.dev/articles/optimize-long-tasks">the official long-task guide</a> to understand lab observations without presenting them as field INP.</p></footer></body></html>\n'
+FOOTER = '\n</main><footer><p><a href="./practice.html">Return to runnable practice</a></p><p>Optional for frontend performance: <a href="https://www.youtube.com/watch?v=cmtfM4emG5k">Chrome for Developers: Optimizing INP</a>. Use <a href="https://web.dev/articles/optimize-long-tasks">the official long-task guide</a> to understand lab observations without presenting them as field INP.</p></footer><script defer src="./ui-standard.js"></script></body></html>\n'
 
 
 CROSS_STACK_MOCK = """<section id="cross-stack-incident" aria-labelledby="cross-stack-incident-title">
