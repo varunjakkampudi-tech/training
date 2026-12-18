@@ -97,22 +97,22 @@ Read-only live check of the repository:
 - Theme A plus sitemap/robots are pushed and synced `develop` → `main`;
   the earlier "local commits not pushed" note is superseded.
 
-## Verification note — 18 December 2026 afternoon (non-UI)
+## Verification note — 18 Dec 2026, afternoon IST
 
-Verified and corrected after the batches above (supersedes earlier notes
-where they conflict):
-
-- Theme A (navy/teal) is selected, applied to all screens and live.
-- Social preview is complete: `social-preview.svg` is wired into the home
-  page Open Graph/Twitter meta with structured data.
-- Workflow-run history was cleared (10 runs total at 09:19 IST); branches
-  are exactly `main` + `develop`, and `main` protection is intact.
-- Accessibility/page-weight budget gate added: `examples/check_a11y_budget.py`
-  (lang, title, viewport, image alt, single h1, duplicate ids, empty
-  links/buttons, 1 MB per-page budget) with unit tests
-  `examples/test_a11y_budget.py`. All 39 pages pass; largest page
-  `aws.html` is 868,338 bytes, under the 1,000,000-byte budget. Wiring the
-  gate into CI still needs the workflow file edited via the web UI
-  (automation app cannot commit workflow files).
-- Still manual/external: screen-reader speech, real-device checks, 200%
-  zoom, full Lighthouse scoring in CI, and version-specific claims.
+- Remote `develop` (`e86f395`, "Add social preview") and `main`
+  (`fa7622a`, "Sync social preview") verified in sync through the social
+  preview change; structured data, Open Graph/Twitter meta and
+  `social-preview.svg` are live. Theme A (navy/teal) was selected and is
+  applied to all screens.
+- Validator re-run: `PASS: 34 catalog routes (34 listed); 2105
+  revised-guide links.` Python suite: 216 tests OK (skipped=2) before this
+  batch; Node sample tests: 9 pass, 0 fail.
+- Added dependency-free accessibility/page-weight budget gate
+  `examples/check_a11y_budget.py` with unit tests: 39/39 pages pass
+  (lang, title, viewport, image alt, exactly one h1, no duplicate ids,
+  no empty links/buttons, 1 MB per-page budget). Wiring it into the CI
+  workflow still needs the GitHub web UI (automation app has no workflows
+  permission); full Lighthouse scoring in CI is not claimed.
+- Remaining before 100%: CI wiring of the new gate, final independent
+  audit sign-off, and the manual screen-reader / real-device / 200% zoom
+  checks. This is not yet 100% on the full deployment-ready definition.
