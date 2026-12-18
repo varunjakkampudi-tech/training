@@ -67,3 +67,7 @@ th{background:#eef3f7;color:var(--theme-navy)}
 }
 
 h1{font-family:inherit}
+/* Contrast fixes verified live 18 Dec 2026 */
+body>header .intro h1,body>header h1{color:#fff}
+.catalog-action{background:transparent}
+pre{overflow-x:auto}
