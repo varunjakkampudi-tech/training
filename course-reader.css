@@ -292,3 +292,11 @@ body.reading-course main{max-width:68rem;margin-inline:auto}
   .reading-course main section>h2{font-size:1.65rem}
 }
 @media (prefers-reduced-motion:reduce){.reading-course *{transition:none!important}}
+.reading-course pre.reader-numbered{counter-reset:reader-line}
+.reading-course pre.reader-numbered .reader-line{display:block;padding-left:3.2em;position:relative;counter-increment:reader-line;min-height:1em}
+.reading-course pre.reader-numbered .reader-line::before{content:counter(reader-line);position:absolute;left:0;width:2.4em;text-align:right;color:#7d93ad;user-select:none;-webkit-user-select:none}
+.reading-course ::-webkit-scrollbar-thumb{background:#c3d0dd!important}
+.reading-course main :is(.callout,.analogy,.interview,.note,.tip){background:#eef7f6!important;border-left:4px solid #0e9594!important;color:#21344a!important}
+.reading-course main pre{border-top:3px solid #0e9594!important}
+.reading-course .code-head{background:#0f1e33!important;color:#7fe3e2!important}
+.reading-course .code-head *{color:#7fe3e2!important;border-color:#0e9594!important}
