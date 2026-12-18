@@ -4,6 +4,17 @@
 <meta charset="UTF-8" />
 <meta name="viewport" content="width=device-width, initial-scale=1.0" />
 <meta name="description" content="The complete Linux Administration handbook — filesystem, permissions, processes, systemd, packages, networking, storage, shell scripting, cron, logs, security, and 100+ interview questions." />
+<link rel="canonical" href="https://varunjakkampudi-tech.github.io/training/linux.html" />
+<meta property="og:type" content="article" />
+<meta property="og:site_name" content="Tech Learning Library" />
+<meta property="og:title" content="Linux Administration — The Complete Hands-On Guide" />
+<meta property="og:description" content="The complete Linux Administration handbook — filesystem, permissions, processes, systemd, packages, networking, storage, shell scripting, cron, logs, security, and 100+ interview questions." />
+<meta property="og:url" content="https://varunjakkampudi-tech.github.io/training/linux.html" />
+<meta property="og:image" content="https://varunjakkampudi-tech.github.io/training/social-preview.svg" />
+<meta name="twitter:card" content="summary_large_image" />
+<meta name="twitter:title" content="Linux Administration — The Complete Hands-On Guide" />
+<meta name="twitter:description" content="The complete Linux Administration handbook — filesystem, permissions, processes, systemd, packages, networking, storage, shell scripting, cron, logs, security, and 100+ interview questions." />
+<meta name="twitter:image" content="https://varunjakkampudi-tech.github.io/training/social-preview.svg" />
 <title>Linux Administration — The Complete Hands-On Guide</title>
 <style>
   :root {
@@ -785,7 +796,7 @@ Stop → inactive or collected unit, PID gone, listener closed</code></pre><figc
 <details><summary>Professional: users report a full filesystem but du finds little below the application path. What next?</summary><p>Confirm the mount with df, then check inodes, authorized process/file ownership and deleted-but-open files before changing retention or restarting a service.</p></details>
 <p>Primary references: <a href="https://www.gnu.org/software/coreutils/manual/html_node/">GNU Coreutils</a>, <a href="https://www.gnu.org/software/findutils/manual/html_mono/find.html">GNU Findutils</a>, and <a href="https://man.openbsd.org/ssh">OpenSSH client manual</a>.</p></section>
 <section id="teacher-deep-lessons">
-<h2>Teacher-style deep lessons (retrofit)</h2>
+<h2>Teacher-style deep lessons</h2>
 <p>Each lesson: simple idea first, why it matters, worked example, common mistake, practice.</p>
 <h3>Lesson 1: Filesystem and paths</h3>
 <p>Everything under /; absolute vs relative; permissions rwx owner/group/other. <code>ls -la</code>, <code>chmod</code>, <code>chown</code>. <strong>Mistake:</strong> chmod 777 fixing access.</p>

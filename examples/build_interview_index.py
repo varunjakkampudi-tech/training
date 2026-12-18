@@ -59,6 +59,17 @@ HEADER = """<!doctype html>
 <meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="description" content="Practice from fundamentals to interview discussion using original engineering scenarios.">
 <title>Interview practice | Tech Learning Library</title>
+<link rel="canonical" href="https://varunjakkampudi-tech.github.io/training/interview-practice.html" />
+<meta property="og:type" content="website" />
+<meta property="og:site_name" content="Tech Learning Library" />
+<meta property="og:title" content="Interview practice | Tech Learning Library" />
+<meta property="og:description" content="Practice from fundamentals to interview discussion using original engineering scenarios." />
+<meta property="og:url" content="https://varunjakkampudi-tech.github.io/training/interview-practice.html" />
+<meta property="og:image" content="https://varunjakkampudi-tech.github.io/training/social-preview.svg" />
+<meta name="twitter:card" content="summary_large_image" />
+<meta name="twitter:title" content="Interview practice | Tech Learning Library" />
+<meta name="twitter:description" content="Practice from fundamentals to interview discussion using original engineering scenarios." />
+<meta name="twitter:image" content="https://varunjakkampudi-tech.github.io/training/social-preview.svg" />
 <style>
 :root { color-scheme: light; color: #18263a; background: #f2f5f9; font: 100%/1.65 system-ui,sans-serif }
 * { box-sizing: border-box }

@@ -116,3 +116,29 @@ Read-only live check of the repository:
 - Remaining before 100%: CI wiring of the new gate, final independent
   audit sign-off, and the manual screen-reader / real-device / 200% zoom
   checks. This is not yet 100% on the full deployment-ready definition.
+
+## Verification note — 18 Dec 2026, evening IST (final independent audit)
+
+- Independent read-only audit re-verified the 7 originally reviewed courses
+  (Git, Backend System Design, DSA, AI Engineering, Agentic AI, Linux, AWS)
+  plus spot-checks, and scripted checks across all 34 courses: examples/code,
+  debugging, diagrams with text equivalents, interview Q&A, links (0 real
+  broken internal links), wording, secrets/name scan, sitemap/robots — PASS.
+- Defects found and fixed in this batch: per-course canonical/Open
+  Graph/Twitter meta was missing on 33 of 34 courses (5 also lacked a meta
+  description) — now present on all 39 pages; duplicate `twitter:card` on
+  the home page removed; "(retrofit)" learner-facing wording removed from
+  14 courses; a false "not registered in courses.json" claim in the Agentic
+  AI course removed; contradictory README progress paragraph corrected;
+  revision checklists added to Git, Backend System Design, DSA, AI
+  Engineering and Agentic AI; capstone project framing added to AI
+  Engineering.
+- Known limits kept honest: `og:image` is an SVG, which some social
+  platforms will not render as a preview; the thinnest courses
+  (Application Security, Kubernetes, Observability) have every required
+  section but less depth than the largest courses; full Lighthouse scoring
+  in CI is still not added.
+- Remaining before 100% is manual/external only: screen-reader speech,
+  real-device (iOS/Android) and 200% zoom checks, and Lighthouse scoring.
+  Internal work is otherwise complete; this is still not claimed as 100%
+  on the full deployment-ready definition until those checks pass.

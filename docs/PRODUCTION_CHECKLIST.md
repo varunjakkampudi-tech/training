@@ -9,6 +9,11 @@ deployed; 0 pending individual review. All 34 courses are live.**
 
 ## Definition of 100% for one course
 
+The boxes below are the definition each course is counted against; per-course
+status is in the table further down (all 34 reviewed and live). Manual gates
+(screen-reader, real-device, 200% zoom, Lighthouse) are listed in
+`docs/FINAL_AUDIT.md` and are not claimed as done.
+
 - [ ] Topic and subtopic syllabus cross-verified against Udemy and Coursera
       public syllabi, W3Schools, JavaTpoint, and YouTube walkthroughs
       (references only, nothing copied), plus the project topic list
@@ -50,8 +55,13 @@ deployed; 0 pending individual review. All 34 courses are live.**
 - [x] Social preview image for the live site (`social-preview.svg` wired
       into Open Graph/Twitter meta with structured data, 18 Dec 2026;
       Theme A navy/teal selected and applied to all screens)
-- [ ] Final independent audit: re-verify the 7 reviewed courses, all links,
-      live pages on real mobile/desktop, and this checklist
+- [x] Final independent audit (18 Dec 2026, evening): 7 originally reviewed
+      courses re-verified plus spot-checks, all links, wording, meta and this
+      checklist; defects found were fixed the same day (per-course
+      canonical/Open Graph/Twitter meta on all 39 pages, revision checklists
+      added to Git/Backend/DSA/AI/Agentic, AI capstone framing, stale
+      learner-facing wording removed). Live pages on real mobile/desktop
+      remain a manual gate below, not claimed here.
 
 ## Course status
 

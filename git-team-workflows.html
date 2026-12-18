@@ -4,6 +4,17 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="description" content="Learn Git locally, then collaborate through reviewed and protected GitHub pull requests with a complete conflict-and-revert lab.">
+<link rel="canonical" href="https://varunjakkampudi-tech.github.io/training/git-team-workflows.html" />
+<meta property="og:type" content="article" />
+<meta property="og:site_name" content="Tech Learning Library" />
+<meta property="og:title" content="Git and GitHub team workflows | Tech Learning Library" />
+<meta property="og:description" content="Learn Git locally, then collaborate through reviewed and protected GitHub pull requests with a complete conflict-and-revert lab." />
+<meta property="og:url" content="https://varunjakkampudi-tech.github.io/training/git-team-workflows.html" />
+<meta property="og:image" content="https://varunjakkampudi-tech.github.io/training/social-preview.svg" />
+<meta name="twitter:card" content="summary_large_image" />
+<meta name="twitter:title" content="Git and GitHub team workflows | Tech Learning Library" />
+<meta name="twitter:description" content="Learn Git locally, then collaborate through reviewed and protected GitHub pull requests with a complete conflict-and-revert lab." />
+<meta name="twitter:image" content="https://varunjakkampudi-tech.github.io/training/social-preview.svg" />
 <title>Git and GitHub team workflows | Tech Learning Library</title>
 <style>
 *{box-sizing:border-box}
@@ -441,7 +452,7 @@ git worktree remove "$fix"</code></pre>
 <a class="next" href="#sources"><span><small>Further reading</small>References</span></a>
 </section>
 <section id="teacher-deep-lessons">
-<h2>Teacher-style deep lessons (retrofit)</h2>
+<h2>Teacher-style deep lessons</h2>
 <p>Each lesson: simple idea first, why it matters, worked example, common mistake, practice.</p>
 <h3>Lesson 1: Commits are snapshots, not diffs</h3>
 <p>Think photo album, not change list. Each commit points to a full tree snapshot plus parent. <strong>Why:</strong> checkout, branch, merge all become pointer moves. <strong>Example:</strong> <code>git cat-file -p HEAD</code> shows tree + parent. <strong>Mistake:</strong> huge commits mixing features — snapshot cannot be split cleanly later. <strong>Practice:</strong> make 3 small commits, inspect parents.</p>
@@ -469,6 +480,7 @@ git worktree remove "$fix"</code></pre>
 <li><a href="https://git-scm.com/docs/git-revert">git revert</a> and <a href="https://git-scm.com/docs/git-bisect">git bisect</a></li>
 <li><a href="https://docs.github.com/en/repositories/configuring-branches-and-merges-in-your-repository/managing-protected-branches/about-protected-branches">GitHub protected branches</a></li>
 </ul></section>
+<section id="revision-checklist"><h2>Revision checklist and sources</h2><p>Before calling Git finished, be able to do each of these without looking:</p><ul><li>Explain the difference between merge, rebase and cherry-pick, and when each is safe on a shared branch.</li><li>Recover a deleted commit with the reflog and prove the recovery with <code>git log</code>.</li><li>Resolve a merge conflict, then verify with tests before pushing.</li><li>State the branch-protection rules you would require before merging to a production branch.</li></ul><p>Re-check version-specific behaviour against the official documentation linked in this course before teaching or shipping it.</p></section>
 </main>
 <script>
 const toggle = document.querySelector('#contents')

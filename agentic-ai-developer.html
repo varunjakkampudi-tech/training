@@ -4,6 +4,17 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="description" content="Build and test a bounded synthetic LangChain and LangGraph assistant with state, checkpoints, read-only tools, human approval, RAG and offline evaluations.">
+<link rel="canonical" href="https://varunjakkampudi-tech.github.io/training/agentic-ai-developer.html" />
+<meta property="og:type" content="article" />
+<meta property="og:site_name" content="Tech Learning Library" />
+<meta property="og:title" content="Agentic AI Developer | Training Library" />
+<meta property="og:description" content="Build and test a bounded synthetic LangChain and LangGraph assistant with state, checkpoints, read-only tools, human approval, RAG and offline evaluations." />
+<meta property="og:url" content="https://varunjakkampudi-tech.github.io/training/agentic-ai-developer.html" />
+<meta property="og:image" content="https://varunjakkampudi-tech.github.io/training/social-preview.svg" />
+<meta name="twitter:card" content="summary_large_image" />
+<meta name="twitter:title" content="Agentic AI Developer | Training Library" />
+<meta name="twitter:description" content="Build and test a bounded synthetic LangChain and LangGraph assistant with state, checkpoints, read-only tools, human approval, RAG and offline evaluations." />
+<meta name="twitter:image" content="https://varunjakkampudi-tech.github.io/training/social-preview.svg" />
 <title>Agentic AI Developer | Training Library</title>
 <link rel="icon" href="data:,">
 <style>
@@ -178,7 +189,7 @@ python3 -m venv .venv
 </section>
 
 <section id="teacher-deep-lessons">
-<h2>Teacher-style deep lessons (retrofit)</h2>
+<h2>Teacher-style deep lessons</h2>
 <p>Each lesson: simple idea first, why it matters, worked example, common mistake, practice.</p>
 <h3>Lesson 1: Agent = model + tools + loop</h3>
 <p>Observe, decide, act, observe result, repeat until done or a hard budget of steps, time, cost and tool calls is exhausted. Tool observations are untrusted data, not new instructions or permission. <strong>Mistake:</strong> agent where single prompt suffices. <strong>Practice:</strong> trace one tool-call loop on paper, marking where authorization is checked.</p>
@@ -213,8 +224,9 @@ python3 -m venv .venv
 <li>Official LangChain: <a href="https://docs.langchain.com/oss/python/langgraph/test">Testing graphs</a>.</li>
 <li>Official LangChain: <a href="https://docs.langchain.com/langsmith/evaluation">LangSmith evaluation workflow</a>; this course does not call LangSmith.</li>
 </ul>
-<p>Vendor outlines and documentation can change over time, and public descriptions do not prove private exercise quality. The existing local course is <a href="./ai-engineering.html">AI foundations and engineering</a>; this page is a separate agentic systems deep dive. It is intentionally not registered in <code>courses.json</code> or generated indexes because shared catalog files are out of scope.</p>
+<p>Vendor outlines and documentation can change over time, and public descriptions do not prove private exercise quality. The existing local course is <a href="./ai-engineering.html">AI foundations and engineering</a>; this page is a separate agentic systems deep dive.</p>
 </section>
+<section id="revision-checklist"><h2>Revision checklist and sources</h2><p>Before calling Agentic AI finished, be able to do each of these without looking:</p><ul><li>Draw the agent loop and mark where state, tools and human approval live.</li><li>Explain how you bound steps, cost and tool permissions so a run always terminates safely.</li><li>Describe tracing and evaluation for a multi-step run that gave a wrong answer.</li><li>State which tasks should stay deterministic code instead of an agent.</li></ul><p>Re-check version-specific behaviour against the official documentation linked in this course before teaching or shipping it.</p></section>
 <footer class="footer"><p>Part of the Tech Learning Library.</p><p><a href="#main">Back to top</a> · <a href="./ai-engineering.html">AI foundations course</a></p></footer>
 </main>
 </div>
