@@ -43,7 +43,8 @@
     if (other.children.length) select.append(other);
     nav.classList.add('reader-old-outline');
   }
-  const course = document.querySelector('h1').textContent.trim().replace(/\s+/g, ' ');
+  const courseHeading = document.querySelector('h1');
+  const course = courseHeading.textContent.trim().replace(/\s+/g, ' ');
   const header = element('header', '', 'reader-header');
   const home = element('a', 'Tech Learning Library');
   home.href = './index.html';
@@ -51,7 +52,9 @@
   const size = element('button', 'A+');
   size.setAttribute('aria-label', 'Larger text');
   const focus = element('button', 'Focus');
-  header.append(home, element('span', course, 'reader-course'), outlineButton, size, focus);
+  courseHeading.classList.add('reader-course');
+  courseHeading.textContent = course;
+  header.append(home, courseHeading, outlineButton, size, focus);
   const outline = element('nav', '', 'reader-outline');
   outline.id = 'lesson-outline';
   outline.setAttribute('aria-label', 'Course lessons');
@@ -128,12 +131,12 @@
     }
     const current = lessons[index];
     lessons.forEach((lesson,i) => lesson.classList.toggle('reader-away', !all && i !== index));
-    count.textContent = all ? lessons.length + ' lessons' : 'Lesson ' + (index+1) + ' of ' + lessons.length + '  |  ' + Math.round(((index+1) / lessons.length) * 100) + '% complete';
+    count.textContent = all ? lessons.length + ' lessons' : 'Lesson ' + (index+1) + ' of ' + lessons.length + '  |  position in course';
     crumb.textContent = course + '  /  ' + groupNames[index] + '  /  ' + labels[index];
     choices.forEach((link, i) => {
-      link.classList.toggle('reader-done', i < index);
+      link.classList.toggle('reader-before', i < index);
       link.classList.toggle('reader-current', i === index);
-      link.classList.toggle('reader-todo', i > index);
+      link.classList.toggle('reader-after', i > index);
       if (i === index) {
         link.setAttribute('aria-current', 'location');
         link.parentElement.open = true;

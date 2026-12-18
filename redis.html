@@ -257,11 +257,13 @@
       <h2><span class="num"></span> Getting Started (redis-cli)</h2>
       <p class="lead">The fastest way to learn Redis is to type commands. <code class="inline">redis-cli</code> connects to a running server and speaks its simple text protocol (RESP).</p>
       <div class="code"><div class="code-head"><span>bash — run &amp; connect</span><button class="copy">Copy</button></div><pre><span class="tok-com"># Run Redis locally (Docker is easiest)</span>
-<span class="tok-cmd">docker</span> run -d --name redis -p 6379:6379 redis:7
+<span class="tok-cmd">docker</span> run -d --name redis -p 127.0.0.1:6379:6379 redis:7
+<span class="tok-com"># Loopback only: this lab instance has no password, so it must not be
+# reachable from the network. Real deployments require auth + TLS.</span>
 
 <span class="tok-com"># Connect with the CLI</span>
 <span class="tok-cmd">redis-cli</span>            <span class="tok-com"># connects to 127.0.0.1:6379</span>
-<span class="tok-cmd">redis-cli</span> -h host -p 6379 -a yourpassword</pre></div>
+<span class="tok-cmd">redis-cli</span> -h host -p 6379 --askpass   <span class="tok-com"># prompt; -a puts the password in argv/history</span></pre></div>
       <div class="code"><div class="code-head"><span>redis-cli — your first commands</span><button class="copy">Copy</button></div><pre><span class="tok-cmd">SET</span> user:1:name <span class="tok-str">"Ada"</span>      <span class="tok-com"># store a string</span>
 <span class="tok-cmd">GET</span> user:1:name             <span class="tok-com"># → "Ada"</span>
 <span class="tok-cmd">EXPIRE</span> user:1:name 60        <span class="tok-com"># auto-delete after 60s</span>
@@ -289,12 +291,12 @@
         <tr><td><code>SCAN cursor</code></td><td>Iterate incrementally with a cursor (not a snapshot)</td></tr>
       </table></div>
       <div class="callout warn"><b>Never run <code class="inline">KEYS *</code> in production.</b> It scans the entire keyspace in one blocking pass, freezing the server. Use <code class="inline">SCAN 0 MATCH user:* COUNT 100</code> which returns a cursor after each incremental step. Continue until the cursor returns <code class="inline">0</code>, even on empty pages. <code class="inline">COUNT</code> is a work hint, not a result cap; results can repeat and keys changed mid-scan are not a snapshot. Make downstream processing duplicate-safe. See the <a href="https://redis.io/docs/latest/commands/scan/">Redis SCAN guarantees</a>.</div>
-      <div class="code"><div class="code-head"><span>redis-cli — TTL &amp; SCAN</span><button class="copy">Copy</button></div><pre><span class="tok-cmd">SET</span> otp:alice 123456 <span class="tok-cmd">EX</span> 300   <span class="tok-com"># set + 5-min TTL in one atomic command</span>
+      <div class="code"><div class="code-head"><span>redis-cli — TTL &amp; SCAN</span><button class="copy">Copy</button></div><pre><span class="tok-cmd">SET</span> otp:alice &lt;hash-of-code&gt; <span class="tok-cmd">EX</span> 300   <span class="tok-com"># store a hash, not the code; 5-min TTL</span>
 <span class="tok-cmd">TTL</span> otp:alice                    <span class="tok-com"># → 300, counting down</span>
 
 <span class="tok-com"># Iterate safely instead of KEYS *</span>
 <span class="tok-cmd">SCAN</span> 0 <span class="tok-cmd">MATCH</span> session:* <span class="tok-cmd">COUNT</span> 100  <span class="tok-com"># → cursor + matching keys; COUNT is not a cap</span></pre></div>
-      <div class="realworld"><h4>🌍 TTL in practice</h4><p>TTL powers OTP codes (expire in minutes), cached DB rows (expire in seconds/minutes), rate-limit windows (expire per window), and sessions (sliding expiry). Setting a TTL is how you stop a cache from growing forever.</p></div>
+      <div class="realworld"><h4>🌍 TTL in practice</h4><p>TTL powers OTP codes (expire in minutes), cached DB rows (expire in seconds/minutes), rate-limit windows (expire per window), and sessions (sliding expiry). Setting a TTL is how you stop a cache from growing forever. For OTPs also limit verification attempts, compare in constant time, and delete the code after first successful use — a TTL alone does not stop guessing.</p></div>
     </section>
 
     <!-- 5 -->
@@ -313,7 +315,9 @@
       <div class="code"><div class="code-head"><span>redis-cli — counters are atomic</span><button class="copy">Copy</button></div><pre><span class="tok-cmd">INCR</span> page:home:views      <span class="tok-com"># 1  (no read-modify-write race — atomic on the server)</span>
 <span class="tok-cmd">INCRBY</span> page:home:views 10  <span class="tok-com"># 11</span>
 <span class="tok-cmd">SET</span> next_id 0
-<span class="tok-cmd">INCR</span> next_id              <span class="tok-com"># 1 → distributed, race-free ID generator</span></pre></div>
+<span class="tok-cmd">INCR</span> next_id              <span class="tok-com"># 1 → unique IDs while this key survives;</span>
+<span class="tok-com"># eviction, failover loss or a flush can reuse IDs, so do not use</span>
+<span class="tok-com"># this as the sole uniqueness guarantee for durable records.</span></pre></div>
       <div class="callout tip"><b>Why atomic counters matter:</b> in a normal app you'd <code class="inline">GET</code>, add 1, <code class="inline">SET</code> — two clients can interleave and lose an update. <code class="inline">INCR</code> does it in one atomic server-side step, so concurrent increments are always correct.</div>
     </section>
 
@@ -349,7 +353,7 @@
       <div class="code"><div class="code-head"><span>redis-cli — a simple job queue</span><button class="copy">Copy</button></div><pre><span class="tok-com"># Producer pushes jobs</span>
 <span class="tok-cmd">LPUSH</span> jobs <span class="tok-str">"send-email:42"</span>
 <span class="tok-com"># Worker blocks until a job arrives, then processes it</span>
-<span class="tok-cmd">BRPOP</span> jobs 0            <span class="tok-com"># 0 = wait forever; reliable FIFO with LPUSH+BRPOP</span></pre></div>
+<span class="tok-cmd">BRPOP</span> jobs 0            <span class="tok-com"># 0 = wait forever; FIFO, but NOT reliable (see below)</span></pre></div>
       <div class="callout tip"><b>Reliable queues:</b> plain <code class="inline">BRPOP</code> loses a job if the worker crashes mid-process. Use <code class="inline">LMOVE</code>/<code class="inline">BLMOVE</code> to atomically move the job to a "processing" list, then remove it on success — or better, use <b>Streams</b> (§12) with consumer groups and acks.</div>
     </section>
 
@@ -373,15 +377,15 @@
       <p><b>Internals:</b> a ZSet combines a hash (member → score) with a <b>skip list</b> (ordered by score). That gives O(log N) inserts and O(log N) rank/range queries — fast even with millions of members.</p>
       <div class="code"><div class="code-head"><span>redis-cli — a leaderboard</span><button class="copy">Copy</button></div><pre><span class="tok-cmd">ZADD</span> game:leaderboard 1500 alice 1800 bob 1200 cara
 <span class="tok-cmd">ZINCRBY</span> game:leaderboard 300 cara        <span class="tok-com"># cara → 1500</span>
-<span class="tok-cmd">ZREVRANGE</span> game:leaderboard 0 2 <span class="tok-cmd">WITHSCORES</span>  <span class="tok-com"># top 3, high→low</span>
-<span class="tok-cmd">ZREVRANK</span> game:leaderboard bob            <span class="tok-com"># → 0 (bob is #1)</span>
-<span class="tok-cmd">ZRANGEBYSCORE</span> game:leaderboard 1400 1600 <span class="tok-com"># everyone in a score band</span></pre></div>
+<span class="tok-cmd">ZRANGE</span> game:leaderboard 0 2 REV <span class="tok-cmd">WITHSCORES</span>  <span class="tok-com"># top 3, high→low</span>
+<span class="tok-cmd">ZRANK</span> game:leaderboard bob REV            <span class="tok-com"># → 0 (bob is #1)</span>
+<span class="tok-cmd">ZRANGE</span> game:leaderboard 1400 1600 BYSCORE  <span class="tok-com"># everyone in a score band</span></pre></div>
       <div class="lesson-table-scroll" tabindex="0" role="group" aria-label="Scrollable table 5"><table>
         <tr><th>Pattern</th><th>How the ZSet is used</th></tr>
-        <tr><td>Leaderboard</td><td>score = points; <code>ZREVRANGE</code> for top-N, <code>ZREVRANK</code> for a player's rank</td></tr>
+        <tr><td>Leaderboard</td><td>score = points; <code>ZRANGE ... REV</code> for top-N, <code>ZRANK ... REV</code> for a player's rank</td></tr>
         <tr><td>Priority queue</td><td>score = priority/time; pop the lowest with <code>ZPOPMIN</code></td></tr>
         <tr><td>Sliding-window rate limit</td><td>score = timestamp; trim old, count remaining (§27)</td></tr>
-        <tr><td>Time series / recent items</td><td>score = epoch ms; <code>ZRANGEBYSCORE</code> for a time window</td></tr>
+        <tr><td>Time series / recent items</td><td>score = epoch ms; <code>ZRANGE ... BYSCORE</code> for a time window</td></tr>
       </table></div>
       <div class="callout tip"><b>Why interviewers love ZSets:</b> "design a leaderboard" is answered in one line — a sorted set gives ranking, top-N, and a player's rank all in log time, across millions of users.</div>
     </section>
@@ -804,8 +808,10 @@ Client is redirected (MOVED/ASK) to the owning node.</div>
         <tr><td><b>Hot key</b></td><td>One key gets so much traffic it overloads its node</td><td>Local (in-process) cache in front; replicate the key; shard it</td></tr>
       </table></div>
       <div class="code"><div class="code-head"><span>pattern — anti-stampede lock</span><button class="copy">Copy</button></div><pre><span class="tok-com"># Only ONE request rebuilds the value; others wait or serve stale</span>
-<span class="tok-cmd">SET</span> lock:rebuild:home 1 NX EX 10   <span class="tok-com"># NX = only if absent → winner rebuilds</span>
-<span class="tok-com"># winner: recompute → SET cache → DEL lock; losers: brief wait/retry</span></pre></div>
+<span class="tok-cmd">SET</span> lock:rebuild:home &lt;randomToken&gt; NX EX 10   <span class="tok-com"># winner rebuilds</span>
+<span class="tok-com"># winner: recompute → publish → release ONLY if the token still</span>
+<span class="tok-com"># matches (Lua compare-and-delete, §28). A plain DEL can delete a</span>
+<span class="tok-com"># lock another request acquired after yours expired.</span></pre></div>
     </section>
 
     <!-- 26 -->
@@ -816,10 +822,14 @@ Client is redirected (MOVED/ASK) to the owning node.</div>
                                                       │
                                           GET session:&lt;id&gt; from Redis
                               (shared state → instances are interchangeable)</div>
-      <div class="code"><div class="code-head"><span>redis-cli — a session with sliding expiry</span><button class="copy">Copy</button></div><pre><span class="tok-cmd">HSET</span> session:abc123 userId 42 role admin
-<span class="tok-cmd">EXPIRE</span> session:abc123 1800          <span class="tok-com"># 30-min idle timeout</span>
-<span class="tok-com"># On each request: refresh TTL (sliding session)</span>
-<span class="tok-cmd">EXPIRE</span> session:abc123 1800</pre></div>
+      <div class="code"><div class="code-head"><span>redis-cli — a session with sliding expiry</span><button class="copy">Copy</button></div><pre><span class="tok-com"># Key by a hash of a long random session id, never a guessable value;</span>
+<span class="tok-com"># the cookie carrying it needs HttpOnly, Secure and SameSite.</span>
+<span class="tok-cmd">HSET</span> session:&lt;sha256-of-session-id&gt; userId 42 role admin
+<span class="tok-cmd">EXPIRE</span> session:&lt;sha256-of-session-id&gt; 1800   <span class="tok-com"># 30-min idle timeout</span>
+<span class="tok-com"># On each request: refresh TTL (sliding session), but keep an</span>
+<span class="tok-com"># absolute maximum lifetime too, and rotate the id after login</span>
+<span class="tok-com"># and after any privilege change.</span>
+<span class="tok-cmd">EXPIRE</span> session:&lt;sha256-of-session-id&gt; 1800</pre></div>
       <div class="callout tip"><b>Why Redis for sessions:</b> fast lookups on every request, built-in TTL for idle timeout, and shared across all servers. Popular middleware (<code class="inline">connect-redis</code>, Spring Session) uses exactly this.</div>
     </section>
 
@@ -828,12 +838,17 @@ Client is redirected (MOVED/ASK) to the owning node.</div>
       <h2><span class="num"></span> Rate Limiter</h2>
       <p class="lead">Protect APIs from abuse by capping requests per user/IP per time window. Redis is the standard place to keep the shared counters so the limit holds across all gateway/app instances.</p>
       <h3>Fixed window (simplest)</h3>
-      <div class="code"><div class="code-head"><span>redis-cli — N requests per minute</span><button class="copy">Copy</button></div><pre><span class="tok-cmd">INCR</span> rl:user:42:1718000000        <span class="tok-com"># key includes the window timestamp</span>
-<span class="tok-cmd">EXPIRE</span> rl:user:42:1718000000 60     <span class="tok-com"># window auto-expires</span>
-<span class="tok-com"># if INCR result &gt; limit → return HTTP 429</span></pre></div>
+      <div class="code"><div class="code-head"><span>redis-cli — N requests per minute</span><button class="copy">Copy</button></div><pre><span class="tok-com"># One Lua script: increment, and set the expiry only on the first</span>
+<span class="tok-com"># request in the window. A separate EXPIRE after every INCR would</span>
+<span class="tok-com"># keep pushing the deadline out, and a crash between the two</span>
+<span class="tok-com"># commands could leave a counter that never expires.</span>
+<span class="tok-cmd">EVAL</span> "local n=redis.call('INCR',KEYS[1]); if n==1 then redis.call('EXPIRE',KEYS[1],ARGV[1]) end; return n" 1 rl:user:42:1718000000 60
+<span class="tok-com"># if the result &gt; limit → return HTTP 429 with Retry-After</span></pre></div>
       <h3>Sliding window (accurate) with a sorted set</h3>
-      <div class="code"><div class="code-head"><span>Lua-style logic — sliding window</span><button class="copy">Copy</button></div><pre><span class="tok-cmd">ZREMRANGEBYSCORE</span> rl:user:42 0 (now-60000)   <span class="tok-com"># drop entries older than window</span>
-<span class="tok-cmd">ZADD</span> rl:user:42 now now                       <span class="tok-com"># record this request (score=timestamp)</span>
+      <div class="code"><div class="code-head"><span>Lua-style logic — sliding window</span><button class="copy">Copy</button></div><pre><span class="tok-com"># Run these as one Lua script so concurrent requests cannot both pass.</span>
+<span class="tok-cmd">ZREMRANGEBYSCORE</span> rl:user:42 0 (now-60000)   <span class="tok-com"># drop entries older than window</span>
+<span class="tok-cmd">ZADD</span> rl:user:42 now now:&lt;unique-request-id&gt;  <span class="tok-com"># unique member: reusing</span>
+<span class="tok-com"># the timestamp as the member would merge same-millisecond requests</span>
 <span class="tok-cmd">ZCARD</span> rl:user:42                              <span class="tok-com"># count in window → compare to limit</span>
 <span class="tok-cmd">EXPIRE</span> rl:user:42 60</pre></div>
       <div class="callout tip"><b>Do it atomically:</b> wrap the check-and-increment in a <b>Lua script</b> so two concurrent requests can't both slip past the limit. The token-bucket algorithm (allow bursts, refill over time) is another common choice, also implemented in Lua.</div>
@@ -844,13 +859,13 @@ Client is redirected (MOVED/ASK) to the owning node.</div>
       <h2><span class="num"></span> Distributed Locks (Redlock)</h2>
       <p class="lead">When many processes might do the same job (send one email, charge once), you need a lock that works <em>across machines</em>. Redis provides a simple, fast distributed lock.</p>
       <div class="code"><div class="code-head"><span>redis-cli — acquire &amp; release safely</span><button class="copy">Copy</button></div><pre><span class="tok-com"># Acquire: set only if absent, with a TTL so a crash auto-releases</span>
-<span class="tok-cmd">SET</span> lock:invoice:42 &lt;randomToken&gt; NX PX 10000   <span class="tok-com"># NX + PX = safe lock</span>
+<span class="tok-cmd">SET</span> lock:invoice:42 &lt;randomToken&gt; NX PX 10000   <span class="tok-com"># acquire if absent, auto-expire</span>
 
 <span class="tok-com"># Release: only if WE still own it (compare token) — via Lua for atomicity</span>
 <span class="tok-com"># if GET lock == token then DEL lock end</span></pre></div>
       <ul>
         <li><b>NX</b> ensures only one holder; <b>PX</b> TTL prevents a dead holder from locking forever.</li>
-        <li><b>Random token + Lua release</b> ensures you only delete <em>your</em> lock, not one a slow process re-acquired.</li>
+        <li><b>Random token + Lua release</b> ensures you only delete <em>your</em> lock, not one a slow process re-acquired. It does not stop a holder that pauses past the TTL from acting after another holder takes over — that needs a fencing token checked by the downstream store.</li>
       </ul>
       <div class="callout warn"><b>Single-node caveat:</b> a lock on one Redis is lost if that node fails during a failover. <b>Redlock</b> acquires the lock on a majority of N independent Redis nodes for stronger safety. Note: Redlock is debated for strict-correctness use cases — for money-critical mutual exclusion, prefer a fencing token + a consistent store. For most jobs, a single-node lock with TTL is fine.</div>
     </section>
@@ -861,10 +876,10 @@ Client is redirected (MOVED/ASK) to the owning node.</div>
       <p class="lead">The canonical sorted-set use case: rank millions of players by score and answer "top 10" and "my rank" instantly.</p>
       <div class="code"><div class="code-head"><span>redis-cli — full leaderboard</span><button class="copy">Copy</button></div><pre><span class="tok-cmd">ZADD</span> lb:global 4820 <span class="tok-str">"player:7"</span>          <span class="tok-com"># set/update a score</span>
 <span class="tok-cmd">ZINCRBY</span> lb:global 50 <span class="tok-str">"player:7"</span>        <span class="tok-com"># add points atomically</span>
-<span class="tok-cmd">ZREVRANGE</span> lb:global 0 9 WITHSCORES     <span class="tok-com"># top 10</span>
-<span class="tok-cmd">ZREVRANK</span> lb:global <span class="tok-str">"player:7"</span>          <span class="tok-com"># player's 0-based rank</span>
+<span class="tok-cmd">ZRANGE</span> lb:global 0 9 REV WITHSCORES     <span class="tok-com"># top 10</span>
+<span class="tok-cmd">ZRANK</span> lb:global <span class="tok-str">"player:7"</span> REV          <span class="tok-com"># player's 0-based rank</span>
 <span class="tok-cmd">ZCOUNT</span> lb:global 4000 5000               <span class="tok-com"># how many in a score band</span></pre></div>
-      <div class="callout tip"><b>Time-boxed boards:</b> key by period — <code class="inline">lb:2024-06</code>, <code class="inline">lb:weekly:2024-W23</code> — with a TTL so old boards expire. For "players near me", use <code class="inline">ZREVRANK</code> to find my position then <code class="inline">ZREVRANGE rank-2 rank+2</code>.</div>
+      <div class="callout tip"><b>Time-boxed boards:</b> key by period — <code class="inline">lb:2024-06</code>, <code class="inline">lb:weekly:2024-W23</code> — with a TTL so old boards expire. For "players near me", use <code class="inline">ZRANK ... REV</code> to find my position then <code class="inline">ZRANGE rank-2 rank+2 REV</code>.</div>
     </section>
 
     <!-- 30 -->
@@ -1012,7 +1027,7 @@ Stop the old primary process: cached address fails
 <span class="tok-cmd">INFO</span> replication      <span class="tok-com"># role, connected replicas, lag</span>
 <span class="tok-cmd">redis-cli</span> --stat      <span class="tok-com"># rolling one-line stats</span>
 <span class="tok-cmd">MONITOR</span>               <span class="tok-com"># stream every command (debug only — heavy!)</span></pre></div>
-      <div class="callout warn"><b><code class="inline">MONITOR</code> in production</b> streams every command through the server and can noticeably slow it. Use briefly for debugging, never leave it running.</div>
+      <div class="callout warn"><b><code class="inline">MONITOR</code> in production</b> streams every command through the server and can noticeably slow it, and the stream includes keys and values that may be sensitive. Use briefly for debugging with restricted access, never leave it running.</div>
     </section>
 
     <!-- 34 -->
@@ -1028,7 +1043,9 @@ Stop the old primary process: cached address fails
         <tr><td>Protected mode</td><td>Keep it on (blocks external access when no password/bind set)</td></tr>
       </table></div>
       <div class="code"><div class="code-head"><span>redis-cli — ACL (least privilege)</span><button class="copy">Copy</button></div><pre><span class="tok-cmd">ACL SETUSER</span> app reset on &gt;replace-with-lab-secret ~app:* -@all +get +set +del
-<span class="tok-com"># run inside a disposable redis-cli session; reset replaces prior rules
+<span class="tok-com"># Disposable lab only: a typed secret lands in shell/redis-cli history,
+# and a runtime ACL change is lost on restart unless persisted via an
+# ACL file / configuration. reset replaces prior rules for this user.
 <span class="tok-com"># verify GET app:demo works, GET other:demo and CONFIG GET are denied</span></span></pre></div>
       <div class="callout warn"><b>Never do this:</b> run Redis bound to <code class="inline">0.0.0.0</code> with no password. An unauthenticated, reachable datastore can expose or lose its contents. Bind private + require auth + firewall.</div>
     </section>
@@ -1098,7 +1115,7 @@ Stop the old primary process: cached address fails
       <h3>🏆 Real-time Gaming Leaderboard (millions of players)</h3>
       <div class="diagram">Structure: sorted set per board (global + per-region + weekly)
 Write:  ZADD/ZINCRBY on score events
-Read:   ZREVRANGE 0 9 (top 10) · ZREVRANK (my rank) · slice around my rank
+Read:   ZRANGE 0 9 REV (top 10) · ZRANK ... REV (my rank) · slice around my rank
 Scale:  shard boards by region; weekly boards keyed by ISO week + TTL
 Why:    O(log N) ranking for millions — one structure does it all</div>
 
@@ -1229,7 +1246,7 @@ Why: durable, at-least-once delivery with retries — via BullMQ/Sidekiq/Celery<
       <details class="qa"><summary>Redis is single-threaded — isn't that a bottleneck?</summary><div class="ans"><p>Rarely, because it's usually network/memory-bound and a single thread already handles 100K+ ops/sec. Single-threading gives free atomicity and predictable latency. To use more cores you run multiple instances or Cluster. (Redis 6+ does use extra threads for network I/O, but command execution stays single-threaded.)</p></div></details>
       <details class="qa"><summary>How does key expiration work internally?</summary><div class="ans"><p>Two mechanisms: lazy expiry (checked when a key is accessed) and active expiry (a background job samples random keys ~10×/sec and removes expired ones), so memory is reclaimed even for untouched keys.</p></div></details>
       <h3>🟡 Data &amp; Patterns</h3>
-      <details class="qa"><summary>How would you design a leaderboard?</summary><div class="ans"><p>A sorted set: <code>ZADD</code>/<code>ZINCRBY</code> to update scores, <code>ZREVRANGE 0 9</code> for the top 10, <code>ZREVRANK</code> for a player's rank — all O(log N), scaling to millions. Time-box boards by keying on the period with a TTL.</p></div></details>
+      <details class="qa"><summary>How would you design a leaderboard?</summary><div class="ans"><p>A sorted set: <code>ZADD</code>/<code>ZINCRBY</code> to update scores, <code>ZRANGE 0 9 REV</code> for the top 10, <code>ZRANK ... REV</code> for a player's rank — all O(log N), scaling to millions. Time-box boards by keying on the period with a TTL.</p></div></details>
       <details class="qa"><summary>Design a distributed rate limiter.</summary><div class="ans"><p>Keep counters in Redis so all instances share state. Fixed window: <code>INCR</code> a window-keyed counter with <code>EXPIRE</code>. Sliding window: a sorted set of request timestamps — remove old, add now, count. Wrap the check-and-increment in a Lua script for atomicity; return 429 + Retry-After.</p></div></details>
       <details class="qa"><summary>String vs Hash for storing an object — which and why?</summary><div class="ans"><p>Hash if you update individual fields (field-level atomic ops, less memory via listpack encoding for small objects). A JSON string if you always read/write the whole object at once. Hashes avoid the get-parse-modify-set cycle.</p></div></details>
       <details class="qa"><summary>Set vs HyperLogLog for counting uniques?</summary><div class="ans"><p>Set gives an exact count and the members but grows with cardinality — costly for billions. HyperLogLog gives an approximate count (~0.81% error) in a fixed ~12 KB and can't list members. Use HLL when you only need "how many unique" at massive scale.</p></div></details>

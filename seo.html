@@ -269,6 +269,7 @@ Sitemap: https://site.com/sitemap.xml
   <span class="tok-tag">&lt;lastmod&gt;</span>2026-07-21<span class="tok-tag">&lt;/lastmod&gt;</span>
 <span class="tok-tag">&lt;/url&gt;</span></pre></div>
       <div class="callout tip"><b>Submit sitemaps</b> in Google Search Console; keep them fresh, under 50k URLs / 50MB, and list only canonical, indexable URLs.</div>
+      <div class="callout warn"><b>robots.txt is not access control:</b> it is a public file any visitor can read, so a <code class="inline">Disallow: /admin/</code> line advertises that path and blocks only well-behaved crawlers. Protect private areas with authentication/authorization (and <code class="inline">noindex</code> where a page must stay out of search results); never list secret or token-bearing URLs there.</div>
     </section>
 
     <!-- META -->
@@ -361,7 +362,7 @@ Sitemap: https://site.com/sitemap.xml
         <tr><td>BreadcrumbList</td><td>Breadcrumb trail</td></tr>
         <tr><td>Organization/LocalBusiness</td><td>Knowledge panel</td></tr>
       </table></div>
-      <div class="callout tip"><b>Validate</b> with Google's Rich Results Test &amp; Schema Markup Validator.</div>
+      <div class="callout tip"><b>Validate</b> with Google's Rich Results Test &amp; Schema Markup Validator. When JSON-LD is generated from user or catalog data, serialize it with a JSON encoder and escape <code class="inline">&lt;</code> (for example as <code class="inline">\u003c</code>) before embedding — plain string interpolation lets a value containing a closing script tag break out of the block and inject markup.</div>
     </section>
 
     <!-- CWV -->
@@ -373,7 +374,7 @@ Sitemap: https://site.com/sitemap.xml
         <tr><td><b>INP</b> (Interaction to Next Paint)</td><td>Responsiveness</td><td>&lt; 200ms</td></tr>
         <tr><td><b>CLS</b> (Cumulative Layout Shift)</td><td>Visual stability</td><td>&lt; 0.1</td></tr>
       </table></div>
-      <h4>How to improve each</h4>
+      <h3>How to improve each</h3>
       <ul>
         <li><b>LCP:</b> optimize/preload the hero image, fast server/CDN, reduce render-blocking CSS/JS, <code class="inline">fetchpriority="high"</code>.</li>
         <li><b>INP:</b> break up long JS tasks, defer non-critical JS, avoid heavy main-thread work, use web workers.</li>
@@ -404,7 +405,7 @@ Sitemap: https://site.com/sitemap.xml
         <tr><td><b>ISR</b> (incremental)</td><td>Strong — static + periodic revalidation</td><td>E-commerce catalogs</td></tr>
       </table></div>
       <div class="callout warn"><b>CSR pitfalls:</b> content behind JS may be delayed/missed; use SSR/SSG (Next.js/Nuxt) or dynamic rendering/prerendering for bots. Ensure links are real <code class="inline">&lt;a href&gt;</code> (not JS-only onClick).</div>
-      <div class="realworld"><h4>🌍 React/Next SEO</h4><p>Use Next.js with <code class="inline">generateMetadata</code>/<code class="inline">next/head</code> for per-page titles/canonicals, SSR/SSG for content pages, <code class="inline">next/image</code> for LCP/CLS, and route-level sitemaps.</p></div>
+      <div class="realworld"><h3>🌍 React/Next SEO</h3><p>Use Next.js with <code class="inline">generateMetadata</code>/<code class="inline">next/head</code> for per-page titles/canonicals, SSR/SSG for content pages, <code class="inline">next/image</code> for LCP/CLS, and route-level sitemaps.</p></div>
     </section>
 
     <section id="discovery-render-index">

@@ -259,7 +259,7 @@ btn.<span class="tok-fn">addEventListener</span>(<span class="tok-str">"click"</
       <ul>
         <li>Use <code class="inline">className</code> (not <code class="inline">class</code>), <code class="inline">htmlFor</code> (not <code class="inline">for</code>).</li>
         <li>Expressions in <code class="inline">{ }</code>; must return a single root (use fragments <code class="inline">&lt;&gt;...&lt;/&gt;</code>).</li>
-        <li>JSX prevents XSS by escaping values by default.</li>
+        <li>React escapes values rendered as text/children, which prevents that common XSS path — it does not make every value safe: validate URL schemes in <code class="inline">href</code>/<code class="inline">src</code> from untrusted data (allow <code class="inline">https:</code>/relative, reject <code class="inline">javascript:</code>/<code class="inline">data:text/html</code>), and never pass untrusted markup to <code class="inline">dangerouslySetInnerHTML</code> without sanitization.</li>
       </ul>
       <h3>The JSX rules beginners trip on</h3>
       <div class="code"><div class="code-head"><span>Common JSX patterns</span><button class="copy">Copy</button></div><pre><span class="tok-com">// 1. Return ONE parent. Wrap siblings in a fragment &lt;&gt;...&lt;/&gt;</span>
@@ -491,7 +491,7 @@ node --test examples/react-system-reload.test.mjs</code></pre>
     <section id="forms">
       <h2><span class="num"></span> Forms — Controlled vs Uncontrolled</h2>
       <div class="vs-grid">
-        <div class="vs-card a"><h4>Controlled</h4><p>React state is the source of truth.</p>
+        <div class="vs-card a"><h3>Controlled</h3><p>React state is the source of truth.</p>
           <div class="code"><div class="code-head"><span>controlled input</span><button class="copy">Copy</button></div><pre><span class="tok-key">const</span> [v, setV] = <span class="tok-fn">useState</span>(<span class="tok-str">""</span>);
 <span class="tok-tag">&lt;input</span> value={v} onChange={e =&gt; <span class="tok-fn">setV</span>(e.target.value)}<span class="tok-tag">/&gt;</span></pre></div>
         </div>
@@ -601,7 +601,7 @@ npm run test:batch1-browser --prefix examples/react-optimistic</code></pre>
       <p>The array at the end tells React <b>when to re-run the effect</b>: after a commit, React compares each dependency to its previous value with <code class="inline">Object.is</code>; if any changed, it runs cleanup (if any) then the effect again. Read it as “run this effect again whenever these values change.” Every reactive value used by the effect belongs in the dependency list.</p>
       <div class="code"><div class="code-head"><span>Fetch on mount, re-fetch when id changes</span><button class="copy">Copy</button></div><pre><span class="tok-fn">useEffect</span>(() =&gt; {
   <span class="tok-key">let</span> active = <span class="tok-key">true</span>;                 <span class="tok-com">// ignore stale results</span>
-  <span class="tok-fn">fetch</span>(<span class="tok-str">`/api/users/${id}`</span>)
+  <span class="tok-fn">fetch</span>(<span class="tok-str">`/api/users/${encodeURIComponent(id)}`</span>)
     .<span class="tok-fn">then</span>(r =&gt; { <span class="tok-key">if</span> (!r.ok) <span class="tok-key">throw new</span> <span class="tok-fn">Error</span>(<span class="tok-str">"Request failed"</span>); <span class="tok-key">return</span> r.<span class="tok-fn">json</span>(); })
     .<span class="tok-fn">then</span>(data =&gt; { <span class="tok-key">if</span> (active) <span class="tok-fn">setUser</span>(data); })
     .<span class="tok-fn">catch</span>(error =&gt; { <span class="tok-key">if</span> (active) <span class="tok-fn">setError</span>(error); });
@@ -713,7 +713,7 @@ node --test examples/react-optimistic/external-store.test.mjs</code></pre>
   <span class="tok-fn">useEffect</span>(() =&gt; {
     <span class="tok-key">const</span> ctrl = <span class="tok-key">new</span> <span class="tok-fn">AbortController</span>();
     <span class="tok-fn">fetch</span>(url, { signal: ctrl.signal })
-      .<span class="tok-fn">then</span>(r =&gt; r.<span class="tok-fn">json</span>()).<span class="tok-fn">then</span>(setData)
+      .<span class="tok-fn">then</span>(r =&gt; { <span class="tok-key">if</span> (!r.ok) <span class="tok-key">throw new</span> <span class="tok-fn">Error</span>(<span class="tok-str">"Request failed"</span>); <span class="tok-key">return</span> r.<span class="tok-fn">json</span>(); }).<span class="tok-fn">then</span>(setData)
       .<span class="tok-fn">finally</span>(() =&gt; <span class="tok-fn">setLoading</span>(<span class="tok-key">false</span>));
     <span class="tok-key">return</span> () =&gt; ctrl.<span class="tok-fn">abort</span>();
   }, [url]);
@@ -728,10 +728,17 @@ node --test examples/react-optimistic/external-store.test.mjs</code></pre>
   <span class="tok-key">return</span> v;
 }
 
+<span class="tok-com">// Non-sensitive preferences only — never tokens/secrets (any same-origin script can read this).</span>
 <span class="tok-key">function</span> <span class="tok-fn">useLocalStorage</span>(key, init) {
-  <span class="tok-key">const</span> [val, setVal] = <span class="tok-fn">useState</span>(() =&gt;
-    JSON.<span class="tok-fn">parse</span>(localStorage.<span class="tok-fn">getItem</span>(key)) ?? init);
-  <span class="tok-fn">useEffect</span>(() =&gt; localStorage.<span class="tok-fn">setItem</span>(key, JSON.<span class="tok-fn">stringify</span>(val)), [key, val]);
+  <span class="tok-key">const</span> [val, setVal] = <span class="tok-fn">useState</span>(() =&gt; {
+    <span class="tok-key">try</span> {
+      <span class="tok-key">const</span> raw = localStorage.<span class="tok-fn">getItem</span>(key);
+      <span class="tok-key">return</span> raw === <span class="tok-key">null</span> ? init : JSON.<span class="tok-fn">parse</span>(raw); <span class="tok-com">// still validate the parsed shape before trusting it</span>
+    } <span class="tok-key">catch</span> { <span class="tok-key">return</span> init; } <span class="tok-com">// corrupted/tampered value must not crash render</span>
+  });
+  <span class="tok-fn">useEffect</span>(() =&gt; {
+    <span class="tok-key">try</span> { localStorage.<span class="tok-fn">setItem</span>(key, JSON.<span class="tok-fn">stringify</span>(val)); } <span class="tok-key">catch</span> { <span class="tok-com">/* quota/private mode: keep in-memory value */</span> }
+  }, [key, val]);
   <span class="tok-key">return</span> [val, setVal];
 }</pre></div>
       <div class="callout"><b>Common custom hooks:</b> <code class="inline">usePrevious</code>, <code class="inline">useToggle</code>, <code class="inline">useOnClickOutside</code>, <code class="inline">useMediaQuery</code>, <code class="inline">useIntersectionObserver</code>, <code class="inline">useEventListener</code>.</div>
@@ -956,7 +963,7 @@ Need submission to work before JavaScript loads?
     <section id="patterns">
       <h2><span class="num"></span> HOC &amp; Render Props</h2>
       <div class="vs-grid">
-        <div class="vs-card a"><h4>Higher-Order Component</h4>
+        <div class="vs-card a"><h3>Higher-Order Component</h3>
           <div class="code"><div class="code-head"><span>HOC</span><button class="copy">Copy</button></div><pre><span class="tok-key">const</span> withAuth = Cmp =&gt; props =&gt;
   <span class="tok-fn">isLoggedIn</span>() ? <span class="tok-tag">&lt;Cmp</span> {...props}<span class="tok-tag">/&gt;</span> : <span class="tok-tag">&lt;Login/&gt;</span>;</pre></div>
         </div>
@@ -1030,7 +1037,7 @@ Need submission to work before JavaScript loads?
       <h3>Loaders — read data before render</h3>
       <div class="code"><div class="code-head"><span>loader + useLoaderData</span><button class="copy">Copy</button></div><pre><span class="tok-com">// runs before &lt;User/&gt; mounts; params/request are provided</span>
 <span class="tok-key">export</span> <span class="tok-key">async</span> <span class="tok-key">function</span> <span class="tok-fn">userLoader</span>({ params, request }) {
-  <span class="tok-key">const</span> res = <span class="tok-key">await</span> <span class="tok-fn">fetch</span>(<span class="tok-str">`/api/users/${params.id}`</span>, {
+  <span class="tok-key">const</span> res = <span class="tok-key">await</span> <span class="tok-fn">fetch</span>(<span class="tok-str">`/api/users/${encodeURIComponent(params.id)}`</span>, {
     signal: request.signal          <span class="tok-com">// auto-aborts on navigation</span>
   });
   <span class="tok-key">if</span> (!res.ok) <span class="tok-key">throw</span> <span class="tok-key">new</span> <span class="tok-fn">Response</span>(<span class="tok-str">"Not Found"</span>, { status: <span class="tok-num">404</span> });
@@ -1050,7 +1057,7 @@ Need submission to work before JavaScript loads?
   <span class="tok-key">const</span> name = form.<span class="tok-fn">get</span>(<span class="tok-str">"name"</span>);
   <span class="tok-key">if</span> (!name) <span class="tok-key">return</span> { error: <span class="tok-str">"Name required"</span> }; <span class="tok-com">// -&gt; useActionData()</span>
   <span class="tok-key">await</span> <span class="tok-fn">saveUser</span>(params.id, { name });
-  <span class="tok-key">return</span> <span class="tok-fn">redirect</span>(<span class="tok-str">`/users/${params.id}`</span>);  <span class="tok-com">// navigate on success</span>
+  <span class="tok-key">return</span> <span class="tok-fn">redirect</span>(<span class="tok-str">`/users/${encodeURIComponent(params.id)}`</span>);  <span class="tok-com">// navigate on success</span>
 }
 
 <span class="tok-key">function</span> <span class="tok-fn">EditUser</span>() {
@@ -1165,7 +1172,7 @@ npm exec --prefix examples/react-router-v7-streaming -- playwright install chrom
       <h2><span class="num"></span> RTK Query &amp; React Query</h2>
       <p class="lead">Server-state libraries handle fetching, caching, deduping, and revalidation — replacing hand-written <code class="inline">useEffect</code> fetch logic.</p>
       <div class="vs-grid">
-        <div class="vs-card a"><h4>RTK Query</h4>
+        <div class="vs-card a"><h3>RTK Query</h3>
           <div class="code"><div class="code-head"><span>createApi</span><button class="copy">Copy</button></div><pre><span class="tok-key">const</span> api = <span class="tok-fn">createApi</span>({
   baseQuery: <span class="tok-fn">fetchBaseQuery</span>({ baseUrl: <span class="tok-str">"/api"</span> }),
   endpoints: b =&gt; ({
@@ -1198,9 +1205,14 @@ npm exec --prefix examples/react-router-v7-streaming -- playwright install chrom
 }
 <span class="tok-tag">&lt;Route</span> path=<span class="tok-str">"/dash"</span> element={<span class="tok-tag">&lt;Protected&gt;&lt;Dashboard/&gt;&lt;/Protected&gt;</span>}<span class="tok-tag">/&gt;</span>
 
-<span class="tok-com">// attach token to every request</span>
-axios.interceptors.request.<span class="tok-fn">use</span>(cfg =&gt; {
-  cfg.headers.Authorization = <span class="tok-str">`Bearer ${getToken()}`</span>;
+<span class="tok-com">// Prefer an HttpOnly cookie session (browser sends it; JS never sees the token).</span>
+<span class="tok-com">// If a Bearer design is required: short-lived access token held in memory only</span>
+<span class="tok-com">// (never localStorage), attached ONLY to your own API client — a global</span>
+<span class="tok-com">// interceptor would also leak it to any third-party URL using axios.</span>
+<span class="tok-key">const</span> api = axios.<span class="tok-fn">create</span>({ baseURL: <span class="tok-str">"/api"</span> });
+api.interceptors.request.<span class="tok-fn">use</span>(cfg =&gt; {
+  <span class="tok-key">const</span> token = <span class="tok-fn">getAccessTokenFromMemory</span>();
+  <span class="tok-key">if</span> (token) cfg.headers.Authorization = <span class="tok-str">`Bearer ${token}`</span>;
   <span class="tok-key">return</span> cfg;
 });</pre></div>
 
@@ -1210,7 +1222,7 @@ axios.interceptors.request.<span class="tok-fn">use</span>(cfg =&gt; {
   <span class="tok-key">const</span> user = <span class="tok-key">await</span> <span class="tok-fn">getUser</span>();
   <span class="tok-key">if</span> (!user) {
     <span class="tok-key">const</span> from = <span class="tok-key">new</span> <span class="tok-fn">URL</span>(request.url).pathname;
-    <span class="tok-key">throw</span> <span class="tok-fn">redirect</span>(<span class="tok-str">`/login?next=${from}`</span>); <span class="tok-com">// throw a redirect Response</span>
+    <span class="tok-key">throw</span> <span class="tok-fn">redirect</span>(<span class="tok-str">`/login?next=${encodeURIComponent(from)}`</span>); <span class="tok-com">// throw a redirect Response</span>
   }
   <span class="tok-key">return</span> user;
 }
@@ -1222,7 +1234,7 @@ axios.interceptors.request.<span class="tok-fn">use</span>(cfg =&gt; {
   ]}
 ]);</pre></div>
       <div class="callout tip"><b>Why loader guards win:</b> the check happens before render (no flash of protected content), redirects are instant, and you can wrap a whole layout route so all children inherit the guard.</div>
-      <div class="callout warn"><b>Security:</b> Prefer <code class="inline">HttpOnly</code> cookies over <code class="inline">localStorage</code> for tokens (XSS-safe), implement refresh-token rotation, and always re-check authorization on the server — client guards are UX, not security.</div>
+      <div class="callout warn"><b>Security:</b> Prefer <code class="inline">HttpOnly</code>, <code class="inline">Secure</code>, <code class="inline">SameSite</code> cookies over <code class="inline">localStorage</code> for tokens (scripts cannot read an <code class="inline">HttpOnly</code> cookie, though XSS could still act as the user), add CSRF protection for cookie-authenticated mutations, rotate refresh tokens, and always re-check authorization on the server — client guards are UX, not security. After login, only honour a <code class="inline">next</code> value that is a local path (starts with a single <code class="inline">/</code>), never an absolute or protocol-relative URL, to avoid open redirects.</div>
     </section>
 
     <!-- PERFORMANCE -->
@@ -1333,7 +1345,7 @@ node --test examples/react-optimistic/independent-roots.test.mjs</code></pre>
           <div class="code"><div class="code-head"><span>Solution</span><button class="copy">Copy</button></div><pre><span class="tok-key">function</span> <span class="tok-fn">Search</span>() {
   <span class="tok-key">const</span> [q, setQ] = <span class="tok-fn">useState</span>(<span class="tok-str">""</span>);
   <span class="tok-key">const</span> debounced = <span class="tok-fn">useDebounce</span>(q, <span class="tok-num">400</span>);
-  <span class="tok-key">const</span> { data } = <span class="tok-fn">useFetch</span>(<span class="tok-str">`/api?q=${debounced}`</span>);
+  <span class="tok-key">const</span> { data } = <span class="tok-fn">useFetch</span>(<span class="tok-str">`/api?q=${encodeURIComponent(debounced)}`</span>);
   <span class="tok-key">return</span> <span class="tok-tag">&lt;input</span> value={q} onChange={e =&gt; <span class="tok-fn">setQ</span>(e.target.value)}<span class="tok-tag">/&gt;</span>;
 }</pre></div>
         </details>

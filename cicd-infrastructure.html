@@ -15,7 +15,7 @@
 <section id="lesson-2"><h2>2. Pipeline permissions and OIDC</h2><p>Separate untrusted build/test jobs from trusted deploy jobs. Grant token-minting only to the deploy job; constrain cloud trust by exact repository and protected environment or branch, plus the intended audience. Short-lived credentials reduce exposure but do not replace least privilege.</p><p><strong>Check your understanding:</strong> Draw the trust boundary between PR validation and promotion. List the identity you expect to see in deployment logs without logging tokens.</p></section>
 <section id="lesson-3"><h2>3. Infrastructure plans and state</h2><p>Terraform configuration describes desired resources; state maps configuration addresses to real instances. Keep team state access-controlled with backend locking where supported. Treat plans and state as sensitive artifacts. Review replacements and drift before applying; a successful plan is not a successful rollout.</p><p><strong>Check your understanding:</strong> Run the provider-free example in a disposable copy. Explain why this does not verify a remote backend or access policy. Then try the <a href="#terraform-stale-plan">saved-plan replay</a>.</p></section>
 <section id="lesson-4"><h2>4. Rollout and rollback</h2><p>Stage a small change and observe readiness, smoke checks and service-level indicators. Record a known-good digest. Application rollback cannot undo all schema/data changes; use expand, migrate, contract and compare compatibility before restoration.</p><p><strong>Check your understanding:</strong> Fail the smoke test and show that production promotion is denied. Explain which database changes can be rolled forward only.</p></section>
-<section id="lesson-5"><h2>5. Operations and recovery</h2><p>Serialize changes to the same environment, make releases rerunnable, test restore procedures and decide who may override a failed guard. Time-box diagnosis against customer impact and record evidence after recovery.</p><p><strong>Check your understanding:</strong> Write a release report with digest, approval, environment, timing and recovery decision.</p></section></div>
+<section id="lesson-5"><h2>5. Operations and recovery</h2><p>Serialize changes to the same environment, make releases rerunnable, test restore procedures and decide who may override a failed guard: overrides are named, time-boxed and audited, and must never bypass artifact-identity, signature or digest checks. Time-box diagnosis against customer impact and record evidence after recovery.</p><p><strong>Check your understanding:</strong> Write a release report with digest, approval, environment, timing and recovery decision.</p></section></div>
 <section id="lab"><h2>Run the lab</h2><p><a href="./examples/release-gate.test.mjs">Open the exercise</a>. From the repo root run node --test examples/release-gate.test.mjs. Then use the offline Terraform module linked below in a disposable copy: terraform init -backend=false, terraform validate and terraform plan. No cloud credentials or apply needed. Terraform and a live deployment must be verified separately.</p><p><strong>Evidence to keep:</strong> Runtime/tool versions, input, expected result, observed result and any limitation. Use synthetic data only.</p></section>
 <section id="terraform-stale-plan"><h2>Terraform: reject a reviewed plan when state changes</h2>
 <p><strong>Scenario:</strong> An operator reviews an infrastructure plan, but a different deployment writes to the same state before approval. A saved plan records a specific proposal; it is not a fresh assessment of the new state.</p>
@@ -94,13 +94,13 @@ python -B examples/oci-deploy-identity.py</code></pre>
 <h3>2. GitHub Actions depth</h3>
 <p><strong>What:</strong> workflows/jobs/needs/matrix, runners, caching/artifacts, reusable workflows, environments/approvals. <strong>Mistake:</strong> self-hosted runner on public fork PRs.</p>
 <h3>3. Pipeline security</h3>
-<p><strong>What:</strong> least-privilege permissions, OIDC keyless cloud auth, SHA-pinned actions, script-injection/pull_request_target dangers, secret scanning. <strong>Mistake:</strong> long-lived cloud keys in secrets.</p>
+<p><strong>What:</strong> least-privilege permissions (default <code>contents: read</code>; grant <code>id-token: write</code> only to the deploy job), OIDC keyless cloud auth, SHA-pinned actions, script-injection/pull_request_target dangers (never check out or run untrusted PR-head code in a job holding secrets or a write token), secret scanning. Required gates fail closed: a failed, timed-out or missing scan/test result blocks promotion — no <code>continue-on-error</code>, <code>|| true</code> or empty-result pass on a required check. <strong>Mistake:</strong> long-lived cloud keys in secrets.</p>
 <h3>4. Quality gates</h3>
-<p><strong>What:</strong> test pyramid, coverage, flaky quarantine, SAST/dependency/image scanning, SBOM/signing/SLSA provenance. <strong>Mistake:</strong> gate everyone ignores because flaky.</p>
+<p><strong>What:</strong> test pyramid, coverage, SAST/dependency/image scanning, SBOM/signing/SLSA provenance, all as fail-closed required checks. Flaky tests are quarantined only with an owner and expiry and still reported; quarantine must not silently turn a required gate green. <strong>Mistake:</strong> gate everyone ignores because flaky, or a scanner that passes when it errors.</p>
 <h3>5. Deployment strategies</h3>
 <p><strong>What:</strong> rolling/blue-green/canary, feature flags deploy≠release, health/smoke, automated rollback, expand-contract DB migrations, GitOps. <strong>Mistake:</strong> destructive migration with code deploy same step.</p>
 <h3>6. Terraform/IaC</h3>
-<p><strong>What:</strong> declarative HCL, providers pinned, state remote+locking+secrets-in-state, drift, modules/versioning, policy/cost gates, plan-on-PR apply-on-merge. <strong>Mistake:</strong> editing state by hand; local state shared by team.</p>
+<p><strong>What:</strong> declarative HCL, providers pinned, state remote+locking+secrets-in-state, drift, modules/versioning, policy/cost gates, plan on PR, then apply only the exact reviewed saved plan from a protected environment after merge — replan and re-review if state changed (a stale plan must fail, not be forced). <strong>Mistake:</strong> editing state by hand; local state shared by team.</p>
 <h3>7. Ansible and config boundary</h3>
 <p><strong>What:</strong> inventory/playbooks/roles/Vault, idempotency, Terraform provisions, Ansible configures. <strong>Mistake:</strong> provisioners as configuration strategy.</p>
 <h3>8. Senior/platform</h3>
@@ -109,7 +109,7 @@ python -B examples/oci-deploy-identity.py</code></pre>
 <section id="cicd-debugging">
 <h2>Debugging playbook</h2>
 <ol>
-<li><strong>Flaky pipeline.</strong> Quarantine with owner/date, fix root cause, never retry-until-green silently.</li>
+<li><strong>Flaky pipeline.</strong> Quarantine with owner/expiry and keep it visible in results, fix root cause, never retry-until-green silently and never let quarantine or a scanner error pass a required gate.</li>
 <li><strong>Deploy failed, rollback also fails.</strong> Immutable artifact missing, migration irreversible; expand-contract next time.</li>
 <li><strong>Terraform drift.</strong> Scheduled plan, import/moved blocks, stop console edits.</li>
 <li><strong>Secret leaked in logs.</strong> Rotate first, mask, OIDC, scan history.</li>
@@ -117,14 +117,14 @@ python -B examples/oci-deploy-identity.py</code></pre>
 </section>
 <section id="cicd-capstone">
 <h2>Capstone project: pipeline gate core</h2>
-<p>Run <a href="./examples/cicd-capstone/pipeline.mjs">examples/cicd-capstone/pipeline.mjs</a> — gate, canary decision, immutable tag, verified by <code>node --test examples/cicd-capstone.test.mjs</code>. Extend to real Actions workflow + Terraform plan gate.</p>
+<p>Run <a href="./examples/cicd-capstone/pipeline.mjs">examples/cicd-capstone/pipeline.mjs</a> — gate, canary decision, immutable digest (a tag is mutable), verified by <code>node --test examples/cicd-capstone.test.mjs</code>. Required evidence is defined by policy independently of the stage results, so an empty stage list, a missing required stage, or a required stage marked optional or skipped never deploys. Canary promotion needs present, valid and fresh metrics: missing, non-numeric or stale measurements hold promotion instead of promoting. Extend to real Actions workflow + Terraform plan gate.</p>
 </section>
 <section id="cicd-interview-qa">
 <h2>Interview Q&amp;A</h2>
 <details><summary>Delivery vs deployment?</summary><p>Delivery = releasable artifact ready; deployment = auto to production.</p></details>
 <details><summary>Build once why?</summary><p>Tested artifact is deployed artifact; rebuild introduces drift.</p></details>
 <details><summary>OIDC in CI?</summary><p>Short-lived federated token, no stored cloud keys.</p></details>
-<details><summary>Terraform state purpose?</summary><p>Maps config to real resources; remote, locked, encrypted, contains secrets.</p></details>
+<details><summary>Terraform state purpose?</summary><p>Maps config to real resources. Use a remote backend with access control; locking and encryption depend on the backend you configure, and state/plans can contain secrets, so treat them as sensitive.</p></details>
 </section>
 <section id="cicd-revision">
 <h2>Revision checklist and sources</h2>

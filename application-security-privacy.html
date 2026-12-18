@@ -74,7 +74,7 @@ Private staging copied from backup
 <h3>1. Foundations and threat modeling</h3>
 <p><strong>What:</strong> CIA, trust boundaries, least privilege, defence in depth, STRIDE four questions, secure SDLC/SSDF, ASVS levels as acceptance criteria. <strong>Mistake:</strong> security review after launch.</p>
 <h3>2. Identity and sessions</h3>
-<p><strong>What:</strong> Argon2id/bcrypt password storage, breached-password check, MFA/passkeys, credential stuffing defence, cookie flags, JWT pitfalls, OAuth/OIDC PKCE, recovery. <strong>Mistake:</strong> JWT in localStorage, no expiry/revocation plan.</p>
+<p><strong>What:</strong> Argon2id/bcrypt password storage, breached-password check, MFA/passkeys, credential stuffing defence, cookie flags, JWT pitfalls, OAuth/OIDC PKCE, recovery. <strong>Mistake:</strong> token storage chosen without weighing XSS exposure (web storage) against CSRF (cookies), and no expiry/revocation plan.</p>
 <h3>3. Authorization</h3>
 <p><strong>What:</strong> RBAC/ABAC, BOLA/BFLA/BOPLA object/function/field checks, IDOR, tenant isolation, default deny server-side. <strong>Mistake:</strong> hiding button in UI as only control.</p>
 <h3>4. Input/output attacks</h3>
@@ -82,7 +82,7 @@ Private staging copied from backup
 <h3>5. Data protection and secrets</h3>
 <p><strong>What:</strong> TLS, encryption at rest, KMS key management, secrets never in git, PII classification, log redaction, backups. <strong>Mistake:</strong> secret in .env committed to repo.</p>
 <h3>6. API and supply chain</h3>
-<p><strong>What:</strong> API inventory, rate/resource limits, sensitive flows, GraphQL complexity, SCA/SBOM/lockfiles, image signing, headers/CORS, SAST/DAST/secret scanning CI gates. <strong>Mistake:</strong> unpinned dependencies, no inventory of old API versions.</p>
+<p><strong>What:</strong> API inventory, rate/resource limits, sensitive flows, GraphQL complexity, SCA/SBOM/lockfiles, image signing, headers/CORS, SAST/DAST/secret scanning CI gates that fail closed: a scanner error, timeout or missing result blocks merge/deploy exactly like a finding — never <code>continue-on-error</code> or <code>|| true</code> on a required gate. <strong>Mistake:</strong> unpinned dependencies, no inventory of old API versions.</p>
 <h3>7. Privacy engineering</h3>
 <p><strong>What:</strong> minimisation, purpose limitation, consent/withdrawal, retention/erasure jobs, DSAR export/delete, DPIA, GDPR + DPDP mapping, children data. <strong>Mistake:</strong> collect everything just in case.</p>
 <h3>8. Detection and response</h3>
@@ -92,20 +92,20 @@ Private staging copied from backup
 <h2>Debugging playbook</h2>
 <ol>
 <li><strong>User sees another user data.</strong> BOLA: object-level check missing; audit logs, fix server-side, test matrix.</li>
-<li><strong>Secret leaked in git.</strong> Rotate first, revoke, purge history, scan forks/CI logs.</li>
+<li><strong>Secret leaked in git.</strong> Revoke/rotate the credential first so the leaked value stops working, then purge history and scan forks/CI logs; deleting the commit alone does not un-leak it.</li>
 <li><strong>XSS report.</strong> Identify context, encode output, CSP report-only then enforce, check stored payloads.</li>
 <li><strong>Credential stuffing.</strong> Rate limit, breached-password check, MFA, bot defence, alert.</li>
 </ol>
 </section>
 <section id="appsec-capstone">
 <h2>Capstone project: authorization guard core</h2>
-<p>Run <a href="./examples/appsec-capstone/guard.mjs">examples/appsec-capstone/guard.mjs</a> — BOLA guard, mass-assignment allowlist, headers/cookie, verified by <code>node --test examples/appsec-capstone.test.mjs</code>. Extend with ASVS L2 checklist review of own app.</p>
+<p>Run <a href="./examples/appsec-capstone/guard.mjs">examples/appsec-capstone/guard.mjs</a> — BOLA guard, mass-assignment allowlist, headers/cookie, verified by <code>node --test examples/appsec-capstone.test.mjs</code>. The guard assumes the identity was already authenticated and verified upstream: user id, tenant and role come from server-side records or verified claims, never from client-supplied fields, and the guard only authorizes that identity against the resource. Missing or null user, owner or tenant always denies, and cross-tenant access denies even for the owner id or an admin. Extend with ASVS L2 checklist review of own app.</p>
 </section>
 <section id="appsec-interview-qa">
 <h2>Interview Q&amp;A</h2>
 <details><summary>BOLA vs BFLA vs BOPLA?</summary><p>Object, function, object-property level authorization failures.</p></details>
 <details><summary>Password storage?</summary><p>Argon2id/bcrypt slow salted hash, never encryption/MD5.</p></details>
-<details><summary>CSRF defence?</summary><p>SameSite cookies plus anti-CSRF token for state-changing requests.</p></details>
+<details><summary>CSRF defence?</summary><p>For cookie-authenticated state-changing requests: SameSite cookies plus an anti-CSRF token (and Origin checks where appropriate). A bearer token sent in an Authorization header is not ambient authority, so classic CSRF does not apply the same way — but it must still be protected from XSS exfiltration.</p></details>
 <details><summary>Privacy by design example?</summary><p>Collect minimum, purpose-bound, retention delete job, consent withdrawal.</p></details>
 </section>
 <section id="appsec-revision">

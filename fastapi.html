@@ -231,15 +231,15 @@ app = <span class="tok-fn">FastAPI</span>(title=<span class="tok-str">"Shop API"
     <!-- PARAMS -->
     <section id="params">
       <h2><span class="num"></span> Path &amp; Query Parameters</h2>
-      <div class="code"><div class="code-head"><span>Typed params with validation</span><button class="copy">Copy</button></div><pre><span class="tok-key">from</span> fastapi <span class="tok-key">import</span> Query, Path
+      <div class="code"><div class="code-head"><span>Typed params with validation</span><button class="copy">Copy</button></div><pre>from fastapi import Query, Path
 
-<span class="tok-op">@app.get</span>(<span class="tok-str">"/items/{item_id}"</span>)
-<span class="tok-key">async def</span> <span class="tok-fn">get_item</span>(
-    item_id: int = <span class="tok-fn">Path</span>(ge=<span class="tok-num">1</span>),               <span class="tok-com"># path param, &gt;= 1</span>
-    q: str | None = <span class="tok-fn">Query</span>(<span class="tok-key">None</span>, max_length=<span class="tok-num">50</span>), <span class="tok-com"># optional query</span>
-    limit: int = <span class="tok-fn">Query</span>(<span class="tok-num">10</span>, le=<span class="tok-num">100</span>)
+@app.get(&quot;/items/{item_id}&quot;)
+async def get_item(
+    item_id: int = Path(ge=1),                    # path param, &gt;= 1
+    q: str | None = Query(None, max_length=50),   # optional query
+    limit: int = Query(10, ge=1, le=100)          # bound both ends
 ):
-    <span class="tok-key">return</span> {<span class="tok-str">"item_id"</span>: item_id, <span class="tok-str">"q"</span>: q, <span class="tok-str">"limit"</span>: limit}</pre></div>
+    return {&quot;item_id&quot;: item_id, &quot;q&quot;: q, &quot;limit&quot;: limit}</pre></div>
       <div class="callout tip"><b>Type hints = validation.</b> FastAPI parses, validates, and coerces params from the type annotation, returning a clear 422 on bad input.</div>
     </section>
 
@@ -275,22 +275,27 @@ app = <span class="tok-fn">FastAPI</span>(title=<span class="tok-str">"Shop API"
     <!-- VALIDATION -->
     <section id="validation">
       <h2><span class="num"></span> Validation</h2>
-      <div class="code"><div class="code-head"><span>Custom validators (Pydantic v2)</span><button class="copy">Copy</button></div><pre><span class="tok-key">from</span> pydantic <span class="tok-key">import</span> field_validator, model_validator
+      <div class="code"><div class="code-head"><span>Custom validators (Pydantic v2)</span><button class="copy">Copy</button></div><pre>from pydantic import BaseModel, SecretStr, field_validator, model_validator
 
-<span class="tok-key">class</span> <span class="tok-fn">Signup</span>(BaseModel):
-    password: str
-    confirm: str
+class Signup(BaseModel):
+    # SecretStr keeps the value out of repr/logs; validation errors
+    # must still be checked so they do not echo the submitted secret.
+    password: SecretStr
+    confirm: SecretStr
 
-    <span class="tok-op">@field_validator</span>(<span class="tok-str">"password"</span>)
-    <span class="tok-op">@classmethod</span>
-    <span class="tok-key">def</span> <span class="tok-fn">strong</span>(cls, v):
-        <span class="tok-key">if</span> <span class="tok-fn">len</span>(v) &lt; <span class="tok-num">8</span>: <span class="tok-key">raise</span> <span class="tok-fn">ValueError</span>(<span class="tok-str">"too short"</span>)
-        <span class="tok-key">return</span> v
+    @field_validator(&quot;password&quot;)
+    @classmethod
+    def strong(cls, v: SecretStr) -&gt; SecretStr:
+        if len(v.get_secret_value()) &lt; 12:
+            raise ValueError(&quot;too short&quot;)
+        return v
 
-    <span class="tok-op">@model_validator</span>(mode=<span class="tok-str">"after"</span>)
-    <span class="tok-key">def</span> <span class="tok-fn">match</span>(self):
-        <span class="tok-key">if</span> self.password != self.confirm: <span class="tok-key">raise</span> <span class="tok-fn">ValueError</span>(<span class="tok-str">"mismatch"</span>)
-        <span class="tok-key">return</span> self</pre></div>
+    @model_validator(mode=&quot;after&quot;)
+    def match(self):
+        if self.password.get_secret_value() != self.confirm.get_secret_value():
+            raise ValueError(&quot;mismatch&quot;)
+        return self
+# Store only an Argon2id/bcrypt hash of the password, never the value.</pre></div>
       <div class="callout"><b>Automatic 422:</b> Validation failures return a structured 422 with field-level error details — no manual checking.</div>
     </section>
 
@@ -298,19 +303,22 @@ app = <span class="tok-fn">FastAPI</span>(title=<span class="tok-str">"Shop API"
     <section id="di">
       <h2><span class="num"></span> Dependency Injection</h2>
       <p class="lead">FastAPI's DI system injects shared logic (DB sessions, auth, pagination) into routes — declarative, testable, and cached per request.</p>
-      <div class="code"><div class="code-head"><span>Depends + yield for cleanup</span><button class="copy">Copy</button></div><pre><span class="tok-key">from</span> fastapi <span class="tok-key">import</span> Depends
+      <div class="code"><div class="code-head"><span>Depends + yield for cleanup</span><button class="copy">Copy</button></div><pre>from fastapi import Depends, Query
 
-<span class="tok-key">def</span> <span class="tok-fn">get_db</span>():
-    db = <span class="tok-fn">SessionLocal</span>()
-    <span class="tok-key">try</span>: <span class="tok-key">yield</span> db          <span class="tok-com"># injected value</span>
-    <span class="tok-key">finally</span>: db.<span class="tok-fn">close</span>()   <span class="tok-com"># cleanup after response</span>
+def get_db():
+    db = SessionLocal()
+    try: yield db          # injected value
+    finally: db.close()   # cleanup after response
 
-<span class="tok-key">def</span> <span class="tok-fn">pagination</span>(skip: int = <span class="tok-num">0</span>, limit: int = <span class="tok-num">10</span>):
-    <span class="tok-key">return</span> {<span class="tok-str">"skip"</span>: skip, <span class="tok-str">"limit"</span>: limit}
+def pagination(skip: int = Query(0, ge=0),
+               limit: int = Query(10, ge=1, le=100)):
+    return {&quot;skip&quot;: skip, &quot;limit&quot;: limit}
 
-<span class="tok-op">@app.get</span>(<span class="tok-str">"/users"</span>)
-<span class="tok-key">async def</span> <span class="tok-fn">list_users</span>(db=<span class="tok-fn">Depends</span>(get_db), page=<span class="tok-fn">Depends</span>(pagination)):
-    <span class="tok-key">return</span> <span class="tok-fn">query</span>(db, **page)</pre></div>
+# Listing users needs authentication + authorization, not just paging.
+@app.get(&quot;/users&quot;, response_model=list[UserOut])
+async def list_users(db=Depends(get_db), page=Depends(pagination),
+                     user=Depends(require_admin)):
+    return query(db, **page)</pre></div>
       <ul>
         <li><b>Sub-dependencies</b> — dependencies can depend on other dependencies.</li>
         <li><b>Caching</b> — the same dependency is resolved once per request.</li>
@@ -402,62 +410,89 @@ app = <span class="tok-fn">FastAPI</span>(lifespan=lifespan)</pre></div>
     <!-- MIDDLEWARE -->
     <section id="middleware">
       <h2><span class="num"></span> Middleware</h2>
-      <div class="code"><div class="code-head"><span>Custom + CORS</span><button class="copy">Copy</button></div><pre><span class="tok-key">from</span> fastapi.middleware.cors <span class="tok-key">import</span> CORSMiddleware
-app.<span class="tok-fn">add_middleware</span>(CORSMiddleware, allow_origins=[<span class="tok-str">"https://app.com"</span>])
+      <div class="code"><div class="code-head"><span>Custom + CORS</span><button class="copy">Copy</button></div><pre>from fastapi.middleware.cors import CORSMiddleware
+# Defaults allow only simple GET-style requests: name the methods and
+# headers you actually use. Never combine allow_origins=[&quot;*&quot;] with
+# allow_credentials=True.
+app.add_middleware(
+    CORSMiddleware,
+    allow_origins=[&quot;https://app.com&quot;],
+    allow_methods=[&quot;GET&quot;, &quot;POST&quot;, &quot;PUT&quot;, &quot;DELETE&quot;],
+    allow_headers=[&quot;Authorization&quot;, &quot;Content-Type&quot;],
+)
 
-<span class="tok-op">@app.middleware</span>(<span class="tok-str">"http"</span>)
-<span class="tok-key">async def</span> <span class="tok-fn">timing</span>(request, call_next):
-    start = time.<span class="tok-fn">time</span>()
-    response = <span class="tok-key">await</span> <span class="tok-fn">call_next</span>(request)
-    response.headers[<span class="tok-str">"X-Time"</span>] = <span class="tok-fn">str</span>(time.<span class="tok-fn">time</span>() - start)
-    <span class="tok-key">return</span> response</pre></div>
+@app.middleware(&quot;http&quot;)
+async def timing(request, call_next):
+    start = time.perf_counter()
+    response = await call_next(request)
+    response.headers[&quot;X-Time&quot;] = str(time.perf_counter() - start)
+    return response</pre></div>
     </section>
 
     <!-- ERRORS -->
     <section id="errors">
       <h2><span class="num"></span> Error Handling</h2>
-      <div class="code"><div class="code-head"><span>HTTPException + custom handler</span><button class="copy">Copy</button></div><pre><span class="tok-key">from</span> fastapi <span class="tok-key">import</span> HTTPException
-<span class="tok-key">raise</span> <span class="tok-fn">HTTPException</span>(status_code=<span class="tok-num">404</span>, detail=<span class="tok-str">"Not found"</span>)
+      <div class="code"><div class="code-head"><span>HTTPException + custom handler</span><button class="copy">Copy</button></div><pre>from fastapi import HTTPException
+raise HTTPException(status_code=404, detail=&quot;Not found&quot;)
 
-<span class="tok-op">@app.exception_handler</span>(ValueError)
-<span class="tok-key">async def</span> <span class="tok-fn">value_err</span>(request, exc):
-    <span class="tok-key">return</span> <span class="tok-fn">JSONResponse</span>(status_code=<span class="tok-num">400</span>, content={<span class="tok-str">"error"</span>: <span class="tok-fn">str</span>(exc)})</pre></div>
+@app.exception_handler(ValueError)
+async def value_err(request, exc):
+    # Do not echo str(exc): it can carry SQL, paths or user secrets.
+    # Log the detail server-side with a correlation ID instead.
+    return JSONResponse(status_code=400, content={&quot;error&quot;: &quot;Invalid value&quot;})</pre></div>
     </section>
 
     <!-- DB -->
     <section id="db">
       <h2><span class="num"></span> Database (SQLAlchemy)</h2>
-      <div class="code"><div class="code-head"><span>Async SQLAlchemy 2.0</span><button class="copy">Copy</button></div><pre><span class="tok-key">from</span> sqlalchemy.ext.asyncio <span class="tok-key">import</span> create_async_engine, async_sessionmaker
+      <div class="code"><div class="code-head"><span>Async SQLAlchemy 2.0</span><button class="copy">Copy</button></div><pre>from sqlalchemy.ext.asyncio import create_async_engine, async_sessionmaker
 
-engine = <span class="tok-fn">create_async_engine</span>(DATABASE_URL)
-Session = <span class="tok-fn">async_sessionmaker</span>(engine)
+engine = create_async_engine(DATABASE_URL)
+Session = async_sessionmaker(engine, expire_on_commit=False)
 
-<span class="tok-key">async def</span> <span class="tok-fn">get_db</span>():
-    <span class="tok-key">async with</span> <span class="tok-fn">Session</span>() <span class="tok-key">as</span> s:
-        <span class="tok-key">yield</span> s
+async def get_db():
+    async with Session() as s:
+        yield s
 
-<span class="tok-op">@app.get</span>(<span class="tok-str">"/users/{id}"</span>, response_model=UserOut)
-<span class="tok-key">async def</span> <span class="tok-fn">get_user</span>(id: int, db=<span class="tok-fn">Depends</span>(get_db)):
-    <span class="tok-key">return</span> <span class="tok-key">await</span> db.<span class="tok-fn">get</span>(User, id)</pre></div>
+# Ownership/tenant check in the query itself: fetching by id alone
+# is an IDOR. Missing or not-owned both return 404.
+@app.get(&quot;/users/{id}&quot;, response_model=UserOut)
+async def get_user(id: int, db=Depends(get_db),
+                   current=Depends(current_user)):
+    user = await db.scalar(
+        select(User).where(User.id == id, User.tenant_id == current.tenant_id))
+    if user is None:
+        raise HTTPException(status_code=404, detail=&quot;Not found&quot;)
+    return user</pre></div>
       <div class="callout tip"><b>Migrations:</b> use <b>Alembic</b> to version schema changes.</div>
     </section>
 
     <!-- AUTH -->
     <section id="auth">
       <h2><span class="num"></span> OAuth2 &amp; JWT</h2>
-      <div class="code"><div class="code-head"><span>OAuth2 password flow + JWT</span><button class="copy">Copy</button></div><pre><span class="tok-key">from</span> fastapi.security <span class="tok-key">import</span> OAuth2PasswordBearer
-oauth2 = <span class="tok-fn">OAuth2PasswordBearer</span>(tokenUrl=<span class="tok-str">"token"</span>)
+      <div class="code"><div class="code-head"><span>OAuth2 password flow + JWT</span><button class="copy">Copy</button></div><pre>from fastapi.security import OAuth2PasswordBearer
+oauth2 = OAuth2PasswordBearer(tokenUrl=&quot;token&quot;)
 
-<span class="tok-key">async def</span> <span class="tok-fn">current_user</span>(token: str = <span class="tok-fn">Depends</span>(oauth2)):
-    <span class="tok-key">try</span>:
-        payload = jwt.<span class="tok-fn">decode</span>(token, SECRET, algorithms=[<span class="tok-str">"HS256"</span>])
-    <span class="tok-key">except</span> JWTError:
-        <span class="tok-key">raise</span> <span class="tok-fn">HTTPException</span>(<span class="tok-num">401</span>, <span class="tok-str">"Invalid token"</span>)
-    <span class="tok-key">return</span> <span class="tok-fn">get_user</span>(payload[<span class="tok-str">"sub"</span>])
+async def current_user(token: str = Depends(oauth2)):
+    # OAuth2PasswordBearer only extracts the bearer token; it does
+    # not validate it. Pin algorithm, issuer and audience.
+    try:
+        payload = jwt.decode(token, SECRET, algorithms=[&quot;HS256&quot;],
+                             issuer=JWT_ISSUER, audience=JWT_AUDIENCE)
+        subject = payload[&quot;sub&quot;]
+    except (JWTError, KeyError):
+        raise HTTPException(401, &quot;Invalid token&quot;,
+                            headers={&quot;WWW-Authenticate&quot;: &quot;Bearer&quot;})
+    user = await get_user_by_id(subject)  # may be deleted/disabled
+    if user is None or not user.is_active:
+        raise HTTPException(401, &quot;Invalid token&quot;,
+                            headers={&quot;WWW-Authenticate&quot;: &quot;Bearer&quot;})
+    return user
 
-<span class="tok-op">@app.get</span>(<span class="tok-str">"/me"</span>)
-<span class="tok-key">async def</span> <span class="tok-fn">me</span>(user=<span class="tok-fn">Depends</span>(current_user)):
-    <span class="tok-key">return</span> user</pre></div>
+# response_model keeps password hashes/internal fields out of /me.
+@app.get(&quot;/me&quot;, response_model=UserOut)
+async def me(user=Depends(current_user)):
+    return user</pre></div>
       <figure class="fig">
         <svg viewBox="0 0 660 180" role="img" aria-label="OAuth2 password flow: client sends credentials to token endpoint, receives a JWT, then sends it as a bearer token on every subsequent request">
           <defs><marker id="amJw" markerWidth="9" markerHeight="9" refX="7" refY="3" orient="auto"><path class="arh" d="M0,0 L7,3 L0,6 Z"/></marker></defs>
@@ -478,25 +513,33 @@ oauth2 = <span class="tok-fn">OAuth2PasswordBearer</span>(tokenUrl=<span class="
     <!-- BG -->
     <section id="bg">
       <h2><span class="num"></span> Background Tasks</h2>
-      <div class="code"><div class="code-head"><span>BackgroundTasks vs Celery</span><button class="copy">Copy</button></div><pre><span class="tok-key">from</span> fastapi <span class="tok-key">import</span> BackgroundTasks
+      <div class="code"><div class="code-head"><span>BackgroundTasks vs Celery</span><button class="copy">Copy</button></div><pre>from fastapi import BackgroundTasks
 
-<span class="tok-op">@app.post</span>(<span class="tok-str">"/signup"</span>)
-<span class="tok-key">async def</span> <span class="tok-fn">signup</span>(user: UserCreate, tasks: BackgroundTasks):
-    <span class="tok-fn">save</span>(user)
-    tasks.<span class="tok-fn">add_task</span>(send_welcome_email, user.email) <span class="tok-com"># after response</span>
-    <span class="tok-key">return</span> {<span class="tok-str">"ok"</span>: <span class="tok-key">True</span>}</pre></div>
+@app.post(&quot;/signup&quot;, status_code=201)
+async def signup(user: UserCreate, tasks: BackgroundTasks):
+    await save_user(user)  # hash the password; never store it raw
+    # BackgroundTasks runs in-process after the response: it is lost
+    # on crash/restart and has no retries. Use a durable queue/outbox
+    # for mail that must arrive.
+    tasks.add_task(send_welcome_email, user.email)
+    return {&quot;ok&quot;: True}</pre></div>
       <div class="callout tip"><b>When to use what:</b> <code class="inline">BackgroundTasks</code> for quick fire-and-forget after the response; <b>Celery/RQ/ARQ + Redis</b> for durable, retryable, distributed jobs.</div>
     </section>
 
     <!-- CACHING -->
     <section id="caching">
       <h2><span class="num"></span> Caching</h2>
-      <div class="code"><div class="code-head"><span>Redis cache-aside</span><button class="copy">Copy</button></div><pre><span class="tok-key">async def</span> <span class="tok-fn">get_product</span>(id: int):
-    <span class="tok-key">if</span> (c := <span class="tok-key">await</span> redis.<span class="tok-fn">get</span>(f<span class="tok-str">"p:{id}"</span>)):
-        <span class="tok-key">return</span> json.<span class="tok-fn">loads</span>(c)
-    p = <span class="tok-key">await</span> db.<span class="tok-fn">fetch</span>(id)
-    <span class="tok-key">await</span> redis.<span class="tok-fn">set</span>(f<span class="tok-str">"p:{id}"</span>, json.<span class="tok-fn">dumps</span>(p), ex=<span class="tok-num">300</span>)
-    <span class="tok-key">return</span> p</pre></div>
+      <div class="code"><div class="code-head"><span>Redis cache-aside</span><button class="copy">Copy</button></div><pre>async def get_product(id: int, tenant_id: int):
+    # Scope the key to the tenant/visibility of the data and check
+    # authorization before serving a hit; a bare product id in a
+    # shared cache leaks across tenants. Invalidate on update.
+    key = f&quot;t:{tenant_id}:p:{id}&quot;
+    if (c := await redis.get(key)):
+        return json.loads(c)
+    p = await db.fetch_product(tenant_id=tenant_id, id=id)
+    if p is not None:
+        await redis.set(key, json.dumps(p), ex=300)
+    return p</pre></div>
     </section>
 
     <!-- OBSERVABILITY -->
@@ -509,24 +552,31 @@ oauth2 = <span class="tok-fn">OAuth2PasswordBearer</span>(tokenUrl=<span class="
         <li><b>Structured logging</b> with request/correlation IDs via middleware.</li>
         <li><b>Tracing:</b> OpenTelemetry spans across services.</li>
       </ul>
-      <div class="code"><div class="code-head"><span>Correlation-ID middleware + Prometheus metrics</span><button class="copy">Copy</button></div><pre><span class="tok-key">import</span> uuid
-<span class="tok-key">from</span> starlette.middleware.base <span class="tok-key">import</span> BaseHTTPMiddleware
+      <div class="code"><div class="code-head"><span>Correlation-ID middleware + Prometheus metrics</span><button class="copy">Copy</button></div><pre>import re
+import uuid
+from starlette.middleware.base import BaseHTTPMiddleware
 
-<span class="tok-key">class</span> <span class="tok-fn">RequestID</span>(BaseHTTPMiddleware):
-    <span class="tok-key">async def</span> <span class="tok-fn">dispatch</span>(self, request, call_next):
-        rid = request.headers.get(<span class="tok-str">"x-request-id"</span>, <span class="tok-fn">str</span>(uuid.<span class="tok-fn">uuid4</span>()))
-        response = <span class="tok-key">await</span> <span class="tok-fn">call_next</span>(request)
-        response.headers[<span class="tok-str">"x-request-id"</span>] = rid   <span class="tok-com"># echo back for tracing</span>
-        <span class="tok-key">return</span> response
+class RequestID(BaseHTTPMiddleware):
+    async def dispatch(self, request, call_next):
+        # A client-supplied ID is untrusted: accept only a short,
+        # safe shape or replace it, to avoid log/header injection
+        # and unbounded values.
+        rid = request.headers.get(&quot;x-request-id&quot;, &quot;&quot;)
+        if not re.fullmatch(r&quot;[A-Za-z0-9._-]{1,64}&quot;, rid):
+            rid = str(uuid.uuid4())
+        response = await call_next(request)
+        response.headers[&quot;x-request-id&quot;] = rid
+        return response
 
-app.<span class="tok-fn">add_middleware</span>(RequestID)
+app.add_middleware(RequestID)
 
-<span class="tok-com"># one line adds /metrics for Prometheus (RPS, latency histograms, error rate)</span>
-<span class="tok-key">from</span> prometheus_fastapi_instrumentator <span class="tok-key">import</span> Instrumentator
-Instrumentator().<span class="tok-fn">instrument</span>(app).<span class="tok-fn">expose</span>(app)
+# /metrics exposes internals: bind it to a private interface or
+# protect it; do not publish it unauthenticated by default.
+from prometheus_fastapi_instrumentator import Instrumentator
+Instrumentator().instrument(app).expose(app, include_in_schema=False)
 
-<span class="tok-op">@app.get</span>(<span class="tok-str">"/healthz"</span>)
-<span class="tok-key">async def</span> <span class="tok-fn">health</span>(): <span class="tok-key">return</span> {<span class="tok-str">"status"</span>: <span class="tok-str">"ok"</span>}</pre></div>
+@app.get(&quot;/healthz&quot;)
+async def health(): return {&quot;status&quot;: &quot;ok&quot;}</pre></div>
       <div class="callout tip"><b>Liveness vs readiness:</b> <code class="inline">/healthz</code> (liveness) says “the process is up”; <code class="inline">/readyz</code> (readiness) also checks dependencies (DB, cache) are reachable before the load balancer sends traffic.</div>
     </section>
 
@@ -614,16 +664,19 @@ python -B examples/fastapi-openapi-rollback.py</pre></div>
 
     <section id="deploy">
       <h2><span class="num"></span> Deployment</h2>
-      <div class="code"><div class="code-head"><span>Gunicorn + Uvicorn workers, Docker</span><button class="copy">Copy</button></div><pre><span class="tok-com"># Multiple workers to use all cores</span>
-gunicorn main:app -k uvicorn.workers.UvicornWorker -w <span class="tok-num">4</span>
+      <div class="code"><div class="code-head"><span>Gunicorn + Uvicorn workers, Docker</span><button class="copy">Copy</button></div><pre># Multiple workers to use all cores (size to CPU/memory, not fixed at 4)
+gunicorn main:app -k uvicorn.workers.UvicornWorker -w 4
 
-<span class="tok-com"># Dockerfile</span>
-<span class="tok-key">FROM</span> python:3.12-slim
+# Dockerfile: pin the base, run non-root, and keep secrets out of the
+# image (use .dockerignore for .env/.git; COPY . . otherwise bakes them in)
+FROM python:3.12-slim
 WORKDIR /app
 COPY requirements.txt .
-RUN pip install --no-cache-dir -r requirements.txt
-COPY . .
-CMD [<span class="tok-str">"gunicorn"</span>, <span class="tok-str">"main:app"</span>, <span class="tok-str">"-k"</span>, <span class="tok-str">"uvicorn.workers.UvicornWorker"</span>, <span class="tok-str">"-w"</span>, <span class="tok-str">"4"</span>, <span class="tok-str">"-b"</span>, <span class="tok-str">"0.0.0.0:8000"</span>]</pre></div>
+RUN pip install --no-cache-dir -r requirements.txt \
+ &amp;&amp; useradd --create-home appuser
+COPY --chown=appuser:appuser . .
+USER appuser
+CMD [&quot;gunicorn&quot;, &quot;main:app&quot;, &quot;-k&quot;, &quot;uvicorn.workers.UvicornWorker&quot;, &quot;-w&quot;, &quot;4&quot;, &quot;-b&quot;, &quot;0.0.0.0:8000&quot;]</pre></div>
       <div class="callout tip"><b>Behind a proxy:</b> put nginx/traefik in front for TLS, static files, and load balancing; set <code class="inline">--proxy-headers</code>.</div>
     </section>
 

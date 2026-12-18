@@ -459,7 +459,7 @@
       <p class="lead">Why teams move from relational databases to MongoDB — and the trade-offs involved.</p>
       <div class="vs-grid">
         <div class="vs-card mysql">
-          <h4>⚙️ MySQL (RDBMS)</h4>
+          <h3>⚙️ MySQL (RDBMS)</h3>
           <ul>
             <li><b>Relational</b> — data split across normalized tables</li>
             <li><b>Fixed schema</b> — structure defined up front, slower to change</li>
@@ -585,14 +585,18 @@ db.products.<span class="tok-fn">drop</span>()</pre></div>
       <div class="callout tip"><b>Tip:</b> If you don't supply an <code class="inline">_id</code>, MongoDB auto-generates a unique <code class="inline">ObjectId</code>. Use <code class="inline">{ ordered: false }</code> in <code class="inline">insertMany</code> so one bad doc doesn't abort the batch.</div>
       <h3>Bulk writes (mixed operations in one round trip)</h3>
       <p><code class="inline">bulkWrite</code> sends many different operations (insert/update/delete) to the server in a single call — far faster than many individual queries when you have lots of changes.</p>
-      <div class="code"><div class="code-head"><span>bulkWrite</span><button class="copy">Copy</button></div><pre>db.products.<span class="tok-fn">bulkWrite</span>([
-  { insertOne: { document: { name: <span class="tok-str">"Cable"</span>, price: <span class="tok-num">9.99</span> } } },
-  { updateOne: { filter: { name: <span class="tok-str">"Mouse"</span> }, update: { $inc: { stock: <span class="tok-num">50</span> } } } },
-  { deleteOne: { filter: { name: <span class="tok-str">"Monitor"</span> } } }
-], { ordered: <span class="tok-key">false</span> })   <span class="tok-com">// unordered = run in parallel, don't stop on first error</span>
+      <div class="code"><div class="code-head"><span>bulkWrite</span><button class="copy">Copy</button></div><pre>db.products.bulkWrite([
+  { insertOne: { document: { name: &quot;Cable&quot;, price: 9.99 } } },
+  { updateOne: { filter: { name: &quot;Mouse&quot; }, update: { $inc: { stock: 50 } } } },
+  { deleteOne: { filter: { name: &quot;Monitor&quot; } } }
+], { ordered: false })
+// ordered:false continues past an error; it does not promise parallel
+// execution, and bulkWrite is not atomic across operations.
 
-<span class="tok-com">// upsert: update if exists, else insert</span>
-db.products.<span class="tok-fn">updateOne</span>({ sku: <span class="tok-str">"A1"</span> }, { $set: { price: <span class="tok-num">10</span> } }, { upsert: <span class="tok-key">true</span> })</pre></div>
+// Upsert is only race-safe with a unique index on the match key;
+// without one, two concurrent upserts can both insert.
+db.products.createIndex({ sku: 1 }, { unique: true })
+db.products.updateOne({ sku: &quot;A1&quot; }, { $set: { price: 10 } }, { upsert: true })</pre></div>
       <div class="realworld">
         <h4>🌍 Real-world scenario</h4>
         <p>A <b>signup flow</b> uses <code class="inline">insertOne</code> to create a user; a nightly <b>data import</b> job uses <code class="inline">insertMany</code> with <code class="inline">{ ordered: false }</code> for resilient bulk loading; a <b>sync job</b> reconciling an external feed uses <code class="inline">bulkWrite</code> with upserts to apply thousands of adds/updates/deletes in one round trip.</p>
@@ -643,10 +647,13 @@ db.products.<span class="tok-fn">updateMany</span>(
         <tr><td><code>$mul</code></td><td>Multiply a field's value</td></tr>
         <tr><td><code>$min</code> / <code>$max</code></td><td>Update only if smaller / larger</td></tr>
       </table></div>
-      <div class="code"><div class="code-head"><span>Field operators</span><button class="copy">Copy</button></div><pre>db.products.<span class="tok-fn">updateOne</span>({ _id: <span class="tok-num">1</span> }, { <span class="tok-op">$inc</span>: { stock: <span class="tok-op">-2</span> } })       <span class="tok-com">// sell 2 units</span>
-db.products.<span class="tok-fn">updateOne</span>({ _id: <span class="tok-num">1</span> }, { <span class="tok-op">$rename</span>: { since: <span class="tok-str">"liveSince"</span> } })
-db.products.<span class="tok-fn">updateOne</span>({ _id: <span class="tok-num">1</span> }, { <span class="tok-op">$unset</span>: { details: <span class="tok-str">""</span> } })  <span class="tok-com">// value ignored</span>
-db.products.<span class="tok-fn">updateOne</span>({ _id: <span class="tok-num">1</span> }, { <span class="tok-op">$currentDate</span>: { lastModified: <span class="tok-key">true</span> } })</pre></div>
+      <div class="code"><div class="code-head"><span>Field operators</span><button class="copy">Copy</button></div><pre>// Guard the decrement so stock cannot go negative; check matchedCount.
+const sold = db.products.updateOne(
+  { _id: 1, stock: { $gte: 2 } }, { $inc: { stock: -2 } })
+if (sold.matchedCount === 0) throw new Error(&quot;Insufficient stock&quot;);
+db.products.updateOne({ _id: 1 }, { $rename: { since: &quot;liveSince&quot; } })
+db.products.updateOne({ _id: 1 }, { $unset: { details: &quot;&quot; } })  // value ignored
+db.products.updateOne({ _id: 1 }, { $currentDate: { lastModified: true } })</pre></div>
 
       <h3>Array update operators</h3>
       <div class="lesson-table-scroll" tabindex="0" role="group" aria-label="Scrollable table 4"><table>
@@ -705,9 +712,14 @@ db.products.<span class="tok-fn">find</span>({ <span class="tok-op">$or</span>: 
         <tr><td><code>$text</code></td><td>Full-text search (needs text index)</td></tr>
         <tr><td><code>$expr</code></td><td>Use aggregation expressions in queries</td></tr>
       </table></div>
-      <div class="code"><div class="code-head"><span>Evaluation examples</span><button class="copy">Copy</button></div><pre>db.products.<span class="tok-fn">find</span>({ name: { <span class="tok-op">$regex</span>: <span class="tok-str">/laptop/i</span> } })   <span class="tok-com">// case-insensitive</span>
-db.products.<span class="tok-fn">find</span>({ discount: { <span class="tok-op">$exists</span>: <span class="tok-key">true</span> } })
-db.products.<span class="tok-fn">find</span>({ price: { <span class="tok-op">$type</span>: <span class="tok-str">"double"</span> } })</pre></div>
+      <div class="code"><div class="code-head"><span>Evaluation examples</span><button class="copy">Copy</button></div><pre>// Fixed pattern only. Never build $regex from raw user input:
+// unanchored patterns cannot use an index efficiently and a crafted
+// pattern can cause expensive scans (ReDoS-style denial of service).
+db.products.find({ name: { $regex: /laptop/i } })   // case-insensitive
+db.products.find({ discount: { $exists: true } })
+// $type:&quot;double&quot; misses int/long/decimal prices; match &quot;number&quot;
+// if you mean any numeric type.
+db.products.find({ price: { $type: &quot;number&quot; } })</pre></div>
     </section>
 
     <!-- NESTED -->
@@ -797,13 +809,17 @@ db.products.<span class="tok-fn">aggregate</span>([
     <section id="indexes">
       <h2><span class="num">14</span> Indexes</h2>
       <p class="lead">Indexes make queries fast by avoiding full collection scans — the single biggest performance lever in MongoDB.</p>
-      <div class="code"><div class="code-head"><span>Index management</span><button class="copy">Copy</button></div><pre>db.products.<span class="tok-fn">createIndex</span>({ name: <span class="tok-num">1</span> })                <span class="tok-com">// single field</span>
-db.products.<span class="tok-fn">createIndex</span>({ category: <span class="tok-num">1</span>, price: <span class="tok-op">-1</span> }) <span class="tok-com">// compound</span>
-db.products.<span class="tok-fn">createIndex</span>({ email: <span class="tok-num">1</span> }, { unique: <span class="tok-key">true</span> })
-db.products.<span class="tok-fn">createIndex</span>({ description: <span class="tok-str">"text"</span> })     <span class="tok-com">// full-text</span>
+      <div class="code"><div class="code-head"><span>Index management</span><button class="copy">Copy</button></div><pre>db.products.createIndex({ name: 1 })                // single field
+db.products.createIndex({ category: 1, price: -1 }) // compound (ESR order)
+// Unique belongs on the collection that owns the value. Creation
+// fails if duplicates already exist; missing/null email counts as a
+// value (only one allowed) unless partialFilterExpression excludes
+// it, and matching is case-sensitive without a collation.
+db.users.createIndex({ email: 1 }, { unique: true })
+db.products.createIndex({ description: &quot;text&quot; })     // one text index per collection
 
-db.products.<span class="tok-fn">getIndexes</span>()
-db.products.<span class="tok-fn">find</span>({ name: <span class="tok-str">"Laptop"</span> }).<span class="tok-fn">explain</span>(<span class="tok-str">"executionStats"</span>)</pre></div>
+db.products.getIndexes()
+db.products.find({ name: &quot;Laptop&quot; }).explain(&quot;executionStats&quot;)</pre></div>
       <div class="callout tip"><b>Basic text vs Atlas Search:</b> a <code class="inline">"text"</code> index gives simple keyword search. For real search — typo tolerance (fuzzy), autocomplete, relevance scoring, and faceting — use <b>Atlas Search</b> (Lucene-based) with the <code class="inline">$search</code> aggregation stage. For AI/semantic similarity (RAG apps), Atlas <b>Vector Search</b> uses <code class="inline">$vectorSearch</code> over embedding vectors.</div>
 
       <h3>Index types</h3>
@@ -879,9 +895,12 @@ db.tickets.find({ tenantId: "tenant-0" })
         <tr><td>Poor shard key</td><td>One "hot" shard, uneven load</td><td>High-cardinality / hashed shard key</td></tr>
         <tr><td>Over-indexing</td><td>Slow writes, high storage cost</td><td>Drop unused indexes (<code>$indexStats</code>)</td></tr>
       </table></div>
-      <div class="code"><div class="code-head"><span>Find unused indexes to drop</span><button class="copy">Copy</button></div><pre>db.orders.<span class="tok-fn">aggregate</span>([{ <span class="tok-op">$indexStats</span>: {} }])
-<span class="tok-com">// accesses.ops === 0  -> index is unused -> drop it to save writes & storage</span>
-db.orders.<span class="tok-fn">dropIndex</span>(<span class="tok-str">"staleIndex_1"</span>)</pre></div>
+      <div class="code"><div class="code-head"><span>Find unused indexes to drop</span><button class="copy">Copy</button></div><pre>db.orders.aggregate([{ $indexStats: {} }])
+// accesses.ops === 0 only means &quot;unused since this node started /
+// the index was built&quot;, on this node. Check every replica-set member
+// (and shard), a full business cycle, and unique/TTL indexes (never
+// drop those for being unread) before dropping anything.
+db.orders.dropIndex(&quot;staleIndex_1&quot;)</pre></div>
 
       <div class="realworld">
         <h4>🌍 Real use cases — better performance</h4>
@@ -906,10 +925,13 @@ db.orders.<span class="tok-fn">dropIndex</span>(<span class="tok-str">"staleInde
         <tr><td>Smaller field names</td><td>Field names are stored per document</td><td>Storage at huge scale</td></tr>
         <tr><td>Read from secondaries</td><td>Offload analytics reads</td><td>Avoids upsizing the primary</td></tr>
       </table></div>
-      <div class="code"><div class="code-head"><span>TTL index — auto-expire &amp; save storage</span><button class="copy">Copy</button></div><pre><span class="tok-com">// Delete session docs 1 hour after createdAt — no cron job needed</span>
-db.sessions.<span class="tok-fn">createIndex</span>(
-  { createdAt: <span class="tok-num">1</span> },
-  { expireAfterSeconds: <span class="tok-num">3600</span> }
+      <div class="code"><div class="code-head"><span>TTL index — auto-expire &amp; save storage</span><button class="copy">Copy</button></div><pre>// TTL cleanup runs about once a minute and can lag under load, so
+// expiry is not exact: always check expiresAt server-side when
+// authorizing a session/OTP, never rely on the document being gone.
+// The indexed field must be a BSON Date (or array of Dates).
+db.sessions.createIndex(
+  { createdAt: 1 },
+  { expireAfterSeconds: 3600 }
 )</pre></div>
       <div class="callout tip"><b>Rule:</b> Measure, don't guess. Use <code class="inline">explain()</code>, the Atlas <b>Performance Advisor</b>, and <code class="inline">$indexStats</code> to make data-driven changes — then verify each change actually improved the plan.</div>
     </section>
@@ -1026,28 +1048,35 @@ db.categories.<span class="tok-fn">find</span>({ path: { <span class="tok-op">$r
         <tr><td><code>abortTransaction()</code></td><td>Roll everything back on any error</td></tr>
       </table></div>
       <h3>Real banking example — transfer money</h3>
-      <div class="code"><div class="code-head"><span>Atomic transfer with rollback</span><button class="copy">Copy</button></div><pre><span class="tok-key">const</span> session = client.<span class="tok-fn">startSession</span>();
-<span class="tok-key">try</span> {
-  session.<span class="tok-fn">startTransaction</span>();
-  <span class="tok-key">const</span> accounts = client.<span class="tok-fn">db</span>(<span class="tok-str">"bank"</span>).<span class="tok-fn">collection</span>(<span class="tok-str">"accounts"</span>);
+      <div class="code"><div class="code-head"><span>Atomic transfer with rollback</span><button class="copy">Copy</button></div><pre>// Multi-document transactions need a replica set (or sharded
+// cluster), not a standalone mongod. withTransaction retries the
+// callback on TransientTransactionError and retries commit on
+// UnknownTransactionCommitResult, so the callback must be safe to
+// re-run and must not do external side effects.
+const session = client.startSession();
+try {
+  await session.withTransaction(async () =&gt; {
+    const accounts = client.db(&quot;bank&quot;).collection(&quot;accounts&quot;);
 
-  <span class="tok-com">// 1) Debit A only if it has enough balance (guard!)</span>
-  <span class="tok-key">const</span> debit = <span class="tok-key">await</span> accounts.<span class="tok-fn">updateOne</span>(
-    { _id: <span class="tok-str">"A"</span>, balance: { <span class="tok-op">$gte</span>: <span class="tok-num">100</span> } },
-    { <span class="tok-op">$inc</span>: { balance: <span class="tok-op">-100</span> } },
-    { session }
-  );
-  <span class="tok-key">if</span> (debit.modifiedCount === <span class="tok-num">0</span>) <span class="tok-key">throw</span> <span class="tok-key">new</span> <span class="tok-fn">Error</span>(<span class="tok-str">"Insufficient funds"</span>);
+    // 1) Debit A only if it has enough balance (guard!)
+    const debit = await accounts.updateOne(
+      { _id: &quot;A&quot;, balance: { $gte: 100 } },
+      { $inc: { balance: -100 } },
+      { session }
+    );
+    if (debit.matchedCount === 0) throw new Error(&quot;Insufficient funds&quot;);
 
-  <span class="tok-com">// 2) Credit B</span>
-  <span class="tok-key">await</span> accounts.<span class="tok-fn">updateOne</span>({ _id: <span class="tok-str">"B"</span> }, { <span class="tok-op">$inc</span>: { balance: <span class="tok-num">100</span> } }, { session });
-
-  <span class="tok-key">await</span> session.<span class="tok-fn">commitTransaction</span>();   <span class="tok-com">// both succeed together</span>
-} <span class="tok-key">catch</span> (e) {
-  <span class="tok-key">await</span> session.<span class="tok-fn">abortTransaction</span>();    <span class="tok-com">// neither happens</span>
-  <span class="tok-key">throw</span> e;
-} <span class="tok-key">finally</span> {
-  <span class="tok-key">await</span> session.<span class="tok-fn">endSession</span>();
+    // 2) Credit B, and verify B exists: an unmatched credit would
+    //    otherwise commit and make the money disappear.
+    const credit = await accounts.updateOne(
+      { _id: &quot;B&quot; }, { $inc: { balance: 100 } }, { session });
+    if (credit.matchedCount === 0) throw new Error(&quot;Destination not found&quot;);
+  }, {
+    readConcern: { level: &quot;snapshot&quot; },
+    writeConcern: { w: &quot;majority&quot; },
+  });
+} finally {
+  await session.endSession();
 }</pre></div>
       <div class="callout tip"><b>Best practice:</b> Keep transactions short, touch as few documents as possible, and prefer a single atomic update where you can — single-document writes are already atomic and far cheaper than a transaction.</div>
       <div class="callout warn"><b>Bottleneck:</b> Long-running transactions hold locks and can abort under write conflicts. Don't do slow work (HTTP calls, heavy loops) inside a transaction.</div>
@@ -1081,17 +1110,21 @@ db.categories.<span class="tok-fn">find</span>({ path: { <span class="tok-op">$r
       </table></div>
       <h3>Election</h3>
       <p>If the primary becomes unreachable, the remaining members hold an <b>election</b> and promote a secondary to primary — usually within a few seconds. Drivers detect the new primary and reconnect automatically, so the app keeps running.</p>
-      <div class="code"><div class="code-head"><span>Read preference &amp; write concern</span><button class="copy">Copy</button></div><pre><span class="tok-com">// Read from secondaries to offload analytics</span>
-db.orders.<span class="tok-fn">find</span>().<span class="tok-fn">readPref</span>(<span class="tok-str">"secondaryPreferred"</span>)
+      <div class="code"><div class="code-head"><span>Read preference &amp; write concern</span><button class="copy">Copy</button></div><pre>// Secondaries can lag: secondaryPreferred may return stale data.
+// Use it only where staleness is acceptable, never for
+// read-your-writes or authorization decisions.
+db.orders.find().readPref(&quot;secondaryPreferred&quot;)
 
-<span class="tok-com">// Wait until a majority of nodes acknowledge the write (durable)</span>
-db.orders.<span class="tok-fn">insertOne</span>(doc, { writeConcern: { w: <span class="tok-str">"majority"</span>, j: <span class="tok-key">true</span> } })</pre></div>
+// Majority write concern waits for a majority of voting members to
+// acknowledge; it bounds rollback risk, it is not a guarantee
+// against losing a majority of the replica set.
+db.orders.insertOne(doc, { writeConcern: { w: &quot;majority&quot;, j: true } })</pre></div>
       <div class="lesson-table-scroll" tabindex="0" role="group" aria-label="Scrollable table 14"><table>
         <tr><th>Setting</th><th>Options</th><th>Meaning</th></tr>
         <tr><td><b>Write concern</b></td><td><code>w:1</code>, <code>w:"majority"</code>, <code>j:true</code></td><td>How many nodes / journal must ack a write</td></tr>
         <tr><td><b>Read preference</b></td><td><code>primary</code>, <code>secondaryPreferred</code>, <code>nearest</code></td><td>Which node serves reads</td></tr>
       </table></div>
-      <div class="callout tip"><b>Interview point:</b> <code class="inline">w:"majority"</code> + read concern <code class="inline">"majority"</code> gives you strong consistency; reading from secondaries with <code class="inline">w:1</code> can return slightly stale data (eventual consistency).</div>
+      <div class="callout tip"><b>Interview point:</b> <code class="inline">w:"majority"</code> + read concern <code class="inline">"majority"</code> means reads return majority-acknowledged data that will not roll back; it is not linearizable by itself (that needs e.g. read concern "linearizable" on the primary, with its availability cost). Reading from secondaries can return stale data.</div>
     </section>
 
     <!-- SHARDING -->
@@ -1295,30 +1328,40 @@ TTL monitor      → remove expired documents independently</code></pre><figcapt
     <section id="gridfs">
       <h2><span class="num">27</span> GridFS (Large Files)</h2>
       <p class="lead">A document is limited to 16&nbsp;MB. GridFS stores larger files (videos, PDFs, high-res images) by splitting them into chunks across two collections: <code class="inline">fs.files</code> (metadata) and <code class="inline">fs.chunks</code> (data).</p>
-      <div class="code"><div class="code-head"><span>Stream a file in &amp; out (Node.js)</span><button class="copy">Copy</button></div><pre><span class="tok-key">const</span> { GridFSBucket } = <span class="tok-fn">require</span>(<span class="tok-str">"mongodb"</span>);
-<span class="tok-key">const</span> bucket = <span class="tok-key">new</span> <span class="tok-fn">GridFSBucket</span>(db, { bucketName: <span class="tok-str">"videos"</span> });
+      <div class="code"><div class="code-head"><span>Stream a file in &amp; out (Node.js)</span><button class="copy">Copy</button></div><pre>const { GridFSBucket } = require(&quot;mongodb&quot;);
+const bucket = new GridFSBucket(db, { bucketName: &quot;videos&quot; });
 
-<span class="tok-com">// Upload</span>
-fs.<span class="tok-fn">createReadStream</span>(<span class="tok-str">"movie.mp4"</span>)
-  .<span class="tok-fn">pipe</span>(bucket.<span class="tok-fn">openUploadStream</span>(<span class="tok-str">"movie.mp4"</span>));
+// Upload: authorize first, validate type/size, and record the
+// returned file _id plus owner/tenant in your own metadata.
+fs.createReadStream(&quot;movie.mp4&quot;)
+  .pipe(bucket.openUploadStream(&quot;movie.mp4&quot;));
 
-<span class="tok-com">// Download</span>
-bucket.<span class="tok-fn">openDownloadStreamByName</span>(<span class="tok-str">"movie.mp4"</span>)
-  .<span class="tok-fn">pipe</span>(fs.<span class="tok-fn">createWriteStream</span>(<span class="tok-str">"out.mp4"</span>));</pre></div>
-      <div class="callout warn"><b>Reality check:</b> For most apps, storing files in <b>object storage (S3)</b> and keeping only the URL in MongoDB is cheaper and faster. Use GridFS when you specifically want files inside the database (single backup, transactions, access control).</div>
+// Download by file _id after an ownership check. Downloading by
+// filename is ambiguous (names are not unique) and must never be
+// driven directly by a user-supplied name.
+bucket.openDownloadStream(fileId)
+  .pipe(fs.createWriteStream(&quot;out.mp4&quot;));</pre></div>
+      <div class="callout warn"><b>Reality check:</b> For most apps, storing files in <b>object storage (S3)</b> and keeping only the URL in MongoDB is cheaper and faster. Use GridFS only when you specifically want files inside the database; an upload writes many chunk documents and is not one atomic transaction, and GridFS adds no per-file authorization — your application must check ownership before streaming a file.</div>
     </section>
 
     <!-- CHANGE STREAMS -->
     <section id="changestreams">
       <h2><span class="num">28</span> Change Streams (Real-Time)</h2>
       <p class="lead">Subscribe to a live feed of inserts/updates/deletes and react instantly — powering notifications, live dashboards, and cache invalidation. Requires a replica set or sharded cluster. The WebSocket example is a live notification, not a durable consumer.</p>
-      <div class="code"><div class="code-head"><span>Watch a collection</span><button class="copy">Copy</button></div><pre><span class="tok-key">const</span> stream = db.<span class="tok-fn">collection</span>(<span class="tok-str">"messages"</span>).<span class="tok-fn">watch</span>([
-  { <span class="tok-op">$match</span>: { operationType: <span class="tok-str">"insert"</span> } }
+      <div class="code"><div class="code-head"><span>Watch a collection</span><button class="copy">Copy</button></div><pre>const stream = db.collection(&quot;messages&quot;).watch([
+  { $match: { operationType: &quot;insert&quot; } }
 ]);
 
-stream.<span class="tok-fn">on</span>(<span class="tok-str">"change"</span>, (change) =&gt; {
-  <span class="tok-com">// push the new message to connected clients via WebSocket</span>
-  io.<span class="tok-fn">emit</span>(<span class="tok-str">"newMessage"</span>, change.fullDocument);
+stream.on(&quot;change&quot;, (change) =&gt; {
+  // Never broadcast fullDocument to every client: authorize and
+  // scope delivery to members of that chat/tenant, and project only
+  // fields those recipients may see. Persist the resume token after
+  // handling so a restart does not silently skip or replay events.
+  const msg = change.fullDocument;
+  io.to(`chat:${msg.chatId}`).emit(&quot;newMessage&quot;, {
+    _id: msg._id, chatId: msg.chatId, senderId: msg.senderId,
+    text: msg.text, sentAt: msg.sentAt,
+  });
 });</pre></div>
       <div class="lesson-table-scroll" tabindex="0" role="group" aria-label="Scrollable table 22"><table>
         <tr><th>Use case</th><th>Watch for</th></tr>
@@ -1352,10 +1395,16 @@ stream.<span class="tok-fn">on</span>(<span class="tok-str">"change"</span>, (ch
         <tr><td><b>Network</b></td><td>IP allow-lists, private VPC, no public bind</td></tr>
         <tr><td><b>Auditing</b></td><td>Log who did what, for compliance</td></tr>
       </table></div>
-      <div class="code"><div class="code-head"><span>Create a least-privilege user</span><button class="copy">Copy</button></div><pre>db.<span class="tok-fn">createUser</span>({
-  user: <span class="tok-str">"appUser"</span>,
-  pwd: <span class="tok-str">"&lt;from-secrets-manager&gt;"</span>,
-  roles: [ { role: <span class="tok-str">"readWrite"</span>, db: <span class="tok-str">"shop"</span> } ]  <span class="tok-com">// only what's needed</span>
+      <div class="code"><div class="code-head"><span>Create a least-privilege user</span><button class="copy">Copy</button></div><pre>// Run as an admin against the admin database. Supply the password
+// through your secret manager / a prompt, not as a literal in shell
+// history or source. readWrite on one database is the app role;
+// it must not be root/dbAdmin, and TLS + network allowlisting are
+// separate controls.
+db = db.getSiblingDB(&quot;admin&quot;)
+db.createUser({
+  user: &quot;appUser&quot;,
+  pwd: passwordPrompt(),  // or the value injected by your secret manager
+  roles: [ { role: &quot;readWrite&quot;, db: &quot;shop&quot; } ]
 })</pre></div>
       <div class="callout warn"><b>Never:</b> expose MongoDB to <code class="inline">0.0.0.0</code> without auth, commit credentials to git, or use one admin user for the app. These cause real-world breaches.</div>
     </section>
@@ -1370,11 +1419,14 @@ stream.<span class="tok-fn">on</span>(<span class="tok-str">"change"</span>, (ch
         <tr><td>Volume snapshots</td><td>Fast backups for large clusters</td></tr>
         <tr><td>Atlas Backup</td><td>Continuous + point-in-time restore</td></tr>
       </table></div>
-      <div class="code"><div class="code-head"><span>Dump &amp; restore</span><button class="copy">Copy</button></div><pre><span class="tok-com"># Backup a database</span>
-mongodump --uri=<span class="tok-str">"$MONGODB_URI"</span> --db=shop --out=./backup
+      <div class="code"><div class="code-head"><span>Dump &amp; restore</span><button class="copy">Copy</button></div><pre># Prefer a config file / secret manager over a URI on the command
+# line, where other local users can read it from the process list.
+# A plain mongodump is not point-in-time across collections; use
+# --oplog on a replica set (or managed PITR) when that matters,
+# encrypt the backup, and test restores.
+mongodump --config=/etc/mongodump.conf --db=shop --out=./backup
 
-<span class="tok-com"># Restore it</span>
-mongorestore --uri=<span class="tok-str">"$MONGODB_URI"</span> --db=shop ./backup/shop</pre></div>
+mongorestore --config=/etc/mongodump.conf --db=shop ./backup/shop</pre></div>
       <div class="callout tip"><b>Rule:</b> A backup you've never restored isn't a backup. Test restores regularly, and store backups in a different region/account.</div>
     </section>
 
@@ -1472,37 +1524,58 @@ likes    { _id, videoId, userId }</pre></div>
     <section id="node">
       <h2><span class="num">34</span> MongoDB with Node.js — Full CRUD API</h2>
       <p class="lead">A complete Express + Mongoose resource with CRUD, pagination, and indexes — the shape of most backend tasks.</p>
-      <div class="code"><div class="code-head"><span>routes/products.js</span><button class="copy">Copy</button></div><pre><span class="tok-key">const</span> router = <span class="tok-fn">require</span>(<span class="tok-str">"express"</span>).<span class="tok-fn">Router</span>();
-<span class="tok-key">const</span> Product = <span class="tok-fn">require</span>(<span class="tok-str">"../models/Product"</span>);
+      <div class="code"><div class="code-head"><span>routes/products.js</span><button class="copy">Copy</button></div><pre>const router = require(&quot;express&quot;).Router();
+const Product = require(&quot;../models/Product&quot;);
+// authenticate/authorize/validate are assumed middleware: writes
+// need a verified actor, an ownership/tenant check, and an
+// allowlisted DTO. Raw req.body enables mass assignment, and a raw
+// query object enables operator injection (e.g. category[$ne]=x).
 
-<span class="tok-com">// CREATE</span>
-router.<span class="tok-fn">post</span>(<span class="tok-str">"/"</span>, <span class="tok-key">async</span> (req, res) =&gt; {
-  <span class="tok-key">const</span> p = <span class="tok-key">await</span> Product.<span class="tok-fn">create</span>(req.body);
-  res.<span class="tok-fn">status</span>(<span class="tok-num">201</span>).<span class="tok-fn">json</span>(p);
+// CREATE
+router.post(&quot;/&quot;, authenticate, authorize(&quot;seller&quot;), validateProduct, async (req, res, next) =&gt; {
+  try {
+    const { name, price, stock, tags } = req.body; // allowlisted fields only
+    const p = await Product.create({ name, price, stock, tags, ownerId: req.user.id, tenantId: req.user.tenantId });
+    res.status(201).json(p);
+  } catch (e) { next(e); }
 });
 
-<span class="tok-com">// READ (paginated + filtered)</span>
-router.<span class="tok-fn">get</span>(<span class="tok-str">"/"</span>, <span class="tok-key">async</span> (req, res) =&gt; {
-  <span class="tok-key">const</span> { page = <span class="tok-num">1</span>, limit = <span class="tok-num">10</span>, category } = req.query;
-  <span class="tok-key">const</span> filter = category ? { category } : {};
-  <span class="tok-key">const</span> items = <span class="tok-key">await</span> Product.<span class="tok-fn">find</span>(filter)
-    .<span class="tok-fn">sort</span>({ _id: <span class="tok-op">-1</span> })
-    .<span class="tok-fn">skip</span>((page - <span class="tok-num">1</span>) * limit)
-    .<span class="tok-fn">limit</span>(<span class="tok-fn">Number</span>(limit))
-    .<span class="tok-fn">lean</span>();               <span class="tok-com">// plain objects = faster reads</span>
-  res.<span class="tok-fn">json</span>(items);
+// READ (paginated + filtered, bounded)
+router.get(&quot;/&quot;, async (req, res, next) =&gt; {
+  try {
+    const page = Math.max(1, Number(req.query.page) || 1);
+    const limit = Math.min(100, Math.max(1, Number(req.query.limit) || 10));
+    const filter = typeof req.query.category === &quot;string&quot;
+      ? { category: req.query.category } : {};
+    const items = await Product.find(filter)
+      .sort({ _id: -1 })
+      .skip((page - 1) * limit)
+      .limit(limit)
+      .lean();
+    res.json(items);
+  } catch (e) { next(e); }
 });
 
-<span class="tok-com">// UPDATE</span>
-router.<span class="tok-fn">put</span>(<span class="tok-str">"/:id"</span>, <span class="tok-key">async</span> (req, res) =&gt; {
-  <span class="tok-key">const</span> p = <span class="tok-key">await</span> Product.<span class="tok-fn">findByIdAndUpdate</span>(req.params.id, req.body, { new: <span class="tok-key">true</span>, runValidators: <span class="tok-key">true</span> });
-  res.<span class="tok-fn">json</span>(p);
+// UPDATE only a product this seller owns in this tenant
+router.put(&quot;/:id&quot;, authenticate, authorize(&quot;seller&quot;), validateProduct, async (req, res, next) =&gt; {
+  try {
+    const { name, price, stock, tags } = req.body;
+    const p = await Product.findOneAndUpdate(
+      { _id: req.params.id, ownerId: req.user.id, tenantId: req.user.tenantId },
+      { name, price, stock, tags }, { new: true, runValidators: true });
+    if (!p) return res.sendStatus(404);
+    res.json(p);
+  } catch (e) { next(e); }
 });
 
-<span class="tok-com">// DELETE</span>
-router.<span class="tok-fn">delete</span>(<span class="tok-str">"/:id"</span>, <span class="tok-key">async</span> (req, res) =&gt; {
-  <span class="tok-key">await</span> Product.<span class="tok-fn">findByIdAndDelete</span>(req.params.id);
-  res.<span class="tok-fn">json</span>({ deleted: <span class="tok-key">true</span> });
+// DELETE likewise; report 404 instead of always claiming success
+router.delete(&quot;/:id&quot;, authenticate, authorize(&quot;seller&quot;), async (req, res, next) =&gt; {
+  try {
+    const p = await Product.findOneAndDelete(
+      { _id: req.params.id, ownerId: req.user.id, tenantId: req.user.tenantId });
+    if (!p) return res.sendStatus(404);
+    res.json({ deleted: true });
+  } catch (e) { next(e); }
 });
 
 module.exports = router;</pre></div>
@@ -1551,18 +1624,24 @@ module.exports = router;</pre></div>
     <section id="connect">
       <h2><span class="num">37</span> Drivers, Atlas & Connecting</h2>
       <p class="lead">MongoDB Atlas is the fully-managed cloud version. Apps connect using an official driver and a connection string (URI).</p>
-      <div class="code"><div class="code-head"><span>Node.js — connect & query</span><button class="copy">Copy</button></div><pre><span class="tok-key">const</span> { MongoClient } = <span class="tok-fn">require</span>(<span class="tok-str">"mongodb"</span>);
+      <div class="code"><div class="code-head"><span>Node.js — connect & query</span><button class="copy">Copy</button></div><pre>const { MongoClient } = require(&quot;mongodb&quot;);
 
-<span class="tok-key">const</span> uri = process.env.<span class="tok-op">MONGODB_URI</span>; <span class="tok-com">// keep secrets in .env!</span>
-<span class="tok-key">const</span> client = <span class="tok-key">new</span> <span class="tok-fn">MongoClient</span>(uri);
+const uri = process.env.MONGODB_URI; // from a secret store, never committed
+if (!uri) throw new Error(&quot;MONGODB_URI is not set&quot;);
+const client = new MongoClient(uri); // one pooled client per process
 
-<span class="tok-key">async</span> <span class="tok-key">function</span> <span class="tok-fn">run</span>() {
-  <span class="tok-key">await</span> client.<span class="tok-fn">connect</span>();
-  <span class="tok-key">const</span> db = client.<span class="tok-fn">db</span>(<span class="tok-str">"shop"</span>);
-  <span class="tok-key">const</span> items = <span class="tok-key">await</span> db.<span class="tok-fn">collection</span>(<span class="tok-str">"products"</span>).<span class="tok-fn">find</span>().<span class="tok-fn">toArray</span>();
-  console.<span class="tok-fn">log</span>(items);
+async function run() {
+  await client.connect();
+  const db = client.db(&quot;shop&quot;);
+  // Bound the read: find().toArray() on a whole collection loads it
+  // all into memory and can leak fields callers should not see.
+  const items = await db.collection(&quot;products&quot;)
+    .find({}, { projection: { name: 1, price: 1 } })
+    .limit(100)
+    .toArray();
+  console.log(items.length);
 }
-<span class="tok-fn">run</span>();</pre></div>
+run().finally(() =&gt; client.close());</pre></div>
       <div class="callout warn"><b>Security:</b> Never hardcode credentials. Store the URI in an env variable (<code class="inline">.env</code> + <code class="inline">dotenv</code>) and add <code class="inline">.env</code> to <code class="inline">.gitignore</code>. In Atlas, use IP allow-lists and least-privilege users.</div>
     </section>
 
@@ -1597,80 +1676,94 @@ module.exports = mongoose.<span class="tok-fn">model</span>(<span class="tok-str
       </table></div>
 
       <h3>Hands-on: <code class="inline">pre</code> and <code class="inline">post</code> hooks</h3>
-      <div class="code"><div class="code-head"><span>Document middleware</span><button class="copy">Copy</button></div><pre><span class="tok-com">// Build a slug automatically before every save</span>
-productSchema.<span class="tok-fn">pre</span>(<span class="tok-str">"save"</span>, <span class="tok-key">function</span> (next) {
-  <span class="tok-key">this</span>.slug = <span class="tok-key">this</span>.name.<span class="tok-fn">toLowerCase</span>().<span class="tok-fn">replace</span>(<span class="tok-str">/\s+/g</span>, <span class="tok-str">"-"</span>);
-  <span class="tok-fn">next</span>();
+      <div class="code"><div class="code-head"><span>Document middleware</span><button class="copy">Copy</button></div><pre>// Build a slug automatically before every save. Uniqueness still
+// needs a unique index; this hook alone races under concurrency.
+productSchema.pre(&quot;save&quot;, function (next) {
+  this.slug = this.name.toLowerCase().replace(/\s+/g, &quot;-&quot;);
+  next();
 });
 
-<span class="tok-com">// Run a side-effect after saving</span>
-productSchema.<span class="tok-fn">post</span>(<span class="tok-str">"save"</span>, <span class="tok-key">function</span> (doc) {
-  console.<span class="tok-fn">log</span>(<span class="tok-str">`Product ${doc.name} saved`</span>);
+productSchema.post(&quot;save&quot;, function (doc) {
+  console.log(`Product ${doc.name} saved`);
 });
 
-<span class="tok-com">// Query middleware: hide soft-deleted docs from every find</span>
-productSchema.<span class="tok-fn">pre</span>(<span class="tok-str">/^find/</span>, <span class="tok-key">function</span> (next) {
-  <span class="tok-key">this</span>.<span class="tok-fn">where</span>({ deleted: { <span class="tok-op">$ne</span>: <span class="tok-key">true</span> } });
-  <span class="tok-fn">next</span>();
+// Query middleware: this covers find* queries only. countDocuments,
+// aggregate, updateMany and deleteMany bypass it, so soft-deleted
+// docs can still leak or be mutated through those paths unless each
+// one filters deleted explicitly (or use a view / tenant-scoped repo).
+productSchema.pre(/^find/, function (next) {
+  this.where({ deleted: { $ne: true } });
+  next();
 });</pre></div>
 
       <h3>Express middleware for MongoDB</h3>
       <p>In a REST API you typically layer <b>Express middleware</b> around DB calls — parsing JSON bodies, injecting the DB connection, and centralizing async error handling.</p>
-      <div class="code"><div class="code-head"><span>Express route + async error middleware</span><button class="copy">Copy</button></div><pre><span class="tok-key">const</span> express = <span class="tok-fn">require</span>(<span class="tok-str">"express"</span>);
-<span class="tok-key">const</span> Product = <span class="tok-fn">require</span>(<span class="tok-str">"./models/Product"</span>);
-<span class="tok-key">const</span> app = <span class="tok-fn">express</span>();
+      <div class="code"><div class="code-head"><span>Express route + async error middleware</span><button class="copy">Copy</button></div><pre>const express = require(&quot;express&quot;);
+const Product = require(&quot;./models/Product&quot;);
+const app = express();
 
-app.<span class="tok-fn">use</span>(express.<span class="tok-fn">json</span>());        <span class="tok-com">// parse JSON bodies (needed for POST/PUT)</span>
+app.use(express.json({ limit: &quot;100kb&quot; }));
 
-<span class="tok-com">// Wrapper so async errors reach the error handler</span>
-<span class="tok-key">const</span> <span class="tok-fn">wrap</span> = fn => (req, res, next) => <span class="tok-fn">Promise</span>.<span class="tok-fn">resolve</span>(<span class="tok-fn">fn</span>(req, res, next)).<span class="tok-fn">catch</span>(next);
+const wrap = fn =&gt; (req, res, next) =&gt; Promise.resolve(fn(req, res, next)).catch(next);
 
-app.<span class="tok-fn">get</span>(<span class="tok-str">"/products"</span>, <span class="tok-fn">wrap</span>(<span class="tok-key">async</span> (req, res) =&gt; {
-  <span class="tok-key">const</span> items = <span class="tok-key">await</span> Product.<span class="tok-fn">find</span>();   <span class="tok-com">// pre('find') hook auto-applies</span>
-  res.<span class="tok-fn">json</span>(items);
+app.get(&quot;/products&quot;, wrap(async (req, res) =&gt; {
+  const limit = Math.min(100, Math.max(1, Number(req.query.limit) || 20));
+  const items = await Product.find().limit(limit); // bounded, not whole collection
+  res.json(items);
 }));
 
-app.<span class="tok-fn">post</span>(<span class="tok-str">"/products"</span>, <span class="tok-fn">wrap</span>(<span class="tok-key">async</span> (req, res) =&gt; {
-  <span class="tok-key">const</span> created = <span class="tok-key">await</span> Product.<span class="tok-fn">create</span>(req.body); <span class="tok-com">// pre/post('save') run</span>
-  res.<span class="tok-fn">status</span>(<span class="tok-num">201</span>).<span class="tok-fn">json</span>(created);
-}));
+// Authenticated, authorized, validated DTO only: raw req.body is
+// mass assignment, and owner/tenant come from the verified actor.
+app.post(&quot;/products&quot;, authenticate, authorize(&quot;seller&quot;), validateProduct,
+  wrap(async (req, res) =&gt; {
+    const { name, price, stock, tags } = req.body;
+    const created = await Product.create(
+      { name, price, stock, tags, ownerId: req.user.id, tenantId: req.user.tenantId });
+    res.status(201).json(created);
+  }));
 
-<span class="tok-com">// Central error-handling middleware (4 args)</span>
-app.<span class="tok-fn">use</span>((err, req, res, next) =&gt; {
-  console.<span class="tok-fn">error</span>(err);
-  res.<span class="tok-fn">status</span>(<span class="tok-num">500</span>).<span class="tok-fn">json</span>({ error: err.message });
+// Central error handler: log detail, return a generic 5xx message
+app.use((err, req, res, next) =&gt; {
+  console.error(err);
+  res.status(500).json({ error: &quot;Internal Server Error&quot; });
 });</pre></div>
       <div class="callout tip"><b>Tip:</b> Keep secrets in <code class="inline">.env</code>, load with <code class="inline">require("dotenv").config()</code> at the very top (before any DB import), and reuse a single connection — don't connect per request.</div>
       <div class="callout warn"><b>Bottleneck:</b> Opening a new DB connection on every request exhausts the connection pool. Connect once at startup and reuse the client/connection across requests.</div>
 
       <h3>Statics, methods &amp; virtuals</h3>
-      <div class="code"><div class="code-head"><span>Reusable model logic</span><button class="copy">Copy</button></div><pre><span class="tok-com">// STATIC: called on the Model (collection-level query)</span>
-productSchema.statics.<span class="tok-fn">findCheap</span> = <span class="tok-key">function</span> (max) {
-  <span class="tok-key">return</span> <span class="tok-key">this</span>.<span class="tok-fn">find</span>({ price: { <span class="tok-op">$lte</span>: max } });
+      <div class="code"><div class="code-head"><span>Reusable model logic</span><button class="copy">Copy</button></div><pre>// STATIC: called on the Model (collection-level query)
+productSchema.statics.findCheap = function (max) {
+  return this.find({ price: { $lte: max } });
 };
-<span class="tok-key">await</span> Product.<span class="tok-fn">findCheap</span>(<span class="tok-num">50</span>);
+await Product.findCheap(50);
 
-<span class="tok-com">// METHOD: called on a document instance</span>
-productSchema.methods.<span class="tok-fn">applyDiscount</span> = <span class="tok-key">function</span> (pct) {
-  <span class="tok-key">this</span>.price *= (<span class="tok-num">1</span> - pct / <span class="tok-num">100</span>);
-  <span class="tok-key">return</span> <span class="tok-key">this</span>.<span class="tok-fn">save</span>();
+// METHOD: validate the range and avoid read-modify-write races.
+// Prefer an atomic updateOne with a version/price guard in the
+// filter when two writers can discount the same product.
+productSchema.methods.applyDiscount = function (pct) {
+  if (!(pct &gt;= 0 &amp;&amp; pct &lt;= 100)) throw new Error(&quot;pct out of range&quot;);
+  this.price *= (1 - pct / 100);
+  return this.save();
 };
 
-<span class="tok-com">// VIRTUAL: computed field, not stored in the DB</span>
-productSchema.<span class="tok-fn">virtual</span>(<span class="tok-str">"priceWithTax"</span>).<span class="tok-fn">get</span>(<span class="tok-key">function</span> () {
-  <span class="tok-key">return</span> <span class="tok-key">this</span>.price * <span class="tok-num">1.18</span>;
+productSchema.virtual(&quot;priceWithTax&quot;).get(function () {
+  return this.price * 1.18;
 });</pre></div>
 
       <h3>Populate (referencing joins)</h3>
-      <div class="code"><div class="code-head"><span>ref + populate</span><button class="copy">Copy</button></div><pre><span class="tok-key">const</span> orderSchema = <span class="tok-key">new</span> mongoose.<span class="tok-fn">Schema</span>({
-  user: { type: mongoose.Schema.Types.ObjectId, ref: <span class="tok-str">"User"</span> },
-  items: [{ product: { type: <span class="tok-str">"ObjectId"</span>, ref: <span class="tok-str">"Product"</span> }, qty: Number }]
+      <div class="code"><div class="code-head"><span>ref + populate</span><button class="copy">Copy</button></div><pre>const orderSchema = new mongoose.Schema({
+  user: { type: mongoose.Schema.Types.ObjectId, ref: &quot;User&quot; },
+  tenantId: { type: mongoose.Schema.Types.ObjectId, required: true, index: true },
+  items: [{ product: { type: &quot;ObjectId&quot;, ref: &quot;Product&quot; }, qty: Number }]
 });
 
-<span class="tok-com">// Auto-join referenced docs (like a driver-side $lookup)</span>
-<span class="tok-key">const</span> order = <span class="tok-key">await</span> Order.<span class="tok-fn">findById</span>(id)
-  .<span class="tok-fn">populate</span>(<span class="tok-str">"user"</span>, <span class="tok-str">"name email"</span>)
-  .<span class="tok-fn">populate</span>(<span class="tok-str">"items.product"</span>);</pre></div>
+// Scope by owner/tenant before populate, and populate only fields
+// the caller may see: findById(id) alone is an IDOR and populate
+// can drag in email/PII.
+const order = await Order.findOne(
+    { _id: id, user: currentUser.id, tenantId: currentUser.tenantId })
+  .populate(&quot;user&quot;, &quot;name&quot;)
+  .populate(&quot;items.product&quot;, &quot;name price&quot;);</pre></div>
 
       <h3>Discriminators (schema inheritance)</h3>
       <div class="code"><div class="code-head"><span>One collection, multiple shapes</span><button class="copy">Copy</button></div><pre><span class="tok-key">const</span> Event = mongoose.<span class="tok-fn">model</span>(<span class="tok-str">"Event"</span>, <span class="tok-key">new</span> mongoose.<span class="tok-fn">Schema</span>(
@@ -1821,6 +1914,7 @@ productSchema.<span class="tok-fn">virtual</span>(<span class="tok-str">"priceWi
 <section id="mongo-capstone">
 <h2>Capstone project: aggregation and pagination core</h2>
 <p>Run <a href="./examples/mongodb-capstone/pipeline.mjs">examples/mongodb-capstone/pipeline.mjs</a>: match/group/sort/limit sales aggregation and stable keyset pagination, verified by <code>node --test examples/mongodb-capstone.test.mjs</code>. Port it to a real collection: create the ESR index, compare explain() before/after, add schema validation and a transaction-guarded checkout.</p>
+<p>Keyset pagination needs one explicit ordering shared by the sort and the cursor predicate. The example orders by <code>(createdAt, id)</code> with ids compared as strings by code unit (<code>"10" &lt; "2" &lt; "A" &lt; "B" &lt; "a" &lt; "b"</code>), never locale-aware comparison, so rows tied on <code>createdAt</code> are neither skipped nor repeated between pages. In a real collection, keep one id type and index <code>(createdAt, id)</code> so the server applies the same order.</p>
 </section>
 <section id="mongo-interview-qa">
 <h2>Interview Q&amp;A</h2>
@@ -1893,7 +1987,7 @@ productSchema.<span class="tok-fn">virtual</span>(<span class="tok-str">"priceWi
         <div class="ans"><p>A fixed-size collection that keeps insertion order and automatically overwrites the oldest documents when full — great for logs or a rolling buffer. Created with <code class="inline">db.createCollection("logs", { capped: true, size: 100000 })</code>.</p></div></details>
 
       <details class="qa"><summary>What is a TTL index?</summary>
-        <div class="ans"><p>A special single-field index on a Date field with <code class="inline">expireAfterSeconds</code>. MongoDB automatically deletes documents once they exceed that age — perfect for sessions, OTPs, and temporary caches, and it reduces storage cost.</p></div></details>
+        <div class="ans"><p>A special single-field index on a Date field with <code class="inline">expireAfterSeconds</code>. MongoDB deletes documents in a background pass (about once a minute, possibly later under load) once they exceed that age. Useful for cleanup of sessions/OTPs/caches, but expiry must still be checked server-side at use time; TTL deletion timing is not an authorization boundary.</p></div></details>
 
       <details class="qa"><summary>What is a multikey index?</summary>
         <div class="ans"><p>An index on an array field. MongoDB creates an index entry for each array element, so a query like <code class="inline">{ tags: "sale" }</code> can use it. You can't create a compound index on two array fields.</p></div></details>
@@ -2138,7 +2232,7 @@ db.restaurants.<span class="tok-fn">find</span>({
         <div class="p-body">
           <p class="prompt"><b>Q:</b> A payment provider may send the same webhook twice. How do you avoid double-processing?</p>
           <details class="solution"><summary>Show approach</summary>
-            <p>Store each event's provider <code class="inline">eventId</code> with a <b>unique index</b>. Insert it first; a duplicate insert throws a duplicate-key error, so you skip re-processing. Or use <code class="inline">updateOne(..., { upsert: true })</code> with <code class="inline">$setOnInsert</code> to process exactly once.</p>
+            <p>Store each event's provider <code class="inline">eventId</code> with a <b>unique index</b>. Insert it first; a duplicate insert throws a duplicate-key error, so you skip re-processing. Or claim the event with <code class="inline">updateOne(..., { upsert: true })</code> + <code class="inline">$setOnInsert</code> on a unique <code class="inline">eventId</code> and check whether you inserted. That deduplicates the claim; the side effect itself is exactly-once only if it commits in the same transaction as the claim or is itself idempotent.</p>
           </details>
         </div>
       </div>

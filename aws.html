@@ -4200,20 +4200,26 @@ Access Resource</p>
   "Statement": [
     {
       "Effect": "Allow",
-      "Action": ["s3:GetObject", "s3:ListBucket"],
-      "Resource": ["arn:aws:s3:::example-bucket", "arn:aws:s3:::example-bucket/*"]
+      "Action": "s3:ListBucket",
+      "Resource": "arn:aws:s3:::example-bucket"
+    },
+    {
+      "Effect": "Allow",
+      "Action": "s3:GetObject",
+      "Resource": "arn:aws:s3:::example-bucket/*"
     }
   ]
 }</pre>
-                    <p>Breakdown: Version = policy language; Statement = array with one rule; Effect=Allow; Action lists allowed S3 operations; Resource limits scope to the bucket.</p>
+                    <p>Breakdown: Version = policy language; Statement = array of rules; Effect=Allow; Action lists allowed S3 operations; Resource limits scope to the bucket. Keep bucket-level actions such as <code>s3:ListBucket</code> on the bucket ARN and object-level actions such as <code>s3:GetObject</code> on the object ARN pattern — pairing every action with every resource grants broader, harder-to-audit access than intended. Narrow further with a prefix condition when only part of the bucket is needed.</p>
                     <h4>Policy Evaluation Flow</h4>
                     <p class="text-diagram">User
 ↓
 IAM Authentication
 ↓
-Policy Evaluation (Explicit Deny? → Deny)
+Policy Evaluation (explicit deny, SCP, permission boundary,
+resource policy and session policy can all constrain the result)
 ↓
-Allow / Deny</p>
+Allow only if an applicable allow survives every constraint</p>
                 </div>
 
                 <!-- SECTION 3: IAM IDENTITY CENTER -->
@@ -4267,7 +4273,7 @@ User Single Sign-On</p>
 ↓
 Secrets Manager
 ↓
-Database Credentials (rotated automatically)</p>
+Database Credentials (rotated when rotation is configured)</p>
                     <h4>Secret Types</h4>
                     <ul>
                         <li>Database credentials (RDS, Aurora)</li>
@@ -4341,7 +4347,7 @@ Overload (DDoS)</p>
                 <!-- SECTION 7: AWS SHIELD -->
                 <div class="card" data-searchable style="margin-top:16px;">
                     <h3>Section 7 — AWS Shield</h3>
-                    <p><strong>Definition:</strong> AWS Shield provides DDoS protection at the network and application layers.</p>
+                    <p><strong>Definition:</strong> AWS Shield Standard mitigates common network/transport-layer (L3/L4) DDoS attacks; Shield Advanced adds application-layer (L7) protections in combination with AWS WAF and other advanced features.</p>
                     <p><strong>Purpose:</strong> Detect and mitigate volumetric, protocol, and application-layer attacks.</p>
                     <h4>Shield Standard</h4>
                     <p>Free automatic protection for all AWS customers at the infrastructure layer (EC2, ELB, CloudFront, Global Accelerator).</p>
@@ -4406,7 +4412,7 @@ Allowed / Blocked / Counted</p>
 ↓
 Encrypted (KMS-backed keys)</p>
                     <h4>In Transit</h4>
-                    <p><strong>Definition:</strong> Encrypting data moving across networks using TLS/SSL (HTTPS).</p>
+                    <p><strong>Definition:</strong> Encrypting data moving across networks using TLS (HTTPS; SSL is obsolete).</p>
                     <p class="text-diagram">Browser
 ↓ HTTPS
 Application</p>
@@ -4441,7 +4447,7 @@ KMS Key (Encrypt/Decrypt)
 Encrypted Data</p>
                     <h4>Benefits & Use Cases</h4>
                     <ul>
-                        <li>Centralized key policy management and audit logs via CloudTrail.</li>
+                        <li>Centralized key policy management and audit logs via CloudTrail. A key policy must allow the use (directly or by delegating to IAM policies); an IAM allow alone is not enough, and deleting or disabling a key can make dependent data unrecoverable.</li>
                         <li>Envelope encryption for large data volumes (data key encrypted by KMS).</li>
                         <li>Backs encryption for S3, EBS, RDS, DynamoDB, and custom applications.</li>
                     </ul>
@@ -4655,7 +4661,7 @@ SSO Access</p>
                         <li>Enable MFA for all users with console access.</li>
                         <li>Role-based access and temporary credentials (assume-role, Identity Center).</li>
                         <li>Encrypt data everywhere (KMS for data keys, TLS for transit).</li>
-                        <li>Rotate secrets automatically and avoid hardcoding credentials.</li>
+                        <li>Configure and test secret rotation where supported, and avoid hardcoding credentials; storing a secret does not rotate it by itself.</li>
                         <li>Patch management using Systems Manager Patch Manager.</li>
                         <li>Centralized monitoring with Security Hub, GuardDuty, and CloudTrail.</li>
                         <li>Automate response playbooks via EventBridge and Systems Manager Automation.</li>
@@ -4827,7 +4833,7 @@ SSO Access</p>
                     <h4>Event types</h4>
                     <ul>
                         <li><strong>Management Events:</strong> API operations that manage resources (CreateBucket, TerminateInstances).</li>
-                        <li><strong>Data Events:</strong> Object-level API operations (GetObject, PutObject) for S3 and Lambda invocation events.</li>
+                        <li><strong>Data Events:</strong> Object-level API operations (GetObject, PutObject) for S3 and Lambda invocation events. These are opt-in on a trail and can be high-volume and costly, so select the buckets/functions deliberately.</li><li><strong>Protect the trail:</strong> use a multi-Region organization trail where appropriate, send logs to a restricted account/bucket, and enable log-file validation and encryption; Event History alone is a limited, short-retention view.</li>
                         <li><strong>Insights Events:</strong> Anomalous activity detection for unusual API patterns.</li>
                     </ul>
                     <h4>Examples</h4>
@@ -7387,7 +7393,8 @@ def handler(event, context):
                     <div class="text-diagram"># 1) Zip your code
 zip function.zip index.mjs
 
-# 2) Create an execution role (trust policy allows Lambda to assume it)
+# 2) Create an execution role. trust.json must allow only the
+#    lambda.amazonaws.com service principal to sts:AssumeRole.
 aws iam create-role --role-name hello-role \
   --assume-role-policy-document file://trust.json
 aws iam attach-role-policy --role-name hello-role \
@@ -7405,7 +7412,7 @@ aws lambda invoke --function-name hello out.json &amp;&amp; cat out.json
 # 5) Update code later
 aws lambda update-function-code --function-name hello \
   --zip-file fileb://function.zip</div>
-                    <p class="subtle">The <code>AWSLambdaBasicExecutionRole</code> policy lets the function write logs to CloudWatch.</p>
+                    <p class="subtle">The <code>AWSLambdaBasicExecutionRole</code> policy lets the function write logs to CloudWatch; add only the specific extra permissions this function needs, scoped to specific resources. A newly created role can take a short time to become usable by Lambda.</p>
                 </div>
 
                 <!-- API GATEWAY DEEP DIVE -->
@@ -7424,7 +7431,7 @@ aws lambda update-function-code --function-name hello \
                             <li><strong>Lambda proxy integration:</strong> passes the raw request to Lambda, returns its response.</li>
                             <li><strong>Stages:</strong> deploy versions (<code>dev</code>, <code>prod</code>) with stage variables.</li>
                             <li><strong>Authorizers:</strong> Cognito, IAM, or Lambda (custom/JWT) auth.</li>
-                            <li><strong>Throttling &amp; usage plans:</strong> rate limits + API keys per client.</li>
+                            <li><strong>Throttling &amp; usage plans:</strong> rate limits + API keys per client. An API key identifies a usage-plan client; it is not user authentication or authorization.</li>
                             <li><strong>CORS, caching, request/response mapping, WAF.</strong></li>
                         </ul>
                     </div>
@@ -7459,9 +7466,21 @@ import { DynamoDBDocumentClient, PutCommand } from "@aws-sdk/lib-dynamodb";
 const ddb = DynamoDBDocumentClient.from(new DynamoDBClient({})); // reuse across warm invokes
 
 export const handler = async (event) => {
-  const body = JSON.parse(event.body || "{}");
-  const item = { id: crypto.randomUUID(), ...body, createdAt: Date.now() };
-  await ddb.send(new PutCommand({ TableName: process.env.TABLE, Item: item }));
+  let body;
+  try { body = JSON.parse(event.body || "{}"); }
+  catch { return { statusCode: 400, body: JSON.stringify({ error: "invalid JSON" }) }; }
+  // Allowlist fields: never spread untrusted input into the stored item,
+  // or a caller could supply its own id/owner/role fields.
+  const name = body && typeof body === "object" && typeof body.name === "string"
+    ? body.name.trim() : "";
+  if (!name || name.length > 200) {
+    return { statusCode: 400, body: JSON.stringify({ error: "name is required" }) };
+  }
+  const item = { id: crypto.randomUUID(), name, createdAt: Date.now() };
+  await ddb.send(new PutCommand({
+    TableName: process.env.TABLE, Item: item,
+    ConditionExpression: "attribute_not_exists(id)"  // never overwrite
+  }));
   return { statusCode: 201, body: JSON.stringify(item) };
 };</div>
                     <p class="subtle">Route table: <code>POST /items → createItem</code>, <code>GET /items/{id} → getItem</code>, <code>GET /items → listItems</code>, <code>DELETE /items/{id} → deleteItem</code>. The Lambda's IAM role gets <code>dynamodb:PutItem/GetItem/Query/DeleteItem</code> on that table only (least privilege).</p>
@@ -7522,10 +7541,16 @@ Resources:
       Environment:
         Variables: { TABLE: !Ref ItemsTable }
       Policies:
-        - DynamoDBCrudPolicy: { TableName: !Ref ItemsTable }
+        # Least privilege: this function only creates items.
+        - Statement:
+            - Effect: Allow
+              Action: dynamodb:PutItem
+              Resource: !GetAtt ItemsTable.Arn
       Events:
         Api:
-          Type: HttpApi              # creates API Gateway HTTP API
+          Type: HttpApi              # creates API Gateway HTTP API; add an
+                                     # authorizer before any real use — this
+                                     # template alone does not authenticate callers
           Properties: { Path: /items, Method: POST }
 
 # Deploy
@@ -7782,19 +7807,23 @@ aws sqs create-queue --queue-name orders.fifo \
   --attributes FifoQueue=true,ContentBasedDeduplication=true
 
 # 2) Send an ordered message (group preserves order)
-aws sqs send-message --queue-url $URL \
+aws sqs send-message --queue-url "$URL" \
   --message-body '{"orderId":"1001"}' \
   --message-group-id orders
 
 # 3) Wire the queue to a Lambda (event source mapping)
 aws lambda create-event-source-mapping \
   --function-name processOrder \
-  --event-source-arn $QUEUE_ARN \
+  --event-source-arn "$QUEUE_ARN" \
   --batch-size 10 \
   --function-response-types ReportBatchItemFailures
 
-# 4) Add a DLQ redrive policy (after 5 failures)
-aws sqs set-queue-attributes --queue-url $URL --attributes \
+# 4) Add a DLQ redrive policy (after 5 failures). The DLQ for a FIFO
+#    queue must itself be a FIFO queue. The Lambda execution role also
+#    needs sqs:ReceiveMessage/DeleteMessage/GetQueueAttributes on this
+#    queue only, and the handler must return batchItemFailures for the
+#    failed records when ReportBatchItemFailures is enabled.
+aws sqs set-queue-attributes --queue-url "$URL" --attributes \
   'RedrivePolicy={"deadLetterTargetArn":"'$DLQ_ARN'","maxReceiveCount":"5"}'</div>
                 </div>
 
@@ -7815,7 +7844,7 @@ aws sns set-subscription-attributes --subscription-arn $SHIP_SUB \
 aws sns publish --topic-arn $TOPIC \
   --message '{"orderId":"1001"}' \
   --message-attributes '{"priority":{"DataType":"String","StringValue":"high"}}'</div>
-                    <p class="subtle">The shipping queue receives only <code>priority=high</code> messages; the email queue receives all. Remember to grant SNS <code>sqs:SendMessage</code> on each queue via its access policy.</p>
+                    <p class="subtle">The shipping queue receives only <code>priority=high</code> messages; the email queue receives all. Remember to grant SNS <code>sqs:SendMessage</code> on each queue via its access policy, conditioned on <code>aws:SourceArn</code> being this topic so other topics cannot deliver into the queue.</p>
                 </div>
 
                 <!-- DECISION TREE -->
@@ -8287,7 +8316,9 @@ High-volume ordered stream, multiple readers, replay?
                     </div>
                     <div class="card" data-searchable>
                         <h3>Create, Attach, Detach</h3>
-                        <pre><code>lsblk
+                        <pre><code>lsblk -f
+# STOP: confirm /dev/xvdf is the new, empty volume (no filesystem signature,
+# expected size/serial). mkfs destroys any existing filesystem on the device.
 sudo mkfs -t ext4 /dev/xvdf
 sudo mkdir /mnt/ebs
 sudo mount /dev/xvdf /mnt/ebs
@@ -8338,14 +8369,16 @@ sudo umount /mnt/ebs</code></pre>
                     <p><strong>Definition:</strong> Elastic File System is managed, elastic file storage for multiple EC2 instances.</p>
                     <ul>
                         <li>Useful for shared uploads, shared application files, shared home directories, and clustered apps.</li>
-                        <li>Uses NFSv4.0 / NFSv4.1.</li>
+                        <li>Uses NFSv4.1 / NFSv4.2 through the EFS mount helper.</li>
                         <li>Has file system, mount target, security group, and optional access point.</li>
                         <li>TCP 2049 must be allowed between the EC2 security group and the mount target security group.</li>
                     </ul>
                     <pre><code>sudo apt update
-sudo apt install nfs-common -y
-sudo mkdir /mnt/efs
-sudo mount -t nfs4 -o nfsvers=4.1 fs-xxxxxxxx.efs.ap-south-1.amazonaws.com:/ /mnt/efs
+sudo apt install amazon-efs-utils -y
+sudo mkdir -p /mnt/efs
+# EFS mount helper with TLS, so NFS traffic is encrypted in transit.
+# Restrict the mount-target security group to TCP 2049 from app instances only.
+sudo mount -t efs -o tls fs-xxxxxxxx:/ /mnt/efs
 df -h</code></pre>
                     <p class="text-diagram">Server A writes file -> Server B reads same file -> shared storage confirmed</p>
                 </div>
@@ -8367,7 +8400,7 @@ df -h</code></pre>
                         <li>S3 can host static websites with HTML, CSS, JavaScript, and image files.</li>
                         <li>Enable static website hosting and set index.html as the index document.</li>
                         <li>Buckets are private by default.</li>
-                        <li>Public access block settings and bucket policies control whether the website can be reached publicly.</li>
+                        <li>Public access block settings and bucket policies control whether the website can be reached publicly. The S3 website endpoint is HTTP-only and needs a public bucket policy; prefer a private bucket behind CloudFront with Origin Access Control for HTTPS and to keep Block Public Access on.</li>
                         <li>Versioning helps protect against overwrite and deletion mistakes.</li>
                     </ul>
                 </div>
@@ -8949,7 +8982,7 @@ python -B examples/aws-s3-pagination/verify.py</code></pre>
                     <p><strong>Behavior:</strong> Return traffic is automatically allowed; rules are typically allow-only; attach multiple SGs to an instance.</p>
                     <p><strong>Common rules:</strong> SSH (TCP 22), HTTP (TCP 80), HTTPS (TCP 443).</p>
                     <pre><code># Example security group inbound
-Type: SSH, Protocol: TCP, Port: 22, Source: 203.0.113.0/24
+Type: SSH, Protocol: TCP, Port: 22, Source: 203.0.113.10/32  (one admin address; prefer Session Manager)
 Type: HTTPS, Protocol: TCP, Port: 443, Source: 0.0.0.0/0</code></pre>
                 </div>
 
@@ -9119,7 +9152,9 @@ aws ec2 attach-internet-gateway --vpc-id vpc-xxxx --internet-gateway-id igw-xxxx
                     <p>Allocate Elastic IP and create NAT Gateway in a public subnet, then update private route table to send 0.0.0.0/0 to nat-xxxx.</p>
                     <h4>Security Group example (CLI)</h4>
                     <pre><code>aws ec2 create-security-group --group-name web-sg --description "web sg" --vpc-id vpc-xxxx
-aws ec2 authorize-security-group-ingress --group-id sg-xxxx --protocol tcp --port 80 --cidr 0.0.0.0/0
+# Public 80/443 belongs on the internet-facing load balancer / web tier only.
+# Application instances should accept traffic from that tier's security
+# group, not from 0.0.0.0/0. Prefer 443; use 80 only to redirect to HTTPS.
 aws ec2 authorize-security-group-ingress --group-id sg-xxxx --protocol tcp --port 443 --cidr 0.0.0.0/0</code></pre>
                     <h4>Site-to-Site VPN - high level steps</h4>
                     <ol>
@@ -9801,10 +9836,10 @@ Private EC2 (Private Subnet — no public IP, no port 22 open)</pre>
                                 <tr><td><strong>Key management</strong></td><td>Requires SSH key pairs; keys must be distributed to users</td><td>No SSH keys — uses IAM identity and permissions</td></tr>
                                 <tr><td><strong>EC2 agent needed</strong></td><td>No extra agent — just SSH service</td><td>Yes — SSM Agent (pre-installed on Amazon Linux 2 and Amazon Linux 2023)</td></tr>
                                 <tr><td><strong>Access control</strong></td><td>Security Group rules + SSH key authorization</td><td>IAM policies — fine-grained, identity-based access control</td></tr>
-                                <tr><td><strong>Audit logging</strong></td><td>OS-level SSH logs (manual setup)</td><td>Automatic — all session activity logged to CloudWatch and S3</td></tr>
+                                <tr><td><strong>Audit logging</strong></td><td>OS-level SSH logs (manual setup)</td><td>Session content logging to CloudWatch Logs/S3 when configured; API activity is in CloudTrail</td></tr>
                                 <tr><td><strong>Cost</strong></td><td>EC2 instance charges + EIP charges</td><td>No additional cost (included in SSM free tier)</td></tr>
-                                <tr><td><strong>Attack surface</strong></td><td>Open port 22 exposed to Internet (even if restricted)</td><td>No open inbound ports — zero inbound attack surface</td></tr>
-                                <tr><td><strong>MFA enforcement</strong></td><td>Complex to implement at SSH level</td><td>Native AWS MFA enforcement via IAM</td></tr>
+                                <tr><td><strong>Attack surface</strong></td><td>Open port 22 exposed to Internet (even if restricted)</td><td>No open inbound ports; identity, agent and endpoint security still matter</td></tr>
+                                <tr><td><strong>MFA enforcement</strong></td><td>Complex to implement at SSH level</td><td>MFA can be required through IAM/Identity Center policy conditions</td></tr>
                                 <tr><td><strong>Works without Internet</strong></td><td>No — Bastion needs public Internet access</td><td>Yes — works via VPC Interface Endpoint for SSM</td></tr>
                                 <tr><td><strong>Modern recommendation</strong></td><td>Legacy — still used in many environments</td><td>Preferred for new architectures</td></tr>
                             </tbody>
@@ -9821,11 +9856,11 @@ Private EC2 (Private Subnet — no public IP, no port 22 open)</pre>
                     <ul>
                         <li>All new AWS architectures — especially security-sensitive production environments.</li>
                         <li>Environments where you want zero open inbound ports.</li>
-                        <li>When you need session audit logging with no additional setup.</li>
+                        <li>When you need central session audit logging and will configure and verify the log destination.</li>
                         <li>Cost optimization — eliminates the EC2 instance cost of a Bastion Host.</li>
                     </ul>
                     <h4>Real-World Example</h4>
-                    <p>A fintech startup builds their new production environment entirely without Bastion Hosts. All EC2 instances run Amazon Linux 2023 with SSM Agent pre-installed. DevOps engineers access any instance using <code>aws ssm start-session --target i-xxxxxxxx</code> or the AWS Console. Every session is automatically logged to CloudWatch Logs with the engineer's IAM identity — creating a complete audit trail for compliance. No SSH keys are distributed, no port 22 is open anywhere.</p>
+                    <p>A fintech startup builds their new production environment entirely without Bastion Hosts. All EC2 instances run Amazon Linux 2023 with SSM Agent pre-installed. DevOps engineers access any instance using <code>aws ssm start-session --target i-xxxxxxxx</code> or the AWS Console. Session logging is enabled to a restricted CloudWatch Logs destination and the engineer's IAM identity is recorded — creating an audit trail for compliance. That logging is a configuration choice to verify, not an automatic default. No SSH keys are distributed, no port 22 is open anywhere.</p>
                     <h4>Interview Questions</h4>
                     <ul>
                         <li>What is a Bastion Host and what problem does it solve?</li>
@@ -9837,7 +9872,7 @@ Private EC2 (Private Subnet — no public IP, no port 22 open)</pre>
                     <h4>Memory Trick</h4>
                     <p><strong>Bastion = "Security Guard at the door" (you still need a door/port).</strong><br><strong>Session Manager = "Virtual door with no physical lock" (no port to attack).</strong></p>
                     <h4>One-Line Revision</h4>
-                    <p>Bastion Host = SSH jump server requiring port 22 and a public IP; Session Manager = modern, port-free, key-free shell access via IAM and SSM Agent with automatic audit logging.</p>
+                    <p>Bastion Host = SSH jump server requiring port 22 and a public IP; Session Manager = modern, port-free, key-free shell access via IAM and SSM Agent, with configurable session logging.</p>
                 </div>
 
                 <!-- ── VPC PEERING LIMITATIONS SUBSECTION ────────────────────── -->
@@ -10056,7 +10091,7 @@ Application</pre>
                                 <tr><td>Persistence</td><td>Released on stop/start</td><td>Permanent until released</td></tr>
                                 <tr><td>Assignment</td><td>Automatic by AWS</td><td>Manually allocated and associated</td></tr>
                                 <tr><td>Remapping</td><td>Not possible</td><td>Can remap to another instance</td></tr>
-                                <tr><td>Cost</td><td>Free while attached and running</td><td>Free when attached; charged when idle</td></tr>
+                                <tr><td>Cost</td><td>Hourly public IPv4 charge while allocated to the instance</td><td>Hourly public IPv4 charge whether attached or idle — check current pricing</td></tr>
                                 <tr><td>Failover use</td><td>Not suitable</td><td>Ideal (remap to standby)</td></tr>
                             </tbody>
                         </table></div>
@@ -10070,7 +10105,7 @@ Application</pre>
                     </ol>
                     <h4>Charges for Unused Elastic IPs</h4>
                     <ul>
-                        <li>An EIP that is allocated but NOT associated with a running instance incurs an hourly charge.</li>
+                        <li>Public IPv4 addresses incur an hourly charge, including an EIP that is allocated but not associated with a running instance.</li>
                         <li>AWS does this to discourage IP hoarding and ensure responsible use of the limited public IPv4 pool.</li>
                         <li>Best practice: release EIPs you no longer need.</li>
                     </ul>
@@ -10201,13 +10236,12 @@ Private EC2 (Private Subnet, no public IP)</pre>
                     </div>
                     <h4>Workflow — Accessing Private EC2</h4>
                     <ol>
-                        <li>Admin opens terminal: <code>ssh -i key.pem ec2-user@&lt;bastion-public-ip&gt;</code></li>
-                        <li>Connected to Bastion Host in public subnet.</li>
-                        <li>From Bastion: <code>ssh -i key.pem ec2-user@10.0.2.50</code> (private EC2 internal IP).</li>
-                        <li>Admin is now inside the private EC2 with full shell access.</li>
+                        <li>Keep the private key on the admin workstation (passphrase-protected, mode 600); never copy it to the bastion.</li>
+                        <li>Connect through the bastion in one step with ProxyJump: <code>ssh -J ec2-user@&lt;bastion-public-ip&gt; ec2-user@10.0.2.50</code>, verifying both host fingerprints.</li>
+                        <li>The private instance accepts SSH only from the bastion security group.</li>
                     </ol>
-                    <h4>SSH Agent Forwarding (Best Practice)</h4>
-                    <p>Instead of storing the private key on the Bastion (a security risk), use SSH agent forwarding: <code>ssh -A -i key.pem ec2-user@&lt;bastion-ip&gt;</code>. The key never leaves your laptop and the Bastion can still authenticate into private instances.</p>
+                    <h4>Avoid SSH Agent Forwarding to a Bastion</h4>
+                    <p>Do not use <code>ssh -A</code> to a shared bastion: while the session is open, anyone who controls the bastion can use the forwarded agent socket to authenticate as you to other hosts, even though the key file itself never leaves your workstation. ProxyJump avoids forwarding the agent.</p>
                     <h4>Real-World Example</h4>
                     <p>A DevOps engineer needs to troubleshoot a database server in a private subnet. They SSH into the Bastion Host using their corporate IP (whitelisted in the Bastion's Security Group), then SSH from the Bastion into the database EC2. No direct Internet access to the DB server is ever opened.</p>
                     <h4>Bastion Host vs NAT Gateway</h4>
@@ -10965,7 +10999,7 @@ Security Group (instance-level stateful filter)
     ↓
 EC2 Application</pre>
                     <h4>Real-World Example</h4>
-                    <p>A banking application uses: Shield Standard for automatic DDoS protection at the edge, WAF on ALB to block SQL injection and cross-site scripting attacks, NACLs to block entire IP ranges from known threat actors, and Security Groups to allow only port 443 from the ALB to EC2 instances. Each layer catches different attack vectors.</p>
+                    <p>A banking application uses: Shield Standard for automatic DDoS protection at the edge, WAF on ALB to reduce SQL injection and cross-site scripting attempts (parameterized queries and output encoding in the application remain the primary controls), NACLs to block entire IP ranges from known threat actors, and Security Groups to allow only port 443 from the ALB to EC2 instances. Each layer catches different attack vectors.</p>
                     <h4>Benefits of Layered Security</h4>
                     <ul>
                         <li>Defense in depth — multiple independent barriers to breach.</li>

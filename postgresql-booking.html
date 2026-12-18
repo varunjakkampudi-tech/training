@@ -38,6 +38,8 @@ name UNIQUE                    reservation_id PK
 </section>
 <section id="queries"><h2>2. Query at the right grain</h2>
 <ul><li><strong>Filter and project:</strong> Start with <code>SELECT</code>, <code>FROM</code>, <code>WHERE</code> and explicit <code>ORDER BY</code>. Never rely on incidental row order. Use <code>IS NULL</code> for null tests; <code>value = NULL</code> does not evaluate to true.</li>
+<li><strong>Bind values, never concatenate them:</strong> send user input as parameters so it can never change the statement structure — for example <code>SELECT reservation_id FROM reservations WHERE room_id = $1 AND status = $2</code> with the values supplied separately by the driver. Table/column names and sort direction cannot be bound; choose those from a fixed allowlist in code. This is the primary SQL-injection defence; escaping by hand is not.</li>
+<li><strong>Least-privilege application role:</strong> the application should connect as a role with only the table/sequence privileges it needs — not the table owner, not a superuser, and not a role that can bypass row-level security. Keep DDL/migration credentials separate from runtime credentials.</li>
 <li><strong>Join:</strong> An inner join returns matches. A left join keeps each left row even without a match. Put a right-table filter in the <code>ON</code> clause when left rows with no matching right row must remain. Avoid duplicate multiplication when joining one fact table to another; aggregate at the intended grain first if necessary.</li>
 <li><strong>Aggregate:</strong> <code>GROUP BY</code> compresses rows and <code>HAVING</code> filters groups; <code>WHERE</code> filters input rows. <code>COUNT(reservation_id)</code> does not count a left-join placeholder whose ID is null, unlike <code>COUNT(*)</code>.</li>
 <li><strong>Window:</strong> Keep row detail while ranking or comparing within a partition. Use <code>row_number() OVER (PARTITION BY room_id ORDER BY starts_at,reservation_id)</code> for a deterministic order. To filter by rank, use an outer query or CTE. For running totals, specify a frame when ties matter; the default with ordering is not always a row-by-row frame.</li>
@@ -109,7 +111,7 @@ A inserts [13:00, 14:00) but has not committed.
 B's lookup sees no row; its [13:30, 14:30) INSERT waits on A.
   A commits    → B gets an exclusion violation.
   A rolls back → B commits and is the only survivor.</code></pre><figcaption>Availability checks help the interface; the database constraint is the final referee. The lab observes the blocking backend ID, not merely elapsed time.</figcaption></figure>
-<pre tabindex="0"><code>CREATE EXTENSION btree_gist;
+<pre tabindex="0"><code>CREATE EXTENSION IF NOT EXISTS btree_gist;  -- requires sufficient privilege; run in a migration, not from the app role
 -- In the booking table, after validating starts_at &lt; ends_at:
 CONSTRAINT no_room_overlap EXCLUDE USING gist (
     room_id WITH =,
@@ -161,7 +163,7 @@ Other scope, tenant or ID
 <section id="plans"><h2>4. Read EXPLAIN before reaching for another index</h2>
 <p>Indexes trade faster lookup or ordered access for write overhead and storage. Match a composite B-tree to real filters and sort keys; a partial index applies only when the planner can show the query predicate implies its condition. A tiny table may rightly use a sequential scan even when an index exists.</p>
 <ol><li>Run <code>EXPLAIN</code> on a representative read. Identify scan method, join method, sort and estimated rows. Cost is a planner unit, not directly milliseconds.</li>
-<li>In an authorized test replica or synthetic fixture, use <code>EXPLAIN (ANALYZE, BUFFERS)</code> to compare estimated and actual rows, loops and buffer activity. <code>ANALYZE</code> here executes the statement, so do not casually use it for writes or expensive queries on production.</li>
+<li>In an authorized test replica or synthetic fixture, use <code>EXPLAIN (ANALYZE, BUFFERS)</code> to compare estimated and actual rows, loops and buffer activity. <code>ANALYZE</code> here executes the statement, so do not casually use it for writes or expensive queries on production; wrap a write in a transaction you roll back, and set a <code>statement_timeout</code> first. Plan output can contain literal parameter values, so treat shared plans as potentially sensitive.</li>
 <li>Compare realistic data, statistics and workload before and after adding or changing an index. Check latency, write cost and lock impact. Treat large estimate errors as diagnostic clues, not automatic proof that an index will help.</li></ol>
 </section>
 <section id="prepared-partial-plan"><h2>4a. Debug a partial index that disappears in a prepared query</h2>

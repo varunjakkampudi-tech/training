@@ -273,15 +273,18 @@ app.<span class="tok-fn">route</span>(<span class="tok-str">"/items"</span>).<sp
         </svg>
         <figcaption>A request flows through middleware in registration order; each calls <code>next()</code> to continue. Any middleware can end early (e.g. auth returning 401) — which is exactly how guards and error handlers work.</figcaption>
       </figure>
-      <div class="code"><div class="code-head"><span>Custom + order matters</span><button class="copy">Copy</button></div><pre><span class="tok-com">// Application-level</span>
-app.<span class="tok-fn">use</span>((req, res, next) =&gt; { req.time = Date.<span class="tok-fn">now</span>(); <span class="tok-fn">next</span>(); });
+      <div class="code"><div class="code-head"><span>Custom + order matters</span><button class="copy">Copy</button></div><pre>// Application-level
+app.use((req, res, next) =&gt; { req.time = Date.now(); next(); });
 
-<span class="tok-com">// Route-level (auth guard)</span>
-<span class="tok-key">function</span> <span class="tok-fn">auth</span>(req, res, next) {
-  <span class="tok-key">if</span> (!req.headers.authorization) <span class="tok-key">return</span> res.<span class="tok-fn">sendStatus</span>(<span class="tok-num">401</span>);
-  <span class="tok-fn">next</span>();
+// Route-level guard: presence of a header is NOT authentication.
+// Verify the credential and check authorization for this resource.
+function requireAuth(req, res, next) {
+  const user = verifySessionOrToken(req); // null if missing/invalid/expired
+  if (!user) return res.sendStatus(401);
+  req.user = user;
+  next();
 }
-app.<span class="tok-fn">get</span>(<span class="tok-str">"/secure"</span>, auth, handler);</pre></div>
+app.get(&quot;/secure&quot;, requireAuth, handler);</pre></div>
       <div class="lesson-table-scroll" tabindex="0" role="group" aria-label="Scrollable table 2"><table>
         <tr><th>Type</th><th>Example</th></tr>
         <tr><td>Application</td><td><code>app.use(fn)</code></td></tr>
@@ -344,10 +347,13 @@ GET /preview/receipts/demo-1 → 200 { id: "demo-1" }</code></pre><figcaption>Th
   models/        <span class="tok-com">// DB schema/queries</span>
   middleware/    <span class="tok-com">// auth, validation, errors</span>
   utils/  config/</pre></div>
-      <div class="code"><div class="code-head"><span>Controller → Service split</span><button class="copy">Copy</button></div><pre><span class="tok-com">// controller</span>
-exports.create = <span class="tok-key">async</span> (req, res, next) =&gt; {
-  <span class="tok-key">try</span> { res.<span class="tok-fn">status</span>(<span class="tok-num">201</span>).<span class="tok-fn">json</span>(<span class="tok-key">await</span> userService.<span class="tok-fn">create</span>(req.body)); }
-  <span class="tok-key">catch</span> (e) { <span class="tok-fn">next</span>(e); } <span class="tok-com">// forward to error middleware</span>
+      <div class="code"><div class="code-head"><span>Controller → Service split</span><button class="copy">Copy</button></div><pre>// controller: req.body here is the validated, allowlisted DTO
+// (see validation middleware), never the raw request body, and the
+// route is authenticated/authorized before this runs. Passing raw
+// req.body to create() enables mass assignment (e.g. role:&quot;admin&quot;).
+exports.create = async (req, res, next) =&gt; {
+  try { res.status(201).json(await userService.create(req.user, req.body)); }
+  catch (e) { next(e); } // forward to error middleware
 };</pre></div>
       <div class="callout"><b>Why layers:</b> controllers stay thin (HTTP concerns), services hold reusable business logic (testable, framework-agnostic), models isolate data access.</div>
       <figure class="fig">
@@ -383,17 +389,22 @@ exports.create = <span class="tok-key">async</span> (req, res, next) =&gt; {
     <!-- ERRORS -->
     <section id="errors">
       <h2><span class="num"></span> Error Handling</h2>
-      <div class="code"><div class="code-head"><span>Async wrapper + central handler</span><button class="copy">Copy</button></div><pre><span class="tok-com">// Wrap async handlers so rejections reach the handler</span>
-<span class="tok-key">const</span> ah = fn =&gt; (req, res, next) =&gt; <span class="tok-fn">Promise</span>.<span class="tok-fn">resolve</span>(<span class="tok-fn">fn</span>(req, res, next)).<span class="tok-fn">catch</span>(next);
+      <div class="code"><div class="code-head"><span>Async wrapper + central handler</span><button class="copy">Copy</button></div><pre>// Wrap async handlers so rejections reach the handler
+// (Express 5 forwards rejected promises automatically; keep the
+// wrapper only if you support Express 4.)
+const ah = fn =&gt; (req, res, next) =&gt; Promise.resolve(fn(req, res, next)).catch(next);
 
-<span class="tok-com">// 404 handler (after routes)</span>
-app.<span class="tok-fn">use</span>((req, res) =&gt; res.<span class="tok-fn">status</span>(<span class="tok-num">404</span>).<span class="tok-fn">json</span>({ error: <span class="tok-str">"Not found"</span> }));
+// 404 handler (after routes)
+app.use((req, res) =&gt; res.status(404).json({ error: &quot;Not found&quot; }));
 
-<span class="tok-com">// Central error handler (LAST, 4 args)</span>
-app.<span class="tok-fn">use</span>((err, req, res, next) =&gt; {
-  <span class="tok-key">const</span> status = err.status || <span class="tok-num">500</span>;
-  logger.<span class="tok-fn">error</span>({ err, path: req.path });
-  res.<span class="tok-fn">status</span>(status).<span class="tok-fn">json</span>({ error: err.message });
+// Central error handler (LAST, 4 args)
+app.use((err, req, res, next) =&gt; {
+  if (res.headersSent) return next(err); // cannot send a second response
+  const status = Number.isInteger(err.status) &amp;&amp; err.status &gt;= 400 &amp;&amp; err.status &lt; 600
+    ? err.status : 500;
+  logger.error({ err, path: req.path });
+  // Do not leak internal messages/stack details on 5xx.
+  res.status(status).json({ error: status &lt; 500 ? err.message : &quot;Internal Server Error&quot; });
 });</pre></div>
       <figure class="fig">
         <svg viewBox="0 0 640 150" role="img" aria-label="An error thrown in a route handler skips remaining middleware and jumps straight to the central error handler">
@@ -415,15 +426,27 @@ app.<span class="tok-fn">use</span>((err, req, res, next) =&gt; {
     <!-- AUTH -->
     <section id="auth">
       <h2><span class="num"></span> Auth &amp; Authorization</h2>
-      <div class="code"><div class="code-head"><span>JWT auth + role guard</span><button class="copy">Copy</button></div><pre><span class="tok-key">function</span> <span class="tok-fn">authenticate</span>(req, res, next) {
-  <span class="tok-key">const</span> token = req.headers.authorization?.<span class="tok-fn">split</span>(<span class="tok-str">" "</span>)[<span class="tok-num">1</span>];
-  <span class="tok-key">try</span> { req.user = jwt.<span class="tok-fn">verify</span>(token, process.env.SECRET); <span class="tok-fn">next</span>(); }
-  <span class="tok-key">catch</span> { res.<span class="tok-fn">sendStatus</span>(<span class="tok-num">401</span>); }
+      <div class="code"><div class="code-head"><span>JWT auth + role guard</span><button class="copy">Copy</button></div><pre>function authenticate(req, res, next) {
+  const [scheme, token] = (req.headers.authorization ?? &quot;&quot;).split(&quot; &quot;);
+  if (scheme !== &quot;Bearer&quot; || !token) return res.sendStatus(401);
+  try {
+    // Pin the algorithm and expected issuer/audience; a token that
+    // merely parses, or was minted for another service, must fail.
+    req.user = jwt.verify(token, process.env.JWT_SECRET, {
+      algorithms: [&quot;HS256&quot;],
+      issuer: process.env.JWT_ISSUER,
+      audience: process.env.JWT_AUDIENCE,
+    });
+    next();
+  } catch { res.sendStatus(401); }
 }
-<span class="tok-key">const</span> authorize = (...roles) =&gt; (req, res, next) =&gt;
-  roles.<span class="tok-fn">includes</span>(req.user.role) ? <span class="tok-fn">next</span>() : res.<span class="tok-fn">sendStatus</span>(<span class="tok-num">403</span>);
+const authorize = (...roles) =&gt; (req, res, next) =&gt;
+  !req.user ? res.sendStatus(401)
+  : roles.includes(req.user.role) ? next() : res.sendStatus(403);
 
-app.<span class="tok-fn">delete</span>(<span class="tok-str">"/users/:id"</span>, authenticate, <span class="tok-fn">authorize</span>(<span class="tok-str">"admin"</span>), ctrl.remove);</pre></div>
+// Role check is not ownership: for /users/:id also verify server-side
+// that this admin may act on that tenant/account, or that :id is self.
+app.delete(&quot;/users/:id&quot;, authenticate, authorize(&quot;admin&quot;), ctrl.remove);</pre></div>
       <div class="callout warn"><b>401 vs 403:</b> 401 = not authenticated (who are you?); 403 = authenticated but not allowed (you can't do this).</div>
     </section>
 
@@ -436,8 +459,8 @@ app.<span class="tok-fn">use</span>(express.<span class="tok-fn">json</span>({ l
 app.<span class="tok-fn">disable</span>(<span class="tok-str">"x-powered-by"</span>);                <span class="tok-com">// hide framework</span></pre></div>
       <div class="lesson-table-scroll" tabindex="0" role="group" aria-label="Scrollable table 3"><table>
         <tr><th>Threat</th><th>Mitigation</th></tr>
-        <tr><td>XSS</td><td>Escape output, CSP via helmet, sanitize input</td></tr>
-        <tr><td>CSRF</td><td>SameSite cookies, CSRF tokens</td></tr>
+        <tr><td>XSS</td><td>Context-appropriate output encoding, CSP via helmet; sanitize only rich HTML you intentionally render</td></tr>
+        <tr><td>CSRF</td><td>For cookie auth: SameSite cookies + CSRF tokens; bearer-header APIs are not ambient-authority CSRF targets</td></tr>
         <tr><td>Injection</td><td>Parameterized queries, validation</td></tr>
         <tr><td>DoS</td><td>Rate limiting, body size limits</td></tr>
         <tr><td>Secrets</td><td>Env vars, never in code/git</td></tr>
@@ -459,10 +482,16 @@ app.<span class="tok-fn">use</span>(<span class="tok-str">"/api"</span>, limiter
     <!-- UPLOAD -->
     <section id="upload">
       <h2><span class="num"></span> File Upload</h2>
-      <div class="code"><div class="code-head"><span>Multer</span><button class="copy">Copy</button></div><pre><span class="tok-key">const</span> upload = <span class="tok-fn">multer</span>({ limits: { fileSize: <span class="tok-num">5</span>*<span class="tok-num">1024</span>*<span class="tok-num">1024</span> } });
-app.<span class="tok-fn">post</span>(<span class="tok-str">"/avatar"</span>, upload.<span class="tok-fn">single</span>(<span class="tok-str">"file"</span>), (req, res) =&gt; {
-  <span class="tok-com">// validate mimetype, stream to S3, store URL</span>
-  res.<span class="tok-fn">json</span>({ ok: <span class="tok-key">true</span> });
+      <div class="code"><div class="code-head"><span>Multer</span><button class="copy">Copy</button></div><pre>const upload = multer({
+  limits: { fileSize: 5 * 1024 * 1024, files: 1, fields: 5 },
+  // fileFilter/mimetype are client-controlled hints, not proof.
+  // Sniff the actual bytes, re-encode images, strip metadata, and
+  // store under a server-generated name outside the web root.
+});
+app.post(&quot;/avatar&quot;, authenticate, upload.single(&quot;file&quot;), async (req, res) =&gt; {
+  if (!req.file) return res.sendStatus(400);
+  const url = await storeAvatarForUser(req.user.id, req.file); // owner-scoped
+  res.json({ ok: true, url });
 });</pre></div>
     </section>
 
@@ -470,15 +499,18 @@ app.<span class="tok-fn">post</span>(<span class="tok-str">"/avatar"</span>, upl
     <section id="logging">
       <h2><span class="num"></span> Logging</h2>
       <p class="lead">Two kinds of logs matter: <b>access logs</b> (every HTTP request) and <b>application logs</b> (what your code did). In production use structured JSON so tools can search/aggregate them.</p>
-      <div class="code"><div class="code-head"><span>Morgan (access) vs pino-http (structured + request IDs)</span><button class="copy">Copy</button></div><pre>app.<span class="tok-fn">use</span>(<span class="tok-fn">morgan</span>(<span class="tok-str">"combined"</span>));  <span class="tok-com">// human-readable HTTP access logs (dev/simple)</span>
+      <div class="code"><div class="code-head"><span>Morgan (access) vs pino-http (structured + request IDs)</span><button class="copy">Copy</button></div><pre>app.use(morgan(&quot;combined&quot;));  // human-readable HTTP access logs (dev/simple)
 
-<span class="tok-com">// Production: structured JSON + a correlation ID per request</span>
-<span class="tok-key">const</span> pinoHttp = <span class="tok-fn">require</span>(<span class="tok-str">"pino-http"</span>);
-app.<span class="tok-fn">use</span>(<span class="tok-fn">pinoHttp</span>({
-  genReqId: (req) =&gt; req.headers[<span class="tok-str">"x-request-id"</span>] || <span class="tok-fn">crypto</span>.<span class="tok-fn">randomUUID</span>(),
-  redact: [<span class="tok-str">"req.headers.authorization"</span>, <span class="tok-str">"req.body.password"</span>]  <span class="tok-com">// never log secrets</span>
+// Production: structured JSON + a correlation ID per request
+const pinoHttp = require(&quot;pino-http&quot;);
+app.use(pinoHttp({
+  // Do not trust an arbitrary client x-request-id (log injection /
+  // unbounded values): accept a short safe shape or generate one.
+  genReqId: (req) =&gt; /^[A-Za-z0-9._-]{1,64}$/.test(req.headers[&quot;x-request-id&quot;] ?? &quot;&quot;)
+    ? req.headers[&quot;x-request-id&quot;] : crypto.randomUUID(),
+  redact: [&quot;req.headers.authorization&quot;, &quot;req.headers.cookie&quot;] // never log secrets
 }));
-app.<span class="tok-fn">get</span>(<span class="tok-str">"/x"</span>, (req, res) =&gt; { req.log.<span class="tok-fn">info</span>({ userId: req.user?.id }, <span class="tok-str">"served"</span>); res.<span class="tok-fn">end</span>(); });</pre></div>
+app.get(&quot;/x&quot;, (req, res) =&gt; { req.log.info({ userId: req.user?.id }, &quot;served&quot;); res.end(); });</pre></div>
       <div class="callout tip"><b>Correlation IDs</b> let you trace one request across services: read <code class="inline">x-request-id</code> if present (from an upstream/gateway), otherwise generate one, attach it to every log line, and pass it downstream. In your central error handler, log <code class="inline">err</code> with the request ID so a user's error report maps to exact logs.</div>
     </section>
 
@@ -571,15 +603,19 @@ app.<span class="tok-fn">use</span>((req, res, next) =&gt; {
 });
 <span class="tok-com">// anywhere deep in the call chain:</span>
 <span class="tok-key">const</span> { reqId } = als.<span class="tok-fn">getStore</span>(); <span class="tok-com">// no prop-drilling of req</span></pre></div>
-      <div class="code"><div class="code-head"><span>Composition &amp; DI</span><button class="copy">Copy</button></div><pre><span class="tok-com">// Compose reusable middleware</span>
-<span class="tok-key">const</span> chain = (...mws) =&gt; (req, res, next) =&gt;
-  mws.<span class="tok-fn">reduceRight</span>((n, mw) =&gt; () =&gt; <span class="tok-fn">mw</span>(req, res, n), next)();
+      <div class="code"><div class="code-head"><span>Composition &amp; DI</span><button class="copy">Copy</button></div><pre>// Compose reusable middleware
+const chain = (...mws) =&gt; (req, res, next) =&gt;
+  mws.reduceRight((n, mw) =&gt; () =&gt; mw(req, res, n), next)();
 
-<span class="tok-com">// Dependency injection: pass services into route factories</span>
+// Dependency injection: pass services into route factories.
+// Listing users still needs auth, authorization and pagination.
 module.exports = (userService) =&gt; {
-  <span class="tok-key">const</span> r = express.<span class="tok-fn">Router</span>();
-  r.<span class="tok-fn">get</span>(<span class="tok-str">"/"</span>, <span class="tok-key">async</span> (req, res) =&gt; res.<span class="tok-fn">json</span>(<span class="tok-key">await</span> userService.<span class="tok-fn">list</span>()));
-  <span class="tok-key">return</span> r;
+  const r = express.Router();
+  r.get(&quot;/&quot;, authenticate, authorize(&quot;admin&quot;), async (req, res) =&gt; {
+    const limit = Math.min(Math.max(Number(req.query.limit) || 20, 1), 100);
+    res.json(await userService.list({ limit, cursor: req.query.cursor }));
+  });
+  return r;
 };</pre></div>
       <div class="callout tip"><b>AsyncLocalStorage</b> powers request-scoped logging (correlation IDs), tracing, and tenant context without threading <code class="inline">req</code> everywhere.</div>
     </section>

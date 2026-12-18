@@ -233,7 +233,7 @@
     <section id="detection">
       <h2><span class="num"></span> Feature Detection (not Browser Sniffing)</h2>
       <div class="vs-grid">
-        <div class="vs-card a"><h4>✅ Feature detection</h4>
+        <div class="vs-card a"><h3>✅ Feature detection</h3>
           <div class="code"><div class="code-head"><span>test the capability</span><button class="copy">Copy</button></div><pre><span class="tok-key">if</span> (<span class="tok-str">"IntersectionObserver"</span> <span class="tok-key">in</span> window) { <span class="tok-com">/* use it */</span> }
 <span class="tok-key">if</span> (CSS.<span class="tok-fn">supports</span>(<span class="tok-str">"display"</span>, <span class="tok-str">"grid"</span>)) { <span class="tok-com">/* grid */</span> }</pre></div>
         </div>
@@ -277,18 +277,21 @@
     <section id="polyfills">
       <h2><span class="num"></span> Polyfills &amp; Transpiling</h2>
       <div class="vs-grid">
-        <div class="vs-card a"><h4>Polyfill</h4><p>Adds a <b>missing API</b> at runtime (e.g. <code>fetch</code>, <code>Promise</code>, <code>IntersectionObserver</code>).</p></div>
+        <div class="vs-card a"><h3>Polyfill</h3><p>Adds a <b>missing API</b> at runtime (e.g. <code>fetch</code>, <code>Promise</code>, <code>IntersectionObserver</code>).</p></div>
         <div class="vs-card b"><h4>Transpile</h4><p>Rewrites <b>new syntax</b> to older syntax at build time (Babel: optional chaining → ES5).</p></div>
       </div>
       <div class="code"><div class="code-head"><span>Conditional (only load if needed)</span><button class="copy">Copy</button></div><pre><span class="tok-key">if</span> (!(<span class="tok-str">"fetch"</span> <span class="tok-key">in</span> window)) {
-  <span class="tok-key">await</span> <span class="tok-fn">import</span>(<span class="tok-str">"whatwg-fetch"</span>); <span class="tok-com">// polyfill on demand</span>
+  <span class="tok-com">// Load a pinned, self-hosted/bundled polyfill chunk — a bare package name</span>
+  <span class="tok-com">// only resolves with a bundler or import map, and a third-party polyfill</span>
+  <span class="tok-com">// service/CDN script runs with full page privileges if it is compromised.</span>
+  <span class="tok-key">await</span> <span class="tok-fn">import</span>(<span class="tok-str">"./vendor/fetch-polyfill.js"</span>);
 }</pre></div>
       <div class="lesson-table-scroll" tabindex="0" role="group" aria-label="Scrollable table 2"><table>
         <tr><th>Tool</th><th>Role</th></tr>
         <tr><td>Babel</td><td>Transpile syntax; <code>@babel/preset-env</code> by target</td></tr>
         <tr><td>core-js</td><td>Polyfill built-ins (Promise, Array methods)</td></tr>
         <tr><td>Browserslist</td><td>Declare supported browsers → drives Babel/Autoprefixer</td></tr>
-        <tr><td>polyfill.io</td><td>Serve only the polyfills a browser needs</td></tr>
+        <tr><td>Self-hosted polyfill bundle</td><td>Ship only the polyfills your targets need, pinned in your lockfile and served from your own origin; do not load runtime polyfills from a third-party service — that script executes with full page privileges</td></tr>
       </table></div>
       <div class="code"><div class="code-head"><span>.browserslistrc</span><button class="copy">Copy</button></div><pre>&gt; 0.5%
 last 2 versions
@@ -312,7 +315,7 @@ not IE 11</pre></div>
     <section id="progressive">
       <h2><span class="num"></span> Progressive Enhancement &amp; Graceful Degradation</h2>
       <div class="vs-grid">
-        <div class="vs-card a"><h4>Progressive Enhancement</h4><p>Start with a baseline that works everywhere, then <b>layer on</b> enhancements where supported.</p></div>
+        <div class="vs-card a"><h3>Progressive Enhancement</h3><p>Start with a baseline that works everywhere, then <b>layer on</b> enhancements where supported.</p></div>
         <div class="vs-card b"><h4>Graceful Degradation</h4><p>Build for modern browsers, then ensure it <b>still works</b> (reduced) on older ones.</p></div>
       </div>
       <figure class="fig">

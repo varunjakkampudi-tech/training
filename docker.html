@@ -253,16 +253,17 @@
       <div class="code"><div class="code-head"><span>Anatomy</span><button class="copy">Copy</button></div><pre><span class="tok-key">FROM</span> node:20-alpine        <span class="tok-com"># base image</span>
 <span class="tok-key">WORKDIR</span> /app               <span class="tok-com"># working dir inside container</span>
 <span class="tok-key">COPY</span> package*.json ./       <span class="tok-com"># copy deps manifest first (cache!)</span>
-<span class="tok-key">RUN</span> npm ci                  <span class="tok-com"># install (own layer)</span>
+<span class="tok-key">RUN</span> npm ci --omit=dev       <span class="tok-com"># production deps only</span>
 <span class="tok-key">COPY</span> . .                    <span class="tok-com"># copy source</span>
 <span class="tok-key">EXPOSE</span> 3000                 <span class="tok-com"># document port</span>
 <span class="tok-key">ENV</span> NODE_ENV=production
+<span class="tok-key">USER</span> node                   <span class="tok-com"># built-in non-root user</span>
 <span class="tok-key">CMD</span> [<span class="tok-str">"node"</span>, <span class="tok-str">"server.js"</span>]     <span class="tok-com"># default process</span></pre></div>
       <div class="lesson-table-scroll" tabindex="0" role="group" aria-label="Scrollable table 3"><table>
         <tr><th>Instruction</th><th>Purpose</th></tr>
         <tr><td><code>FROM</code></td><td>Base image</td></tr>
         <tr><td><code>WORKDIR</code></td><td>Set working directory</td></tr>
-        <tr><td><code>COPY</code> / <code>ADD</code></td><td>Add files (ADD can fetch URLs/untar)</td></tr>
+        <tr><td><code>COPY</code> / <code>ADD</code></td><td>Add files. Prefer <code>COPY</code>; <code>ADD</code> also fetches URLs and auto-extracts archives, which needs a trusted, checksummed source</td></tr>
         <tr><td><code>RUN</code></td><td>Execute at build time (new layer)</td></tr>
         <tr><td><code>CMD</code> vs <code>ENTRYPOINT</code></td><td>Default command vs fixed executable</td></tr>
         <tr><td><code>EXPOSE</code></td><td>Document a port (doesn't publish)</td></tr>
@@ -304,7 +305,7 @@
 <span class="tok-key">COPY</span> . .              <span class="tok-com"># source changes don't bust the deps layer</span>
 
 <span class="tok-com"># ❌ copying everything first re-installs deps on every code change</span></pre></div>
-      <div class="callout warn"><b>Use a <code class="inline">.dockerignore</code></b> (node_modules, .git, .env, dist) to keep the build context small and avoid leaking secrets.</div>
+      <div class="callout warn"><b>Use a <code class="inline">.dockerignore</code></b> (node_modules, .git, .env, .env.*, private keys, dist) to keep the build context small and avoid leaking secrets. Anything copied into a layer stays recoverable from the image even if a later layer deletes it.</div>
     </section>
 
     <!-- MULTISTAGE -->
@@ -318,9 +319,9 @@
 <span class="tok-key">COPY</span> . .
 <span class="tok-key">RUN</span> npm run build            <span class="tok-com"># produces /app/dist</span>
 
-<span class="tok-key">FROM</span> nginx:alpine           <span class="tok-com"># small final image, no Node</span>
+<span class="tok-key">FROM</span> nginx:1.27-alpine      <span class="tok-com"># small final image, no Node</span>
 <span class="tok-key">COPY</span> --from=build /app/dist /usr/share/nginx/html</pre></div>
-      <div class="callout tip"><b>Result:</b> the final image contains only the built assets + runtime — often 10× smaller than a single-stage build.</div>
+      <div class="callout tip"><b>Result:</b> the final image contains only the built assets + runtime — often 10× smaller than a single-stage build. Note the official Nginx image starts a root master process to bind port 80 and then runs workers as an unprivileged user; where policy requires a non-root PID 1, use an unprivileged Nginx variant on a high port (for example 8080) instead.</div>
     </section>
 
     <!-- VOLUMES -->
@@ -328,10 +329,18 @@
       <h2><span class="num"></span> Volumes &amp; Storage</h2>
       <div class="vs-grid">
         <div class="vs-card a"><h3>Named Volume</h3><p>Docker-managed persistent storage (DB data). Survives container removal.</p>
-          <div class="code"><div class="code-head"><span>volume</span><button class="copy">Copy</button></div><pre><span class="tok-cmd">docker</span> run -v pgdata:/var/lib/postgresql/data postgres</pre></div>
+          <div class="code"><div class="code-head"><span>volume</span><button class="copy">Copy</button></div><pre><span class="tok-cmd">docker</span> run -d --name db --env-file .env \
+  -v pgdata:/var/lib/postgresql/data postgres:16
+<span class="tok-com"># .env (untracked, mode 600) supplies POSTGRES_PASSWORD;
+# the postgres image refuses to initialise without one.
+# No port is published, so the database is not reachable from the host.</span></pre></div>
         </div>
         <div class="vs-card b"><h3>Bind Mount</h3><p>Maps a host path into the container (live code in dev).</p>
-          <div class="code"><div class="code-head"><span>bind</span><button class="copy">Copy</button></div><pre><span class="tok-cmd">docker</span> run -v $(pwd):/app node</pre></div>
+          <div class="code"><div class="code-head"><span>bind</span><button class="copy">Copy</button></div><pre><span class="tok-cmd">docker</span> run --rm -v "$PWD:/app:ro" -w /app \
+  --user node node:20-alpine node server.js
+<span class="tok-com"># Read-only bind mount of this project only. Drop :ro only if the
+# container must write here; never bind-mount your home directory or
+# the Docker socket into an application container.</span></pre></div>
         </div>
       </div>
       <div class="callout"><b>Container filesystems are ephemeral</b> — data written inside a container is lost on removal. Persist databases/uploads with named volumes.</div>
@@ -395,10 +404,10 @@ Bad alternative: independently timed relation reads = 80 + 50 (reject)</code></p
         <tr><td><b>overlay</b></td><td>Multi-host (Swarm/K8s)</td></tr>
       </table></div>
       <div class="code"><div class="code-head"><span>Service discovery by name</span><button class="copy">Copy</button></div><pre><span class="tok-cmd">docker</span> network create app-net
-<span class="tok-cmd">docker</span> run --network app-net --name db postgres
+<span class="tok-cmd">docker</span> run -d --network app-net --name db --env-file .env postgres:16
 <span class="tok-cmd">docker</span> run --network app-net --name api myapi
 <span class="tok-com"># api connects to "db:5432" — Docker DNS resolves the name</span></pre></div>
-      <div class="callout warn"><b>Port publishing:</b> <code class="inline">-p host:container</code> exposes a container port to the host. <code class="inline">EXPOSE</code> alone does not publish.</div>
+      <div class="callout warn"><b>Port publishing:</b> <code class="inline">-p host:container</code> publishes on <b>all</b> host interfaces by default, so other machines on the network can reach it — and Docker-published ports can bypass host firewall rules such as ufw. For local-only development publish on loopback: <code class="inline">-p 127.0.0.1:3000:3000</code>. <code class="inline">EXPOSE</code> alone does not publish.</div>
     </section>
 
     <!-- ENV -->
@@ -406,8 +415,13 @@ Bad alternative: independently timed relation reads = 80 + 50 (reject)</code></p
       <h2><span class="num"></span> Environment &amp; Secrets</h2>
       <p class="lead">Apps need configuration (ports, URLs) and secrets (passwords, API keys). Config is fine as environment variables; secrets need extra care because image layers and history are inspectable.</p>
       <div class="code"><div class="code-head"><span>Env vars &amp; files</span><button class="copy">Copy</button></div><pre><span class="tok-cmd">docker</span> run -e NODE_ENV=production -e PORT=3000 myapp
-<span class="tok-cmd">docker</span> run --env-file .env myapp   <span class="tok-com"># load from file</span></pre></div>
-      <div class="code"><div class="code-head"><span>BuildKit build-time secret (never stored in the image)</span><button class="copy">Copy</button></div><pre><span class="tok-com"># Dockerfile — mount a secret only for one RUN, leaves no layer trace</span>
+<span class="tok-cmd">docker</span> run --env-file .env myapp   <span class="tok-com"># untracked file, mode 600</span></pre></div>
+      <div class="code"><div class="code-head"><span>BuildKit build-time secret (mount not stored in the image)</span><button class="copy">Copy</button></div><pre><span class="tok-com"># Dockerfile — mount a secret only for one RUN. BuildKit does not write
+# the mount itself into the image layer or history, but that is the only
+# guarantee: the RUN process (including install scripts it invokes) can
+# read the secret and could print, copy or send it out. Use it only with
+# trusted commands, prefer short-lived least-privilege tokens, and never
+# copy or redirect it into the image. It is not available at run time.</span>
 <span class="tok-key">RUN</span> --mount=type=secret,id=npmtoken \
     NPM_TOKEN=$(cat /run/secrets/npmtoken) npm ci
 
@@ -421,11 +435,11 @@ Bad alternative: independently timed relation reads = 80 + 50 (reject)</code></p
         <tr><th>Where</th><th>Use</th></tr>
         <tr><td><code>ARG</code></td><td>Build-time only, visible in image history — <b>not for secrets</b></td></tr>
         <tr><td><code>ENV</code></td><td>Runtime config, baked into the image — not for secrets</td></tr>
-        <tr><td><code>--env-file</code> / <code>-e</code></td><td>Runtime config/secrets injected at <code>run</code> time</td></tr>
-        <tr><td>BuildKit <code>--mount=type=secret</code></td><td>Build-time secrets that leave no layer</td></tr>
+        <tr><td><code>--env-file</code> / <code>-e</code></td><td>Runtime config injected at <code>run</code> time. Environment values are visible to anyone who can inspect the container and are inherited by child processes, so prefer a mounted secret file or secrets manager for real credentials</td></tr>
+        <tr><td>BuildKit <code>--mount=type=secret</code></td><td>Build-time only: the mount itself is not persisted in layers/history, but the build command can still leak what it reads — trusted commands only, and not a runtime secret</td></tr>
         <tr><td>Secrets manager (Vault, AWS SM)</td><td>Best for production runtime secrets</td></tr>
       </table></div>
-      <div class="callout warn"><b>Never bake secrets into images</b> (they persist in layers/history). Use runtime env vars, Docker/BuildKit secrets, or a secrets manager. Add <code class="inline">.env</code> to <code class="inline">.dockerignore</code>. To inspect a leaked layer: <code class="inline">docker history --no-trunc image</code>.</div>
+      <div class="callout warn"><b>Never bake secrets into images</b> (they persist in layers/history). Use Docker/BuildKit secrets or a secrets manager; if you use an env file, keep it untracked, mode 600, and out of the image. Add <code class="inline">.env</code> and <code class="inline">.env.*</code> to <code class="inline">.dockerignore</code> and <code class="inline">.gitignore</code>. To inspect a leaked layer: <code class="inline">docker history --no-trunc image</code>.</div>
     </section>
 
     <!-- COMPOSE -->
@@ -435,15 +449,15 @@ Bad alternative: independently timed relation reads = 80 + 50 (reject)</code></p
       <div class="code"><div class="code-head"><span>compose.yaml</span><button class="copy">Copy</button></div><pre>services:
   api:
     build: ./api
-    ports: [<span class="tok-str">"3000:3000"</span>]
+    ports: [<span class="tok-str">"127.0.0.1:3000:3000"</span>]  <span class="tok-com"># local only</span>
     environment:
-      - DATABASE_URL=postgres://user:pass@db:5432/app
+      - DATABASE_URL=postgres://user:${POSTGRES_PASSWORD:?set POSTGRES_PASSWORD in an untracked .env}@db:5432/app
     depends_on: [db]
   db:
     image: postgres:16
     environment:
       POSTGRES_USER: user
-      POSTGRES_PASSWORD: pass
+      POSTGRES_PASSWORD: "${POSTGRES_PASSWORD:?set POSTGRES_PASSWORD in an untracked .env}"
     volumes: [pgdata:/var/lib/postgresql/data]
     healthcheck:
       test: [<span class="tok-str">"CMD-SHELL"</span>, <span class="tok-str">"pg_isready -U user"</span>]
@@ -452,7 +466,8 @@ volumes:
   pgdata:</pre></div>
       <div class="code"><div class="code-head"><span>Compose commands</span><button class="copy">Copy</button></div><pre><span class="tok-cmd">docker</span> compose up -d --build
 <span class="tok-cmd">docker</span> compose logs -f api
-<span class="tok-cmd">docker</span> compose down -v          <span class="tok-com"># stop + remove volumes</span></pre></div>
+<span class="tok-cmd">docker</span> compose down             <span class="tok-com"># stop; keeps the pgdata volume</span>
+<span class="tok-com"># docker compose down -v also DELETES named volumes (database data).</span></pre></div>
     </section>
 
     <section id="compose-readiness-boundary">
@@ -499,14 +514,19 @@ Recovery         DB ready again → API opens a fresh connection and resumes</co
 <span class="tok-key">CMD</span> [<span class="tok-str">"nginx"</span>, <span class="tok-str">"-g"</span>, <span class="tok-str">"daemon off;"</span>]</pre></div>
       <div class="code"><div class="code-head"><span>nginx.conf (SPA fallback)</span><button class="copy">Copy</button></div><pre>server {
   listen 80;
+  server_tokens off;
+  add_header X-Content-Type-Options nosniff always;
+  add_header Referrer-Policy no-referrer always;
+  # Terminate TLS at a reverse proxy / load balancer in front of this
+  # container; do not serve a production site over plain HTTP.
   location / {
     root /usr/share/nginx/html;
     try_files $uri $uri/ /index.html;   <span class="tok-com"># client-side routing</span>
   }
 }</pre></div>
       <div class="code"><div class="code-head"><span>Build &amp; run</span><button class="copy">Copy</button></div><pre><span class="tok-cmd">docker</span> build -t react-app .
-<span class="tok-cmd">docker</span> run -p 8080:80 react-app     <span class="tok-com"># open http://localhost:8080</span></pre></div>
-      <div class="callout tip"><b>Dev mode</b> (hot reload): use a single Node stage + bind mount and run <code class="inline">npm run dev -- --host</code>; use the Nginx multi-stage image for production.</div>
+<span class="tok-cmd">docker</span> run -p 127.0.0.1:8080:80 react-app  <span class="tok-com"># http://localhost:8080</span></pre></div>
+      <div class="callout tip"><b>Dev mode</b> (hot reload): use a single Node stage + bind mount and run <code class="inline">npm run dev -- --host 127.0.0.1</code> and publish the port on loopback only — a dev server with hot reload must not be reachable from the network; use the Nginx multi-stage image for production.</div>
     </section>
 
     <!-- FASTAPI DOCKER -->
@@ -524,9 +544,9 @@ Recovery         DB ready again → API opens a fresh connection and resumes</co
 <span class="tok-com"># Gunicorn + Uvicorn workers for production</span>
 <span class="tok-key">CMD</span> [<span class="tok-str">"gunicorn"</span>, <span class="tok-str">"main:app"</span>, <span class="tok-str">"-k"</span>, <span class="tok-str">"uvicorn.workers.UvicornWorker"</span>, <span class="tok-str">"-w"</span>, <span class="tok-str">"4"</span>, <span class="tok-str">"-b"</span>, <span class="tok-str">"0.0.0.0:8000"</span>]</pre></div>
       <div class="code"><div class="code-head"><span>Build &amp; run</span><button class="copy">Copy</button></div><pre><span class="tok-cmd">docker</span> build -t fastapi-app .
-<span class="tok-cmd">docker</span> run -p 8000:8000 --env-file .env fastapi-app
+<span class="tok-cmd">docker</span> run -p 127.0.0.1:8000:8000 --env-file .env fastapi-app
 <span class="tok-com"># docs at http://localhost:8000/docs</span></pre></div>
-      <div class="callout tip"><b>Slim + no-cache:</b> use <code class="inline">python:3.12-slim</code>, <code class="inline">--no-cache-dir</code>, and a non-root user. For dev, mount code and run <code class="inline">uvicorn main:app --reload --host 0.0.0.0</code>.</div>
+      <div class="callout tip"><b>Slim + no-cache:</b> use <code class="inline">python:3.12-slim</code>, <code class="inline">--no-cache-dir</code>, pinned (ideally hash-locked) requirements, and a non-root user. Binding <code class="inline">0.0.0.0</code> inside the container is normal; control exposure with the published port. For dev, mount code and run <code class="inline">uvicorn main:app --reload</code>, publishing on loopback only, and disable the interactive docs in production if they should not be public.</div>
     </section>
 
     <!-- EXPRESS DOCKER -->
@@ -541,13 +561,18 @@ Recovery         DB ready again → API opens a fresh connection and resumes</co
 <span class="tok-key">WORKDIR</span> /app
 <span class="tok-key">ENV</span> NODE_ENV=production
 <span class="tok-key">COPY</span> --from=deps /app/node_modules ./node_modules
-<span class="tok-key">COPY</span> . .
+<span class="tok-com"># .dockerignore must exclude node_modules/.env/.git, or this copy can</span>
+<span class="tok-com"># overwrite the production dependencies with host files and secrets.</span>
+<span class="tok-key">COPY</span> --chown=node:node . .
 <span class="tok-key">USER</span> node                    <span class="tok-com"># built-in non-root user</span>
 <span class="tok-key">EXPOSE</span> 3000
 <span class="tok-key">CMD</span> [<span class="tok-str">"node"</span>, <span class="tok-str">"server.js"</span>]</pre></div>
       <div class="code"><div class="code-head"><span>.dockerignore</span><button class="copy">Copy</button></div><pre>node_modules
 npm-debug.log
 .env
+.env.*
+*.pem
+*.key
 .git
 Dockerfile
 .dockerignore</pre></div>
@@ -561,29 +586,39 @@ Dockerfile
       <div class="code"><div class="code-head"><span>compose.yaml (full stack)</span><button class="copy">Copy</button></div><pre>services:
   web:
     build: ./react-app          <span class="tok-com"># Nginx-served React</span>
-    ports: [<span class="tok-str">"8080:80"</span>]
+    ports: [<span class="tok-str">"127.0.0.1:8080:80"</span>]  <span class="tok-com"># local only</span>
     depends_on: [api]
   api:
     build: ./express-app        <span class="tok-com"># or ./fastapi-app</span>
-    ports: [<span class="tok-str">"3000:3000"</span>]
+    ports: [<span class="tok-str">"127.0.0.1:3000:3000"</span>]  <span class="tok-com"># local only</span>
     environment:
-      - DATABASE_URL=postgres://user:pass@db:5432/app
-      - REDIS_URL=redis://cache:6379
+      - DATABASE_URL=postgres://user:${POSTGRES_PASSWORD:?set POSTGRES_PASSWORD in an untracked .env}@db:5432/app
+      - REDIS_URL=redis://:${REDIS_PASSWORD:?set REDIS_PASSWORD in an untracked .env}@cache:6379
     depends_on:
       db: { condition: service_healthy }
       cache: { condition: service_started }
   db:
     image: postgres:16
-    environment: { POSTGRES_USER: user, POSTGRES_PASSWORD: pass, POSTGRES_DB: app }
+    environment:
+      POSTGRES_USER: user
+      POSTGRES_PASSWORD: "${POSTGRES_PASSWORD:?set POSTGRES_PASSWORD in an untracked .env}"
+      POSTGRES_DB: app
     volumes: [pgdata:/var/lib/postgresql/data]
     healthcheck:
       test: [<span class="tok-str">"CMD-SHELL"</span>, <span class="tok-str">"pg_isready -U user"</span>]
       interval: 5s
   cache:
     image: redis:7-alpine
+    # No published port, and authentication is still required: any other
+    # compromised service on this network could otherwise read/write it.
+    # The password is interpolated from the untracked .env; keep it
+    # URL-safe or percent-encode it above. The resolved value is visible
+    # in `docker compose config`/inspect output, so a real deployment
+    # should pass it through a mounted config/ACL secret file instead.
+    command: ["redis-server", "--requirepass", "${REDIS_PASSWORD:?set REDIS_PASSWORD in an untracked .env}"]
 volumes:
   pgdata:</pre></div>
-      <div class="realworld"><h3>🌍 One command up</h3><p><code class="inline">docker compose up -d --build</code> builds the React &amp; API images, waits for the Postgres health check but only for Redis startup before starting the API, wires service discovery by name (<code class="inline">db</code>, <code class="inline">cache</code>), and serves the SPA on :8080 talking to the API on :3000 — a complete reproducible environment.</p></div>
+      <div class="realworld"><h3>🌍 One command up</h3><p><code class="inline">docker compose up -d --build</code> builds the React &amp; API images, waits for the Postgres health check but only for Redis startup before starting the API, wires service discovery by name (<code class="inline">db</code>, <code class="inline">cache</code>), and serves the SPA on loopback :8080 talking to the API on loopback :3000 — a complete reproducible local environment. Secrets come from an untracked, mode-600 <code class="inline">.env</code> file that Compose reads for interpolation; never commit real passwords in <code class="inline">compose.yaml</code>, and remove the loopback binding only behind a TLS-terminating proxy.</p></div>
     </section>
 
     <!-- SECURITY -->
@@ -606,7 +641,7 @@ volumes:
     <section id="registry">
       <h2><span class="num"></span> Registry &amp; CI/CD</h2>
       <div class="code"><div class="code-head"><span>Tag, push, pull</span><button class="copy">Copy</button></div><pre><span class="tok-cmd">docker</span> tag myapp:1.0 ghcr.io/user/myapp:1.0
-<span class="tok-cmd">docker</span> login ghcr.io
+<span class="tok-cmd">docker</span> login ghcr.io   <span class="tok-com"># paste a scoped token at the prompt, or use --password-stdin from a secret store; never put it in argv</span>
 <span class="tok-cmd">docker</span> push ghcr.io/user/myapp:1.0
 <span class="tok-cmd">docker</span> pull ghcr.io/user/myapp:1.0</pre></div>
       <div class="callout tip"><b>CI/CD:</b> build + scan + push on each commit (GitHub Actions), tag with the git SHA + <code class="inline">latest</code>, and deploy the immutable image. Use <b>BuildKit</b> caching to speed builds.</div>
@@ -712,7 +747,7 @@ volumes:
       <details class="qa"><summary>How do you reduce image size?</summary><div class="ans"><p>Multi-stage builds, alpine/slim/distroless bases, .dockerignore, prod-only deps, fewer/combined layers, and cleaning caches in the same RUN.</p></div></details>
       <details class="qa"><summary>What is docker-compose for?</summary><div class="ans"><p>Defining and running multi-container apps from one YAML file (services, networks, volumes, healthchecks) with <code class="inline">docker compose up</code>.</p></div></details>
       <details class="qa"><summary>Why run as non-root?</summary><div class="ans"><p>To limit damage if the container is compromised — a root process could more easily escalate. Use a dedicated <code class="inline">USER</code>.</p></div></details>
-      <details class="qa"><summary>How do you handle secrets?</summary><div class="ans"><p>Never bake into images (layers are inspectable). Use runtime env vars, <code class="inline">--env-file</code>, BuildKit/Docker secrets, or a secrets manager; keep <code class="inline">.env</code> in <code class="inline">.dockerignore</code>.</p></div></details>
+      <details class="qa"><summary>How do you handle secrets?</summary><div class="ans"><p>Never bake into images (layers are inspectable). For a build-time secret, a BuildKit secret mount keeps the mount itself out of the layer and history, but the build command can still read and leak it, so only run trusted commands with it — and it is gone when the container runs. Runtime secrets need Compose/orchestrator secrets or a secrets manager; keep <code class="inline">.env</code> in <code class="inline">.dockerignore</code>.</p></div></details>
       <details class="qa"><summary>What is a healthcheck?</summary><div class="ans"><p>A command Docker runs to report container health. Compose can use it to gate initial startup; an unhealthy result alone does not trigger an Engine restart policy.</p></div></details>
       <details class="qa"><summary>EXPOSE vs -p?</summary><div class="ans"><p><code class="inline">EXPOSE</code> only documents a port; <code class="inline">-p host:container</code> actually publishes it to the host.</p></div></details>
       <details class="qa"><summary>What is .dockerignore?</summary><div class="ans"><p>Like .gitignore for the build context — excludes files (node_modules, .git, .env) to speed builds and avoid leaking secrets into layers.</p></div></details>
@@ -725,7 +760,7 @@ volumes:
       <div class="lesson-table-scroll" tabindex="0" role="group" aria-label="Scrollable table 8"><table>
         <tr><th>Task</th><th>Command</th></tr>
         <tr><td>Build</td><td><code>docker build -t app .</code></td></tr>
-        <tr><td>Run</td><td><code>docker run -p 80:80 app</code></td></tr>
+        <tr><td>Run (local)</td><td><code>docker run -p 127.0.0.1:8080:80 app</code></td></tr>
         <tr><td>List</td><td><code>docker ps -a</code></td></tr>
         <tr><td>Logs</td><td><code>docker logs -f c</code></td></tr>
         <tr><td>Shell in</td><td><code>docker exec -it c sh</code></td></tr>
