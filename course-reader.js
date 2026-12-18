@@ -88,6 +88,14 @@
     groups.get(group).append(link);
     return link;
   });
+  const visitedKey = 'visited:' + location.pathname;
+  let visited = new Set();
+  try { visited = new Set(JSON.parse(localStorage.getItem(visitedKey) || '[]')); } catch {}
+  const markVisited = id => {
+    if (visited.has(id)) return;
+    visited.add(id);
+    try { localStorage.setItem(visitedKey, JSON.stringify([...visited])); } catch {}
+  };
   const crumb = element('span', '', 'reader-crumb');
   bar.prepend(crumb);
   outlineButton.onclick = () => {
@@ -133,7 +141,12 @@
     lessons.forEach((lesson,i) => lesson.classList.toggle('reader-away', !all && i !== index));
     count.textContent = all ? lessons.length + ' lessons' : 'Lesson ' + (index+1) + ' of ' + lessons.length + '  |  position in course';
     crumb.textContent = course + '  /  ' + groupNames[index] + '  /  ' + labels[index];
+    markVisited(current.id);
     choices.forEach((link, i) => {
+      const seen = visited.has(lessons[i].id) && i !== index;
+      link.classList.toggle('reader-visited', seen);
+      link.title = seen ? 'Visited' : '';
+      link.setAttribute('aria-label', labels[i] + (seen ? ' (visited)' : ''));
       link.classList.toggle('reader-before', i < index);
       link.classList.toggle('reader-current', i === index);
       link.classList.toggle('reader-after', i > index);
@@ -174,13 +187,36 @@
     const link = e.target.closest('a[href^="#"]');
     if (link && link.hash === location.hash && !e.defaultPrevented) show(getTarget(),true);
   });
+  const splitLines = node => {
+    if (node.nodeType === 3) return node.nodeValue.split('\n').map(part => part ? [document.createTextNode(part)] : []);
+    const lines = [[]];
+    for (const child of [...node.childNodes]) {
+      splitLines(child).forEach((part, i) => {
+        if (i) lines.push([]);
+        if (part.length) {
+          const clone = node.cloneNode(false);
+          clone.append(...part);
+          lines[lines.length - 1].push(clone);
+        }
+      });
+    }
+    return lines;
+  };
   for (const code of main.querySelectorAll('pre > code')) {
-    if (code.children.length) continue;
-    const lines = code.textContent.replace(/\n$/, '').split('\n');
+    if (!code.textContent.includes('\n')) continue;
+    const lines = [[]];
+    for (const node of [...code.childNodes]) {
+      splitLines(node).forEach((part, i) => {
+        if (i) lines.push([]);
+        lines[lines.length - 1].push(...part);
+      });
+    }
+    if (lines.length && !lines[lines.length - 1].length) lines.pop();
     if (lines.length < 2) continue;
     code.textContent = '';
-    lines.forEach(line => {
-      const span = element('span', line || ' ', 'reader-line');
+    lines.forEach(nodes => {
+      const span = element('span', '', 'reader-line');
+      if (nodes.length) span.append(...nodes); else span.textContent = ' ';
       code.append(span, document.createTextNode('\n'));
     });
     code.parentElement.classList.add('reader-numbered');
