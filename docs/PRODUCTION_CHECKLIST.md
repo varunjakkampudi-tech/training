@@ -44,8 +44,9 @@ deployed; 0 pending individual review. All 34 courses are live.**
 - [x] Stale remote branches cleaned up (322 deleted 17 Dec 2026; exactly
       `main` + `develop` remain)
 - [x] Sitemap (`sitemap.xml`, 39 URLs) and `robots.txt` added 18 Dec 2026
-- [ ] Social preview image and structured data for the live site (with the
-      pending theme selection; no visual changes before that)
+- [ ] Social preview image for the live site (structured data and Open
+      Graph/Twitter meta added to the home page 18 Dec 2026; preview
+      image and theme-selection confirmation still pending)
 - [ ] Final independent audit: re-verify the 7 reviewed courses, all links,
       live pages on real mobile/desktop, and this checklist
 
