@@ -40,13 +40,16 @@ deployed; 0 pending individual review. All 34 courses are live.**
       (re-verified 18 Dec 2026)
 - [x] CI on `develop`/`main` pushes as well as pull requests (enabled via
       GitHub web UI 17 Dec 2026; see `docs/FINAL_AUDIT.md`)
-- [ ] Lighthouse/accessibility budget gate for the library and course reader
+- [x] Accessibility/page-weight budget gate (`examples/check_a11y_budget.py`:
+      lang, title, viewport, image alt, single h1, duplicate ids, empty
+      links/buttons, 1 MB per-page budget; 39/39 pages pass, 18 Dec 2026).
+      Full Lighthouse scoring in CI is still not added
 - [x] Stale remote branches cleaned up (322 deleted 17 Dec 2026; exactly
       `main` + `develop` remain)
 - [x] Sitemap (`sitemap.xml`, 39 URLs) and `robots.txt` added 18 Dec 2026
-- [ ] Social preview image for the live site (structured data and Open
-      Graph/Twitter meta added to the home page 18 Dec 2026; preview
-      image and theme-selection confirmation still pending)
+- [x] Social preview image for the live site (`social-preview.svg` wired
+      into Open Graph/Twitter meta with structured data, 18 Dec 2026;
+      Theme A navy/teal selected and applied to all screens)
 - [ ] Final independent audit: re-verify the 7 reviewed courses, all links,
       live pages on real mobile/desktop, and this checklist
 

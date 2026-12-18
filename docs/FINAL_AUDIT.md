@@ -19,12 +19,13 @@
 - Branches cleaned 17 Dec 2026: exactly 2 remain (`main`, `develop`); 322 stale branches deleted via GitHub UI.
 - `main` branch protection created 17 Dec 2026: required status checks (Ubuntu + Windows), force-push/deletion off, owner bypass allowed.
 - CI green 17 Dec 2026 on develop and main after fixing 14 Python tests + Windows skip for Linux-only workshops (215 tests).
-- 578 workflow runs remain: GitHub UI has no bulk run delete; clearing needs API token/script.
+- Workflow-run history was cleared 18 Dec 2026 (10 runs total at the
+  09:19 IST check; the earlier "578 runs remain" note is superseded).
 - Screen-reader speech, real-device (iOS/Android) and 200% zoom checks not performed.
 - Version-specific claims (framework/cloud) must be re-verified against installed versions before teaching as current; noted in each course.
 - Lighthouse/accessibility automated gates not yet added to CI.
 
-## Batch note — 18 December 2026 (non-UI; theme selection still pending)
+## Batch note — 18 December 2026 (non-UI)
 
 Verified locally on `develop` (no push in this batch; push approval queued):
 
@@ -70,19 +71,14 @@ Verified locally on `develop` (no push in this batch; push approval queued):
 
 ## Remaining gates after 18 Dec 2026 batch
 
-Internal (still to do):
-- Lighthouse/accessibility automated gates not yet added to CI (workflow
-  files cannot be committed by the automation app; needs web UI or token).
-- Social preview image (structured data and Open Graph/Twitter meta added
-  to the home page 18 Dec 2026; preview image still pending).
+Internal (still to do at that point; see afternoon note below):
+- Lighthouse scoring in CI not added (workflow files cannot be committed
+  by the automation app; needs web UI or token).
 - Final independent audit item in `docs/PRODUCTION_CHECKLIST.md`.
 
 External/manual (not hidden):
 - Screen-reader speech, real-device (iOS/Android) and 200% zoom checks not
   performed.
-- Theme selection confirmation: Theme A (navy/teal) is applied and live,
-  but project records still list theme selection as awaiting maintainer
-  confirmation; confirm or revert before further visual work.
 
 This is not yet 100% on the full deployment-ready definition.
 
@@ -100,3 +96,23 @@ Read-only live check of the repository:
 - `main` branch protection rule exists and applies to 1 branch.
 - Theme A plus sitemap/robots are pushed and synced `develop` → `main`;
   the earlier "local commits not pushed" note is superseded.
+
+## Verification note — 18 Dec 2026, afternoon IST
+
+- Remote `develop` (`e86f395`, "Add social preview") and `main`
+  (`fa7622a`, "Sync social preview") verified in sync through the social
+  preview change; structured data, Open Graph/Twitter meta and
+  `social-preview.svg` are live. Theme A (navy/teal) was selected and is
+  applied to all screens.
+- Validator re-run: `PASS: 34 catalog routes (34 listed); 2105
+  revised-guide links.` Python suite: 216 tests OK (skipped=2) before this
+  batch; Node sample tests: 9 pass, 0 fail.
+- Added dependency-free accessibility/page-weight budget gate
+  `examples/check_a11y_budget.py` with unit tests: 39/39 pages pass
+  (lang, title, viewport, image alt, exactly one h1, no duplicate ids,
+  no empty links/buttons, 1 MB per-page budget). Wiring it into the CI
+  workflow still needs the GitHub web UI (automation app has no workflows
+  permission); full Lighthouse scoring in CI is not claimed.
+- Remaining before 100%: CI wiring of the new gate, final independent
+  audit sign-off, and the manual screen-reader / real-device / 200% zoom
+  checks. This is not yet 100% on the full deployment-ready definition.
