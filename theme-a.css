@@ -1,0 +1,69 @@
+/* Theme A — navy + teal (selected 18 Dec 2026).
+   Shared by hub screens: library home, learning path, practice,
+   interview practice and syllabus audit. Quiet docs surfaces, one accent. */
+:root{
+  --theme-navy:#0f1e33;--theme-ink:#14202e;--theme-muted:#52667a;
+  --theme-teal:#0e9594;--theme-teal-ink:#0a6e6d;--theme-mint:#e3f4f2;
+  --theme-line:#dde4ec;--theme-sidebar:#f7f9fb;
+  color-scheme:light;
+}
+html{scrollbar-width:thin;scrollbar-color:#c3d0dd transparent}
+body{
+  background:#fff;color:var(--theme-ink);
+  font-family:system-ui,-apple-system,"Segoe UI",sans-serif;
+  -webkit-font-smoothing:antialiased;text-rendering:optimizeLegibility;
+}
+::selection{background:#bfe6e2}
+a{color:var(--theme-teal-ink);text-decoration-color:#9fd8d5;text-underline-offset:.18em}
+a:hover{color:#085655;text-decoration-color:var(--theme-teal)}
+:focus-visible{outline:3px solid var(--theme-teal)!important;outline-offset:3px}
+h1,h2,h3{color:var(--theme-navy);letter-spacing:-.025em;text-wrap:balance}
+
+/* Library home */
+body>header{background:#0f1e33}
+.intro .brand{color:#2dd4bf}
+.intro p{color:#c7d3e0}
+.catalog-action{border-color:#3a4f68;color:#e6edf5;border-radius:.6rem;transition:background-color .15s ease}
+.catalog-action:hover{background:#1a2f49;text-decoration:none}
+.catalog-action--primary{background:#0b7f7e;border-color:#0b7f7e;color:#fff}
+.catalog-action--primary:hover{background:#096b6a}
+.filters :is(input,select,button){border-color:#c3d0dd;border-radius:.6rem;color:var(--theme-ink)}
+.filters button{color:var(--theme-teal-ink)}
+.filters button:hover{background:var(--theme-mint)}
+#matches{color:var(--theme-muted)}
+.card{border-color:var(--theme-line);border-radius:.85rem;box-shadow:0 1px 2px #0f1e330d;transition:border-color .15s ease,box-shadow .15s ease}
+.card:hover{border-color:#0e9594;box-shadow:0 4px 14px #0f1e3314}
+.card h3:after{color:#0e9594}
+.card p{color:var(--theme-muted)}
+.status{color:#0a5c5b;background:var(--theme-mint)}
+footer{color:var(--theme-muted)}
+
+/* Hub pages (learning path, practice, interview, syllabus) */
+body>header:not(:has(.intro)),body>nav,aside,article,.phase,.lab,details{
+  background:#fff;border-color:var(--theme-line);border-radius:.8rem;
+}
+.lede,.scope,.limit{color:var(--theme-muted)}
+.jump,nav,aside{background:var(--theme-sidebar)}
+.mock-flow{border-inline-start-color:#0e9594;background:#f4faf9}
+details{background:#f4faf9}
+button{background:#0b7f7e;color:#fff;border-radius:.55rem;transition:background-color .15s ease}
+button:hover{background:#096b6a}
+pre{background:#0f1e33;color:#e6edf5;border:1px solid #1c3049;border-radius:.75rem;scrollbar-width:thin;scrollbar-color:#3a4f68 transparent}
+:not(pre)>code{background:#eef1f4;color:#243447;border:1px solid #e2e8ef;border-radius:.35rem;padding:.08rem .38rem}
+pre code{background:none;border:0;color:inherit;padding:0}
+blockquote{border-left:3px solid #0e9594;background:#f4faf9}
+th{background:#eef3f7;color:var(--theme-navy)}
+
+@media (max-width:620px){
+  .card{border-radius:.7rem}
+  h1{letter-spacing:-.02em}
+}
+@media (prefers-reduced-motion:reduce){
+  *,*::before,*::after{transition:none!important;animation:none!important;scroll-behavior:auto!important}
+}
+@media (forced-colors:active){
+  body>header,pre{forced-color-adjust:none}
+  :focus-visible{outline-color:Highlight!important}
+}
+
+h1{font-family:inherit}

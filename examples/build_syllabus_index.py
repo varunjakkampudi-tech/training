@@ -136,6 +136,7 @@ dt{{font-weight:700}}dd{{margin:0}} article p{{margin-bottom:0}}
 details{{margin-top:.75rem}}summary{{cursor:pointer;font-weight:700}}summary:focus-visible{{outline:3px solid #10749b;outline-offset:3px}}
 details h3{{margin:.6rem 0 .25rem;font-size:1rem}}details ul{{padding-inline-start:1.25rem}}
 </style>
+<link rel="stylesheet" href="./theme-a.css">
 <nav aria-label="Study resources">
 <a href="./index.html">All courses</a>
 <a href="./learning-path.html">Learning path</a>

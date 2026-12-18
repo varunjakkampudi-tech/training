@@ -123,6 +123,7 @@ HEADER = """<!doctype html>
     article {{ border-bottom: 1px solid #354957; padding: .8rem 0 1rem; }}
     footer {{ margin-top: 2rem; }}
   </style>
+<link rel="stylesheet" href="./theme-a.css">
 </head>
 <body>
   <header>
