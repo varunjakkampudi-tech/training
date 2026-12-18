@@ -4,6 +4,17 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="description" content="Practice 20 JavaScript interview patterns, trace search decisions and test algorithms for routing, scheduling and text search.">
+<link rel="canonical" href="https://varunjakkampudi-tech.github.io/training/dsa-testing.html" />
+<meta property="og:type" content="article" />
+<meta property="og:site_name" content="Tech Learning Library" />
+<meta property="og:title" content="Data structures and algorithms · JavaScript" />
+<meta property="og:description" content="Practice 20 JavaScript interview patterns, trace search decisions and test algorithms for routing, scheduling and text search." />
+<meta property="og:url" content="https://varunjakkampudi-tech.github.io/training/dsa-testing.html" />
+<meta property="og:image" content="https://varunjakkampudi-tech.github.io/training/social-preview.svg" />
+<meta name="twitter:card" content="summary_large_image" />
+<meta name="twitter:title" content="Data structures and algorithms · JavaScript" />
+<meta name="twitter:description" content="Practice 20 JavaScript interview patterns, trace search decisions and test algorithms for routing, scheduling and text search." />
+<meta name="twitter:image" content="https://varunjakkampudi-tech.github.io/training/social-preview.svg" />
 <title>Data structures and algorithms · JavaScript</title>
 <style>
 *{box-sizing:border-box}
@@ -588,7 +599,7 @@ node --test examples/maintenance-plan-budget-choice.test.mjs</code></pre>
 <p><strong>Public outlines</strong> <a href="https://www.udemy.com/course/js-algorithms-and-data-structures-masterclass/">Colt Steele’s Udemy masterclass</a> publicly lists Big O, arrays/objects, recursion, search/sort, trees/heaps, graphs, Dijkstra and dynamic programming; absence claims above mean “not listed in the public outline checked,” not “never mentioned in private course material.” Coursera’s <a href="https://www.coursera.org/learn/data-structures/">Data Structures</a>, <a href="https://www.coursera.org/learn/algorithms-graphs-data-structures">Graph Search, Shortest Paths, and Data Structures</a>, and <a href="https://www.coursera.org/learn/algorithms-on-strings">Algorithms on Strings</a> course outlines cover the comparison topics including red-black trees, tries, KMP, suffix structures and BWT. The <a href="https://www.w3schools.com/dsa/dsa_syllabus.php">W3Schools DSA syllabus</a> and <a href="https://www.w3schools.com/dsa/">topic index</a> list AVL trees, graph traversal, max-flow, Huffman, and DP topics; its DSA examples use Python, C and Java, so they inform topic coverage rather than JavaScript runtime behavior. The source list is a topic comparison, not a claim that the courses use identical depth or programming language.</p>
 </section>
 <section id="teacher-deep-lessons">
-<h2>Teacher-style deep lessons (retrofit)</h2>
+<h2>Teacher-style deep lessons</h2>
 <p>Each lesson: simple idea first, why it matters, worked example, common mistake, practice. All in JavaScript.</p>
 <h3>Lesson 1: Complexity is growth, not speed</h3>
 <p>Big-O describes scaling. <code>O(n log n)</code> sort beats <code>O(n²)</code> nested at 100k. <strong>Mistake:</strong> optimizing constant before algorithm. <strong>Practice:</strong> count operations for two-sum brute vs Map.</p>
@@ -610,6 +621,7 @@ node --test examples/maintenance-plan-budget-choice.test.mjs</code></pre>
 <p>Choose/explore/unchoose with pruning: subsets, permutations, N-Queens. Greedy needs exchange argument: interval scheduling earliest finish. <strong>Practice:</strong> prove or find counterexample.</p>
 </section>
 
+<section id="revision-checklist"><h2>Revision checklist and sources</h2><p>Before calling DSA and Testing finished, be able to do each of these without looking:</p><ul><li>State the time and space complexity of each pattern you used, including the worst case.</li><li>Re-derive binary search on an answer space and list its invariants.</li><li>Write one failing test first, then the smallest fix, for a boundary case you missed.</li><li>Explain how you would prove a solution correct beyond the sample inputs.</li></ul><p>Re-check version-specific behaviour against the official documentation linked in this course before teaching or shipping it.</p></section>
 </main><footer><p>Continue with the <a href="./learning-path.html">four-week learning path</a> and the <a href="./typescript.html">TypeScript boundary lab</a>.</p></footer>
 <script>
 const toggle = document.querySelector('#contents')

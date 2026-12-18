@@ -20,9 +20,8 @@ readable on mobile and desktop.
 🗺️ [Syllabus audit](https://varunjakkampudi-tech.github.io/training/syllabus-audit.html)
 
 > **Honest progress:** 34 of 34 courses have been individually reviewed
-> against external syllabi and deployed (Git, Backend System Design, DSA,
-> AI Engineering, Agentic AI, Linux, AWS, Web Platform Foundations, JavaScript, TypeScript). The remaining 0 are live as
-> reference guides and are being completed one by one to the same standard.
+> against external syllabi and deployed. Remaining gates are manual only:
+> screen-reader, real-device and 200% zoom checks, plus Lighthouse scoring.
 > See the [production checklist](docs/PRODUCTION_CHECKLIST.md) — progress is
 > counted per verified course, never inflated.
 

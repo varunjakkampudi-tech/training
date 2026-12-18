@@ -4,6 +4,17 @@
 <meta charset="UTF-8" />
 <meta name="viewport" content="width=device-width, initial-scale=1.0" />
 <meta name="description" content="Backend System Design — zero to staff level: architecture styles (monolith, layered, clean, hexagonal, microservices), communication (REST/GraphQL/gRPC/message queues), caching & Redis, databases (SQL/NoSQL), CAP, replication, sharding, indexing, load balancing, reverse proxy, API gateway, auth, observability (logging/monitoring/tracing), Docker/Kubernetes/CI-CD, scalability, high availability, disaster recovery, real-world case studies, and interview questions." />
+<link rel="canonical" href="https://varunjakkampudi-tech.github.io/training/backend-system-design.html" />
+<meta property="og:type" content="article" />
+<meta property="og:site_name" content="Tech Learning Library" />
+<meta property="og:title" content="Backend System Design — The Complete Zero-to-Staff Guide" />
+<meta property="og:description" content="Backend System Design — zero to staff level: architecture styles (monolith, layered, clean, hexagonal, microservices), communication (REST/GraphQL/gRPC/message queues), caching &amp; Redis, databases (SQL/NoSQL), CAP, replication, sharding, indexing, load balancing, reverse proxy, API gateway, auth, observability (logging/monitoring/tracing), Docker/Kubernetes/CI-CD, scalability, high availability, disaster recovery, real-world case studies, and interview questions." />
+<meta property="og:url" content="https://varunjakkampudi-tech.github.io/training/backend-system-design.html" />
+<meta property="og:image" content="https://varunjakkampudi-tech.github.io/training/social-preview.svg" />
+<meta name="twitter:card" content="summary_large_image" />
+<meta name="twitter:title" content="Backend System Design — The Complete Zero-to-Staff Guide" />
+<meta name="twitter:description" content="Backend System Design — zero to staff level: architecture styles (monolith, layered, clean, hexagonal, microservices), communication (REST/GraphQL/gRPC/message queues), caching &amp; Redis, databases (SQL/NoSQL), CAP, replication, sharding, indexing, load balancing, reverse proxy, API gateway, auth, observability (logging/monitoring/tracing), Docker/Kubernetes/CI-CD, scalability, high availability, disaster recovery, real-world case studies, and interview questions." />
+<meta name="twitter:image" content="https://varunjakkampudi-tech.github.io/training/social-preview.svg" />
 <title>Backend System Design — The Complete Zero-to-Staff Guide</title>
 <style>
   :root {
@@ -1695,7 +1706,7 @@ Read my booking  → reached commit position? → replica if yes; writer/wait ot
     <p style="margin-top:6px;"><a href="./index.html">← Back to Library</a></p>
   </footer>
 <section id="teacher-deep-lessons">
-<h2>Teacher-style deep lessons (retrofit)</h2>
+<h2>Teacher-style deep lessons</h2>
 <p>Each lesson: simple idea first, why it matters, worked example, common mistake, practice.</p>
 <h3>Lesson 1: Requirements before boxes</h3>
 <p>Functional + non-functional: scale, latency, availability, consistency, cost. <strong>Example:</strong> URL shortener 100M reads/day vs 1M writes — read-heavy shapes cache. <strong>Mistake:</strong> drawing microservices before numbers. <strong>Practice:</strong> estimate QPS/storage for chat app.</p>
@@ -1717,6 +1728,7 @@ Read my booking  → reached commit position? → replica if yes; writer/wait ot
 <p>Golden signals, SLO/error budget, multi-AZ, graceful degradation, game days. <strong>Mistake:</strong> HA diagram never failure-tested. <strong>Practice:</strong> kill one dependency on paper, trace user impact.</p>
 </section>
 
+<section id="revision-checklist"><h2>Revision checklist and sources</h2><p>Before calling Backend System Design finished, be able to do each of these without looking:</p><ul><li>Estimate load, storage and bandwidth before choosing any component, and show the arithmetic.</li><li>Justify each cache, queue and index by the bottleneck it removes and the failure it adds.</li><li>Explain idempotency, retries and back-pressure for one write path end to end.</li><li>Name the metrics and alerts that would prove the design works in production.</li></ul><p>Re-check version-specific behaviour against the official documentation linked in this course before teaching or shipping it.</p></section>
 </main>
 
 <script>
