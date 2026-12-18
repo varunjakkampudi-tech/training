@@ -202,7 +202,7 @@
     }
     return lines;
   };
-  for (const code of main.querySelectorAll('pre > code')) {
+  for (const code of main.querySelectorAll('pre')) {
     if (!code.textContent.includes('\n')) continue;
     const lines = [[]];
     for (const node of [...code.childNodes]) {
@@ -219,7 +219,7 @@
       if (nodes.length) span.append(...nodes); else span.textContent = ' ';
       code.append(span, document.createTextNode('\n'));
     });
-    code.parentElement.classList.add('reader-numbered');
+    code.classList.add('reader-numbered');
   }
   document.body.classList.add('reading-course');
   const target = getTarget();
