@@ -252,3 +252,43 @@ body.reading-course main,.reading-course main>.content{background:#fff}
   .reading-course .reader-outline{inset-block-start:6.2rem}
   .reading-course .reader-bar{top:6.2rem}
 }
+
+/* Theme A refinements: visited state, palette, chips, breadcrumb, width */
+.reader-outline a.reader-visited:before{content:"✓";border:2px solid #12805c;background:#12805c;color:#fff}
+.reader-outline a.reader-visited{color:#33465e}
+.reading-course main .callout,.reading-course main .note{background:#f4faf9!important;border:1px solid #bfe6e2!important;border-left:4px solid #0e9594!important;color:#14202e!important}
+.reading-course main .callout.warn{background:#fdf3f2!important;border-color:#f3d2cf!important;border-left-color:#c0392b!important}
+.reading-course main .callout :is(strong,b){color:#0f1e33}
+.reading-course main :is(.code-head,.code-header,.pre-head){background:#16283d!important;color:#c7d3e0!important;border-color:#2a3e57!important}
+.reading-course footer,.reading-course .site-footer,.reading-course .footer{background:#f7f9fb!important;color:#52667a!important;border-top:1px solid #dde4ec}
+.reading-course *{scrollbar-color:#c3d0dd transparent}
+.reading-course ::-webkit-scrollbar{width:8px;height:8px}
+.reading-course ::-webkit-scrollbar-thumb{background:#c3d0dd!important;border-radius:8px}
+.reading-course ::-webkit-scrollbar-track{background:transparent!important}
+.reading-course main :not(pre)>code{white-space:nowrap;overflow-wrap:normal;word-break:normal;font-size:.9em}
+@media(max-width:620px){.reading-course main :not(pre)>code{white-space:normal;overflow-wrap:anywhere}}
+.reading-course .reader-bar{position:sticky;top:3.65rem;box-shadow:0 1px 3px #0f1e3314;padding:.6rem .9rem .85rem}
+.reading-course main :is(section,[id]){scroll-margin-block-start:8.5rem!important}
+@media(max-width:900px){.reading-course .reader-bar{top:6.2rem}}
+body.reading-course main{max-width:68rem;margin-inline:auto}
+.reading-course main :where(p,li){max-inline-size:72ch}
+
+/* Reader layout smoothness: breadcrumb wrap, spacing, tables */
+.reading-course .reader-bar{flex-wrap:wrap;row-gap:.45rem;column-gap:.8rem;overflow:visible}
+.reader-crumb{flex:1 1 16rem;min-width:0;overflow-wrap:anywhere;line-height:1.45}
+.reader-bar>span:not(.reader-crumb){white-space:nowrap}
+.reading-course main section{padding-block:1.4rem}
+.reading-course main :is(h2,h3,h4){margin-block:1.6rem .7rem}
+.reading-course main :is(p,ul,ol,pre,table,figure,.callout,blockquote){margin-block:.9rem}
+.reading-course main table{border-collapse:collapse;font-size:.95rem}
+.reading-course main :is(th,td){padding:.55rem .7rem;text-align:left;vertical-align:top}
+.reading-course main pre{max-width:100%;overflow-x:auto}
+.reader-outline a{transition:background-color .15s ease,color .15s ease}
+.reader-pager a,.reader-bar button{transition:background-color .15s ease,border-color .15s ease}
+@media(max-width:620px){
+  .reading-course .reader-bar{padding:.6rem .75rem .85rem}
+  .reader-crumb{flex-basis:100%;font-size:.88rem}
+  body.reading-course main{padding-inline:1rem}
+  .reading-course main section>h2{font-size:1.65rem}
+}
+@media (prefers-reduced-motion:reduce){.reading-course *{transition:none!important}}
