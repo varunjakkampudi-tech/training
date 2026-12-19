@@ -4,15 +4,20 @@ Goal: every course 100% complete, production-ready, and verified. Progress is
 counted per course against the definition below — never by page size, heading
 count, or build status alone.
 
-**Current state (19 Dec 2026): 34 of 34 courses individually reviewed and
-deployed; 0 pending individual review. All 34 courses are live.**
+**Current state (20 Dec 2026): 34 of 34 listed courses have an individual
+syllabus/reference review and are live on `main`. The separate 115-topic
+scratch-to-professional depth audit is still open, so “34 reviewed” does not
+mean every learning outcome has independent teaching and execution evidence.
+The latest `develop` build is not yet promoted to `main`.**
 
 ## Definition of 100% for one course
 
-The boxes below are the definition each course is counted against; per-course
-status is in the table further down (all 34 reviewed and live). Manual gates
-(screen-reader, real-device, 200% zoom, Lighthouse) are listed in
-`docs/FINAL_AUDIT.md` and are not claimed as done.
+The boxes below define the intended completion bar; the per-course table
+records individual review status, not independent proof of every syllabus
+outcome. See `SYLLABUS-DEPTH-AUDIT.md` for the open 115-topic audit.
+Lighthouse runs synthetically in CI; physical-device, actual 200% browser zoom
+and screen-reader speech checks remain manual gates. See `docs/VISUAL_QA.md`
+and `docs/PERFORMANCE.md` for the latest evidence.
 
 - [x] Topic and subtopic syllabus cross-verified against Udemy and Coursera
       public syllabi, W3Schools, JavaTpoint, and YouTube walkthroughs
@@ -48,7 +53,7 @@ status is in the table further down (all 34 reviewed and live). Manual gates
 - [x] Accessibility/page-weight budget gate (`examples/check_a11y_budget.py`:
       lang, title, viewport, image alt, single h1, duplicate ids, empty
       links/buttons, 1 MB per-page budget; 39/39 pages pass, 18 Dec 2026).
-      Full Lighthouse scoring in CI is still not added
+      Lighthouse CI covers five mobile hub routes plus desktop home; it is not a per-route score for all courses
 - [x] Stale remote branches cleaned up (322 deleted 17 Dec 2026; exactly
       `main` + `develop` remain)
 - [x] Sitemap (`sitemap.xml`, 39 URLs) and `robots.txt` added 18 Dec 2026
