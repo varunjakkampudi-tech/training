@@ -109,3 +109,8 @@ status is in the table further down (all 34 reviewed and live). Manual gates
 - Only verified changes are synced to `main`.
 - If an external syllabus source is blocked, record it and use the
   maintainer's subscribed-platform screenshots instead of guessing.
+
+
+## Develop verification — 19 Dec 2026
+
+The responsive review is complete on develop at e78278ddc442fce962348d1567709a090655b997; CI run #284 passed. The browser matrix and remaining manual gates are in docs/VISUAL_QA.md. These changes are not yet deployed: no promotion to main was performed in this task. Full production sign-off remains pending Lighthouse, actual 200% browser zoom, screen-reader speech, physical device checks, and cross-browser confirmation.

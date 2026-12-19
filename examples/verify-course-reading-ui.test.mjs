@@ -24,7 +24,12 @@ test('all listed courses retain their reading layout in responsive viewport and 
   { timeout: 300_000 }, async (t) => {
     const browser = await launch();
     try {
-      for (const [forcedColors, widths] of [['none', [320, 360, 390, 430, 768, 834, 900, 901, 1024, 1280, 1440, 1920]], ['active', [390, 1280]]]) {
+      const viewportColorCases = [
+        ['none', [320, 360, 390, 430, 768, 834, 900, 901, 1024, 1280, 1440, 1920]],
+        ['active', [390, 1280]],
+      ];
+      const visualCaseCount = viewportColorCases.reduce((total, [, widths]) => total + widths.length, 0);
+      for (const [forcedColors, widths] of viewportColorCases) {
         const context = await browser.newContext({ reducedMotion: 'reduce', forcedColors });
         await context.route(/^https?:/u, (route) => route.abort());
         const page = await context.newPage();
@@ -94,7 +99,7 @@ test('all listed courses retain their reading layout in responsive viewport and 
         assert.deepEqual(failures, []);
         await context.close();
       }
-      t.diagnostic(browser.version() + `: ${courses.length} courses × six viewport/color-mode pairs, ${courses.length * 6} loads.`);
+      t.diagnostic(browser.version() + `: ${courses.length} courses × ${visualCaseCount} viewport/color-mode cases, ${courses.length * visualCaseCount} loads.`);
     } finally {
       await browser.close();
     }
