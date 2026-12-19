@@ -16,6 +16,7 @@
 <meta name="twitter:description" content="The complete Cross-Browser Compatibility handbook — rendering engines, feature detection, polyfills, vendor prefixes, responsive design, CSS/JS quirks, testing, and 100+ interview questions." />
 <meta name="twitter:image" content="https://varunjakkampudi-tech.github.io/training/social-preview.svg" />
 <title>Cross-Browser Compatibility — The Complete Hands-On Guide</title>
+<link rel="icon" type="image/svg+xml" href="./favicon.svg">
 <style>
   :root {
     --blue: #0d9488; --blue-dark: #115e59; --blue-mid: #14b8a6; --sky: #2dd4bf;
@@ -145,7 +146,7 @@
 <script defer src="./lesson-reading.js"></script>
 <link rel="stylesheet" href="./course-reader.css?v=5">
 <script defer src="./course-reader.js?v=5"></script>
-<link rel="stylesheet" href="./ui-standard.css" />
+<link rel="stylesheet" href="./ui-standard.css?v=6" />
 </head>
 <body>
 
@@ -156,30 +157,30 @@
   <a class="home-link" href="./index.html">← Learning Library</a>
   <div class="search"><label class="lesson-topic-filter-label" for="navSearch">Filter course topics</label><input type="text" id="navSearch" placeholder="Filter topics…" /></div>
   <nav id="nav">
-    <a class="section-title">Foundations</a>
+    <span class="section-title">Foundations</span>
     <a href="#intro">Overview</a>
     <a href="#engines">Rendering Engines</a>
     <a href="#why">Why Bugs Happen</a>
-    <a class="section-title">Detection &amp; Fallbacks</a>
+    <span class="section-title">Detection &amp; Fallbacks</span>
     <a href="#detection">Feature Detection</a>
     <a href="#polyfills">Polyfills &amp; Transpiling</a>
     <a href="#prefixes">Vendor Prefixes</a>
     <a href="#progressive">Progressive Enhancement</a>
-    <a class="section-title">CSS &amp; Layout</a>
+    <span class="section-title">CSS &amp; Layout</span>
     <a href="#css">CSS Compatibility</a>
     <a href="#reset">Reset / Normalize</a>
     <a href="#responsive">Responsive Design</a>
-    <a class="section-title">JavaScript</a>
+    <span class="section-title">JavaScript</span>
     <a href="#jscompat">JS Compatibility</a>
     <a href="#events">Events &amp; Quirks</a>
-    <a class="section-title">Quality</a>
+    <span class="section-title">Quality</span>
     <a href="#reservation-dialog-lab">Lab: Three-engine modal and reflow proof</a>
     <a href="#component-container-query">Lab: Component-width layout</a>
     <a href="#grid-intrinsic-overflow">Lab: Intrinsic grid overflow</a>
     <a href="#testing">Testing</a>
     <a href="#tools">Tools</a>
     <a href="#bestpractices">Best Practices</a>
-    <a class="section-title">Interview</a>
+    <span class="section-title">Interview</span>
     <a href="#scenario">Scenario Questions</a>
     <a href="#interview">Interview Questions</a>
     <a href="#cheatsheet">Cheat Sheet</a>
@@ -631,6 +632,6 @@ node --test examples/component-container-query.browser.cjs</pre></div>
   document.getElementById("menuBtn").addEventListener("click", () => sidebar.classList.toggle("open"));
   document.querySelectorAll("#nav a[href^='#']").forEach(a => a.addEventListener("click", () => sidebar.classList.remove("open")));
 </script>
-<script defer src="./ui-standard.js"></script>
+<script defer src="./ui-standard.js?v=6"></script>
 </body>
 </html>

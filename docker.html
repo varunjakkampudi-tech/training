@@ -16,6 +16,7 @@
 <meta name="twitter:description" content="The complete Docker handbook — images, containers, Dockerfile, multi-stage builds, volumes, networks, Compose, real-world React/FastAPI/Express dockerization, security, and 100+ interview questions." />
 <meta name="twitter:image" content="https://varunjakkampudi-tech.github.io/training/social-preview.svg" />
 <title>Docker — The Complete Hands-On Guide</title>
+<link rel="icon" type="image/svg+xml" href="./favicon.svg">
 <style>
   :root {
     --blue: #0b6bcb; --blue-dark: #0a4a8f; --blue-mid: #2496ed; --sky: #5eb8f5;
@@ -149,7 +150,7 @@
 <script defer src="./lesson-reading.js"></script>
 <link rel="stylesheet" href="./course-reader.css?v=5">
 <script defer src="./course-reader.js?v=5"></script>
-<link rel="stylesheet" href="./ui-standard.css" />
+<link rel="stylesheet" href="./ui-standard.css?v=6" />
 </head>
 <body>
 
@@ -160,14 +161,14 @@
   <a class="home-link" href="./index.html">← Learning Library</a>
   <div class="search"><label class="lesson-topic-filter-label" for="navSearch">Filter course topics</label><input type="text" id="navSearch" placeholder="Filter topics…" /></div>
   <nav id="nav">
-    <a class="section-title">Foundations</a>
+    <span class="section-title">Foundations</span>
     <a href="#intro">Overview</a>
     <a href="#concepts">Images &amp; Containers</a>
     <a href="#cli">Core CLI</a>
     <a href="#dockerfile">Dockerfile</a>
     <a href="#layers">Layers &amp; Caching</a>
     <a href="#multistage">Multi-Stage Builds</a>
-    <a class="section-title">Data &amp; Network</a>
+    <span class="section-title">Data &amp; Network</span>
     <a href="#volumes">Volumes &amp; Storage</a>
     <a href="#volume-replacement-lab">Lab: Keep data after replacement</a>
     <a href="#volume-restore-lab">Lab: Prove volume backup and restore</a>
@@ -177,16 +178,16 @@
     <a href="#env">Env &amp; Secrets</a>
     <a href="#compose">Docker Compose</a>
     <a href="#compose-readiness-boundary">Lab: Compose startup and recovery</a>
-    <a class="section-title">Real-World Dockerfiles</a>
+    <span class="section-title">Real-World Dockerfiles</span>
     <a href="#react-docker">React App</a>
     <a href="#fastapi-docker">FastAPI App</a>
     <a href="#express-docker">Express App</a>
     <a href="#fullstack">Full-Stack Compose</a>
-    <a class="section-title">Production</a>
+    <span class="section-title">Production</span>
     <a href="#security">Security &amp; Best Practices</a>
     <a href="#registry">Registry &amp; CI/CD</a>
     <a href="#orchestration">Orchestration</a>
-    <a class="section-title">Interview</a>
+    <span class="section-title">Interview</span>
     <a href="#scenario">Scenario Questions</a>
     <a href="#interview">Interview Questions</a>
     <a href="#cheatsheet">Cheat Sheet</a>
@@ -849,6 +850,6 @@ python -B examples/docker-volume-restore.py</code></pre>
   document.getElementById("menuBtn").addEventListener("click", () => sidebar.classList.toggle("open"));
   document.querySelectorAll("#nav a[href^='#']").forEach(a => a.addEventListener("click", () => sidebar.classList.remove("open")));
 </script>
-<script defer src="./ui-standard.js"></script>
+<script defer src="./ui-standard.js?v=6"></script>
 </body>
 </html>

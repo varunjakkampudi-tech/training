@@ -16,6 +16,7 @@
 <meta name="twitter:description" content="Apache Kafka — zero to expert: the distributed commit log, event streaming, brokers, topics, partitions, offsets, replication (ISR), producers (acks/idempotent/transactional), consumers, consumer groups &amp; rebalancing, offset management, delivery guarantees, ordering, retention, log compaction, serialization, Schema Registry, Kafka Connect, Kafka Streams, ksqlDB, exactly-once semantics, performance tuning, monitoring, security, cluster design, scaling, failure recovery, multi-region/DR, event-driven patterns, case studies, and interview questions." />
 <meta name="twitter:image" content="https://varunjakkampudi-tech.github.io/training/social-preview.svg" />
 <title>Apache Kafka — The Complete Zero-to-Expert Guide</title>
+<link rel="icon" type="image/svg+xml" href="./favicon.svg">
 <style>
   :root {
     --blue: #0f172a; --blue-dark: #020617; --blue-mid: #1d4ed8; --sky: #60a5fa;
@@ -153,7 +154,7 @@
 <link rel="stylesheet" href="./course-reader.css?v=5">
 <link rel="stylesheet" href="./lesson-reflow.css">
 <script defer src="./course-reader.js?v=5"></script>
-<link rel="stylesheet" href="./ui-standard.css" />
+<link rel="stylesheet" href="./ui-standard.css?v=6" />
 </head>
 <body>
 
@@ -165,12 +166,12 @@
   <a class="home-link" href="./index.html">← Learning Library</a>
   <div class="search"><input type="text" id="navSearch" aria-label="Filter course topics" placeholder="Filter topics…" /></div>
   <nav id="nav">
-    <a class="section-title">Foundations</a>
+    <span class="section-title">Foundations</span>
     <a href="#intro">1 · What is Kafka &amp; Why</a>
     <a href="#event-streaming">2 · Event Streaming &amp; the Log</a>
     <a href="#architecture">3 · Kafka Architecture</a>
     <a href="#use-cases">4 · When to Use Kafka</a>
-    <a class="section-title">Core Concepts</a>
+    <span class="section-title">Core Concepts</span>
     <a href="#topics">5 · Topics</a>
     <a href="#partitions">6 · Partitions</a>
     <a href="#offsets">7 · Offsets &amp; the Commit Log</a>
@@ -178,26 +179,26 @@
     <a href="#replication">9 · Replication &amp; ISR</a>
     <a href="#retention">10 · Retention</a>
     <a href="#log-compaction">11 · Log Compaction</a>
-    <a class="section-title">Producers</a>
+    <span class="section-title">Producers</span>
     <a href="#producers">12 · Producers</a>
     <a href="#partitioning">13 · Partitioning &amp; Keys</a>
     <a href="#producer-acks">14 · Acks &amp; Durability</a>
     <a href="#idempotent-producer">15 · Idempotent &amp; Transactional</a>
-    <a class="section-title">Consumers</a>
+    <span class="section-title">Consumers</span>
     <a href="#consumers">16 · Consumers</a>
     <a href="#consumer-groups">17 · Consumer Groups &amp; Rebalancing</a>
     <a href="#offset-management">18 · Offset Management</a>
     <a href="#local-replay-lab">Consumer restart and replay lab</a>
     <a href="#delivery-guarantees">19 · Delivery Guarantees</a>
     <a href="#ordering">20 · Message Ordering</a>
-    <a class="section-title">Data &amp; Schema</a>
+    <span class="section-title">Data &amp; Schema</span>
     <a href="#serialization">21 · Serialization</a>
     <a href="#schema-registry">22 · Schema Registry</a>
-    <a class="section-title">Ecosystem</a>
+    <span class="section-title">Ecosystem</span>
     <a href="#kafka-connect">23 · Kafka Connect</a>
     <a href="#kafka-streams">24 · Kafka Streams</a>
     <a href="#ksqldb">25 · ksqlDB</a>
-    <a class="section-title">Operations</a>
+    <span class="section-title">Operations</span>
     <a href="#performance">26 · Performance Tuning</a>
     <a href="#monitoring">27 · Monitoring</a>
     <a href="#security">28 · Security</a>
@@ -205,11 +206,11 @@
     <a href="#scaling">30 · Scaling</a>
     <a href="#failure-recovery">31 · Failure &amp; Recovery</a>
     <a href="#multi-region">32 · Multi-Region &amp; DR</a>
-    <a class="section-title">Patterns</a>
+    <span class="section-title">Patterns</span>
     <a href="#patterns">33 · Event-Driven Patterns</a>
     <a href="#dlq">34 · Retries &amp; DLQ</a>
     <a href="#exactly-once">35 · Exactly-Once Semantics</a>
-    <a class="section-title">Mastery</a>
+    <span class="section-title">Mastery</span>
     <a href="#production-arch">36 · Production Architecture</a>
     <a href="#case-studies">37 · Case Studies</a>
     <a href="#kafka-vs">38 · Kafka vs Alternatives</a>
@@ -1206,6 +1207,6 @@ Why: eliminates dual writes; every service stays eventually consistent via event
     toggleTopics(false);
   }));
 </script>
-<script defer src="./ui-standard.js"></script>
+<script defer src="./ui-standard.js?v=6"></script>
 </body>
 </html>

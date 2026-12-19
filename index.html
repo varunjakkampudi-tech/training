@@ -5,6 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1.0" />
 <meta name="description" content="Tech Learning Library — complete hands-on guides for JavaScript, React, Node.js, Express, MongoDB, FastAPI, REST API, SEO, Accessibility, and more. Interview handbooks and focused practice labs." />
 <title>Tech Learning Library — Complete Interview & Reference Guides</title>
+<link rel="icon" type="image/svg+xml" href="./favicon.svg">
 <link rel="canonical" href="https://varunjakkampudi-tech.github.io/training/" />
 <meta property="og:type" content="website" />
 <meta property="og:site_name" content="Tech Learning Library" />
@@ -61,9 +62,10 @@ footer{text-align:center;padding:2rem;color:#506274}
 .catalog-action{padding:.6rem .35rem;font-size:.94rem}
 h2.section{margin-top:1.35rem}
 }
+#sections{min-height:70vh}#matches{min-height:1.6em}
 </style>
 <link rel="stylesheet" href="./theme-a.css" />
-<link rel="stylesheet" href="./ui-standard.css" />
+<link rel="stylesheet" href="./ui-standard.css?v=6" />
 </head>
 <body>
   <header><div class="intro">
@@ -95,6 +97,521 @@ h2.section{margin-top:1.35rem}
     Guide labels describe the material, not a verification or completion score.
   </footer>
 
+<script type="application/json" id="course-data">{
+  "sections": [
+    {
+      "id": "practice",
+      "title": "Algorithms and Testing",
+      "courses": [
+        {
+          "id": "dsa-testing",
+          "icon": "\ud83e\uddea",
+          "title": "DSA and Testing",
+          "href": "./dsa-testing.html",
+          "status": "done",
+          "live": true,
+          "desc": "Trace binary search, practice 20 JavaScript interview patterns and test solutions for routing, text search and job scheduling.",
+          "tags": [
+            "Binary Search",
+            "Node Test",
+            "Interview"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "frontend",
+      "title": "Frontend",
+      "courses": [
+        {
+          "id": "nextjs",
+          "icon": "\u25b2",
+          "title": "Next.js",
+          "href": "./nextjs.html",
+          "status": "done",
+          "live": true,
+          "desc": "App Router, Server & Client Components, SSR/SSG/ISR/PPR, caching, Server Actions, streaming, middleware, auth, deployment.",
+          "tags": [
+            "App Router",
+            "RSC",
+            "Caching",
+            "SSR"
+          ]
+        },
+        {
+          "id": "javascript",
+          "icon": "\ud83d\udfe8",
+          "title": "JavaScript",
+          "href": "./javascript.html",
+          "status": "done",
+          "live": true,
+          "desc": "Engine internals, closures, prototypes, async, event loop, patterns, machine coding.",
+          "tags": [
+            "Closures",
+            "Event Loop",
+            "Async",
+            "Interview"
+          ]
+        },
+        {
+          "id": "typescript",
+          "icon": "\ud83d\udcd8",
+          "title": "TypeScript",
+          "href": "./typescript.html",
+          "status": "done",
+          "live": true,
+          "desc": "Strict types, unknown JSON, runtime narrowing, discriminated unions, and a tested API-boundary lab.",
+          "tags": [
+            "Strict mode",
+            "Narrowing",
+            "Practice lab"
+          ]
+        },
+        {
+          "id": "react",
+          "icon": "\u269b\ufe0f",
+          "title": "React",
+          "href": "./react.html",
+          "status": "done",
+          "live": true,
+          "desc": "JSX, hooks, custom hooks, Router, Redux Toolkit, RTK Query, performance, patterns.",
+          "tags": [
+            "Hooks",
+            "Redux",
+            "Routing"
+          ]
+        },
+        {
+          "id": "materialui",
+          "icon": "\ud83c\udfa8",
+          "title": "Material UI",
+          "href": "./materialui.html",
+          "status": "done",
+          "live": true,
+          "desc": "Components, theming, sx/styled, responsive layouts, dark mode, accessibility.",
+          "tags": [
+            "MUI",
+            "Theming"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "backend",
+      "title": "Backend",
+      "courses": [
+        {
+          "id": "mongodb",
+          "icon": "\ud83c\udf43",
+          "title": "MongoDB",
+          "href": "./mongodb.html",
+          "status": "done",
+          "live": true,
+          "desc": "CRUD, aggregation, indexing, data modeling, transactions, sharding, system design.",
+          "tags": [
+            "Aggregation",
+            "Modeling",
+            "Atlas"
+          ]
+        },
+        {
+          "id": "nodejs",
+          "icon": "\ud83d\udfe9",
+          "title": "Node.js",
+          "href": "./nodejs.html",
+          "status": "done",
+          "live": true,
+          "desc": "Event loop, streams, cluster, worker threads, security, scaling, Docker.",
+          "tags": [
+            "Streams",
+            "Scaling"
+          ]
+        },
+        {
+          "id": "expressjs",
+          "icon": "\ud83d\ude82",
+          "title": "Express.js",
+          "href": "./expressjs.html",
+          "status": "done",
+          "live": true,
+          "desc": "Routing, middleware, MVC, validation, auth, error handling, security.",
+          "tags": [
+            "Middleware",
+            "JWT"
+          ]
+        },
+        {
+          "id": "fastapi",
+          "icon": "\u26a1",
+          "title": "FastAPI",
+          "href": "./fastapi.html",
+          "status": "done",
+          "live": true,
+          "desc": "Pydantic, dependency injection, async, SQLAlchemy, JWT, background tasks.",
+          "tags": [
+            "Pydantic",
+            "Async"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "web-apis",
+      "title": "Web & APIs",
+      "courses": [
+        {
+          "id": "restapi",
+          "icon": "\ud83d\udd0c",
+          "title": "REST API",
+          "href": "./restapi.html",
+          "status": "done",
+          "live": true,
+          "desc": "Principles, HTTP, status codes, versioning, auth, caching, pagination, OpenAPI.",
+          "tags": [
+            "HTTP",
+            "OAuth"
+          ]
+        },
+        {
+          "id": "seo",
+          "icon": "\ud83d\udd0d",
+          "title": "SEO",
+          "href": "./seo.html",
+          "status": "done",
+          "live": true,
+          "desc": "Technical SEO, meta tags, sitemaps, structured data, Core Web Vitals, React/Next SEO.",
+          "tags": [
+            "Core Web Vitals"
+          ]
+        },
+        {
+          "id": "accessibility",
+          "icon": "\u267f",
+          "title": "Accessibility",
+          "href": "./accessibility.html",
+          "status": "done",
+          "live": true,
+          "desc": "ARIA, screen readers, keyboard nav, semantic HTML, WCAG, focus management.",
+          "tags": [
+            "ARIA",
+            "WCAG"
+          ]
+        },
+        {
+          "id": "crossbrowser",
+          "icon": "\ud83c\udf10",
+          "title": "Cross-Browser",
+          "href": "./crossbrowser.html",
+          "status": "done",
+          "live": true,
+          "desc": "Rendering engines, polyfills, vendor prefixes, feature detection, responsive design.",
+          "tags": [
+            "Polyfills",
+            "Testing"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "cloud-devops",
+      "title": "Cloud & DevOps",
+      "courses": [
+        {
+          "id": "aws",
+          "icon": "\u2601\ufe0f",
+          "title": "AWS",
+          "href": "./aws.html",
+          "status": "done",
+          "live": true,
+          "desc": "Foundations, compute, messaging, serverless, containers, IaC, region strategy, interview recap.",
+          "tags": [
+            "EC2",
+            "Serverless",
+            "IaC"
+          ]
+        },
+        {
+          "id": "linux",
+          "icon": "\ud83d\udc27",
+          "title": "Linux Administration",
+          "href": "./linux.html",
+          "status": "done",
+          "live": true,
+          "desc": "Permissions, processes, systemd, networking, storage, scripting, cron, SSH, hardening.",
+          "tags": [
+            "systemd",
+            "Shell",
+            "Security"
+          ]
+        },
+        {
+          "id": "docker",
+          "icon": "\ud83d\udc33",
+          "title": "Docker",
+          "href": "./docker.html",
+          "status": "done",
+          "live": true,
+          "desc": "Images, Dockerfile, multi-stage, volumes, networks, Compose, real-world React/FastAPI/Express.",
+          "tags": [
+            "Multi-Stage",
+            "Compose",
+            "Real-World"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "system-design",
+      "title": "System Design & Data Infrastructure",
+      "courses": [
+        {
+          "id": "frontend-system-design",
+          "icon": "\ud83e\udde9",
+          "title": "Frontend System Design",
+          "href": "./frontend-system-design.html",
+          "status": "done",
+          "live": true,
+          "desc": "RADIO framework, rendering pipeline, state/data architecture, pagination, infinite scroll, virtualization, code splitting, CDN, micro-frontends, case studies.",
+          "tags": [
+            "Rendering",
+            "State",
+            "Virtualization",
+            "Case Studies"
+          ]
+        },
+        {
+          "id": "backend-system-design",
+          "icon": "\ud83c\udfd7\ufe0f",
+          "title": "Backend System Design",
+          "href": "./backend-system-design.html",
+          "status": "done",
+          "live": true,
+          "desc": "Architecture styles, REST/GraphQL/gRPC/queues, caching, SQL/NoSQL, CAP, replication, sharding, load balancing, API gateway, K8s, HA/DR, case studies.",
+          "tags": [
+            "Scaling",
+            "Databases",
+            "Microservices",
+            "Case Studies"
+          ]
+        },
+        {
+          "id": "redis",
+          "icon": "\ud83d\udd34",
+          "title": "Redis",
+          "href": "./redis.html",
+          "status": "done",
+          "live": true,
+          "desc": "In-memory model, all data types, persistence (RDB/AOF), replication, Sentinel, Cluster, caching patterns, locks, rate limiting, leaderboards, queues, case studies.",
+          "tags": [
+            "Cache",
+            "Data Types",
+            "Cluster",
+            "Patterns"
+          ]
+        },
+        {
+          "id": "kafka",
+          "icon": "\ud83c\udf0a",
+          "title": "Apache Kafka",
+          "href": "./kafka.html",
+          "status": "done",
+          "live": true,
+          "desc": "The commit log, partitions & replication, producers & consumer groups, delivery guarantees, exactly-once, Schema Registry, Connect, Streams, patterns, case studies.",
+          "tags": [
+            "Streaming",
+            "Partitions",
+            "Exactly-Once",
+            "Patterns"
+          ]
+        },
+        {
+          "id": "multitenant-saas",
+          "icon": "\ud83c\udfe2",
+          "title": "Multi-tenant SaaS Design",
+          "href": "./multitenant-saas.html",
+          "status": "done",
+          "live": true,
+          "desc": "Tenant isolation, trusted context, PostgreSQL RLS, caches, jobs, migrations, and security testing.",
+          "tags": [
+            "Tenant isolation",
+            "RLS",
+            "System design"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "workshops",
+      "title": "Hands-on Workshops and Cloud Operations",
+      "courses": [
+        {
+          "id": "web-platform-foundations",
+          "title": "Web Platform Foundations (HTML & CSS)",
+          "desc": "Complete HTML and CSS from scratch to senior: semantics, forms, cascade, Flexbox, Grid, responsive and modern CSS, debugging, capstone project and interview Q&A.",
+          "icon": "",
+          "href": "./web-platform-foundations.html",
+          "status": "done",
+          "live": true,
+          "tags": [
+            "HTML",
+            "CSS",
+            "Responsive",
+            "Forms",
+            "Interview"
+          ]
+        },
+        {
+          "id": "cicd-infrastructure",
+          "title": "CI/CD and Infrastructure as Code",
+          "desc": "A ticket API deploy starts failing its smoke test while the previous service is still healthy.",
+          "icon": "",
+          "href": "./cicd-infrastructure.html",
+          "status": "done",
+          "live": true,
+          "tags": [
+            "Hands-on workshop"
+          ]
+        },
+        {
+          "id": "kubernetes-orchestration",
+          "title": "Kubernetes and Orchestration",
+          "desc": "A revision starts but never becomes ready, while the stable pods still need to serve traffic.",
+          "icon": "",
+          "href": "./kubernetes-orchestration.html",
+          "status": "done",
+          "live": true,
+          "tags": [
+            "Hands-on workshop"
+          ]
+        },
+        {
+          "id": "observability-sre",
+          "title": "Observability and Site Reliability Engineering",
+          "desc": "A booking service passes health checks but spends half its monthly error budget on slow requests.",
+          "icon": "",
+          "href": "./observability-sre.html",
+          "status": "done",
+          "live": true,
+          "tags": [
+            "Hands-on workshop"
+          ]
+        },
+        {
+          "id": "gcp-observability",
+          "title": "GCP Cloud Logging, Monitoring and Incident Debugging",
+          "desc": "Trace Cloud Run-shaped request failures through structured logs, metrics, and a synthetic deployment incident.",
+          "icon": "",
+          "href": "./gcp-observability.html",
+          "status": "done",
+          "live": true,
+          "tags": [
+            "GCP",
+            "Cloud Logging",
+            "Incident Debugging"
+          ]
+        },
+        {
+          "id": "application-security-privacy",
+          "title": "Application Security and Privacy",
+          "desc": "A help desk offers project-scoped customer tickets to agents and supervisors, with a limited retention policy.",
+          "icon": "",
+          "href": "./application-security-privacy.html",
+          "status": "done",
+          "live": true,
+          "tags": [
+            "Hands-on workshop"
+          ]
+        },
+        {
+          "id": "git-team-workflows",
+          "title": "Git and Collaborative Engineering",
+          "desc": "Resolve a conflict, verify a reviewed release SHA, and revert a regression safely.",
+          "icon": "",
+          "href": "./git-team-workflows.html",
+          "status": "done",
+          "live": true,
+          "tags": [
+            "Hands-on workshop"
+          ]
+        },
+        {
+          "id": "postgresql-booking",
+          "title": "SQL and PostgreSQL",
+          "desc": "Build a booking schema, test concurrent writes, and rehearse a database restore.",
+          "icon": "",
+          "href": "./postgresql-booking.html",
+          "status": "done",
+          "live": true,
+          "tags": [
+            "Hands-on workshop"
+          ]
+        },
+        {
+          "id": "python-backend-foundations",
+          "title": "Python Backend Foundations",
+          "desc": "Parse, validate, and replay incident events with a tested CLI.",
+          "icon": "",
+          "href": "./python-backend-foundations.html",
+          "status": "done",
+          "live": true,
+          "tags": [
+            "Hands-on workshop"
+          ]
+        },
+        {
+          "id": "aws-devops-track",
+          "title": "AWS DevOps Study Track",
+          "desc": "A 12\u201316 week study plan and incident API capstone with local release gates.",
+          "icon": "",
+          "href": "./aws-devops-track.html",
+          "status": "done",
+          "live": true,
+          "tags": [
+            "Hands-on workshop"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "artificial-intelligence",
+      "title": "AI Engineering",
+      "courses": [
+        {
+          "id": "ai-engineering",
+          "title": "AI Foundations and Engineering",
+          "desc": "Learn model foundations, grounded answers and bounded tool workflows with a synthetic Python lab.",
+          "icon": "",
+          "href": "./ai-engineering.html",
+          "status": "done",
+          "live": true,
+          "tags": [
+            "Machine Learning",
+            "LLMs",
+            "RAG",
+            "MCP",
+            "Evaluations"
+          ]
+        },
+        {
+          "id": "agentic-ai-developer",
+          "title": "Agentic AI with LangChain and LangGraph",
+          "desc": "Build a library assistant with graph state, approval, retrieval, debugging and offline evaluations.",
+          "href": "./agentic-ai-developer.html",
+          "status": "done",
+          "live": true,
+          "tags": [
+            "LangChain",
+            "LangGraph",
+            "Agents",
+            "RAG",
+            "Evaluations"
+          ]
+        }
+      ]
+    }
+  ]
+}
+</script>
   <script>
   (function () {
     var sectionsEl = document.getElementById('sections');
@@ -175,9 +692,7 @@ h2.section{margin-top:1.35rem}
       emptyEl.hidden = liveCount > 0;
     }
 
-    fetch('./courses.json?ts=' + Date.now(), { cache: 'no-store' })
-      .then(function (r) { if (!r.ok) throw new Error('HTTP ' + r.status); return r.json(); })
-      .then(render)
+    Promise.resolve(JSON.parse(document.getElementById('course-data').textContent)).then(render)
       .catch(function () {
         if (loadingEl) loadingEl.hidden = true;
         emptyEl.hidden = false;
@@ -189,6 +704,6 @@ h2.section{margin-top:1.35rem}
       });
   })();
   </script>
-<script defer src="./ui-standard.js"></script>
+<script defer src="./ui-standard.js?v=6"></script>
 </body>
 </html>

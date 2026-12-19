@@ -101,6 +101,7 @@ HEADER = """<!doctype html>
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta name="description" content="Hands-on engineering exercises, what to verify, and what remains open.">
   <title>Practice index | Tech Learning Library</title>
+<link rel="icon" type="image/svg+xml" href="./favicon.svg">
   <link rel="canonical" href="https://varunjakkampudi-tech.github.io/training/practice.html" />
   <meta property="og:type" content="website" />
   <meta property="og:site_name" content="Tech Learning Library" />
@@ -135,7 +136,7 @@ HEADER = """<!doctype html>
     footer {{ margin-top: 2rem; }}
   </style>
 <link rel="stylesheet" href="./theme-a.css">
-<link rel="stylesheet" href="./ui-standard.css" />
+<link rel="stylesheet" href="./ui-standard.css?v=6" />
 </head>
 <body>
   <header>
@@ -156,7 +157,7 @@ HEADER = """<!doctype html>
 FOOTER = """
   </main>
   <footer><a href="./index.html">Return to all guides</a></footer>
-<script defer src="./ui-standard.js"></script>
+<script defer src="./ui-standard.js?v=6"></script>
 </body>
 </html>
 """

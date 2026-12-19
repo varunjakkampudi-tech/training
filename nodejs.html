@@ -16,6 +16,7 @@
 <meta name="twitter:description" content="The complete Node.js handbook — architecture, event loop, streams, buffers, cluster, worker threads, security, caching, scaling, Docker, and 100+ interview questions." />
 <meta name="twitter:image" content="https://varunjakkampudi-tech.github.io/training/social-preview.svg" />
 <title>Node.js — The Complete Hands-On Guide</title>
+<link rel="icon" type="image/svg+xml" href="./favicon.svg">
 <style>
   :root {
     --blue: #296b36; --blue-dark: #215732; --blue-mid: #68a063; --sky: #8cc84b;
@@ -145,7 +146,7 @@
 <script defer src="./lesson-reading.js"></script>
 <link rel="stylesheet" href="./course-reader.css?v=5">
 <script defer src="./course-reader.js?v=5"></script>
-<link rel="stylesheet" href="./ui-standard.css" />
+<link rel="stylesheet" href="./ui-standard.css?v=6" />
 </head>
 <body>
 
@@ -156,22 +157,22 @@
   <a class="home-link" href="./index.html">← Learning Library</a>
   <div class="search"><label class="lesson-topic-filter-label" for="navSearch">Filter course topics</label><input type="text" id="navSearch" placeholder="Filter topics…" /></div>
   <nav id="nav">
-    <a class="section-title">Foundations</a>
+    <span class="section-title">Foundations</span>
     <a href="#intro">Overview</a>
     <a href="#architecture">Architecture</a>
     <a href="#eventloop">Event Loop &amp; libuv</a>
     <a href="#modules">Modules &amp; NPM</a>
-    <a class="section-title">Core APIs</a>
+    <span class="section-title">Core APIs</span>
     <a href="#async">Async Patterns</a>
     <a href="#events">EventEmitter</a>
     <a href="#streams">Streams &amp; Buffers</a>
     <a href="#fs">File System</a>
     <a href="#http">HTTP Server</a>
-    <a class="section-title">Scaling</a>
+    <span class="section-title">Scaling</span>
     <a href="#cluster">Cluster</a>
     <a href="#workers">Worker Threads</a>
     <a href="#caching">Caching &amp; Redis</a>
-    <a class="section-title">Production</a>
+    <span class="section-title">Production</span>
     <a href="#security">Security</a>
     <a href="#errors">Error Handling</a>
     <a href="#logging">Logging</a>
@@ -179,13 +180,13 @@
     <a href="#testing">Testing</a>
     <a href="#perf">Performance</a>
     <a href="#deploy">Docker &amp; Deployment</a>
-    <a class="section-title">Deep Internals</a>
+    <span class="section-title">Deep Internals</span>
     <a href="#internals">Internals (Memory/GC/Loop)</a>
     <a href="#buffer-cache-ownership">Buffer Memory Debugging</a>
     <a href="#childproc">Child Processes</a>
     <a href="#observability">Config &amp; Observability</a>
     <a href="#prodarch">Production Architecture</a>
-    <a class="section-title">Interview</a>
+    <span class="section-title">Interview</span>
     <a href="#scenario">Scenario Questions</a>
     <a href="#prodissues">Production Issues</a>
     <a href="#interview">Interview Questions</a>
@@ -997,6 +998,6 @@ TRAINING_PG_BIN=/absolute/path/to/pg17/bin node --test examples/node-pg-cursor/v
   document.getElementById("menuBtn").addEventListener("click", () => sidebar.classList.toggle("open"));
   document.querySelectorAll("#nav a[href^='#']").forEach(a => a.addEventListener("click", () => sidebar.classList.remove("open")));
 </script>
-<script defer src="./ui-standard.js"></script>
+<script defer src="./ui-standard.js?v=6"></script>
 </body>
 </html>

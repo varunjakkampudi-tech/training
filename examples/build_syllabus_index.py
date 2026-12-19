@@ -125,6 +125,7 @@ def document(catalog, text, checkpoints):
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <meta name="description" content="Course syllabi, checkpoints and remaining gaps across the Tech Learning Library.">
 <title>Course syllabi and next gaps</title>
+<link rel="icon" type="image/svg+xml" href="./favicon.svg">
 <link rel="canonical" href="https://varunjakkampudi-tech.github.io/training/syllabus-audit.html" />
 <meta property="og:type" content="website" />
 <meta property="og:site_name" content="Tech Learning Library" />
@@ -149,7 +150,7 @@ details{{margin-top:.75rem}}summary{{cursor:pointer;font-weight:700}}summary:foc
 details h3{{margin:.6rem 0 .25rem;font-size:1rem}}details ul{{padding-inline-start:1.25rem}}
 </style>
 <link rel="stylesheet" href="./theme-a.css">
-<link rel="stylesheet" href="./ui-standard.css" />
+<link rel="stylesheet" href="./ui-standard.css?v=6" />
 <nav aria-label="Study resources">
 <a href="./index.html">All courses</a>
 <a href="./learning-path.html">Learning path</a>
@@ -164,7 +165,7 @@ details h3{{margin:.6rem 0 .25rem;font-size:1rem}}details ul{{padding-inline-sta
 {body}
 </ol>
 </main>
-<script defer src="./ui-standard.js"></script>
+<script defer src="./ui-standard.js?v=6"></script>
 </html>
 """
 

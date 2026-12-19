@@ -59,6 +59,7 @@ HEADER = """<!doctype html>
 <meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="description" content="Practice from fundamentals to interview discussion using original engineering scenarios.">
 <title>Interview practice | Tech Learning Library</title>
+<link rel="icon" type="image/svg+xml" href="./favicon.svg">
 <link rel="canonical" href="https://varunjakkampudi-tech.github.io/training/interview-practice.html" />
 <meta property="og:type" content="website" />
 <meta property="og:site_name" content="Tech Learning Library" />
@@ -86,7 +87,7 @@ footer { padding-block:1rem } .skip { position:absolute; left:1rem; top:0; trans
 .skip:focus { transform:none }
 </style>
 <link rel="stylesheet" href="./theme-a.css">
-<link rel="stylesheet" href="./ui-standard.css" /></head>
+<link rel="stylesheet" href="./ui-standard.css?v=6" /></head>
 <body><a class="skip" href="#content">Skip to interview practice</a>
 <header><p><a href="./index.html">All guides</a> · <a href="./practice.html">Practice index</a></p>
 <h1>From fundamentals to interview practice</h1>
@@ -94,7 +95,7 @@ footer { padding-block:1rem } .skip { position:absolute; left:1rem; top:0; trans
 <p>Review your answer in three parts: mechanism, evidence, remaining risk. One exercise does not establish full-course mastery or interview readiness.</p></header>
 <nav aria-label="Course groups">
 """
-FOOTER = '\n</main><footer><p><a href="./practice.html">Return to runnable practice</a></p><p>Optional for frontend performance: <a href="https://www.youtube.com/watch?v=cmtfM4emG5k">Chrome for Developers: Optimizing INP</a>. Use <a href="https://web.dev/articles/optimize-long-tasks">the official long-task guide</a> to understand lab observations without presenting them as field INP.</p></footer><script defer src="./ui-standard.js"></script></body></html>\n'
+FOOTER = '\n</main><footer><p><a href="./practice.html">Return to runnable practice</a></p><p>Optional for frontend performance: <a href="https://www.youtube.com/watch?v=cmtfM4emG5k">Chrome for Developers: Optimizing INP</a>. Use <a href="https://web.dev/articles/optimize-long-tasks">the official long-task guide</a> to understand lab observations without presenting them as field INP.</p></footer><script defer src="./ui-standard.js?v=6"></script></body></html>\n'
 
 
 CROSS_STACK_MOCK = """<section id="cross-stack-incident" aria-labelledby="cross-stack-incident-title">
