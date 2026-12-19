@@ -288,3 +288,12 @@ body.reading-course,body.reading-course:has(#chapters){padding-top:0!important;p
 .ui-sidebar-link[aria-current] span{color:#fff!important}
 :is(body.ui-app:not(.reading-course),html.app-shell body)>header:has(.intro) .intro .catalog-action--primary{background:#0a6e6d!important;border-color:#0a6e6d!important}
 :is(body.ui-app:not(.reading-course),html.app-shell body)>header:has(.intro) .intro .catalog-action--primary:hover{background:#084f4e!important}
+
+
+/* Light lesson controls from the Theme A reader reference. */
+.reading-course .reader-bar{background:#fff!important;color:#21344a!important;border:1px solid #dbe6ef!important;border-top:0!important;border-radius:0 0 12px 12px!important;box-shadow:none!important}
+.reading-course .reader-bar,.reading-course .reader-bar *{color:#21344a!important}
+.reading-course .reader-bar :is(button,select){background:#fff!important;border-color:#dbe6ef!important;color:#21344a!important}
+.reading-course .reader-bar :is(button,select):hover{background:#f1f6f8!important}
+.reading-course .reader-bar :is(strong,.reader-crumb strong){color:#0f1e33!important}
+.reading-course .reader-bar progress::-webkit-progress-bar{background:#e2ebf1!important}
