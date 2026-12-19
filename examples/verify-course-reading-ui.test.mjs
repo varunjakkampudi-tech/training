@@ -406,6 +406,7 @@ test('script-disabled lessons retain their original topic links on compact scree
         const link = drawer.locator('a[href^="#"]').last();
         await link.focus();
         await page.keyboard.press('Enter');
+        await page.waitForFunction((fragment) => location.hash === fragment, topic, { timeout: 5_000 });
         if (new URL(page.url()).hash !== topic || !(await page.evaluate((fragment) => {
           const target = document.getElementById(fragment.slice(1));
           const bounds = target?.getBoundingClientRect();
