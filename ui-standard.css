@@ -123,8 +123,8 @@ body.ui-app:not(.reading-course){
 .ui-sidebar-brand span{display:grid;line-height:1.25}
 .ui-sidebar-brand strong{font-size:1.02rem;letter-spacing:-.02em}
 .ui-sidebar-brand small{color:#a9bfd2;font-size:.72rem;font-weight:600;letter-spacing:.07em;text-transform:uppercase}
-#ui-sidebar nav{display:grid;gap:.35rem;background:transparent!important}
-.ui-sidebar-link{display:flex;align-items:center;gap:.75rem;min-height:46px;padding:.65rem .75rem;border-radius:10px;color:#c7d3e0!important;text-decoration:none!important;font-weight:650}
+#ui-sidebar #ui-sidebar-nav{display:grid!important;grid-auto-flow:row;grid-template-columns:minmax(0,1fr);align-items:stretch;gap:.35rem;width:100%;margin:0;padding:0;background:transparent!important}
+#ui-sidebar .ui-sidebar-link{display:flex!important;align-items:center;gap:.75rem;min-height:46px;padding:.65rem .75rem;border-radius:10px;color:#c7d3e0!important;text-decoration:none!important;font-weight:650}
 .ui-sidebar-link svg{width:1.2rem;height:1.2rem;flex:none}
 .ui-sidebar-link:hover{background:#1a2f49;color:#fff!important}
 .ui-sidebar-link[aria-current]{background:#0e9594;color:#fff!important;box-shadow:inset 3px 0 #76e3cf}
