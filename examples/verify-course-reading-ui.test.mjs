@@ -56,6 +56,15 @@ test('all listed courses retain their reading layout in responsive viewport and 
                 clipping: [viewport, document.body, main].some(el =>
                   el && ['hidden', 'clip'].includes(getComputedStyle(el).overflowX)),
                 motion: getComputedStyle(viewport).scrollBehavior,
+                readerOverlapBounds: (() => {
+                  const outline = document.querySelector('.reader-outline');
+                  const content = document.querySelector('main .content');
+                  if (!outline || !content) return null;
+                  const a = outline.getBoundingClientRect();
+                  const b = content.getBoundingClientRect();
+                  return { outlineRight: Math.round(a.right), contentLeft: Math.round(b.left),
+                    contentRight: Math.round(b.right), mainLeft: Math.round(document.querySelector('main').getBoundingClientRect().left) };
+                })(),
                 readerHeaderOverlap: (() => {
                   const header = document.querySelector('.reader-header');
                   const bar = document.querySelector('.reader-bar');
