@@ -137,6 +137,21 @@ main .p-head .tag {
   overflow-wrap: anywhere;
 }
 
+main .section-header > * {
+  min-inline-size: 0;
+  max-inline-size: 100%;
+}
+
+main .section-header > div:first-child {
+  flex: 1 1 16rem;
+}
+
+main .section-header .pill {
+  max-inline-size: 100%;
+  white-space: normal;
+  overflow-wrap: anywhere;
+}
+
 
 /* Three or more columns need space for meaningful headings and comparisons. */
 main .lesson-table-scroll > table:has(tr > :nth-child(3)) {

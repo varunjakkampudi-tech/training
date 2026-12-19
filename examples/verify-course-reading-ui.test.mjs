@@ -169,7 +169,7 @@ test('all listed course headings reflow with Chromium’s doubled default text',
                   }()].some(p => ['auto','scroll'].includes(getComputedStyle(p).overflowX) &&
                     p.getBoundingClientRect().right <= edge + 1))
                   .sort((a, b) => b.box.right - a.box.right).slice(0, 6)
-                  .map(({ el, box }) => ({ tag: el.tagName, id: el.id, className: String(el.className).slice(0, 50),
+                  .map(({ el, box }) => ({ tag: el.tagName, id: el.id, className: String(el.className).slice(0, 50), text: el.textContent.trim().replace(/\\s+/gu, ' ').slice(0, 90),
                     right: Math.round(box.right), width: Math.round(box.width) }));
               })(),
               contentChildren: [...(document.querySelector('main .content')?.children || [])]
