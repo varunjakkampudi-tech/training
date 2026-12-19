@@ -77,17 +77,27 @@
         const courses=sections.flatMap(section=>section.courses || []).filter(course=>course.live !== false);
         const lessonCount=courses.reduce((total,course)=>total+(Number(course.lessons)||0),0);
         const readMinutes=courses.reduce((total,course)=>total+(Number(course.minutes)||0),0);
-        const overview=document.createElement('section'); overview.className='ui-library-overview'; overview.setAttribute('aria-label','Library at a glance');
+        let overview=document.querySelector('.ui-library-overview');
         const metrics=[
           [String(courses.length),'Live courses'],
           [String(sections.filter(section=>(section.courses||[]).some(course=>course.live!==false)).length),'Subject areas'],
           [lessonCount.toLocaleString(),'Listed lessons'],
           [Math.round(readMinutes/60)+'h','Estimated reading']
         ];
-        metrics.forEach(([value,label])=>{const card=document.createElement('article');card.className='ui-stat';
-          const strong=document.createElement('strong');strong.textContent=value;
-          const span=document.createElement('span');span.textContent=label;card.append(strong,span);overview.appendChild(card);});
-        filters.after(overview);
+        if(!overview){
+          overview=document.createElement('section'); overview.className='ui-library-overview'; overview.setAttribute('aria-label','Library at a glance');
+          metrics.forEach(([value,label])=>{const card=document.createElement('article');card.className='ui-stat';
+            const strong=document.createElement('strong');strong.textContent=value;
+            const span=document.createElement('span');span.textContent=label;card.append(strong,span);overview.appendChild(card);});
+          filters.after(overview);
+        }else{
+          [...overview.querySelectorAll('.ui-stat')].forEach((card,index)=>{
+            if(!metrics[index])return;
+            const strong=card.querySelector('strong');const span=card.querySelector('span');
+            if(strong)strong.textContent=metrics[index][0];
+            if(span)span.textContent=metrics[index][1];
+          });
+        }
         try {
           const saved=JSON.parse(localStorage.getItem('training:last-read') || 'null');
           const course=saved && courses.find(item=>item.href.replace(/^\.\//,'')===saved.file);
