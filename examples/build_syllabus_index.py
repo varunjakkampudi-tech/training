@@ -139,7 +139,7 @@ def document(catalog, text, checkpoints):
 <meta name="twitter:description" content="Course syllabi, checkpoints and remaining gaps across the Tech Learning Library." />
 <meta name="twitter:image" content="https://varunjakkampudi-tech.github.io/training/social-preview.svg" />
 <style>
-body{{max-width:74rem;margin:auto;padding:1rem;font:1rem/1.6 system-ui,sans-serif;color:#162a3a;background:#f4f8fb;overflow-wrap:anywhere}}
+body{{box-sizing:border-box;width:100%;max-width:none;margin:0;padding:1rem;font:1rem/1.6 system-ui,sans-serif;color:#162a3a;background:#f4f8fb;overflow-wrap:anywhere}}
 a{{color:#075787;text-underline-offset:.15em}}
 a:focus-visible{{outline:3px solid #10749b;outline-offset:3px}}
 nav{{display:flex;flex-wrap:wrap;gap:.5rem 1.25rem}}
