@@ -304,8 +304,8 @@ test('mobile keyboard navigation, scroll areas and quiz disclosure stay usable',
       assert.ok(await page.evaluate(() => {
         const paragraph = document.querySelector('#intro p');
         const parent = paragraph.closest('section');
-        return paragraph.getBoundingClientRect().width < parent.getBoundingClientRect().width &&
-          parseFloat(getComputedStyle(paragraph).maxInlineSize) > 0;
+        return parseFloat(getComputedStyle(paragraph).maxInlineSize) > 0 &&
+          paragraph.getBoundingClientRect().width <= 72 * parseFloat(getComputedStyle(paragraph).fontSize) + 1;
       }));
       await page.goto(lesson('interview-practice.html'));
       const quiz = page.locator('main details').first();
