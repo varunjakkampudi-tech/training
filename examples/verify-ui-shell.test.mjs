@@ -44,6 +44,12 @@ test('reference LMS shell reflows across home, path, practice, interview and syl
               width: innerWidth,
               documentWidth: document.documentElement.scrollWidth,
               clientWidth: document.documentElement.clientWidth,
+              overflowing: [...document.querySelectorAll('body *')].map(element => {
+                const r = element.getBoundingClientRect();
+                const style = getComputedStyle(element);
+                return { tag: element.tagName.toLowerCase(), id: element.id, className: typeof element.className === 'string' ? element.className.slice(0, 60) : '',
+                  left: Math.round(r.left), right: Math.round(r.right), width: Math.round(r.width), overflowX: style.overflowX };
+              }).filter(item => item.right > innerWidth + 1 && item.left < innerWidth).sort((a, b) => b.right - a.right).slice(0, 6),
               main: rect(main),
               header: rect(header),
               sidebar: { ...rect(sidebar), display: getComputedStyle(sidebar).display },
@@ -58,7 +64,7 @@ test('reference LMS shell reflows across home, path, practice, interview and syl
             };
           });
           const prefix = file + ' at ' + width + 'px';
-          assert.equal(state.documentWidth <= state.clientWidth + 1, true, prefix + ': no page-wide horizontal overflow');
+          assert.equal(state.documentWidth <= state.clientWidth + 1, true, prefix + ': no page-wide horizontal overflow; offenders=' + JSON.stringify(state.overflowing));
           assert.equal(state.mainHeadings, 1, prefix + ': one main heading');
           assert.equal(state.sidebarLinks.length, 6, prefix + ': all six navigation destinations are present');
           assert.equal(state.sidebarLinks.every(link => link.hasIcon && !/undefined/i.test(link.label)), true,
