@@ -120,7 +120,7 @@ h2.section{margin-top:1.35rem}
 
     function buildCard(c) {
       var a = el('a', 'card');
-      a.href = c.href || '#';
+      a.href = c.href;
       var meta = statusMeta(c.status);
       if (c.status === 'soon') a.classList.add('soon');
       var badge = el('span', 'status ' + meta.cls, meta.label);
