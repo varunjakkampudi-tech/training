@@ -141,6 +141,13 @@
   size.setAttribute('aria-pressed', 'false');
   focus.setAttribute('aria-pressed', 'false');
   document.body.prepend(header, outline);
+  const syncHeaderHeight = () => {
+    document.documentElement.style.setProperty('--reader-header-height',
+      Math.ceil(header.getBoundingClientRect().height) + 'px');
+  };
+  syncHeaderHeight();
+  if ('ResizeObserver' in window) new ResizeObserver(syncHeaderHeight).observe(header);
+  else addEventListener('resize', syncHeaderHeight, { passive: true });
   const first = lessons[0];
   first.before(bar);
   let all = false;
@@ -163,6 +170,11 @@
     crumb.innerHTML = '';
     crumb.append(groupNames[index] + '  /  ', element('strong', labels[index]));
     markVisited(current.id);
+    try {
+      localStorage.setItem('training:last-read', JSON.stringify({
+        file: location.pathname.split('/').pop(), lessonId: current.id, lesson: labels[index]
+      }));
+    } catch {}
     choices.forEach((link, i) => {
       const seen = visited.has(lessons[i].id) && i !== index;
       link.classList.toggle('reader-visited', seen);

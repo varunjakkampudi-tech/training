@@ -29,6 +29,82 @@
     practice:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"><path d="m8 6-6 6 6 6M16 6l6 6-6 6"/></svg>',
     interview:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"><path d="M4 5h16v11H9l-5 4z"/></svg>'};
   const here = location.pathname.split('/').pop() || 'index.html';
+  const courseReader = document.body.classList.contains('reading-course');
+  if (!courseReader) {
+    document.body.classList.add('ui-app');
+    const main = document.querySelector('main');
+    if (main && !main.id) main.id = 'content';
+    if (main) {
+      const skip = document.createElement('a');
+      skip.className = 'ui-skip-link'; skip.href = '#' + main.id; skip.textContent = 'Skip to main content';
+      const sidebar = document.createElement('aside'); sidebar.id = 'ui-sidebar'; sidebar.setAttribute('aria-label', 'Application navigation');
+      const brand = document.createElement('a'); brand.className = 'ui-sidebar-brand'; brand.href = './index.html';
+      brand.innerHTML = logo + '<span><strong>Tech Learning</strong><small>Library</small></span>';
+      const sideNav = document.createElement('nav'); sideNav.setAttribute('aria-label', 'Primary navigation');
+      const links = [
+        ['index.html','Home',icons.home],
+        ['index.html#sections','Courses',icons.layers],
+        ['learning-path.html','Learning path',icons.path],
+        ['practice.html','Practice',icons.practice],
+        ['interview-practice.html','Interview practice',icons.interview],
+        ['syllabus-audit.html','Syllabus audit',icons.data]
+      ];
+      links.forEach(([href,label,icon]) => {
+        const a=document.createElement('a'); a.className='ui-sidebar-link'; a.href='./'+href;
+        a.innerHTML=icon+'<span>'+label+'</span>';
+        if ((href==='index.html' && here==='index.html' && !location.hash) ||
+            (href==='learning-path.html' && here===href) ||
+            (href==='practice.html' && here===href) ||
+            (href==='interview-practice.html' && here===href) ||
+            (href==='syllabus-audit.html' && here===href)) a.setAttribute('aria-current','page');
+        sideNav.appendChild(a);
+      });
+      const footer=document.createElement('div'); footer.className='ui-sidebar-footer';
+      footer.innerHTML='<span class="ui-sidebar-dot" aria-hidden="true"></span><span>Self-paced learning library</span>';
+      sidebar.append(brand,sideNav,footer);
+      document.body.prepend(skip,sidebar);
+    }
+  }
+  if (here === 'index.html') {
+    const source=document.getElementById('course-data');
+    const filters=document.querySelector('.filters');
+    if (source && filters) {
+      try {
+        const catalog=JSON.parse(source.textContent);
+        const sections=catalog.sections || [];
+        const courses=sections.flatMap(section=>section.courses || []).filter(course=>course.live !== false);
+        const lessonCount=courses.reduce((total,course)=>total+(Number(course.lessons)||0),0);
+        const readMinutes=courses.reduce((total,course)=>total+(Number(course.minutes)||0),0);
+        const overview=document.createElement('section'); overview.className='ui-library-overview'; overview.setAttribute('aria-label','Library at a glance');
+        const metrics=[
+          [String(courses.length),'Live courses'],
+          [String(sections.filter(section=>(section.courses||[]).some(course=>course.live!==false)).length),'Subject areas'],
+          [lessonCount.toLocaleString(),'Listed lessons'],
+          [Math.round(readMinutes/60)+'h','Estimated reading']
+        ];
+        metrics.forEach(([value,label])=>{const card=document.createElement('article');card.className='ui-stat';
+          const strong=document.createElement('strong');strong.textContent=value;
+          const span=document.createElement('span');span.textContent=label;card.append(strong,span);overview.appendChild(card);});
+        filters.after(overview);
+        try {
+          const saved=JSON.parse(localStorage.getItem('training:last-read') || 'null');
+          const course=saved && courses.find(item=>item.href.replace(/^\.\//,'')===saved.file);
+          if (course && /^[a-z0-9][a-z0-9-]*$/i.test(saved.lessonId || '')) {
+            const resume=document.createElement('section'); resume.className='ui-continue-card'; resume.setAttribute('aria-label','Continue reading');
+            const copy=document.createElement('div'); copy.className='ui-continue-copy';
+            const eyebrow=document.createElement('span'); eyebrow.className='ui-eyebrow'; eyebrow.textContent='CONTINUE READING';
+            const heading=document.createElement('h2'); heading.textContent=course.title;
+            const lesson=document.createElement('p'); lesson.textContent=saved.lesson || 'Resume your last lesson';
+            const note=document.createElement('small'); note.textContent='This browser remembers the last lesson you opened. A visit is not a mastery or completion score.';
+            copy.append(eyebrow,heading,lesson,note);
+            const resumeLink=document.createElement('a'); resumeLink.className='ui-resume-link';
+            resumeLink.href=course.href+'#'+encodeURIComponent(saved.lessonId); resumeLink.textContent='Resume lesson →';
+            resume.append(copy,resumeLink); overview.after(resume);
+          }
+        } catch {}
+      } catch {}
+    }
+  }
   const nav = document.createElement('nav'); nav.id = 'ui-bottom-nav'; nav.setAttribute('aria-label','Primary');
   [['index.html','Home',icons.home],['learning-path.html','Path',icons.path],['practice.html','Practice',icons.practice],['interview-practice.html','Interview',icons.interview]]
     .forEach(([href,label,icon]) => { const a=document.createElement('a'); a.href='./'+href; a.innerHTML=icon+'<span>'+label+'</span>'; if(here===href)a.setAttribute('aria-current','page'); nav.appendChild(a); });

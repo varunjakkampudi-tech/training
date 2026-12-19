@@ -43,7 +43,7 @@ for (const vp of viewports) {
     page.on('console', m => { if (m.type() === 'error') errors.push(m.text()); });
     page.on('pageerror', e => errors.push(String(e)));
     await page.goto(`${base}/${route}`, { waitUntil: 'load', timeout: 30000 });
-    await page.waitForTimeout(350);
+    await page.waitForTimeout(600);
     const overflow = await page.evaluate(() => Math.max(0, document.documentElement.scrollWidth - document.documentElement.clientWidth));
     const file = `${route.replace('.html', '')}-${vp.name}.jpg`;
     const buf = await page.screenshot({ type: 'jpeg', quality: 62 });

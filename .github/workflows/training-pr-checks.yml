@@ -93,13 +93,27 @@ jobs:
           node-version: '22'
           package-manager-cache: false
       - name: Install pinned Playwright
+        id: install-playwright
         run: npm install --prefix "$RUNNER_TEMP/training-playwright" --no-save playwright@1.62.1
       - name: Install Chromium
         run: $RUNNER_TEMP/training-playwright/node_modules/.bin/playwright install --with-deps chromium
       - name: Verify responsive layouts and reader interactions
         env:
           TRAINING_PLAYWRIGHT_MODULE: ${{ runner.temp }}/training-playwright/node_modules/playwright/index.mjs
-        run: node --test examples/verify-course-reading-ui.test.mjs examples/verify-course-reflow.test.mjs
+        run: node --test examples/verify-course-reading-ui.test.mjs examples/verify-course-reflow.test.mjs examples/verify-ui-shell.test.mjs
+      - name: Capture route screenshots at desktop, tablet and mobile sizes
+        if: always() && steps.install-playwright.outcome == 'success'
+        env:
+          TRAINING_PLAYWRIGHT_MODULE: ${{ runner.temp }}/training-playwright/node_modules/playwright/index.mjs
+        run: node examples/capture_visual_qa.mjs "${{ runner.temp }}/training-visual-qa"
+      - name: Upload responsive visual review
+        if: always()
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4.6.2
+        with:
+          name: training-visual-qa
+          path: ${{ runner.temp }}/training-visual-qa
+          if-no-files-found: warn
+          retention-days: 7
 
   cross-browser-reflow:
     name: Reflow browser verification (${{ matrix.engine }})
