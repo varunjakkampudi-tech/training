@@ -393,6 +393,11 @@ body.reading-course main{max-width:74rem;padding-inline:clamp(1rem,3.5vw,3rem)}
 }
 
 
+/* Reserve the reader toolbar's measured height before page content begins. */
+body.reading-course,body.reading-course:has(#chapters){padding-top:5.5rem}
+.reading-course .reader-outline{inset-block-start:5.5rem}
+.reading-course .reader-bar{top:5.5rem}
+
 /* Keep the fixed reader toolbar and the first lesson controls in separate space.
    The toolbar wraps at tablet widths and the mobile title wraps on small screens. */
 @media (max-width:1024px){
