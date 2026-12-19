@@ -391,3 +391,17 @@ body.reading-course main{max-width:74rem;padding-inline:clamp(1rem,3.5vw,3rem)}
 @media(max-width:620px){
   .reading-course .reader-bar>span:not(.reader-crumb){white-space:normal;min-width:0}
 }
+
+
+/* Theme A reference: light product bar and clear lesson metadata over the dark rail/code. */
+.reading-course .reader-header{background:#fff!important;color:#0f1e33!important;border-bottom:1px solid #dbe6ef!important;box-shadow:0 1px 0 rgba(15,30,51,.03)!important}
+.reader-header a{color:#0f1e33!important}
+.reader-header h1.reader-course{color:#0f1e33!important;border-left-color:#dbe6ef!important}
+.reader-header button{color:#21344a!important;background:#fff!important;border-color:#dbe6ef!important}
+.reader-header button:hover{background:#f1f6f8!important;border-color:#b8cbd8!important}
+.reader-header button[aria-pressed=true]{background:#0a6e6d!important;border-color:#0a6e6d!important;color:#fff!important}
+.reading-course .reader-bar{background:#fff!important;color:#21344a!important;border:1px solid #dbe6ef!important;border-top:0!important;border-radius:0 0 12px 12px!important;box-shadow:none!important}
+.reader-bar,.reader-bar *{color:#21344a!important}
+.reader-bar button,.reader-bar select{background:#fff!important;border-color:#dbe6ef!important;color:#21344a!important}
+.reader-bar button:hover{background:#f1f6f8!important}
+.reader-bar progress::-webkit-progress-bar{background:#e2ebf1!important}
