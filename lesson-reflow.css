@@ -26,12 +26,6 @@ main :where(pre, .diagram, .lesson-table-scroll, .table-scroll) {
 }
 
 main .code { inline-size: 100%; max-inline-size: 100%; }
-main .code {
-  min-inline-size: 0;
-  contain: inline-size;
-  overflow: clip;
-}
-
 main :where(.summary-list, .summary-item) {
   min-inline-size: 0;
   max-inline-size: 100%;
@@ -144,6 +138,13 @@ main :where(.section-header, .p-head, .realworld h3, details.qa summary) {
 
 main .p-head .tag {
   max-inline-size: 100%;
+  overflow-wrap: anywhere;
+}
+
+main > header.hero .badges > * {
+  min-inline-size: 0;
+  max-inline-size: 100%;
+  white-space: normal;
   overflow-wrap: anywhere;
 }
 
