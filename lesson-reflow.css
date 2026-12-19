@@ -110,6 +110,34 @@ main .lesson-table-scroll > table {
   margin-block: 0;
 }
 
+/* Legacy guides nest scroll regions in visual table wrappers; keep both layers
+   bounded when text is enlarged. */
+main .table-wrap {
+  box-sizing: border-box;
+  inline-size: 100%;
+  min-inline-size: 0;
+  max-inline-size: 100%;
+  overflow-x: auto;
+}
+
+main .lesson-table-scroll > table {
+  display: table;
+  overflow: visible;
+  max-inline-size: none;
+}
+
+/* Flex labels and chips must wrap when browser text scaling narrows their space. */
+main :where(.section-header, .p-head, .realworld h3, details.qa summary) {
+  min-inline-size: 0;
+  flex-wrap: wrap;
+}
+
+main .p-head .tag {
+  max-inline-size: 100%;
+  overflow-wrap: anywhere;
+}
+
+
 /* Three or more columns need space for meaningful headings and comparisons. */
 main .lesson-table-scroll > table:has(tr > :nth-child(3)) {
   min-inline-size: 30rem;

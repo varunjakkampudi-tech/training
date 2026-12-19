@@ -55,7 +55,13 @@ test('all listed courses retain their reading layout in responsive viewport and 
                   if (!document.body.classList.contains('reading-course')) return 0;
                   const outline = document.querySelector('.reader-outline');
                   if (!outline || innerWidth <= 900 || getComputedStyle(outline).display === 'none') return 0;
-                  return outline.getBoundingClientRect().width - parseFloat(getComputedStyle(document.body).paddingLeft);
+                  const content = document.querySelector('main .content');
+                  if (!content) return 0;
+                  const a = outline.getBoundingClientRect();
+                  const b = content.getBoundingClientRect();
+                  return a.right > b.left + 1 && a.left < b.right - 1 && a.bottom > b.top + 1 && a.top < b.bottom - 1
+                    ? Math.min(a.right, b.right) - Math.max(a.left, b.left)
+                    : 0;
                 })(),
                 overflowSources: viewport.scrollWidth > viewport.clientWidth + 1
                   ? [...document.querySelectorAll('body *')].map(el => ({ el, bounds: el.getBoundingClientRect() }))
