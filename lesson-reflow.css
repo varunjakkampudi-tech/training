@@ -17,11 +17,15 @@ main .section-header .module-tag {
   white-space: normal;
 }
 
-main :where(pre, .diagram, .lesson-table-scroll) {
+main :where(pre, .diagram, .lesson-table-scroll, .table-scroll) {
   box-sizing: border-box;
+  inline-size: 100%;
+  min-inline-size: 0;
   max-inline-size: 100%;
   overflow-x: auto;
 }
+
+main .code { inline-size: 100%; max-inline-size: 100%; }
 
 /* Some older guides use bare tables. Keep those tables readable in a narrow
    viewport even when scripting is disabled and cannot add a scroll wrapper. */
@@ -47,7 +51,7 @@ main code.inline {
   overflow-wrap: anywhere;
 }
 
-main :where(.lesson-table-scroll):focus-visible,
+main :where(.lesson-table-scroll, .table-scroll):focus-visible,
 main :where(pre, .diagram):focus-visible {
   outline: 2px solid currentColor;
   outline-offset: -2px;
