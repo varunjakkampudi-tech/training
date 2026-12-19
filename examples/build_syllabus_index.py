@@ -124,6 +124,7 @@ def document(catalog, text, checkpoints):
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
+<script>document.documentElement.classList.add('app-shell')</script>
 <meta name="description" content="Course syllabi, checkpoints and remaining gaps across the Tech Learning Library.">
 <title>Course syllabi and next gaps</title>
 <link rel="icon" type="image/svg+xml" href="./favicon.svg">
