@@ -15,7 +15,7 @@ const mime = { '.html': 'text/html; charset=utf-8', '.css': 'text/css', '.js': '
 if (!process.env.TRAINING_LIGHTHOUSE_MODULE || !process.env.TRAINING_PLAYWRIGHT_MODULE) {
   throw new Error('Set TRAINING_LIGHTHOUSE_MODULE and TRAINING_PLAYWRIGHT_MODULE to the installed modules.');
 }
-const require = createRequire(pathToFileURL(process.env.TRAINING_PLAYWRIGHT_MODULE));
+const require = createRequire(pathToFileURL(join(process.env.TRAINING_LIGHTHOUSE_MODULE, 'index.js')));
 const lighthouseEntry = pathToFileURL(require.resolve('lighthouse'));
 const chromeLauncherEntry = pathToFileURL(require.resolve('chrome-launcher'));
 const [{ default: lighthouse }, chromeLauncherModule, { chromium }] = await Promise.all([
