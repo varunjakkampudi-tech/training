@@ -21,10 +21,10 @@ function launch(options = {}) {
 const lesson = (path) => new URL(path, root).href;
 
 test('all listed courses retain their reading layout in six viewport and color-mode pairs',
-  { timeout: 150_000 }, async (t) => {
+  { timeout: 300_000 }, async (t) => {
     const browser = await launch();
     try {
-      for (const [forcedColors, widths] of [['none', [320, 390, 768, 1280]], ['active', [390, 1280]]]) {
+      for (const [forcedColors, widths] of [['none', [320, 360, 390, 430, 768, 834, 900, 901, 1024, 1280, 1440, 1920]], ['active', [390, 1280]]]) {
         const context = await browser.newContext({ reducedMotion: 'reduce', forcedColors });
         await context.route(/^https?:/u, (route) => route.abort());
         const page = await context.newPage();
