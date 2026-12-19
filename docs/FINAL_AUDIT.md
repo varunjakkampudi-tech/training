@@ -174,13 +174,11 @@ Read-only live check of the repository:
 
 ## Current develop snapshot — 20 December 2026
 
-This note supersedes older browser and performance status above where dates
-or scope differ. Current `develop` head is
-`9d951e1e02004ed99dd756b2080100a478bf5acc`; final documentation CI is
-running as [workflow run #360](https://github.com/varunjakkampudi-tech/training/actions/runs/50536985796).
-The latest code-only verification before the documentation updates was
-[run #356](https://github.com/varunjakkampudi-tech/training/actions/runs/50535846941)
-on `1503a64`, and all five jobs passed.
+This note supersedes older browser and performance status above where
+dates or scope differ. The latest code and visual verification recorded here
+is [run #356](https://github.com/varunjakkampudi-tech/training/actions/runs/50535846941)
+on `1503a64`, and all five jobs passed. Read the live `develop` branch and
+Actions pages for the current documentation commit and its CI status.
 
 - 34 listed courses received an individual syllabus/reference review and are
   present on the deployed `main` site. This is not a per-outcome mastery
