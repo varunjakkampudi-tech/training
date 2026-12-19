@@ -27,7 +27,7 @@ test('all listed guides reflow without page overflow and retain usable local scr
   {timeout:150000}, async (t) => {
     const browser = await available[engine].launch({
       ...(process.env.TRAINING_CHROMIUM ? {executablePath:process.env.TRAINING_CHROMIUM} : {}),
-      ...(engine === 'chromium' ? {chromiumSandbox:true} : {}),
+      ...(engine === 'chromium' ? {chromiumSandbox:false} : {}),
     });
     try {
       const context = await browser.newContext({javaScriptEnabled:false, viewport:{width:320,height:800},
