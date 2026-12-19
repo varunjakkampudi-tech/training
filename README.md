@@ -30,9 +30,10 @@ readable on mobile and desktop.
 
 ## ✨ What every completed course includes
 
-- **Complete syllabus** — every topic and subtopic, cross-verified against
-  Udemy/Coursera public syllabi, W3Schools, JavaTpoint, YouTube walkthroughs,
-  and official documentation ([method](docs/SYLLABUS_VERIFICATION.md))
+- **Broad syllabus coverage** — course scope compared with public
+  Udemy/Coursera syllabi, W3Schools, JavaTpoint, YouTube walkthroughs and
+  official documentation ([method](docs/SYLLABUS_VERIFICATION.md)); the
+  separate 115-topic outcome-by-outcome depth audit remains in progress
 - **Simple first, then advanced** — plain-language explanations, common
   mistakes, best practices, and production trade-offs
 - **Runnable code** — examples and labs you can execute, with expected
