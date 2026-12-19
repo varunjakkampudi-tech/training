@@ -28,7 +28,7 @@ a{color:inherit}
 :focus-visible{outline:3px solid #3183c2;outline-offset:4px}
 .wrap,.intro{width:min(72rem,92%);margin:auto}
 body>header{background:linear-gradient(110deg,#10273d,#153b4c);color:white}
-.intro{padding:2.4rem 0 2.7rem;display:grid;grid-template-columns:1fr auto;gap:1rem 2rem;align-items:center}
+.intro{padding:1.5rem 0 3.4rem;display:grid;grid-template-columns:1fr auto;gap:1rem 2rem;align-items:center}
 .intro h1{font-size:clamp(2rem,4vw,3rem);line-height:1.1;letter-spacing:-.045em;margin:.5rem 0}
 .intro p{color:#d6e5ee;margin:.75rem 0;max-width:52ch}
 .intro .brand{letter-spacing:.15em;font-size:.78rem;font-weight:750;color:#88e3cc}
@@ -37,14 +37,14 @@ body>header{background:linear-gradient(110deg,#10273d,#153b4c);color:white}
 .catalog-action:hover{text-decoration:underline}
 .catalog-action--primary{background:#a2f0dc;color:#10384a;border-color:#a2f0dc}
 .catalog-secondary{display:flex;gap:.65rem}
-.filters{display:grid;grid-template-columns:2fr 1fr auto;align-items:end;gap:1rem;padding-top:1.7rem}
+.filters{display:grid;grid-template-columns:2fr 1fr auto;align-items:end;gap:1rem;position:relative;z-index:2;margin-top:-2.3rem}
 .filters label{font-weight:650;font-size:.92rem}
 .filters :is(input,select,button){display:block;border:1px solid #b4c6d6;border-radius:.65rem;background:white;color:#122b44;font:400 1rem system-ui;padding:.8rem;margin-top:.3rem;min-height:48px;width:100%}
 .filters>*{min-width:0}
 .filters button{cursor:pointer;font-weight:600;color:#13685c}
 #matches{color:#486173;margin-top:1rem;font-size:.94rem}
 h2.section{margin:2rem 0 .85rem;font-size:1.35rem;letter-spacing:-.025em}
-.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,20rem),1fr));gap:1rem}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,19rem),1fr));gap:1rem}
 .card{display:flex;flex-direction:column;align-items:flex-start;gap:.6rem;font-size:1rem;background:white;border:1px solid #dae4eb;border-radius:16px;padding:1.25rem;text-decoration:none;box-shadow:0 3px 7px #182f4206;overflow-wrap:anywhere}
 .card:hover{border-color:#227d75;box-shadow:0 5px 15px #10273810}
 .card h3{display:flex;justify-content:space-between;width:100%;gap:1rem;font-size:1.19rem;line-height:1.35;letter-spacing:-.02em;margin:0}
@@ -62,15 +62,15 @@ footer{text-align:center;padding:2rem;color:#506274}
 .catalog-action{padding:.6rem .35rem;font-size:.94rem}
 h2.section{margin-top:1.35rem}
 }
-#sections{min-height:70vh}#matches{min-height:1.6em}
+#sections{min-height:40vh}#matches{min-height:1.6em}
 </style>
 <link rel="stylesheet" href="./theme-a.css" />
-<link rel="stylesheet" href="./ui-standard.css?v=6" />
+<link rel="stylesheet" href="./ui-standard.css?v=7" />
 </head>
 <body>
   <header><div class="intro">
-    <div><span class="brand">TRAINING</span>
-    <h1>Engineering library</h1>
+    <div><span class="brand">Tech Learning Library</span>
+    <h1>Learn software engineering deeply</h1>
     <p>Choose a course below, or start the full-stack path for a guided sequence of lessons and projects.</p></div>
     <nav class="catalog-actions" aria-label="Study resources">
       <a class="catalog-action catalog-action--primary" href="./learning-path.html">Start the full-stack learning path →</a>
@@ -105,7 +105,7 @@ h2.section{margin-top:1.35rem}
       "courses": [
         {
           "id": "dsa-testing",
-          "icon": "\ud83e\uddea",
+          "icon": "🧪",
           "title": "DSA and Testing",
           "href": "./dsa-testing.html",
           "status": "done",
@@ -115,7 +115,10 @@ h2.section{margin-top:1.35rem}
             "Binary Search",
             "Node Test",
             "Interview"
-          ]
+          ],
+          "lessons": 29,
+          "minutes": 70,
+          "level": "Intermediate"
         }
       ]
     },
@@ -125,7 +128,7 @@ h2.section{margin-top:1.35rem}
       "courses": [
         {
           "id": "nextjs",
-          "icon": "\u25b2",
+          "icon": "▲",
           "title": "Next.js",
           "href": "./nextjs.html",
           "status": "done",
@@ -136,11 +139,14 @@ h2.section{margin-top:1.35rem}
             "RSC",
             "Caching",
             "SSR"
-          ]
+          ],
+          "lessons": 52,
+          "minutes": 68,
+          "level": "Intermediate"
         },
         {
           "id": "javascript",
-          "icon": "\ud83d\udfe8",
+          "icon": "🟨",
           "title": "JavaScript",
           "href": "./javascript.html",
           "status": "done",
@@ -151,11 +157,14 @@ h2.section{margin-top:1.35rem}
             "Event Loop",
             "Async",
             "Interview"
-          ]
+          ],
+          "lessons": 60,
+          "minutes": 76,
+          "level": "Beginner"
         },
         {
           "id": "typescript",
-          "icon": "\ud83d\udcd8",
+          "icon": "📘",
           "title": "TypeScript",
           "href": "./typescript.html",
           "status": "done",
@@ -165,11 +174,14 @@ h2.section{margin-top:1.35rem}
             "Strict mode",
             "Narrowing",
             "Practice lab"
-          ]
+          ],
+          "lessons": 21,
+          "minutes": 51,
+          "level": "Intermediate"
         },
         {
           "id": "react",
-          "icon": "\u269b\ufe0f",
+          "icon": "⚛️",
           "title": "React",
           "href": "./react.html",
           "status": "done",
@@ -179,11 +191,14 @@ h2.section{margin-top:1.35rem}
             "Hooks",
             "Redux",
             "Routing"
-          ]
+          ],
+          "lessons": 48,
+          "minutes": 109,
+          "level": "Intermediate"
         },
         {
           "id": "materialui",
-          "icon": "\ud83c\udfa8",
+          "icon": "🎨",
           "title": "Material UI",
           "href": "./materialui.html",
           "status": "done",
@@ -192,7 +207,10 @@ h2.section{margin-top:1.35rem}
           "tags": [
             "MUI",
             "Theming"
-          ]
+          ],
+          "lessons": 27,
+          "minutes": 27,
+          "level": "Intermediate"
         }
       ]
     },
@@ -202,7 +220,7 @@ h2.section{margin-top:1.35rem}
       "courses": [
         {
           "id": "mongodb",
-          "icon": "\ud83c\udf43",
+          "icon": "🍃",
           "title": "MongoDB",
           "href": "./mongodb.html",
           "status": "done",
@@ -212,11 +230,14 @@ h2.section{margin-top:1.35rem}
             "Aggregation",
             "Modeling",
             "Atlas"
-          ]
+          ],
+          "lessons": 52,
+          "minutes": 83,
+          "level": "Intermediate"
         },
         {
           "id": "nodejs",
-          "icon": "\ud83d\udfe9",
+          "icon": "🟩",
           "title": "Node.js",
           "href": "./nodejs.html",
           "status": "done",
@@ -225,11 +246,14 @@ h2.section{margin-top:1.35rem}
           "tags": [
             "Streams",
             "Scaling"
-          ]
+          ],
+          "lessons": 36,
+          "minutes": 46,
+          "level": "Intermediate"
         },
         {
           "id": "expressjs",
-          "icon": "\ud83d\ude82",
+          "icon": "🚂",
           "title": "Express.js",
           "href": "./expressjs.html",
           "status": "done",
@@ -238,11 +262,14 @@ h2.section{margin-top:1.35rem}
           "tags": [
             "Middleware",
             "JWT"
-          ]
+          ],
+          "lessons": 33,
+          "minutes": 32,
+          "level": "Intermediate"
         },
         {
           "id": "fastapi",
-          "icon": "\u26a1",
+          "icon": "⚡",
           "title": "FastAPI",
           "href": "./fastapi.html",
           "status": "done",
@@ -251,7 +278,10 @@ h2.section{margin-top:1.35rem}
           "tags": [
             "Pydantic",
             "Async"
-          ]
+          ],
+          "lessons": 31,
+          "minutes": 29,
+          "level": "Intermediate"
         }
       ]
     },
@@ -261,7 +291,7 @@ h2.section{margin-top:1.35rem}
       "courses": [
         {
           "id": "restapi",
-          "icon": "\ud83d\udd0c",
+          "icon": "🔌",
           "title": "REST API",
           "href": "./restapi.html",
           "status": "done",
@@ -270,11 +300,14 @@ h2.section{margin-top:1.35rem}
           "tags": [
             "HTTP",
             "OAuth"
-          ]
+          ],
+          "lessons": 31,
+          "minutes": 32,
+          "level": "Intermediate"
         },
         {
           "id": "seo",
-          "icon": "\ud83d\udd0d",
+          "icon": "🔍",
           "title": "SEO",
           "href": "./seo.html",
           "status": "done",
@@ -282,11 +315,14 @@ h2.section{margin-top:1.35rem}
           "desc": "Technical SEO, meta tags, sitemaps, structured data, Core Web Vitals, React/Next SEO.",
           "tags": [
             "Core Web Vitals"
-          ]
+          ],
+          "lessons": 26,
+          "minutes": 24,
+          "level": "Intermediate"
         },
         {
           "id": "accessibility",
-          "icon": "\u267f",
+          "icon": "♿",
           "title": "Accessibility",
           "href": "./accessibility.html",
           "status": "done",
@@ -295,11 +331,14 @@ h2.section{margin-top:1.35rem}
           "tags": [
             "ARIA",
             "WCAG"
-          ]
+          ],
+          "lessons": 24,
+          "minutes": 22,
+          "level": "Intermediate"
         },
         {
           "id": "crossbrowser",
-          "icon": "\ud83c\udf10",
+          "icon": "🌐",
           "title": "Cross-Browser",
           "href": "./crossbrowser.html",
           "status": "done",
@@ -308,7 +347,10 @@ h2.section{margin-top:1.35rem}
           "tags": [
             "Polyfills",
             "Testing"
-          ]
+          ],
+          "lessons": 26,
+          "minutes": 20,
+          "level": "Intermediate"
         }
       ]
     },
@@ -318,7 +360,7 @@ h2.section{margin-top:1.35rem}
       "courses": [
         {
           "id": "aws",
-          "icon": "\u2601\ufe0f",
+          "icon": "☁️",
           "title": "AWS",
           "href": "./aws.html",
           "status": "done",
@@ -328,11 +370,14 @@ h2.section{margin-top:1.35rem}
             "EC2",
             "Serverless",
             "IaC"
-          ]
+          ],
+          "lessons": 28,
+          "minutes": 298,
+          "level": "Intermediate"
         },
         {
           "id": "linux",
-          "icon": "\ud83d\udc27",
+          "icon": "🐧",
           "title": "Linux Administration",
           "href": "./linux.html",
           "status": "done",
@@ -342,11 +387,14 @@ h2.section{margin-top:1.35rem}
             "systemd",
             "Shell",
             "Security"
-          ]
+          ],
+          "lessons": 32,
+          "minutes": 42,
+          "level": "Intermediate"
         },
         {
           "id": "docker",
-          "icon": "\ud83d\udc33",
+          "icon": "🐳",
           "title": "Docker",
           "href": "./docker.html",
           "status": "done",
@@ -356,7 +404,10 @@ h2.section{margin-top:1.35rem}
             "Multi-Stage",
             "Compose",
             "Real-World"
-          ]
+          ],
+          "lessons": 31,
+          "minutes": 32,
+          "level": "Intermediate"
         }
       ]
     },
@@ -366,7 +417,7 @@ h2.section{margin-top:1.35rem}
       "courses": [
         {
           "id": "frontend-system-design",
-          "icon": "\ud83e\udde9",
+          "icon": "🧩",
           "title": "Frontend System Design",
           "href": "./frontend-system-design.html",
           "status": "done",
@@ -377,11 +428,14 @@ h2.section{margin-top:1.35rem}
             "State",
             "Virtualization",
             "Case Studies"
-          ]
+          ],
+          "lessons": 52,
+          "minutes": 73,
+          "level": "Advanced"
         },
         {
           "id": "backend-system-design",
-          "icon": "\ud83c\udfd7\ufe0f",
+          "icon": "🏗️",
           "title": "Backend System Design",
           "href": "./backend-system-design.html",
           "status": "done",
@@ -392,11 +446,14 @@ h2.section{margin-top:1.35rem}
             "Databases",
             "Microservices",
             "Case Studies"
-          ]
+          ],
+          "lessons": 56,
+          "minutes": 93,
+          "level": "Advanced"
         },
         {
           "id": "redis",
-          "icon": "\ud83d\udd34",
+          "icon": "🔴",
           "title": "Redis",
           "href": "./redis.html",
           "status": "done",
@@ -407,11 +464,14 @@ h2.section{margin-top:1.35rem}
             "Data Types",
             "Cluster",
             "Patterns"
-          ]
+          ],
+          "lessons": 52,
+          "minutes": 62,
+          "level": "Intermediate"
         },
         {
           "id": "kafka",
-          "icon": "\ud83c\udf0a",
+          "icon": "🌊",
           "title": "Apache Kafka",
           "href": "./kafka.html",
           "status": "done",
@@ -422,11 +482,14 @@ h2.section{margin-top:1.35rem}
             "Partitions",
             "Exactly-Once",
             "Patterns"
-          ]
+          ],
+          "lessons": 47,
+          "minutes": 44,
+          "level": "Intermediate"
         },
         {
           "id": "multitenant-saas",
-          "icon": "\ud83c\udfe2",
+          "icon": "🏢",
           "title": "Multi-tenant SaaS Design",
           "href": "./multitenant-saas.html",
           "status": "done",
@@ -436,7 +499,10 @@ h2.section{margin-top:1.35rem}
             "Tenant isolation",
             "RLS",
             "System design"
-          ]
+          ],
+          "lessons": 15,
+          "minutes": 20,
+          "level": "Advanced"
         }
       ]
     },
@@ -458,7 +524,10 @@ h2.section{margin-top:1.35rem}
             "Responsive",
             "Forms",
             "Interview"
-          ]
+          ],
+          "lessons": 23,
+          "minutes": 33,
+          "level": "Beginner"
         },
         {
           "id": "cicd-infrastructure",
@@ -470,7 +539,10 @@ h2.section{margin-top:1.35rem}
           "live": true,
           "tags": [
             "Hands-on workshop"
-          ]
+          ],
+          "lessons": 19,
+          "minutes": 18,
+          "level": "Intermediate"
         },
         {
           "id": "kubernetes-orchestration",
@@ -482,7 +554,10 @@ h2.section{margin-top:1.35rem}
           "live": true,
           "tags": [
             "Hands-on workshop"
-          ]
+          ],
+          "lessons": 19,
+          "minutes": 16,
+          "level": "Advanced"
         },
         {
           "id": "observability-sre",
@@ -494,7 +569,10 @@ h2.section{margin-top:1.35rem}
           "live": true,
           "tags": [
             "Hands-on workshop"
-          ]
+          ],
+          "lessons": 20,
+          "minutes": 16,
+          "level": "Advanced"
         },
         {
           "id": "gcp-observability",
@@ -508,7 +586,10 @@ h2.section{margin-top:1.35rem}
             "GCP",
             "Cloud Logging",
             "Incident Debugging"
-          ]
+          ],
+          "lessons": 33,
+          "minutes": 52,
+          "level": "Intermediate"
         },
         {
           "id": "application-security-privacy",
@@ -520,7 +601,10 @@ h2.section{margin-top:1.35rem}
           "live": true,
           "tags": [
             "Hands-on workshop"
-          ]
+          ],
+          "lessons": 17,
+          "minutes": 13,
+          "level": "Advanced"
         },
         {
           "id": "git-team-workflows",
@@ -532,7 +616,10 @@ h2.section{margin-top:1.35rem}
           "live": true,
           "tags": [
             "Hands-on workshop"
-          ]
+          ],
+          "lessons": 19,
+          "minutes": 41,
+          "level": "Beginner"
         },
         {
           "id": "postgresql-booking",
@@ -544,7 +631,10 @@ h2.section{margin-top:1.35rem}
           "live": true,
           "tags": [
             "Hands-on workshop"
-          ]
+          ],
+          "lessons": 25,
+          "minutes": 33,
+          "level": "Intermediate"
         },
         {
           "id": "python-backend-foundations",
@@ -556,19 +646,25 @@ h2.section{margin-top:1.35rem}
           "live": true,
           "tags": [
             "Hands-on workshop"
-          ]
+          ],
+          "lessons": 18,
+          "minutes": 21,
+          "level": "Beginner"
         },
         {
           "id": "aws-devops-track",
           "title": "AWS DevOps Study Track",
-          "desc": "A 12\u201316 week study plan and incident API capstone with local release gates.",
+          "desc": "A 12–16 week study plan and incident API capstone with local release gates.",
           "icon": "",
           "href": "./aws-devops-track.html",
           "status": "done",
           "live": true,
           "tags": [
             "Hands-on workshop"
-          ]
+          ],
+          "lessons": 15,
+          "minutes": 17,
+          "level": "Intermediate"
         }
       ]
     },
@@ -590,7 +686,10 @@ h2.section{margin-top:1.35rem}
             "RAG",
             "MCP",
             "Evaluations"
-          ]
+          ],
+          "lessons": 31,
+          "minutes": 37,
+          "level": "Intermediate"
         },
         {
           "id": "agentic-ai-developer",
@@ -605,7 +704,10 @@ h2.section{margin-top:1.35rem}
             "Agents",
             "RAG",
             "Evaluations"
-          ]
+          ],
+          "lessons": 14,
+          "minutes": 21,
+          "level": "Advanced"
         }
       ]
     }
@@ -635,16 +737,40 @@ h2.section{margin-top:1.35rem}
       return { cls: 'done', label: 'Reference' };
     }
 
-    function buildCard(c) {
+    var icons = {
+      code:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m8 6-6 6 6 6M16 6l6 6-6 6"/></svg>',
+      layers:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round" aria-hidden="true"><path d="m12 3 9 5-9 5-9-5z"/><path d="m3 13 9 5 9-5"/></svg>',
+      cloud:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round" aria-hidden="true"><path d="M7 18h10a4 4 0 0 0 .6-7.96A6 6 0 0 0 6.2 8.6 4.5 4.5 0 0 0 7 18z"/></svg>',
+      data:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><ellipse cx="12" cy="5" rx="8" ry="3"/><path d="M4 5v14c0 1.7 3.6 3 8 3s8-1.3 8-3V5"/><path d="M4 12c0 1.7 3.6 3 8 3s8-1.3 8-3"/></svg>',
+      spark:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round" aria-hidden="true"><path d="M12 3l1.8 5.2L19 10l-5.2 1.8L12 17l-1.8-5.2L5 10l5.2-1.8z"/><path d="M19 15l.9 2.1L22 18l-2.1.9L19 21l-.9-2.1L16 18l2.1-.9z"/></svg>'};
+    function iconFor(secId) {
+      if (/cloud|workshop/.test(secId)) return icons.cloud;
+      if (/system|backend/.test(secId)) return icons.data;
+      if (/artificial/.test(secId)) return icons.spark;
+      if (/web|practice/.test(secId)) return icons.layers;
+      return icons.code;
+    }
+    function duration(mins) {
+      if (!mins) return '';
+      return mins >= 60 ? Math.floor(mins/60) + 'h ' + String(mins%60).padStart(2,'0') + 'm' : mins + 'm';
+    }
+    function buildCard(c, sec) {
       var a = el('a', 'card');
       a.href = c.href;
-      var meta = statusMeta(c.status);
       if (c.status === 'soon') a.classList.add('soon');
-      var badge = el('span', 'status ' + meta.cls, meta.label);
-      a.appendChild(badge);
+      a.appendChild(el('span', 'status', sec.title));
+      a.dataset.title = (c.title || '').toLowerCase();
+      a.dataset.tags = (c.tags || []).join(' ').toLowerCase();
       a.dataset.search = [c.title,c.desc,...(c.tags || [])].join(' ').toLowerCase();
-      a.appendChild(el('h3', null, c.title || ''));
+      var head = el('div', 'card-head');
+      var ic = el('span', 'card-icon'); ic.innerHTML = iconFor(sec.id || '');
+      head.append(ic, el('h3', null, c.title || ''));
+      a.appendChild(head);
       a.appendChild(el('p', null, c.desc || ''));
+      var meta = el('div', 'card-meta');
+      [c.level, c.lessons ? c.lessons + ' lessons' : '', duration(c.minutes) ? duration(c.minutes) + ' read' : '']
+        .filter(Boolean).forEach(function (t) { meta.appendChild(el('span', null, t)); });
+      a.appendChild(meta);
       return a;
     }
 
@@ -660,24 +786,41 @@ h2.section{margin-top:1.35rem}
         var grid = el('div', 'grid');
         grid.dataset.subject = sec.title;
         subject.add(new Option(sec.title,sec.title));
-        live.forEach(function (c) { grid.appendChild(buildCard(c)); liveCount++; });
+        live.forEach(function (c) { grid.appendChild(buildCard(c, sec)); liveCount++; });
         sectionsEl.appendChild(grid);
       });
+      function score(card, q, words) {
+        if (!q) return 0;
+        const title = card.dataset.title;
+        if (title === q) return 100;
+        if (title.startsWith(q)) return 90;
+        if (title.includes(q)) return 80;
+        if (words.every(w => title.includes(w))) return 70;
+        if (words.every(w => card.dataset.tags.includes(w))) return 50;
+        return 10;
+      }
       function filter() {
-        const words = query.value.toLowerCase().trim().split(/\s+/);
+        const q = query.value.toLowerCase().trim();
+        const words = q ? q.split(/\s+/) : [];
         let visible = 0;
+        const pairs = [];
         for (const grid of sectionsEl.children) {
           if (!grid.classList.contains('grid')) continue;
-          let found = 0;
-          for (const card of grid.children) {
+          let found = 0, best = 0;
+          const cards = [...grid.children];
+          for (const card of cards) {
             const search = card.dataset.search + ' ' + grid.dataset.subject.toLowerCase();
             card.hidden = (subject.value && grid.dataset.subject !== subject.value) ||
               !words.every(word => search.includes(word));
-            if (!card.hidden) found++;
+            card.dataset.score = card.hidden ? 0 : score(card, q, words);
+            if (!card.hidden) { found++; best = Math.max(best, +card.dataset.score); }
           }
+          cards.sort((a,b) => b.dataset.score - a.dataset.score).forEach(c => grid.appendChild(c));
           grid.hidden = grid.previousElementSibling.hidden = !found;
           visible += found;
+          pairs.push([best, grid.previousElementSibling, grid]);
         }
+        if (q) pairs.sort((a,b) => b[0] - a[0]).forEach(([,h,g]) => sectionsEl.append(h,g));
         count.textContent = visible ? visible + ' of ' + liveCount + ' courses' :
           'No matching courses. Try a shorter search or reset the filters.';
       }
@@ -704,6 +847,6 @@ h2.section{margin-top:1.35rem}
       });
   })();
   </script>
-<script defer src="./ui-standard.js?v=6"></script>
+<script defer src="./ui-standard.js?v=7"></script>
 </body>
 </html>

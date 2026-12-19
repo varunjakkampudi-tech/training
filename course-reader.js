@@ -52,11 +52,11 @@
   const outlineButton = element('button', 'Lessons');
   const size = element('button', 'A+');
   size.setAttribute('aria-label', 'A+ larger text');
-  const focus = element('button', '◎ Focus');
+  const focus = element('button', 'Focus');
   courseHeading.classList.add('reader-course');
   courseHeading.textContent = course;
-  const menuButton = element('button', '⋮', 'reader-menu-button');
-  menuButton.setAttribute('aria-label', '⋮ More options');
+  const menuButton = element('button', 'More', 'reader-menu-button');
+  menuButton.setAttribute('aria-label', 'More options');
   menuButton.setAttribute('aria-haspopup', 'true');
   menuButton.setAttribute('aria-expanded', 'false');
   const menu = element('div', '', 'reader-menu');
@@ -83,7 +83,7 @@
   const words = main.textContent.trim().split(/\s+/).length;
   const minutes = Math.max(1, Math.round(words / 180));
   const duration = minutes >= 60 ? Math.floor(minutes / 60) + 'h ' + String(minutes % 60).padStart(2, '0') + 'm' : minutes + 'm';
-  outline.append(element('strong', course), element('p', lessons.length + ' lessons • ' + duration));
+  outline.append(element('strong', 'Course curriculum'), element('p', lessons.length + ' lessons • ' + duration + ' read'));
   const groups = new Map();
   let category = '';
   const categories = new Map();
@@ -161,7 +161,7 @@
     lessons.forEach((lesson,i) => lesson.classList.toggle('reader-away', !all && i !== index));
     count.textContent = all ? lessons.length + ' lessons' : 'Lesson ' + (index+1) + ' of ' + lessons.length + '  |  position in course';
     crumb.innerHTML = '';
-    crumb.append(course + '  /  ' + groupNames[index] + '  /  ', element('strong', labels[index]));
+    crumb.append(groupNames[index] + '  /  ', element('strong', labels[index]));
     markVisited(current.id);
     choices.forEach((link, i) => {
       const seen = visited.has(lessons[i].id) && i !== index;

@@ -150,7 +150,7 @@ details{{margin-top:.75rem}}summary{{cursor:pointer;font-weight:700}}summary:foc
 details h3{{margin:.6rem 0 .25rem;font-size:1rem}}details ul{{padding-inline-start:1.25rem}}
 </style>
 <link rel="stylesheet" href="./theme-a.css">
-<link rel="stylesheet" href="./ui-standard.css?v=6" />
+<link rel="stylesheet" href="./ui-standard.css?v=7" />
 <nav aria-label="Study resources">
 <a href="./index.html">All courses</a>
 <a href="./learning-path.html">Learning path</a>
@@ -165,7 +165,7 @@ details h3{{margin:.6rem 0 .25rem;font-size:1rem}}details ul{{padding-inline-sta
 {body}
 </ol>
 </main>
-<script defer src="./ui-standard.js?v=6"></script>
+<script defer src="./ui-standard.js?v=7"></script>
 </html>
 """
 

@@ -73,3 +73,35 @@ th{background:var(--ui-navy)!important;color:#fff!important}
  .reader-pager{display:grid!important;grid-template-columns:1fr 1.2fr;gap:.6rem}
 }
 @media(prefers-reduced-motion:reduce){.card{transition:none}.card:hover{transform:none}}
+
+/* Pixel-match fixes vs designs/ Theme A */
+.intro .brand{letter-spacing:.01em!important;font-size:1rem!important;color:#fff!important;text-transform:none}
+.intro h1{font-size:clamp(1.9rem,3.4vw,2.6rem)!important}
+.card:before{height:3.1rem!important;margin-bottom:.85rem!important}
+.card{gap:.5rem!important;padding-bottom:1rem!important}
+.card-head{display:flex;align-items:center;gap:.65rem;width:100%}
+.card-icon{display:grid;place-items:center;width:2.3rem;height:2.3rem;flex:none;border-radius:.65rem;background:#e3f4f2;color:#0a6e6d}
+.card-icon svg{width:1.3rem;height:1.3rem}
+.card h3{font-size:1.08rem!important}
+.card p{font-size:.93rem!important;line-height:1.5;display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical;overflow:hidden}
+.card-meta{display:flex;flex-wrap:wrap;gap:.4rem;margin-top:auto;padding-top:.55rem}
+.card-meta span{font-size:.76rem;font-weight:650;color:#40566c;background:#eef3f7;border-radius:999px;padding:.18rem .55rem}
+.card-meta span:first-child{color:#0a6e6d;background:#e3f4f2}
+.grid{grid-template-columns:repeat(auto-fill,minmax(min(100%,19rem),1fr))!important}
+@media(max-width:768px){.grid{grid-template-columns:1fr!important}.card:before{height:2.6rem!important}}
+/* Reader: light sidebar like reference, small state circles, full-width pane */
+.reading-course .reader-outline{background:#f6f8fa!important;color:#26394e!important}
+.reader-outline strong{color:#101f31!important}
+.reader-outline summary{color:#101f31!important}
+.reader-outline p{color:#5b6b7c!important}
+.reader-outline a{color:#26394e!important;padding:.5rem .65rem .5rem 2.35rem!important}
+.reader-outline a:hover{background:#edf2f6!important}
+.reader-outline a[aria-current]{background:#d3efe9!important;color:#0b3b38!important;box-shadow:none!important}
+.reader-outline a:before{left:.65rem!important;width:1rem!important;height:1rem!important;font-size:.6rem!important}
+body.reading-course main{max-width:none!important;margin-inline:0!important;padding-inline:clamp(1.2rem,3.5vw,3.2rem)!important}
+.reading-course main :where(p,li){max-inline-size:78ch}
+.reading-course main section{max-width:72rem}
+.filters{margin-top:-2.3rem!important;position:relative;z-index:2}
+@media(max-width:800px){.filters{margin-top:-1.6rem!important}}
+.card:before{align-self:stretch}
+.card .status{z-index:1}
