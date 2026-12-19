@@ -74,4 +74,4 @@ const router = createMemoryRouter([
   {path: '/', loader, element: <BookRoute />, errorElement: <RouteError />},
 ], {initialEntries: ['/']});
 
-createRoot(document.getElementById('root')).render(<RouterProvider router={router} />);
+const rootElement=document.getElementById('root');rootElement.dataset.mounted='true';rootElement.replaceChildren();createRoot(rootElement).render(<RouterProvider router={router} />);

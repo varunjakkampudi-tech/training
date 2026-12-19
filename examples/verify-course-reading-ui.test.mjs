@@ -10,7 +10,7 @@ const browserModule = process.env.TRAINING_PLAYWRIGHT_MODULE
 const { chromium } = await import(browserModule.href);
 const catalog = JSON.parse(await readFile(new URL('courses.json', root), 'utf8'));
 const courses = catalog.sections.flatMap(({ courses }) => courses).filter(({ live }) => live);
-assert.equal(courses.length, 32, 'Reassess the tested cohort when the public course set changes');
+assert.equal(courses.length, 34, 'Reassess the tested cohort when the public course set changes');
 
 function launch(options = {}) {
   return chromium.launch({

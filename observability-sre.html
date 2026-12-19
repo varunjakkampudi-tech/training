@@ -132,6 +132,11 @@ Recovery       restore the affected stage    -&gt; matching alert group resolves
 <h2>Capstone project: SLO budget core</h2>
 <p>Run <a href="./examples/observability-capstone/slo.mjs">examples/observability-capstone/slo.mjs</a> — budget, policy, burn rate, alert decision, verified by <code>node --test examples/observability-capstone.test.mjs</code>. Extend with Prometheus recording rules + Grafana SLO dashboard.</p>
 </section>
+<section id="sre-deep-dive-lessons"><h2>Deep-dive lessons</h2>
+<h3>SLIs users actually feel</h3><p><b>What:</b> a service-level indicator measures user experience, e.g. proportion of requests completing successfully under 300ms. <b>Why:</b> CPU graphs do not page anyone usefully. <b>How:</b> define good/total events at the edge, exclude client errors you do not control, and record the definition next to the dashboard. <b>Common mistake:</b> averaging latency, which hides the tail users remember — use percentiles or threshold ratios.</p>
+<h3>Burn-rate alerting</h3><p>Alert on error-budget burn rate over multiple windows: fast burn (2% of budget in 1h) pages, slow burn (5% in 6h) tickets. This replaces static thresholds that either cry wolf or sleep through real incidents. <b>Practice:</b> compute both windows for last month's worst day and check when each would have fired.</p>
+<h3>Structured logging discipline</h3><pre><code>{"level":"info","msg":"order placed","order_id":"o_123","tenant":"t_9","duration_ms":42}</code></pre><p>One event per line, stable field names, correlation id on every line, no secrets or personal data, sampling only with a recorded rate. <b>Common mistake:</b> free-text logs that cannot be queried during an incident.</p>
+<h3>Blameless postmortem that changes systems</h3><p>Timeline from evidence, contributing factors (not a single root cause), what detection missed, and action items with owners and dates. Track completion; an unread postmortem is theatre. <b>Practice:</b> rewrite one past incident summary replacing person-blame with system conditions.</p></section>
 <section id="obs-interview-qa">
 <h2>Interview Q&amp;A</h2>
 <details><summary>SLI vs SLO vs SLA?</summary><p>Measured indicator, internal target, contractual promise with consequences.</p></details>
