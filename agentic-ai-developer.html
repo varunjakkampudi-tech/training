@@ -48,8 +48,7 @@
 
 <section id="matrix"><h2>Coverage compared with the existing Training course</h2>
 <p>The existing course already has <a href="./ai-engineering.html#agentic-workflows">a bounded-agent overview</a>, a simulated read-only MCP catalog lab, general RAG and evaluation lessons, and local deterministic tests. It does not have a dedicated LangChain/LangGraph implementation. The matrix separates existing conceptual coverage from the new track.</p>
-<div class="table-scroll" tabindex="0" role="region" aria-label="Scrollable course coverage comparison"><table><thead><tr><th scope="col">Topic</th><th scope="col">Coursera outline</th><th scope="col">Udemy outline</th><th scope="col">Official docs</th><th scope="col">Existing Training evidence</th><th scope="col">Status and depth added</th></tr></thead><tbody>
-<tr><th scope="row">Agent vs workflow; LangChain vs LangGraph</th><td>Intro; framework comparison</td><td>Framework mental model</td><td><a href="https://docs.langchain.com/oss/python/langgraph/overview">Overview</a></td><td>Agent vs ordinary workflow is explained in <code>ai-engineering.html</code>; no framework distinction.</td><td><strong>Shallow.</strong> Explain roles and show a deterministic runnable graph.</td></tr>
+<div class="table-scroll" tabindex="0" role="region" aria-label="Scrollable course coverage comparison"><table><thead><tr><th scope="col">Topic</th><th scope="col">Coursera outline</th><th scope="col">Udemy outline</th><th scope="col">Official docs</th><th scope="col">Existing Training evidence</th><th scope="col">Status and depth added</th></tr></thead><tbody><tr><th scope="row">Agent vs workflow; LangChain vs LangGraph</th><td>Intro; framework comparison</td><td>Framework mental model</td><td><a href="https://docs.langchain.com/oss/python/langgraph/overview">Overview</a></td><td>Agent vs ordinary workflow is explained in <code>ai-engineering.html</code>; no framework distinction.</td><td><strong>Shallow.</strong> Explain roles and show a deterministic runnable graph.</td></tr>
 <tr><th scope="row">Typed state, nodes, edges, reducers</th><td>Shared state, nodes, edges</td><td>State, functions, nodes, edges, MessageState</td><td><a href="https://docs.langchain.com/oss/python/langgraph/graph-api">Graph API</a></td><td>No graph state or reducers in the existing AI course.</td><td><strong>Missing.</strong> TypedDict, partial updates, request-state lifecycle diagram and tested invariants.</td></tr>
 <tr><th scope="row">Conditional routes, loops, bounded execution</th><td>Iteration and conditional logic</td><td>Routing and multi-step workflows</td><td><a href="https://docs.langchain.com/oss/python/langgraph/graph-api">Graph API</a></td><td>Conceptual state machine with budgets; no graph implementation or step-limit test.</td><td><strong>Shallow.</strong> Conditional edges, input limits, call budget and recursion ceiling.</td></tr>
 <tr><th scope="row">Thread memory, checkpoint and resume</th><td>Memory</td><td>Threads, checkpointers, persistent memory</td><td><a href="https://docs.langchain.com/oss/python/langgraph/persistence">Persistence</a></td><td>No LangGraph checkpointer, thread isolation, or resume lab.</td><td><strong>Missing.</strong> In-memory thread snapshots, isolation and approval-resume tests.</td></tr>
@@ -98,8 +97,7 @@ Request-local trace:
    answer_grounded_to_fixture, citation_validation_passed]
 
 Pending interrupt ──resume decision──▶ finish that request</pre><figcaption class="diagram-text">Text equivalent: completed conversation threads can be reused safely for a new request because transient fields reset. An outstanding interrupt is checked first and must be approved or rejected before a new ask begins.</figcaption></figure>
-<p>A reducer is useful when node updates must merge, such as appending messages within one graph execution. Official LangGraph guidance notes that returning an empty value does not clear a reducer-managed channel; use the documented <code>Overwrite</code> mechanism when a reducer field itself must be reset. This fixture avoids reducer reset semantics: each node explicitly copies the current request events and appends its own event, and a new ask starts with an empty list.</p>
-<p><strong>Invariant:</strong> cite only IDs present in current retrieved evidence, never carry approval to a new request, and never exceed one tool call per request. Regression tests reuse one thread after lookup, approval and cancellation.</p>
+<p>A reducer is useful when node updates must merge, such as appending messages within one graph execution. Official LangGraph guidance notes that returning an empty value does not clear a reducer-managed channel; use the documented <code>Overwrite</code> mechanism when a reducer field itself must be reset. This fixture avoids reducer reset semantics: each node explicitly copies the current request events and appends its own event, and a new ask starts with an empty list.</p><p><strong>Invariant:</strong> cite only IDs present in current retrieved evidence, never carry approval to a new request, and never exceed one tool call per request. Regression tests reuse one thread after lookup, approval and cancellation.</p>
 </section>
 
 <section id="memory"><h2>3. Checkpoints, threads and memory</h2>
@@ -148,8 +146,7 @@ raw, calls = call_read_only_tool(
 <ol>
 <li><strong>Request trace loses earlier steps.</strong> In a scratch copy, change one node to return only <code>["my_event"]</code> instead of calling <code>_append_events(state, "my_event")</code>. Run the exact trace assertion and see earlier events disappear. Restore the helper call; verify a full lookup trace and that resumed approval finishes with the complete approval trace.</li>
 <li><strong>Routing never reaches END.</strong> Change a conditional route to return <code>lookup</code> after retrieval. Run the targeted test and inspect the recursion-limit failure. Fix the edge to continue to compose, then assert finite calls.</li>
-<li><strong>Thread state appears shared.</strong> Run an hours question and a loan question on one checkpointer but different thread IDs. Compare evidence IDs. If a citation leaks, inspect every <code>invoke</code> config and assign distinct IDs.</li>
-<li><strong>Approval does not pause.</strong> Temporarily bypass <code>interrupt</code> and run the approval test. It should fail because <code>__interrupt__</code> is absent. Restore pause/resume and verify the preview event exists only after approval.</li>
+<li><strong>Thread state appears shared.</strong> Run an hours question and a loan question on one checkpointer but different thread IDs. Compare evidence IDs. If a citation leaks, inspect every <code>invoke</code> config and assign distinct IDs.</li><li><strong>Approval does not pause.</strong> Temporarily bypass <code>interrupt</code> and run the approval test. It should fail because <code>__interrupt__</code> is absent. Restore pause/resume and verify the preview event exists only after approval.</li>
 <li><strong>Malformed approval is accepted.</strong> Change validation to truthiness and resume with <code>{"approved":"yes"}</code>. The negative test should fail. Require a dictionary with exactly one boolean field set to <code>true</code>.</li>
 <li><strong>RAG cites a missing passage.</strong> In a scratch copy, replace the citation with a made-up ID. The validation node must abstain. Inspect retrieved IDs before tuning ranking thresholds.</li>
 </ol>
@@ -198,8 +195,7 @@ python3 -m venv .venv
 <h3>Lesson 2: Tool design</h3>
 <p>Small typed tools, clear descriptions, server-side authorization per caller and record, idempotent writes with a server-generated key bound to the operation, and sanitized structured errors the model can recover from without seeing secrets or internals. <strong>Mistake:</strong> god-tool with free-form SQL, or trusting model-supplied IDs and scopes.</p>
 <h3>Lesson 3: LangChain building blocks</h3>
-<p>Models, prompts, chains, retrievers, memory; compose deterministic steps around model calls. Verify installed version APIs.</p>
-<h3>Lesson 4: LangGraph state machines</h3>
+<p>Models, prompts, chains, retrievers, memory; compose deterministic steps around model calls. Verify installed version APIs.</p><h3>Lesson 4: LangGraph state machines</h3>
 <p>Nodes, edges, conditional routing, shared state, checkpointing, human-in-loop interrupt. <strong>Example:</strong> draft → review → approve → send graph, where approval binds the exact recipient and content, any edit needs fresh approval, and the send is idempotent. <strong>Mistake:</strong> unbounded loop with no max steps, or approval that a model or tool result can supply.</p>
 <h3>Lesson 5: Memory</h3>
 <p>Short-term thread state, long-term store, summarization; isolation, privacy, retention and deletion per user. A summary is still untrusted stored content — it can preserve injected instructions or sensitive details, so keep secrets out of state and validate what is recalled. <strong>Mistake:</strong> dumping all history into context, or treating a thread ID as proof of ownership.</p>
@@ -235,7 +231,3 @@ python3 -m venv .venv
 <script defer src="./ui-standard.js"></script>
 </body>
 </html>
-
-
-
-
