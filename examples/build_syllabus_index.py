@@ -121,6 +121,7 @@ def document(catalog, text, checkpoints):
     total = sum(counts.values())
     return f"""<!doctype html>
 <html lang="en">
+<head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <meta name="description" content="Course syllabi, checkpoints and remaining gaps across the Tech Learning Library.">
@@ -150,7 +151,9 @@ details{{margin-top:.75rem}}summary{{cursor:pointer;font-weight:700}}summary:foc
 details h3{{margin:.6rem 0 .25rem;font-size:1rem}}details ul{{padding-inline-start:1.25rem}}
 </style>
 <link rel="stylesheet" href="./theme-a.css">
-<link rel="stylesheet" href="./ui-standard.css?v=7" />
+<link rel="stylesheet" href="./ui-standard.css?v=8" />
+</head>
+<body>
 <nav aria-label="Study resources">
 <a href="./index.html">All courses</a>
 <a href="./learning-path.html">Learning path</a>
@@ -165,7 +168,8 @@ details h3{{margin:.6rem 0 .25rem;font-size:1rem}}details ul{{padding-inline-sta
 {body}
 </ol>
 </main>
-<script defer src="./ui-standard.js?v=7"></script>
+<script defer src="./ui-standard.js?v=8"></script>
+</body>
 </html>
 """
 
