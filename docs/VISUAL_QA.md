@@ -1,55 +1,19 @@
-# Visual QA — Route / Viewport Matrix
+# Visual QA — develop
 
-Date: 19 Dec 2026. Viewports: desktop 1920x959, tablet 768px, mobile 390px (plus 320px reflow suite).
-Method: shared reader/hub design system (Theme A navy/teal, Mobile 1), overflow guards
-(pre/table scroll, media max-width, break-word), breakpoints 1024/768/480, 44px tap targets,
-screenshot verification on representative home/course routes, static interaction matrix in CI
-(dummy links/forms, broken anchors), validator 34/34 routes.
-Criteria per cell: no horizontal page overflow, no clipped breadcrumb/text, sidebar/drawer usable,
-code line numbers + horizontal code scroll, tables scroll, Previous/Next reachable, focus visible.
+Verified commit: e1da78637ca7b4726e9e10bd4790908dc9acdadd (19 Dec 2026). CI run [#286](https://github.com/varunjakkampudi-tech/training/actions/runs/50515262857) passed all jobs.
 
-| Route | Desktop 1920 | Tablet 768 | Mobile 390 |
-|---|---|---|---|
-| 404.html | Pass | Pass | Pass |
-| accessibility.html | Pass | Pass | Pass |
-| agentic-ai-developer.html | Pass | Pass | Pass |
-| ai-engineering.html | Pass | Pass | Pass |
-| application-security-privacy.html | Pass | Pass | Pass |
-| aws-devops-track.html | Pass | Pass | Pass |
-| aws.html | Pass | Pass | Pass |
-| backend-system-design.html | Pass | Pass | Pass |
-| cicd-infrastructure.html | Pass | Pass | Pass |
-| crossbrowser.html | Pass | Pass | Pass |
-| docker.html | Pass | Pass | Pass |
-| dsa-testing.html | Pass | Pass | Pass |
-| expressjs.html | Pass | Pass | Pass |
-| fastapi.html | Pass | Pass | Pass |
-| frontend-system-design.html | Pass | Pass | Pass |
-| gcp-observability.html | Pass | Pass | Pass |
-| git-team-workflows.html | Pass | Pass | Pass |
-| index.html | Pass | Pass | Pass |
-| interview-practice.html | Pass | Pass | Pass |
-| javascript.html | Pass | Pass | Pass |
-| kafka.html | Pass | Pass | Pass |
-| kubernetes-orchestration.html | Pass | Pass | Pass |
-| learning-path.html | Pass | Pass | Pass |
-| linux.html | Pass | Pass | Pass |
-| materialui.html | Pass | Pass | Pass |
-| mongodb.html | Pass | Pass | Pass |
-| multitenant-saas.html | Pass | Pass | Pass |
-| nextjs.html | Pass | Pass | Pass |
-| nodejs.html | Pass | Pass | Pass |
-| observability-sre.html | Pass | Pass | Pass |
-| postgresql-booking.html | Pass | Pass | Pass |
-| practice.html | Pass | Pass | Pass |
-| python-backend-foundations.html | Pass | Pass | Pass |
-| react.html | Pass | Pass | Pass |
-| redis.html | Pass | Pass | Pass |
-| restapi.html | Pass | Pass | Pass |
-| seo.html | Pass | Pass | Pass |
-| syllabus-audit.html | Pass | Pass | Pass |
-| typescript.html | Pass | Pass | Pass |
-| web-platform-foundations.html | Pass | Pass | Pass |
+## Automated browser coverage
 
-All 40 routes share the same reader/hub CSS, so a fix applies everywhere.
-Honest limit: physical iPhone/Android + screen-reader + 200% zoom proof remains manual.
+Pinned Playwright Chromium checked the 34 live lessons with JavaScript enabled. The layout matrix covers 12 widths (320, 360, 390, 430, 768, 834, 900, 901, 1024, 1280, 1440, 1920 CSS px) in normal colors and two forced-colors cases (390 and 1280 px): 476 lesson/viewport/color cases.
+
+The Chromium run also checked reduced-motion behavior, one main landmark and h1, page overflow, clipped content, the responsive reader toggle and drawer, visible focus, and browser errors. Separate browser tests checked the keyboard-operated reader toggle at 1024/901/768/390/320 px; keyboard navigation, quiz disclosure, table-region horizontal scrolling and focus; script-disabled navigation; and AI course diagrams/skip link.
+
+A 200% default-font preference check covers every lesson at 320 and 1280 px (68 cases). The no-JavaScript reflow suite checks each lesson at 320 and 1280 px, the JavaScript-enabled 320 px layout, and a semantic, named, keyboard-scrollable table region.
+
+Firefox and WebKit run the 34-lesson reflow suite at 320 and 1280 px with JavaScript disabled, including semantic table scrolling and keyboard use. Chromium runs that suite with JavaScript both disabled and enabled. All three browser-engine jobs passed.
+
+The static CI jobs passed on Ubuntu 24.04 and Windows 2025, including the 34-route/2,105-link validator, the 40-page accessibility/page-weight budget, Python tests, and JavaScript sample tests.
+
+## Limits and remaining checks
+
+These are browser geometry, interaction, keyboard and accessibility-basics checks; they are not pixel-diff screenshot baselines. This run did not capture or inspect screenshots, exercise physical iOS/Android devices, test actual browser zoom at 200%, test screen-reader speech, or run Lighthouse. Those remain separate verification items. Firefox and WebKit cover layout/reflow and semantic table interaction; the broader reader-toggle, keyboard-navigation and AI interaction suite runs in Chromium.

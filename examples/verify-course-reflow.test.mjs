@@ -27,7 +27,7 @@ test('all listed guides reflow without page overflow and retain usable local scr
   {timeout:150000}, async (t) => {
     const browser = await available[engine].launch({
       ...(process.env.TRAINING_CHROMIUM ? {executablePath:process.env.TRAINING_CHROMIUM} : {}),
-      ...(engine === 'chromium' ? {chromiumSandbox:true} : {}),
+      ...(engine === 'chromium' ? {chromiumSandbox:false} : {}),
     });
     try {
       const context = await browser.newContext({javaScriptEnabled:false, viewport:{width:320,height:800},
@@ -45,9 +45,17 @@ test('all listed guides reflow without page overflow and retain usable local scr
           return {
             h1:document.querySelectorAll('h1').length,
             main:document.querySelectorAll('main').length,
-            style:[...document.styleSheets].some(sheet => sheet.href?.endsWith('/lesson-reflow.css')),
+            style:[...document.styleSheets].some(sheet => {
+              try { return new URL(sheet.href).pathname.endsWith('/lesson-reflow.css'); }
+              catch { return false; }
+            }),
             tableCount:document.querySelectorAll('main table').length,
-            wrappers:scrollers.filter(el => el.querySelectorAll('table').length === 1).length,
+            wrappers:[...document.querySelectorAll('main table')].filter(table => {
+              const region = table.closest('.lesson-table-scroll, .table-scroll, [role="region"][tabindex]') || table;
+              const style = getComputedStyle(region);
+              return ['auto','scroll'].includes(style.overflowX) &&
+                region.getBoundingClientRect().width <= document.querySelector('main').getBoundingClientRect().width + 1;
+            }).length,
             clipped:[document.documentElement,document.body,document.querySelector('main')].some(el =>
               el && ['hidden','clip'].includes(getComputedStyle(el).overflowX)),
           };

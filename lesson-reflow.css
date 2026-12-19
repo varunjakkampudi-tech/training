@@ -17,8 +17,36 @@ main .section-header .module-tag {
   white-space: normal;
 }
 
-main :where(pre, .diagram, .lesson-table-scroll) {
+main :where(pre, .diagram, .lesson-table-scroll, .table-scroll) {
   box-sizing: border-box;
+  inline-size: 100%;
+  min-inline-size: 0;
+  max-inline-size: 100%;
+  overflow-x: auto;
+}
+
+main .code { inline-size: 100%; max-inline-size: 100%; }
+main :where(.summary-list, .summary-item) {
+  min-inline-size: 0;
+  max-inline-size: 100%;
+}
+
+/* Course-local syntax rules can have higher specificity than the shared
+   reader rule. Keep code examples locally scrollable at every text size. */
+main pre {
+  display: block;
+  inline-size: 100% !important;
+  min-inline-size: 0 !important;
+  max-inline-size: 100% !important;
+  overflow-x: auto !important;
+}
+
+/* Some older guides use bare tables. Keep those tables readable in a narrow
+   viewport even when scripting is disabled and cannot add a scroll wrapper. */
+main table {
+  display: block;
+  box-sizing: border-box;
+  min-inline-size: 0;
   max-inline-size: 100%;
   overflow-x: auto;
 }
@@ -37,7 +65,7 @@ main code.inline {
   overflow-wrap: anywhere;
 }
 
-main :where(.lesson-table-scroll):focus-visible,
+main :where(.lesson-table-scroll, .table-scroll):focus-visible,
 main :where(pre, .diagram):focus-visible {
   outline: 2px solid currentColor;
   outline-offset: -2px;
@@ -54,9 +82,13 @@ main :where(section, article, .content) :where(p, dd, blockquote) {
 }
 
 main :where(h1, h2, h3, h4) {
+  min-inline-size: 0;
   line-height: 1.22;
+  overflow-wrap: anywhere;
   text-wrap: pretty;
 }
+
+main h2 { flex-wrap: wrap; }
 
 main :where(h2[id], h3[id], h4[id], section[id], article[id]) {
   scroll-margin-block-start: 1rem;
@@ -81,6 +113,66 @@ main .lesson-table-scroll {
 main .lesson-table-scroll > table {
   margin-block: 0;
 }
+
+/* Legacy guides nest scroll regions in visual table wrappers; keep both layers
+   bounded when text is enlarged. */
+main .table-wrap {
+  box-sizing: border-box;
+  inline-size: 100%;
+  min-inline-size: 0;
+  max-inline-size: 100%;
+  overflow-x: auto;
+}
+
+main .lesson-table-scroll > table {
+  display: table;
+  overflow: visible;
+  max-inline-size: none;
+}
+
+/* Flex labels and chips must wrap when browser text scaling narrows their space. */
+main :where(.section-header, .p-head, .realworld h3, details.qa summary) {
+  min-inline-size: 0;
+  flex-wrap: wrap;
+}
+
+main .p-head .tag {
+  max-inline-size: 100%;
+  overflow-wrap: anywhere;
+}
+
+main > header.hero .badges > * {
+  min-inline-size: 0;
+  max-inline-size: 100%;
+  white-space: normal;
+  overflow-wrap: anywhere;
+}
+
+main .section-header > * {
+  min-inline-size: 0;
+  max-inline-size: 100%;
+}
+
+main .section-header > div:first-child {
+  flex: 1 1 16rem;
+}
+
+main .section-header .pill {
+  max-inline-size: 100%;
+  white-space: normal;
+  overflow-wrap: anywhere;
+}
+
+main .code-head > * {
+  min-inline-size: 0;
+  max-inline-size: 100%;
+}
+
+main .code-head > span:first-child {
+  overflow-wrap: anywhere;
+}
+
+
 
 /* Three or more columns need space for meaningful headings and comparisons. */
 main .lesson-table-scroll > table:has(tr > :nth-child(3)) {
@@ -198,6 +290,9 @@ main :where(details summary, .code button):focus-visible {
     inline-size: 100%;
     block-size: auto;
     max-block-size: clamp(7rem, 38dvh, 20rem);
+    max-height: 40vh;
+    overflow-x: hidden;
+    overflow-y: auto;
     padding-block: .85rem 1rem;
     border-inline-end: 0;
     border-block-end: 1px solid var(--border, GrayText);
@@ -319,4 +414,11 @@ body > main.wrap .card {
 }
 @media (prefers-reduced-motion: reduce), (forced-colors: active) {
   #sidebar .lesson-topic-feedback button { transition: none !important; }
+}
+
+@media (max-width: 430px) {
+  /* Inline legacy grids cannot override their two-column layout for large text. */
+  main [style*="grid-template-columns"] {
+    grid-template-columns: minmax(0, 1fr) !important;
+  }
 }

@@ -20,11 +20,16 @@ function launch(options = {}) {
 }
 const lesson = (path) => new URL(path, root).href;
 
-test('all listed courses retain their reading layout in six viewport and color-mode pairs',
-  { timeout: 150_000 }, async (t) => {
+test('all listed courses retain their reading layout in responsive viewport and color-mode pairs',
+  { timeout: 300_000 }, async (t) => {
     const browser = await launch();
     try {
-      for (const [forcedColors, widths] of [['none', [320, 390, 768, 1280]], ['active', [390, 1280]]]) {
+      const viewportColorCases = [
+        ['none', [320, 360, 390, 430, 768, 834, 900, 901, 1024, 1280, 1440, 1920]],
+        ['active', [390, 1280]],
+      ];
+      const visualCaseCount = viewportColorCases.reduce((total, [, widths]) => total + widths.length, 0);
+      for (const [forcedColors, widths] of viewportColorCases) {
         const context = await browser.newContext({ reducedMotion: 'reduce', forcedColors });
         await context.route(/^https?:/u, (route) => route.abort());
         const page = await context.newPage();
@@ -51,6 +56,32 @@ test('all listed courses retain their reading layout in six viewport and color-m
                 clipping: [viewport, document.body, main].some(el =>
                   el && ['hidden', 'clip'].includes(getComputedStyle(el).overflowX)),
                 motion: getComputedStyle(viewport).scrollBehavior,
+                readerOverlap: (() => {
+                  if (!document.body.classList.contains('reading-course')) return 0;
+                  const outline = document.querySelector('.reader-outline');
+                  if (!outline || innerWidth <= 900 || getComputedStyle(outline).display === 'none') return 0;
+                  const content = document.querySelector('main .content');
+                  if (!content) return 0;
+                  const a = outline.getBoundingClientRect();
+                  const b = content.getBoundingClientRect();
+                  return a.right > b.left + 1 && a.left < b.right - 1 && a.bottom > b.top + 1 && a.top < b.bottom - 1
+                    ? Math.min(a.right, b.right) - Math.max(a.left, b.left)
+                    : 0;
+                })(),
+                overflowSources: viewport.scrollWidth > viewport.clientWidth + 1
+                  ? [...document.querySelectorAll('body *')].map(el => ({ el, bounds: el.getBoundingClientRect() }))
+                    .filter(({ bounds }) => bounds.right > viewport.clientWidth + 1)
+                    .sort((a, b) => b.bounds.right - a.bounds.right).slice(0, 6)
+                    .map(({ el, bounds }) => ({ tag: el.tagName, id: el.id, className: String(el.className).slice(0, 60),
+                      right: Math.round(bounds.right), width: Math.round(bounds.width),
+                      scrollWidth: el.scrollWidth, clientWidth: el.clientWidth, overflowX: getComputedStyle(el).overflowX }))
+                  : [],
+                readerToggleMissing: innerWidth <= 1100 && document.body.classList.contains('reading-course') && (() => {
+                  const button = document.querySelector('.reader-header button[aria-controls="lesson-outline"]');
+                  if (!button || getComputedStyle(button).display === 'none') return true;
+                  const bounds = button.getBoundingClientRect();
+                  return bounds.width < 44 || bounds.height < 44;
+                })(),
                 forced: matchMedia('(forced-colors: active)').matches,
                 brokenDrawer: !!active && (getComputedStyle(drawer).visibility !== 'hidden' ||
                   toggle.getAttribute('aria-expanded') !== 'false' || drawerHandle.height < 44),
@@ -58,6 +89,7 @@ test('all listed courses retain their reading layout in six viewport and color-m
             });
             if (result.headings !== 1 || result.landmarks !== 1 || result.viewportOverflow > 1 ||
               result.clipping || result.motion !== 'auto' || result.brokenDrawer ||
+              result.readerOverlap > 1 || result.readerToggleMissing ||
               result.forced !== (forcedColors === 'active') || errors.length) {
               failures.push({ id, width, forcedColors, result, errors });
             }
@@ -67,7 +99,37 @@ test('all listed courses retain their reading layout in six viewport and color-m
         assert.deepEqual(failures, []);
         await context.close();
       }
-      t.diagnostic(browser.version() + `: ${courses.length} courses × six viewport/color-mode pairs, ${courses.length * 6} loads.`);
+      t.diagnostic(browser.version() + `: ${courses.length} courses × ${visualCaseCount} viewport/color-mode cases, ${courses.length * visualCaseCount} loads.`);
+    } finally {
+      await browser.close();
+    }
+  });
+
+
+test('shared reader lesson toggle opens and closes by keyboard on compact layouts',
+  { timeout: 20_000 }, async () => {
+    const browser = await launch();
+    try {
+      const context = await browser.newContext({ viewport: { width: 768, height: 850 }, reducedMotion: 'reduce' });
+      await context.route(/^https?:/u, (route) => route.abort());
+      const page = await context.newPage();
+      await page.goto(lesson(courses[0].href), { waitUntil: 'load' });
+      const toggle = page.locator('.reader-header button[aria-controls="lesson-outline"]');
+      for (const width of [1024, 901, 768, 390, 320]) {
+        await page.setViewportSize({ width, height: 850 });
+        await toggle.focus();
+        assert.ok(await toggle.evaluate((el) => {
+          const bounds = el.getBoundingClientRect();
+          return getComputedStyle(el).display !== 'none' && bounds.width >= 44 && bounds.height >= 44;
+        }), width + 'px: lesson toggle must be visible and have a 44px target');
+        await page.keyboard.press('Enter');
+        assert.equal(await toggle.getAttribute('aria-expanded'), 'true');
+        assert.ok(await page.locator('.reader-outline').evaluate((el) => el.classList.contains('reader-open')));
+        await page.keyboard.press('Escape');
+        assert.equal(await toggle.getAttribute('aria-expanded'), 'false');
+        assert.equal(await page.evaluate(() => document.activeElement.matches('.reader-header button[aria-controls="lesson-outline"]')), true);
+      }
+      await context.close();
     } finally {
       await browser.close();
     }
@@ -91,8 +153,10 @@ test('all listed course headings reflow with Chromium’s doubled default text',
           // A distinct query forces navigation even when a guide has set a fragment.
           url.searchParams.set('text-size-case', String(width));
           await page.goto(url.href, { waitUntil: 'domcontentloaded' });
-          await page.waitForFunction(() => [...document.styleSheets].some(sheet =>
-            sheet.href?.endsWith('/lesson-reflow.css')), null, { timeout: 5_000 });
+          await page.waitForFunction(() => [...document.styleSheets].some(sheet => {
+            try { return new URL(sheet.href).pathname.endsWith('/lesson-reflow.css'); }
+            catch { return false; }
+          }), null, { timeout: 5_000 });
           const result = await page.evaluate(() => {
             const root = document.documentElement;
             const heading = document.querySelector('h1');
@@ -100,9 +164,40 @@ test('all listed course headings reflow with Chromium’s doubled default text',
               font: parseFloat(getComputedStyle(root).fontSize),
               pageOverflow: root.scrollWidth - root.clientWidth,
               headingOverflow: heading.scrollWidth - heading.clientWidth,
+              contentOverflow: (() => {
+                const content = document.querySelector('main .content');
+                if (!content) return [];
+                const edge = content.getBoundingClientRect().right;
+                return [...content.querySelectorAll('*')].map(el => ({ el, box: el.getBoundingClientRect() }))
+                  .filter(({ el, box }) => box.right > edge + 1 && ![...function* () {
+                    for (let p = el.parentElement; p && p !== content; p = p.parentElement) yield p;
+                  }()].some(p => ['auto','scroll'].includes(getComputedStyle(p).overflowX) &&
+                    p.getBoundingClientRect().right <= edge + 1))
+                  .sort((a, b) => b.box.right - a.box.right).slice(0, 6)
+                  .map(({ el, box }) => ({ tag: el.tagName, id: el.id, className: String(el.className).slice(0, 50), text: el.textContent.trim().replace(/\\s+/gu, ' ').slice(0, 90),
+                    right: Math.round(box.right), width: Math.round(box.width) }));
+              })(),
+              contentChildren: [...(document.querySelector('main .content')?.children || [])]
+                .filter(el => el.scrollWidth > el.clientWidth + 1)
+                .map(el => ({ tag: el.tagName, id: el.id, className: String(el.className).slice(0, 50),
+                  width: el.clientWidth, scrollWidth: el.scrollWidth, right: Math.round(el.getBoundingClientRect().right) })),
+              overflowSources: root.scrollWidth > root.clientWidth + 1
+                ? [...document.querySelectorAll('body *')].map(el => ({ el, bounds: el.getBoundingClientRect() }))
+                  .filter(({ bounds }) => bounds.right > root.clientWidth + 1)
+                  .sort((a, b) => b.bounds.right - a.bounds.right).slice(0, 8)
+                  .map(({ el, bounds }) => ({ tag: el.tagName, id: el.id,
+                    className: String(el.className).slice(0, 60), right: Math.round(bounds.right),
+                    width: Math.round(bounds.width), scrollWidth: el.scrollWidth, clientWidth: el.clientWidth,
+                    overflowX: getComputedStyle(el).overflowX,
+                    parents: (() => { const out = []; let parent = el.parentElement; while (parent && out.length < 5) {
+                      const box = parent.getBoundingClientRect(); const css = getComputedStyle(parent);
+                      out.push({ tag: parent.tagName, id: parent.id, className: String(parent.className).slice(0, 50),
+                        right: Math.round(box.right), width: Math.round(box.width), overflowX: css.overflowX,
+                        scrollWidth: parent.scrollWidth, clientWidth: parent.clientWidth }); parent = parent.parentElement;
+                    } return out; })() })) : [],
             };
           });
-          if (result.font !== 32 || result.pageOverflow > 1 || result.headingOverflow > 1) {
+          if (result.font < 32 || result.pageOverflow > 1 || result.headingOverflow > 1) {
             failures.push({ id, width, ...result });
           }
         }
@@ -120,7 +215,7 @@ test('mobile keyboard navigation, scroll areas and quiz disclosure stay usable',
     try {
       const context = await browser.newContext({ viewport: { width: 320, height: 840 }, reducedMotion: 'reduce' });
       await context.route(/^https?:/u, (route) => route.abort());
-      await context.route('**/course-reader.js', route => route.abort());
+      await context.route('**/course-reader.js*', route => route.abort());
       const page = await context.newPage();
 
       await page.goto(lesson('javascript.html'));
@@ -213,7 +308,7 @@ test('AI course skip link, diagrams and interview answers are keyboard usable',
     try {
       const context = await browser.newContext({ viewport: { width: 320, height: 850 }, reducedMotion: 'reduce' });
       await context.route(/^https?:/u, (route) => route.abort());
-      await context.route('**/course-reader.js', route => route.abort());
+      await context.route('**/course-reader.js*', route => route.abort());
       const page = await context.newPage();
       await page.goto(lesson('./ai-engineering.html'), { waitUntil: 'load' });
       await page.keyboard.press('Tab');
@@ -274,6 +369,36 @@ test('script-disabled lessons retain their original topic links on compact scree
             bounded: bounds.height <= innerHeight * .4,
             firstTopicVisible: !!first && first.height > 0 && first.bottom <= bounds.bottom,
             noHorizontalOverflow: document.documentElement.scrollWidth <= innerWidth + 1,
+            overflowSources: document.documentElement.scrollWidth > innerWidth + 1
+              ? [...document.querySelectorAll('body *')].map(el => ({ el, bounds: el.getBoundingClientRect() }))
+                .filter(({ bounds }) => bounds.right > innerWidth + 1)
+                .sort((a, b) => b.bounds.right - a.bounds.right).slice(0, 6)
+                .map(({ el, bounds }) => ({ tag: el.tagName, id: el.id, className: String(el.className).slice(0, 60),
+                  right: Math.round(bounds.right), width: Math.round(bounds.width), scrollWidth: el.scrollWidth,
+                  clientWidth: el.clientWidth, overflowX: getComputedStyle(el).overflowX,
+                  parents: (() => { const out = []; let parent = el.parentElement; while (parent && out.length < 5) {
+                    const box = parent.getBoundingClientRect(); const css = getComputedStyle(parent);
+                    out.push({ tag: parent.tagName, id: parent.id, className: String(parent.className).slice(0, 50),
+                      right: Math.round(box.right), width: Math.round(box.width), overflowX: css.overflowX,
+                      scrollWidth: parent.scrollWidth, clientWidth: parent.clientWidth }); parent = parent.parentElement;
+                  } return out; })() })) : [],
+            contentOverflow: (() => {
+              const content = document.querySelector('main .content');
+              if (!content) return [];
+              const edge = content.getBoundingClientRect().right;
+              return [...content.querySelectorAll('*')].map(el => ({ el, box: el.getBoundingClientRect() }))
+                .filter(({ el, box }) => box.right > edge + 1 && ![...function* () {
+                  for (let p = el.parentElement; p && p !== content; p = p.parentElement) yield p;
+                }()].some(p => ['auto','scroll'].includes(getComputedStyle(p).overflowX) &&
+                  p.getBoundingClientRect().right <= edge + 1))
+                .sort((a, b) => b.box.right - a.box.right).slice(0, 6)
+                .map(({ el, box }) => ({ tag: el.tagName, id: el.id, className: String(el.className).slice(0, 50),
+                  right: Math.round(box.right), width: Math.round(box.width) }));
+            })(),
+            contentChildren: [...(document.querySelector('main .content')?.children || [])]
+              .filter(el => el.scrollWidth > el.clientWidth + 1)
+              .map(el => ({ tag: el.tagName, id: el.id, className: String(el.className).slice(0, 50),
+                width: el.clientWidth, scrollWidth: el.scrollWidth, right: Math.round(el.getBoundingClientRect().right) })),
             topic: last?.getAttribute('href'),
           };
         });
@@ -286,6 +411,7 @@ test('script-disabled lessons retain their original topic links on compact scree
         const link = drawer.locator('a[href^="#"]').last();
         await link.focus();
         await page.keyboard.press('Enter');
+        await page.waitForFunction((fragment) => location.hash === fragment, topic, { timeout: 5_000 });
         if (new URL(page.url()).hash !== topic || !(await page.evaluate((fragment) => {
           const target = document.getElementById(fragment.slice(1));
           const bounds = target?.getBoundingClientRect();
@@ -295,9 +421,9 @@ test('script-disabled lessons retain their original topic links on compact scree
         }
       }
 
-      assert.equal(guides, 17, 'Reassess the affected sidebar cohort when guides change');
+      assert.equal(guides, 19, 'Reassess the affected sidebar cohort when guides change');
       assert.deepEqual(failures, []);
-      t.diagnostic(browser.version() + ': native fragment navigation on all 17 listed sidebar guides at 320 × 420.');
+      t.diagnostic(browser.version() + ': native fragment navigation on all 19 listed sidebar guides at 320 × 420.');
       await context.close();
     } finally {
       await browser.close();

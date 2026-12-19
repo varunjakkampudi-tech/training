@@ -265,7 +265,7 @@ body.reading-course main,.reading-course main>.content{background:#fff}
 .reading-course ::-webkit-scrollbar{width:8px;height:8px}
 .reading-course ::-webkit-scrollbar-thumb{background:#c3d0dd!important;border-radius:8px}
 .reading-course ::-webkit-scrollbar-track{background:transparent!important}
-.reading-course main :not(pre)>code{white-space:nowrap;overflow-wrap:normal;word-break:normal;font-size:.9em}
+.reading-course main :not(pre)>code{white-space:normal;overflow-wrap:anywhere;word-break:normal;font-size:.9em}
 @media(max-width:620px){.reading-course main :not(pre)>code{white-space:normal;overflow-wrap:anywhere}}
 .reading-course .reader-bar{position:sticky;top:3.65rem;box-shadow:0 1px 3px #0f1e3314;padding:.6rem .9rem .85rem}
 .reading-course main :is(section,[id]){scroll-margin-block-start:8.5rem!important}
@@ -320,7 +320,7 @@ body.reading-course,body.reading-course:has(#chapters){padding-top:4rem}
 .reader-menu[hidden]{display:none}
 .reader-menu button,.reader-menu a{color:#14202e!important;background:none!important;border:0!important;text-align:left;padding:.6rem .7rem;border-radius:.45rem;font:600 .95rem system-ui;text-decoration:none;cursor:pointer}
 .reader-menu button:hover,.reader-menu a:hover{background:#e3f4f2!important}
-.reading-course .reader-outline{inset-block-start:4rem;width:19.5rem;background:#f6f8fa;padding:1.4rem 1rem 2rem}
+.reading-course .reader-outline{box-sizing:border-box;inset-block-start:4rem;width:19.5rem;background:#f6f8fa;padding:1.4rem 1rem 2rem}
 .reader-outline strong{font-size:1.08rem;color:#101f31}
 .reader-outline p{font-size:.92rem;color:#5b6b7c;margin:.35rem 0 1.1rem}
 .reader-outline details{border-top:1px solid #e1e8ef;padding:.35rem 0}
@@ -372,3 +372,22 @@ body.reading-course main{max-width:74rem;padding-inline:clamp(1rem,3.5vw,3rem)}
 }
 .reader-bar,.reader-bar *{color:#e8f1f8!important}
 .reader-bar strong,.reader-crumb strong{color:#fff!important}
+
+
+/* Keep the fixed navigation inside its reserved column and meet tap-target size. */
+.reading-course .reader-outline{box-sizing:border-box}
+.reader-header button{min-height:44px}
+.reader-menu :is(a,button){min-height:44px}
+
+
+/* Collapse the fixed outline while the reading column is still narrow. */
+@media(max-width:1100px){
+  body.reading-course,body.reading-course:has(#chapters){padding-left:0}
+  .reader-header button:first-of-type{display:block;margin-left:auto}
+  .reader-course{display:none}
+  .reading-course .reader-outline{display:none;width:min(21rem,88vw);box-sizing:border-box;box-shadow:0 .5rem 1.5rem #0003}
+  .reading-course .reader-outline.reader-open{display:block}
+}
+@media(max-width:620px){
+  .reading-course .reader-bar>span:not(.reader-crumb){white-space:normal;min-width:0}
+}
