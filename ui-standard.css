@@ -220,7 +220,7 @@ body.ui-app:not(.reading-course)>main .mock-flow{border-left-color:var(--ui-teal
   .ui-stat span{font-size:.72rem}
   .card:before{height:3.5rem!important}
   #ui-bottom-nav{padding-bottom:calc(.35rem + env(safe-area-inset-bottom))}
-  body.ui-app:not(.reading-course){padding-bottom:calc(4.6rem + env(safe-area-inset-bottom))!important}
+  body.ui-app:not(.reading-course){padding-bottom:calc(5.5rem + env(safe-area-inset-bottom))!important}
 }
 @media(max-width:620px){.ui-continue-card{padding:1rem}.ui-continue-card h2{font-size:1.08rem}}
 
