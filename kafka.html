@@ -47,7 +47,8 @@
   header.hero h1 .g { color: var(--blue-mid); }
   header.hero p { max-width: 800px; color: var(--muted); font-size: 1.1rem; }
   header.hero .badges { margin-top: 26px; display: flex; gap: 10px; flex-wrap: wrap; }
-  .badge { background: var(--light-blue); border: 1px solid var(--sky); color: var(--blue-mid); padding: 6px 14px; border-radius: 999px; font-size: 0.82rem; font-weight: 600; }  .content { padding: 20px 48px 100px; max-width: 1080px; counter-reset: section; }
+  .badge { background: var(--light-blue); border: 1px solid var(--sky); color: var(--blue-mid); padding: 6px 14px; border-radius: 999px; font-size: 0.82rem; font-weight: 600; }
+  .content { padding: 20px 48px 100px; max-width: 1080px; counter-reset: section; }
   section { padding: 42px 0 12px; border-bottom: 1px solid var(--border); }
   section:last-child { border-bottom: none; }
   h2 { font-size: 1.9rem; color: var(--blue-dark); margin-bottom: 6px; display: flex; align-items: center; gap: 12px; counter-increment: section; }
@@ -96,7 +97,8 @@
   table { width: 100%; border-collapse: collapse; margin: 14px 0; font-size: 0.9rem; background: #fff; border-radius: 10px; overflow: hidden; box-shadow: var(--shadow); }
   th, td { padding: 10px 14px; text-align: left; border-bottom: 1px solid var(--border); vertical-align: top; }
   th { background: var(--light-blue); color: var(--blue-dark); text-transform: uppercase; font-size: 0.75rem; letter-spacing: 0.05em; }
-  tr:last-child td { border-bottom: none; }  tr:nth-child(even) td { background: var(--bg-soft); }
+  tr:last-child td { border-bottom: none; }
+  tr:nth-child(even) td { background: var(--bg-soft); }
   td code { color: var(--blue-mid); background: var(--light-blue); padding: 1px 6px; border-radius: 4px; font-family: "Cascadia Code", monospace; font-size: 0.86em; }
   .vs-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 18px; margin: 18px 0; }
   .vs-card { border: 1px solid var(--border); border-radius: 12px; padding: 20px; background: #fff; box-shadow: var(--shadow); }
@@ -145,7 +147,8 @@
 <noscript><style>
   .menu-btn, #sidebar .search, .code .copy { display: none; }
   @media (max-width: 900px) {
-    #sidebar { position: static; visibility: visible; height: auto; width: 100%; transform: none; }  }
+    #sidebar { position: static; visibility: visible; height: auto; width: 100%; transform: none; }
+  }
 </style></noscript>
 <link rel="stylesheet" href="./course-reader.css?v=5">
 <link rel="stylesheet" href="./lesson-reflow.css">
@@ -195,7 +198,8 @@
     <a href="#kafka-streams">24 · Kafka Streams</a>
     <a href="#ksqldb">25 · ksqlDB</a>
     <a class="section-title">Operations</a>
-    <a href="#performance">26 · Performance Tuning</a>    <a href="#monitoring">27 · Monitoring</a>
+    <a href="#performance">26 · Performance Tuning</a>
+    <a href="#monitoring">27 · Monitoring</a>
     <a href="#security">28 · Security</a>
     <a href="#cluster-design">29 · Cluster Design &amp; Sizing</a>
     <a href="#scaling">30 · Scaling</a>
@@ -244,7 +248,8 @@
                                              producers write once; consumers read independently</div>
       <div class="table-scroll" tabindex="0" role="region" aria-label="Table: What is Kafka &amp; Why It Exists"><table>
         <tr><th>Kafka shines for…</th><th>Because…</th></tr>
-        <tr><td>Decoupling services (pub/sub)</td><td>Producers and consumers evolve independently; add consumers anytime</td></tr>        <tr><td>Real-time pipelines &amp; analytics</td><td>Stream events to warehouses, search, dashboards with low latency</td></tr>
+        <tr><td>Decoupling services (pub/sub)</td><td>Producers and consumers evolve independently; add consumers anytime</td></tr>
+        <tr><td>Real-time pipelines &amp; analytics</td><td>Stream events to warehouses, search, dashboards with low latency</td></tr>
         <tr><td>Event sourcing / audit logs</td><td>The log is durable, ordered, and replayable — replay history anytime</td></tr>
         <tr><td>High-throughput ingestion</td><td>Metrics, clickstreams, IoT — millions of events/sec, buffered durably</td></tr>
         <tr><td>Stream processing</td><td>Kafka Streams/ksqlDB transform, join, aggregate streams in place</td></tr>
@@ -293,7 +298,8 @@ different consumers read the same log at their own pace, and can rewind.</div>
         <tr><td><b>Producer</b></td><td>Client that publishes events to topics</td></tr>
         <tr><td><b>Consumer</b></td><td>Client that reads events, tracking its offset</td></tr>
       </table></div>
-      <div class="callout tip"><b>KRaft mode</b> (production-ready since Kafka 3.3, default in 4.0) removes the ZooKeeper dependency: a quorum of controllers runs Raft to store metadata internally. Fewer moving parts, faster failover, and far more partitions per cluster.</div>    </section>
+      <div class="callout tip"><b>KRaft mode</b> (production-ready since Kafka 3.3, default in 4.0) removes the ZooKeeper dependency: a quorum of controllers runs Raft to store metadata internally. Fewer moving parts, faster failover, and far more partitions per cluster.</div>
+    </section>
 
     <!-- 4 -->
     <section id="use-cases">
@@ -342,7 +348,8 @@ Each partition is consumed by ONE consumer in a group → parallelism = #partiti
     <!-- 7 -->
     <section id="offsets">
       <h2><span class="num"></span> Offsets &amp; the Commit Log</h2>
-      <p class="lead">An <b>offset</b> is the position of an event within a partition — a monotonically increasing integer. Consumers use offsets to track "how far I've read", which is what enables replay and independent consumption.</p>      <div class="diagram" tabindex="0" role="region" aria-label="Diagram: Offsets &amp; the Commit Log">Partition P0:
+      <p class="lead">An <b>offset</b> is the position of an event within a partition — a monotonically increasing integer. Consumers use offsets to track "how far I've read", which is what enables replay and independent consumption.</p>
+      <div class="diagram" tabindex="0" role="region" aria-label="Diagram: Offsets &amp; the Commit Log">Partition P0:
   offset:   0    1    2    3    4    5    6   ← log end offset (LEO)
                       ▲                  ▲
               consumer-A here     consumer-B here
@@ -391,7 +398,8 @@ Lose a broker → a follower is promoted → no data loss (if RF ≥ 2 &amp; in-
           <rect x="20" y="118" width="120" height="60" rx="10" fill="#eff6ff" stroke="#2563eb" stroke-width="1.5"/>
           <text x="80" y="145" text-anchor="middle" class="s-lbl" font-size="13" fill="#0f172a">Producer</text>
           <text x="80" y="163" text-anchor="middle" class="s-sub" font-size="10.5" fill="#475569">acks=all</text>
-          <!-- leader -->          <rect x="250" y="104" width="180" height="88" rx="12" fill="#2563eb" stroke="#1d4ed8"/>
+          <!-- leader -->
+          <rect x="250" y="104" width="180" height="88" rx="12" fill="#2563eb" stroke="#1d4ed8"/>
           <text x="340" y="134" text-anchor="middle" class="s-lbl" font-size="14" fill="#fff">Leader · Broker 1</text>
           <text x="340" y="156" text-anchor="middle" class="s-sub" font-size="11" fill="#dbeafe">handles all reads &amp; writes</text>
           <text x="340" y="174" text-anchor="middle" class="s-sub" font-size="11" fill="#dbeafe">Partition 0</text>
@@ -440,7 +448,8 @@ min.insync.replicas, the leader refuses writes (with acks=all) to avoid data los
         <tr><td><code>retention.ms</code></td><td>Keep data for this long (e.g. 7 days = 604800000)</td></tr>
         <tr><td><code>retention.bytes</code></td><td>Keep at most this many bytes per partition</td></tr>
         <tr><td><code>segment.ms / .bytes</code></td><td>Log is split into segments; old whole segments are deleted</td></tr>
-        <tr><td><code>cleanup.policy</code></td><td><code>delete</code> (time/size) or <code>compact</code> (keep latest per key) or both</td></tr>      </table></div>
+        <tr><td><code>cleanup.policy</code></td><td><code>delete</code> (time/size) or <code>compact</code> (keep latest per key) or both</td></tr>
+      </table></div>
       <div class="callout tip"><b>Retention is per-topic.</b> High-volume raw events might keep 1–3 days; an audit/event-sourcing topic might keep forever (or use compaction). Tiered storage (offload old segments to object storage) lets you keep long history cheaply.</div>
     </section>
 
@@ -489,7 +498,8 @@ p.send(new ProducerRecord&lt;&gt;(&quot;orders&quot;, order.id, order.json),
         <li><b>With a key:</b> the default partitioner hashes the key (murmur2) modulo the partition count, so the same key lands on the same partition while the partition count and partitioner stay unchanged. That gives <b>per-key ordering within that partition</b> only if the producer does not reorder retries (idempotence on, <code class="inline">max.in.flight.requests.per.connection</code> ≤ 5) and consumers process a partition sequentially.</li>
         <li><b>Without a key:</b> records are spread (sticky/round-robin) for even load, but no ordering across them.</li>
       </ul>
-      <div class="diagram" tabindex="0" role="region" aria-label="Diagram: Partitioning &amp; Keys (ordering)">key = orderId  →  hash → same partition for that order  order:42 events → all to P1 → processed IN ORDER (created→paid→shipped)
+      <div class="diagram" tabindex="0" role="region" aria-label="Diagram: Partitioning &amp; Keys (ordering)">key = orderId  →  hash → same partition for that order
+  order:42 events → all to P1 → processed IN ORDER (created→paid→shipped)
   order:99 events → all to P2 → their own order preserved
 Different orders parallelize across partitions; each order stays ordered.</div>
       <div class="callout warn"><b>Key skew = hot partition.</b> If one key (or a few) dominate traffic, its partition becomes a bottleneck while others idle. Choose a high-cardinality, evenly-distributed key (e.g. userId/orderId), not something like <code class="inline">country</code>.</div>
@@ -538,7 +548,8 @@ try {
       <div class="callout tip"><b>Consumers must opt in:</b> to only see committed transactional data, set <code class="inline">isolation.level=read_committed</code> — otherwise they'd read aborted messages too.</div>
     </section>
 
-    <!-- 16 -->    <section id="consumers">
+    <!-- 16 -->
+    <section id="consumers">
       <h2><span class="num"></span> Consumers</h2>
       <p class="lead">A consumer reads events from partitions, tracking its offset. It pulls in batches (poll loop) and processes them, then commits progress.</p>
       <div class="code"><div class="code-head"><span>java — a consumer poll loop</span><button class="copy">Copy</button></div><pre tabindex="0" aria-label="Code sample">props.put(&quot;group.id&quot;, &quot;order-processors&quot;);
@@ -587,7 +598,8 @@ while (running) {
           <text x="430" y="250" class="s-lbl" font-size="13" fill="#15803d">Group: analytics</text>
           <rect x="426" y="258" width="270" height="104" rx="12" fill="none" stroke="#16a34a" stroke-width="1.3" stroke-dasharray="5 4"/>
           <rect x="446" y="278" width="230" height="64" rx="9" fill="#f0fdf4" stroke="#16a34a"/><text x="561" y="304" text-anchor="middle" class="s-lbl" font-size="12.5" fill="#0f172a">Consumer</text><text x="561" y="322" text-anchor="middle" class="s-sub" font-size="11" fill="#166534">reads ALL partitions</text>
-          <!-- arrows to group A -->          <path d="M178,121 L442,105" fill="none" stroke="#60a5fa" stroke-width="1.6" marker-end="url(#ka)"/>
+          <!-- arrows to group A -->
+          <path d="M178,121 L442,105" fill="none" stroke="#60a5fa" stroke-width="1.6" marker-end="url(#ka)"/>
           <path d="M178,175 L442,116" fill="none" stroke="#60a5fa" stroke-width="1.6" marker-end="url(#ka)"/>
           <path d="M178,229 L442,160" fill="none" stroke="#60a5fa" stroke-width="1.6" marker-end="url(#ka)"/>
           <path d="M178,283 L442,171" fill="none" stroke="#60a5fa" stroke-width="1.6" marker-end="url(#ka)"/>
@@ -636,7 +648,8 @@ projection: apply 0 → commit 1
 audit:      read 0, 1, 2 separately without committing
             projection checkpoint stays at 3</code></pre>
       <p><strong>What to verify:</strong> the first process reads offset 0 and commits 1; the interrupted process records offset 1's effect but exits with code 23. The next process starts at 1 and reads the duplicate, reuses the existing synthetic effect and commits 2. A clean replay in a separate audit group reads all three entries without changing the projection checkpoint. Expect exactly three synthetic effect files, no audit commit, and zero labeled fixture containers remaining.</p>
-      <p><strong>Troubleshooting:</strong> If the image is absent, run the separate pinned pull command. If Docker cannot open its socket, start Docker Desktop or select an authorized local engine; do not switch to a remote daemon or publish broker ports. If compilation fails, confirm <code>javac -version</code> reports JDK 21. If the verifier reports an offset mismatch, compare each <code>LAB previous=…</code> line with the preceding successful commit.</p>      <p><strong>Boundary:</strong> this is one fixed, manually assigned partition and one broker. The synthetic effect is a local file keyed by offset in that one topic/partition and checked in sequential processes. A production projection should use a durable, unique event key or a topic/partition/offset key and a transaction that couples deduplication with the business write. This lab does not prove atomic external effects, database durability, dynamic group rebalancing, broker restart recovery, replication or schema evolution. Never reset a live production group's offsets to run an audit. See the <a href="https://kafka.apache.org/43/getting-started/quickstart/">Apache Kafka 4.3 quick start</a>, <a href="https://kafka.apache.org/43/configuration/consumer-configs/">consumer configuration</a> and <a href="https://kafka.apache.org/43/javadoc/org/apache/kafka/clients/consumer/KafkaConsumer.html">consumer API</a>.</p>
+      <p><strong>Troubleshooting:</strong> If the image is absent, run the separate pinned pull command. If Docker cannot open its socket, start Docker Desktop or select an authorized local engine; do not switch to a remote daemon or publish broker ports. If compilation fails, confirm <code>javac -version</code> reports JDK 21. If the verifier reports an offset mismatch, compare each <code>LAB previous=…</code> line with the preceding successful commit.</p>
+      <p><strong>Boundary:</strong> this is one fixed, manually assigned partition and one broker. The synthetic effect is a local file keyed by offset in that one topic/partition and checked in sequential processes. A production projection should use a durable, unique event key or a topic/partition/offset key and a transaction that couples deduplication with the business write. This lab does not prove atomic external effects, database durability, dynamic group rebalancing, broker restart recovery, replication or schema evolution. Never reset a live production group's offsets to run an audit. See the <a href="https://kafka.apache.org/43/getting-started/quickstart/">Apache Kafka 4.3 quick start</a>, <a href="https://kafka.apache.org/43/configuration/consumer-configs/">consumer configuration</a> and <a href="https://kafka.apache.org/43/javadoc/org/apache/kafka/clients/consumer/KafkaConsumer.html">consumer API</a>.</p>
     </section>
 
     <!-- 19 -->
@@ -685,7 +698,8 @@ audit:      read 0, 1, 2 separately without committing
 Message on the wire = [magic byte][schema ID][Avro/Protobuf payload]
 Consumer reads the ID → fetches the exact schema → deserializes correctly.
 Registry REJECTS an incompatible new schema before it can break consumers.</div>
-      <div class="table-scroll" tabindex="0" role="region" aria-label="Table: Schema Registry &amp; Evolution"><table>        <tr><th>Compatibility mode</th><th>Rule</th></tr>
+      <div class="table-scroll" tabindex="0" role="region" aria-label="Table: Schema Registry &amp; Evolution"><table>
+        <tr><th>Compatibility mode</th><th>Rule</th></tr>
         <tr><td><b>BACKWARD</b> (default)</td><td>New schema can read old data → consumers upgrade first</td></tr>
         <tr><td><b>FORWARD</b></td><td>Old schema can read new data → producers upgrade first</td></tr>
         <tr><td><b>FULL</b></td><td>Both directions — safest, most restrictive</td></tr>
@@ -734,7 +748,8 @@ Registry REJECTS an incompatible new schema before it can break consumers.</div>
       <div class="code"><div class="code-head"><span>sql — a streaming aggregation</span><button class="copy">Copy</button></div><pre tabindex="0" aria-label="Code sample"><span class="tok-key">CREATE STREAM</span> orders (id <span class="tok-key">VARCHAR</span>, amount <span class="tok-key">DOUBLE</span>)
   <span class="tok-key">WITH</span> (kafka_topic=<span class="tok-str">'orders'</span>, value_format=<span class="tok-str">'JSON'</span>);
 
-<span class="tok-key">CREATE TABLE</span> revenue <span class="tok-key">AS</span>  <span class="tok-key">SELECT</span> id, <span class="tok-fn">SUM</span>(amount) <span class="tok-key">AS</span> total
+<span class="tok-key">CREATE TABLE</span> revenue <span class="tok-key">AS</span>
+  <span class="tok-key">SELECT</span> id, <span class="tok-fn">SUM</span>(amount) <span class="tok-key">AS</span> total
   <span class="tok-key">FROM</span> orders <span class="tok-key">WINDOW</span> <span class="tok-fn">TUMBLING</span> (<span class="tok-key">SIZE</span> 1 <span class="tok-key">HOUR</span>)
   <span class="tok-key">GROUP BY</span> id <span class="tok-key">EMIT CHANGES</span>;</pre></div>
       <div class="callout tip"><b>When to use it:</b> ksqlDB is great for quick real-time transformations, filtering, joins, and materialized views without building a Java app. For complex custom logic or tight control, Kafka Streams (or Flink) gives more power.</div>
@@ -783,7 +798,8 @@ Registry REJECTS an incompatible new schema before it can break consumers.</div>
         <tr><td><b>Authorization</b></td><td>ACLs per principal per resource (topic/group): who can produce/consume/admin</td></tr>
         <tr><td><b>Auditing</b></td><td>Log authentication &amp; authorization events; monitor denied requests</td></tr>
       </table></div>
-      <div class="callout warn"><b>Never expose an unsecured broker.</b> Enable TLS + SASL + ACLs, restrict network access, and follow least-privilege (a service can only touch its topics/groups). Managed offerings (Confluent Cloud, MSK) configure much of this for you.</div>    </section>
+      <div class="callout warn"><b>Never expose an unsecured broker.</b> Enable TLS + SASL + ACLs, restrict network access, and follow least-privilege (a service can only touch its topics/groups). Managed offerings (Confluent Cloud, MSK) configure much of this for you.</div>
+    </section>
 
     <!-- 29 -->
     <section id="cluster-design">
@@ -832,7 +848,8 @@ Registry REJECTS an incompatible new schema before it can break consumers.</div>
     </section>
 
     <!-- 32 -->
-    <section id="multi-region">      <h2><span class="num"></span> Multi-Region &amp; Disaster Recovery</h2>
+    <section id="multi-region">
+      <h2><span class="num"></span> Multi-Region &amp; Disaster Recovery</h2>
       <p class="lead">For DR and geo-distribution, you replicate data between clusters in different regions.</p>
       <div class="table-scroll" tabindex="0" role="region" aria-label="Table: Multi-Region &amp; Disaster Recovery"><table>
         <tr><th>Approach</th><th>Use</th></tr>
@@ -881,7 +898,8 @@ DLQ is inspected/fixed and messages are replayed back into the main topic.</div>
     <!-- 35 -->
     <section id="exactly-once">
       <h2><span class="num"></span> Exactly-Once Semantics (EOS) — deep dive</h2>
-      <p class="lead">EOS guarantees each record affects the result exactly once, even with retries and failures — within Kafka. It's built from three pieces working together.</p>      <div class="diagram" tabindex="0" role="region" aria-label="Diagram: Exactly-Once Semantics (EOS) — deep dive">EOS = Idempotent producer + Transactions + read_committed consumers
+      <p class="lead">EOS guarantees each record affects the result exactly once, even with retries and failures — within Kafka. It's built from three pieces working together.</p>
+      <div class="diagram" tabindex="0" role="region" aria-label="Diagram: Exactly-Once Semantics (EOS) — deep dive">EOS = Idempotent producer + Transactions + read_committed consumers
   read (offsets)  ──┐
   process           ├── ALL committed in ONE transaction (atomic)
   write results   ──┘
@@ -930,7 +948,8 @@ on restart it reprocesses cleanly. No duplicates, no loss (Kafka→Kafka).</div>
           <g class="s-sub" font-size="11" fill="#0f172a">
             <rect x="560" y="70" width="164" height="40" rx="8" fill="#fff" stroke="#2563eb"/><text x="642" y="94" text-anchor="middle">Materialized views</text>
             <rect x="560" y="120" width="164" height="40" rx="8" fill="#fff" stroke="#2563eb"/><text x="642" y="144" text-anchor="middle">Elasticsearch (search)</text>
-            <rect x="560" y="170" width="164" height="40" rx="8" fill="#fff" stroke="#2563eb"/><text x="642" y="194" text-anchor="middle">Warehouse (Snowflake)</text>          </g>
+            <rect x="560" y="170" width="164" height="40" rx="8" fill="#fff" stroke="#2563eb"/><text x="642" y="194" text-anchor="middle">Warehouse (Snowflake)</text>
+          </g>
           <text x="642" y="60" text-anchor="middle" class="s-lbl" font-size="11" fill="#1d4ed8">CONSUMERS · CONNECT SINKS</text>
           <!-- arrows -->
           <path d="M166,120 C210,120 214,140 244,140" fill="none" stroke="#2563eb" stroke-width="1.8" marker-end="url(#kp)"/>
@@ -980,6 +999,7 @@ Outbox+Debezium keeps the order DB and the event stream perfectly consistent</di
 Consumers: real-time dashboards (Streams) + Connect sink → warehouse (batch)
 Retention: 1–3 days hot in Kafka; long history in the warehouse / tiered storage
 Scale: partitions sized to peak events/sec; add consumers to keep lag near zero</div>
+
       <h3>🔄 Database Sync / CDC across Microservices</h3>
       <div class="diagram" tabindex="0" role="region" aria-label="Diagram: 🔄 Database Sync / CDC across Microservices">Source: Debezium reads each service DB's log → topic per table (compacted)
 Consumers: other services build local read models; search index; cache invalidation
@@ -1028,7 +1048,8 @@ Why: eliminates dual writes; every service stays eventually consistent via event
       <div class="table-scroll" tabindex="0" role="region" aria-label="Table: Common Mistakes &amp; Anti-Patterns"><table>
         <tr><th>Mistake</th><th>Fix</th></tr>
         <tr><td>Expecting global ordering across a topic</td><td>Order is per-partition; key by entity for per-entity order</td></tr>
-        <tr><td>Too few or too many partitions</td><td>Size to throughput/parallelism; plan ahead (repartitioning breaks key mapping)</td></tr>        <tr><td>Auto-commit before processing</td><td>Commit after processing + idempotent handlers (at-least-once)</td></tr>
+        <tr><td>Too few or too many partitions</td><td>Size to throughput/parallelism; plan ahead (repartitioning breaks key mapping)</td></tr>
+        <tr><td>Auto-commit before processing</td><td>Commit after processing + idempotent handlers (at-least-once)</td></tr>
         <tr><td>acks=1 for critical data</td><td>acks=all + min.insync.replicas=2 + RF=3</td></tr>
         <tr><td>Low-cardinality key → hot partition</td><td>Choose a high-cardinality, even key</td></tr>
         <tr><td>Slow processing in the poll loop</td><td>Reduce max.poll.records / offload work → avoid rebalances</td></tr>
@@ -1077,7 +1098,8 @@ Why: eliminates dual writes; every service stays eventually consistent via event
 <p><strong>Durability limits:</strong> this example keeps its dedup set, in-flight map, dead letters, and offset watermarks in memory only. A restart forgets every processed event ID, so redelivered records run the handler again, and recording "processed" is not atomic with the handler's side effect — a crash after the effect but before the offset commit also means redelivery. It therefore demonstrates the mechanics, not a production guarantee: in production, persist the event ID in a database unique key inside the same transaction as the business write, persist dead letters, bound dedup retention to at least the redelivery window, and commit offsets only after that transaction succeeds. The handler must still be idempotent. Within a run, a partition's committed offset advances only over the contiguous run of completed offsets, so an unfinished record is never committed past; the first record seen for a partition is taken as the start of the assignment unless the caller states the true initial offset.</p>
 </section>
 <section id="kafka-interview-qa">
-<h2>Interview Q&amp;A</h2><details><summary>Ordering guarantee?</summary><p>Within partition only; key routes related events together.</p></details>
+<h2>Interview Q&amp;A</h2>
+<details><summary>Ordering guarantee?</summary><p>Within partition only; key routes related events together.</p></details>
 <details><summary>Exactly-once boundary?</summary><p>Kafka-to-Kafka transactions; external effects need idempotency/dedup.</p></details>
 <details><summary>acks=all durability?</summary><p>Leader + ISR ack, with min.insync.replicas enforcing quorum.</p></details>
 <details><summary>More consumers than partitions?</summary><p>Extra group members idle; partitions cap parallelism (share groups change this).</p></details>
@@ -1126,7 +1148,8 @@ Why: eliminates dual writes; every service stays eventually consistent via event
         <tr><td>Patterns (event-driven, DLQ, exactly-once)</td><td>✅ §33–§35</td></tr>
         <tr><td>Mastery (architecture, case studies, comparisons, decision matrix, mistakes, interview)</td><td>✅ §36–§41</td></tr>
       </table></div>
-      <div class="callout tip"><b>You've completed the series:</b> Next.js · Frontend System Design · Backend System Design · Redis · Apache Kafka. Together they cover building, scaling, and operating modern systems end to end.</div>    </section>
+      <div class="callout tip"><b>You've completed the series:</b> Next.js · Frontend System Design · Backend System Design · Redis · Apache Kafka. Together they cover building, scaling, and operating modern systems end to end.</div>
+    </section>
 
   </div>
 
@@ -1175,7 +1198,8 @@ Why: eliminates dual writes; every service stays eventually consistent via event
   });
   links.forEach(a => a.addEventListener("click", () => {
     if (!sidebar.classList.contains("open")) return;
-    const section = document.getElementById(a.hash.slice(1));    if (section) {
+    const section = document.getElementById(a.hash.slice(1));
+    if (section) {
       section.setAttribute("tabindex", "-1");
       section.focus({preventScroll: true});
     }
