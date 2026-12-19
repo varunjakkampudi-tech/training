@@ -41,7 +41,6 @@ class Document(HTMLParser):
 def check_evidence(courses, path=ROOT / "LEARNER-EVIDENCE.md"):
     rows = []
     problems = []
-    problems.extend(check_embedded_catalog(catalog))
     for line in path.read_text(encoding="utf-8").splitlines():
         if not line.startswith("| ") or line.startswith(("| Course ID ", "| --- ")):
             continue
@@ -181,6 +180,7 @@ def main(base_url=None):
     courses = [course for section in catalog["sections"] for course in section["courses"]]
     identifiers = [row["id"] for row in courses]
     problems = []
+    problems.extend(check_embedded_catalog(catalog))
     if len(identifiers) != len(set(identifiers)):
         problems.append("duplicate catalog IDs")
     for row in courses:
