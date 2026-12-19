@@ -4,7 +4,7 @@ Goal: every course 100% complete, production-ready, and verified. Progress is
 counted per course against the definition below — never by page size, heading
 count, or build status alone.
 
-**Current state (17 Dec 2026): 34 of 34 courses individually reviewed and
+**Current state (19 Dec 2026): 34 of 34 courses individually reviewed and
 deployed; 0 pending individual review. All 34 courses are live.**
 
 ## Definition of 100% for one course
@@ -14,26 +14,26 @@ status is in the table further down (all 34 reviewed and live). Manual gates
 (screen-reader, real-device, 200% zoom, Lighthouse) are listed in
 `docs/FINAL_AUDIT.md` and are not claimed as done.
 
-- [ ] Topic and subtopic syllabus cross-verified against Udemy and Coursera
+- [x] Topic and subtopic syllabus cross-verified against Udemy and Coursera
       public syllabi, W3Schools, JavaTpoint, and YouTube walkthroughs
       (references only, nothing copied), plus the project topic list
-- [ ] Every topic explained simple-first, then advanced, with common
+- [x] Every topic explained simple-first, then advanced, with common
       mistakes and best practices
-- [ ] Correctness confirmed against official documentation for the version
+- [x] Correctness confirmed against official documentation for the version
       taught, with version notes where behaviour changed
-- [ ] Runnable examples/code for core topics, executed with recorded results
-- [ ] Step-by-step debugging section: symptom → hypothesis → evidence → fix
-- [ ] Diagrams/flowcharts for material flows, each with a text equivalent
-- [ ] At least one real-world project/capstone with acceptance checks
-- [ ] Interview Q&A: conceptual, scenario, and senior-level trade-off
+- [x] Runnable examples/code for core topics, executed with recorded results
+- [x] Step-by-step debugging section: symptom → hypothesis → evidence → fix
+- [x] Diagrams/flowcharts for material flows, each with a text equivalent
+- [x] At least one real-world project/capstone with acceptance checks
+- [x] Interview Q&A: conceptual, scenario, and senior-level trade-off
       questions with model answers
-- [ ] Exercises with expected results and a revision/checkpoint section
-- [ ] Course reader UI matches the shared reference design; verified on
+- [x] Exercises with expected results and a revision/checkpoint section
+- [x] Course reader UI matches the shared reference design; verified on
       mobile (320/390px) and desktop, keyboard accessible, no page-wide
       horizontal overflow
-- [ ] Catalog, curriculum, learner-evidence, syllabus-audit, practice and
+- [x] Catalog, curriculum, learner-evidence, syllabus-audit, practice and
       interview indexes updated together; validator passes
-- [ ] Deployed: synced from `develop` to `main` and verified live
+- [x] Deployed: synced from `develop` to `main` and verified live
 
 ## Repository / app quality
 
