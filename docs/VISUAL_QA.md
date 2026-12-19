@@ -17,3 +17,21 @@ The static CI jobs passed on Ubuntu 24.04 and Windows 2025, including the 34-rou
 ## Limits and remaining checks
 
 These are browser geometry, interaction, keyboard and accessibility-basics checks; they are not pixel-diff screenshot baselines. This run did not capture or inspect screenshots, exercise physical iOS/Android devices, test actual browser zoom at 200%, test screen-reader speech, or run Lighthouse. Those remain separate verification items. Firefox and WebKit cover layout/reflow and semantic table interaction; the broader reader-toggle, keyboard-navigation and AI interaction suite runs in Chromium.
+
+## Pixel screenshot review — 19 Dec 2026 (evening)
+
+All 40 top-level routes were screenshot-captured in Chromium at desktop
+1440x900, tablet 768x1024 and mobile 390x844 (120 captures) with
+`examples/capture_visual_qa.mjs`. Retained evidence: contact sheets
+`docs/visual-qa/contact-{desktop,tablet,mobile}.jpg` and
+`docs/visual-qa/manifest.json` (per-capture SHA-256, byte size, horizontal
+overflow, console errors). Individual captures are regenerable with the
+script and are not committed.
+
+Result: 0 routes with horizontal overflow at any width; no blank or broken
+pages in the contact sheets; consistent navy/teal reader and hub styling.
+The single flagged console error was the missing `/favicon.ico` on the 404
+route, fixed by adding `favicon.svg` linked from every route. This is a
+human-inspected contact-sheet review, not an automated pixel-diff baseline;
+per-lesson scroll positions below the first viewport are covered by the
+geometry matrix above, not by screenshots.

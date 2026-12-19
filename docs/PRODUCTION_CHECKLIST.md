@@ -119,3 +119,15 @@ The responsive review is complete on develop at e78278ddc442fce962348d1567709a09
 ## Develop verification — 19 Dec 2026
 
 The responsive review is verified on develop at e1da78637ca7b4726e9e10bd4790908dc9acdadd; CI run #286 passed on Ubuntu, Windows, Chromium, Firefox, and WebKit. Exact browser coverage and remaining manual launch gates are in docs/VISUAL_QA.md. These changes have not been promoted to main, so the deployed Pages site still serves the previous main version. Full production sign-off remains pending pixel-diff visual review, Lighthouse, actual 200% browser zoom, screen-reader speech, and physical-device checks.
+
+## Evidence update — 19 Dec 2026 (evening)
+
+Pixel screenshot review (120 captures, 40 routes x desktop/tablet/mobile)
+and local Lighthouse reports are recorded in `docs/VISUAL_QA.md`,
+`docs/PERFORMANCE.md` and `docs/visual-qa/`. Fixes from that evidence:
+site favicon on every route, sidebar section titles no longer href-less
+anchors, accessible names matching visible control text, darker pager
+Next button, reserved catalog space and cacheable catalog fetch on the
+home page. Remaining gates are manual/external only: physical iOS/Android,
+screen-reader speech, actual 200% browser zoom, live PageSpeed on
+unthrottled hardware, and promotion of this batch to `main`.

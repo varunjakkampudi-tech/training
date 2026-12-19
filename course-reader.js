@@ -51,12 +51,12 @@
   home.href = './index.html';
   const outlineButton = element('button', 'Lessons');
   const size = element('button', 'A+');
-  size.setAttribute('aria-label', 'Larger text');
+  size.setAttribute('aria-label', 'A+ larger text');
   const focus = element('button', '◎ Focus');
   courseHeading.classList.add('reader-course');
   courseHeading.textContent = course;
   const menuButton = element('button', '⋮', 'reader-menu-button');
-  menuButton.setAttribute('aria-label', 'More options');
+  menuButton.setAttribute('aria-label', '⋮ More options');
   menuButton.setAttribute('aria-haspopup', 'true');
   menuButton.setAttribute('aria-expanded', 'false');
   const menu = element('div', '', 'reader-menu');

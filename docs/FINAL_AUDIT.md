@@ -23,7 +23,7 @@
   09:19 IST check; the earlier "578 runs remain" note is superseded).
 - Screen-reader speech, real-device (iOS/Android) and 200% zoom checks not performed.
 - Version-specific claims (framework/cloud) must be re-verified against installed versions before teaching as current; noted in each course.
-- Lighthouse/accessibility automated gates not yet added to CI.
+- Lighthouse evidence recorded locally 19 Dec 2026 (docs/PERFORMANCE.md); not in CI, live PageSpeed still external.
 
 ## Batch note — 18 December 2026 (non-UI)
 
