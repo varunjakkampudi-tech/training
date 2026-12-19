@@ -143,9 +143,7 @@ test('all listed course headings reflow with Chromium’s doubled default text',
           url.searchParams.set('text-size-case', String(width));
           await page.goto(url.href, { waitUntil: 'domcontentloaded' });
           await page.waitForFunction(() => [...document.styleSheets].some(sheet => {
-            try {
-              return new URL(sheet.href).pathname.endsWith('/lesson-reflow.css') && sheet.cssRules.length > 0;
-            }
+            try { return new URL(sheet.href).pathname.endsWith('/lesson-reflow.css'); }
             catch { return false; }
           }), null, { timeout: 5_000 });
           const result = await page.evaluate(() => {
@@ -162,7 +160,13 @@ test('all listed course headings reflow with Chromium’s doubled default text',
                   .map(({ el, bounds }) => ({ tag: el.tagName, id: el.id,
                     className: String(el.className).slice(0, 60), right: Math.round(bounds.right),
                     width: Math.round(bounds.width), scrollWidth: el.scrollWidth, clientWidth: el.clientWidth,
-                    overflowX: getComputedStyle(el).overflowX })) : [],
+                    overflowX: getComputedStyle(el).overflowX,
+                    parents: (() => { const out = []; let parent = el.parentElement; while (parent && out.length < 5) {
+                      const box = parent.getBoundingClientRect(); const css = getComputedStyle(parent);
+                      out.push({ tag: parent.tagName, id: parent.id, className: String(parent.className).slice(0, 50),
+                        right: Math.round(box.right), width: Math.round(box.width), overflowX: css.overflowX,
+                        scrollWidth: parent.scrollWidth, clientWidth: parent.clientWidth }); parent = parent.parentElement;
+                    } return out; })() })) : [],
             };
           });
           if (result.font < 32 || result.pageOverflow > 1 || result.headingOverflow > 1) {
@@ -343,7 +347,13 @@ test('script-disabled lessons retain their original topic links on compact scree
                 .sort((a, b) => b.bounds.right - a.bounds.right).slice(0, 6)
                 .map(({ el, bounds }) => ({ tag: el.tagName, id: el.id, className: String(el.className).slice(0, 60),
                   right: Math.round(bounds.right), width: Math.round(bounds.width), scrollWidth: el.scrollWidth,
-                  clientWidth: el.clientWidth, overflowX: getComputedStyle(el).overflowX })) : [],
+                  clientWidth: el.clientWidth, overflowX: getComputedStyle(el).overflowX,
+                  parents: (() => { const out = []; let parent = el.parentElement; while (parent && out.length < 5) {
+                    const box = parent.getBoundingClientRect(); const css = getComputedStyle(parent);
+                    out.push({ tag: parent.tagName, id: parent.id, className: String(parent.className).slice(0, 50),
+                      right: Math.round(box.right), width: Math.round(box.width), overflowX: css.overflowX,
+                      scrollWidth: parent.scrollWidth, clientWidth: parent.clientWidth }); parent = parent.parentElement;
+                  } return out; })() })) : [],
             topic: last?.getAttribute('href'),
           };
         });
