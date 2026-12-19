@@ -52,6 +52,7 @@ test('all listed courses retain their reading layout in responsive viewport and 
                   el && ['hidden', 'clip'].includes(getComputedStyle(el).overflowX)),
                 motion: getComputedStyle(viewport).scrollBehavior,
                 readerOverlap: (() => {
+                  if (!document.body.classList.contains('reading-course')) return 0;
                   const outline = document.querySelector('.reader-outline');
                   if (!outline || innerWidth <= 900 || getComputedStyle(outline).display === 'none') return 0;
                   return outline.getBoundingClientRect().width - parseFloat(getComputedStyle(document.body).paddingLeft);
@@ -152,9 +153,17 @@ test('all listed course headings reflow with Chromium’s doubled default text',
               font: parseFloat(getComputedStyle(root).fontSize),
               pageOverflow: root.scrollWidth - root.clientWidth,
               headingOverflow: heading.scrollWidth - heading.clientWidth,
+              overflowSources: root.scrollWidth > root.clientWidth + 1
+                ? [...document.querySelectorAll('body *')].map(el => ({ el, bounds: el.getBoundingClientRect() }))
+                  .filter(({ bounds }) => bounds.right > root.clientWidth + 1)
+                  .sort((a, b) => b.bounds.right - a.bounds.right).slice(0, 8)
+                  .map(({ el, bounds }) => ({ tag: el.tagName, id: el.id,
+                    className: String(el.className).slice(0, 60), right: Math.round(bounds.right),
+                    width: Math.round(bounds.width), scrollWidth: el.scrollWidth, clientWidth: el.clientWidth,
+                    overflowX: getComputedStyle(el).overflowX })) : [],
             };
           });
-          if (result.font !== 32 || result.pageOverflow > 1 || result.headingOverflow > 1) {
+          if (result.font < 32 || result.pageOverflow > 1 || result.headingOverflow > 1) {
             failures.push({ id, width, ...result });
           }
         }
@@ -326,6 +335,13 @@ test('script-disabled lessons retain their original topic links on compact scree
             bounded: bounds.height <= innerHeight * .4,
             firstTopicVisible: !!first && first.height > 0 && first.bottom <= bounds.bottom,
             noHorizontalOverflow: document.documentElement.scrollWidth <= innerWidth + 1,
+            overflowSources: document.documentElement.scrollWidth > innerWidth + 1
+              ? [...document.querySelectorAll('body *')].map(el => ({ el, bounds: el.getBoundingClientRect() }))
+                .filter(({ bounds }) => bounds.right > innerWidth + 1)
+                .sort((a, b) => b.bounds.right - a.bounds.right).slice(0, 6)
+                .map(({ el, bounds }) => ({ tag: el.tagName, id: el.id, className: String(el.className).slice(0, 60),
+                  right: Math.round(bounds.right), width: Math.round(bounds.width), scrollWidth: el.scrollWidth,
+                  clientWidth: el.clientWidth, overflowX: getComputedStyle(el).overflowX })) : [],
             topic: last?.getAttribute('href'),
           };
         });

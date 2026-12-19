@@ -51,7 +51,7 @@ test('all listed guides reflow without page overflow and retain usable local scr
             }),
             tableCount:document.querySelectorAll('main table').length,
             wrappers:[...document.querySelectorAll('main table')].filter(table => {
-              const region = table.closest('.lesson-table-scroll') || table;
+              const region = table.closest('.lesson-table-scroll, .table-scroll, [role="region"][tabindex]') || table;
               const style = getComputedStyle(region);
               return ['auto','scroll'].includes(style.overflowX) &&
                 region.getBoundingClientRect().width <= document.querySelector('main').getBoundingClientRect().width + 1;

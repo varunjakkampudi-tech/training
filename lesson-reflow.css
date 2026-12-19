@@ -28,6 +28,7 @@ main :where(pre, .diagram, .lesson-table-scroll) {
 main table {
   display: block;
   box-sizing: border-box;
+  min-inline-size: 0;
   max-inline-size: 100%;
   overflow-x: auto;
 }
