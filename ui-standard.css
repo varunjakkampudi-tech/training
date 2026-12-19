@@ -278,3 +278,13 @@ body.reading-course,body.reading-course:has(#chapters){padding-top:0!important;p
 
 @media(max-width:768px){body.ui-app{padding-bottom:calc(5rem + env(safe-area-inset-bottom))!important}}
 @media(min-width:481px) and (max-width:768px){body.ui-app:not(.reading-course){padding-bottom:calc(5.5rem + env(safe-area-inset-bottom))!important}}
+
+
+/* Keep shell links and filled actions readable at WCAG AA contrast. */
+body.ui-app:not(.reading-course)>header a:not(.catalog-action){color:#31485e!important}
+.ui-resume-link{background:#0a6e6d}
+.ui-resume-link:hover{background:#084f4e}
+.ui-sidebar-link[aria-current]{background:#0a6e6d}
+.ui-sidebar-link[aria-current] span{color:#fff!important}
+body.ui-app:not(.reading-course)>header:has(.intro) .intro .catalog-action--primary{background:#0a6e6d!important;border-color:#0a6e6d!important}
+body.ui-app:not(.reading-course)>header:has(.intro) .intro .catalog-action--primary:hover{background:#084f4e!important}
