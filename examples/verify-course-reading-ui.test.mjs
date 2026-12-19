@@ -20,7 +20,7 @@ function launch(options = {}) {
 }
 const lesson = (path) => new URL(path, root).href;
 
-test('all listed courses retain their reading layout in six viewport and color-mode pairs',
+test('all listed courses retain their reading layout in responsive viewport and color-mode pairs',
   { timeout: 300_000 }, async (t) => {
     const browser = await launch();
     try {
@@ -53,10 +53,17 @@ test('all listed courses retain their reading layout in six viewport and color-m
                 motion: getComputedStyle(viewport).scrollBehavior,
                 readerOverlap: (() => {
                   const outline = document.querySelector('.reader-outline');
-                  const readerMain = document.querySelector('body.reading-course main');
-                  return innerWidth > 900 && outline && readerMain
-                    ? outline.getBoundingClientRect().right - readerMain.getBoundingClientRect().left : 0;
+                  if (!outline || innerWidth <= 900 || getComputedStyle(outline).display === 'none') return 0;
+                  return outline.getBoundingClientRect().width - parseFloat(getComputedStyle(document.body).paddingLeft);
                 })(),
+                overflowSources: viewport.scrollWidth > viewport.clientWidth + 1
+                  ? [...document.querySelectorAll('body *')].map(el => ({ el, bounds: el.getBoundingClientRect() }))
+                    .filter(({ bounds }) => bounds.right > viewport.clientWidth + 1)
+                    .sort((a, b) => b.bounds.right - a.bounds.right).slice(0, 6)
+                    .map(({ el, bounds }) => ({ tag: el.tagName, id: el.id, className: String(el.className).slice(0, 60),
+                      right: Math.round(bounds.right), width: Math.round(bounds.width),
+                      scrollWidth: el.scrollWidth, clientWidth: el.clientWidth, overflowX: getComputedStyle(el).overflowX }))
+                  : [],
                 readerToggleMissing: innerWidth <= 900 && document.body.classList.contains('reading-course') && (() => {
                   const button = document.querySelector('.reader-header button[aria-controls="lesson-outline"]');
                   if (!button || getComputedStyle(button).display === 'none') return true;
@@ -163,7 +170,7 @@ test('mobile keyboard navigation, scroll areas and quiz disclosure stay usable',
     try {
       const context = await browser.newContext({ viewport: { width: 320, height: 840 }, reducedMotion: 'reduce' });
       await context.route(/^https?:/u, (route) => route.abort());
-      await context.route('**/course-reader.js', route => route.abort());
+      await context.route('**/course-reader.js*', route => route.abort());
       const page = await context.newPage();
 
       await page.goto(lesson('javascript.html'));
