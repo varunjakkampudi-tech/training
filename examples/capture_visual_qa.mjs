@@ -38,6 +38,7 @@ const browser = await pw.chromium.launch({ executablePath: process.env.CHROME_PA
 const manifest = [];
 for (const vp of viewports) {
   const page = await browser.newPage({ viewport: { width: vp.width, height: vp.height } });
+  await page.addInitScript(() => localStorage.clear());
   for (const route of routes) {
     const errors = [];
     page.removeAllListeners('console'); page.removeAllListeners('pageerror');
