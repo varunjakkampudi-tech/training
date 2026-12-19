@@ -275,4 +275,5 @@ body.reading-course,body.reading-course:has(#chapters){padding-top:0!important;p
 .reader-outline a[aria-current]{background:#0e9594!important;color:#fff!important;box-shadow:inset 3px 0 #76e3cf!important}
 .reader-outline a.reader-before:before,.reader-outline a.reader-after:before{background:#0f1e33!important;border-color:#8ca3ba!important}
 
-@media(max-width:768px){body{padding-bottom:calc(5rem + env(safe-area-inset-bottom))!important}}
+@media(max-width:768px){body.ui-app{padding-bottom:calc(5rem + env(safe-area-inset-bottom))!important}}
+@media(min-width:481px) and (max-width:768px){body.ui-app:not(.reading-course){padding-bottom:calc(5.5rem + env(safe-area-inset-bottom))!important}}
