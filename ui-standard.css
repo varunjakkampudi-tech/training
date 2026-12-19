@@ -132,6 +132,7 @@ body.ui-app:not(.reading-course){
 .ui-sidebar-dot{width:.55rem;height:.55rem;border-radius:50%;background:#2dd4bf;box-shadow:0 0 0 4px #2dd4bf22}
 .ui-skip-link{position:fixed;z-index:1200;top:.6rem;left:calc(var(--ui-sidebar-width) + .6rem);transform:translateY(-160%);padding:.65rem .9rem;border-radius:.5rem;background:#fff;color:var(--ui-navy)!important;box-shadow:var(--ui-shadow)}
 .ui-skip-link:focus{transform:none}
+body.ui-app:not(.reading-course)>:is(header,main,nav:not(#ui-bottom-nav),footer){box-sizing:border-box}
 body.ui-app:not(.reading-course)>header{
   color:var(--ui-ink);background:#fff!important;border-bottom:1px solid var(--ui-line);
 }
