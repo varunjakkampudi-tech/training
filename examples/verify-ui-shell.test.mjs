@@ -88,7 +88,7 @@ test('reference LMS shell reflows across home, path, practice, interview and syl
         }
       }
       assert.deepEqual(failures, [], 'hub pages should not emit browser errors');
-      t.diagnostic('5 hub routes × 4 reference viewport widths; 20 rendered layouts checked.');
+      t.diagnostic('5 hub routes × 5 reference viewport widths; 25 rendered layouts checked.');
     } finally {
       await browser.close();
     }
