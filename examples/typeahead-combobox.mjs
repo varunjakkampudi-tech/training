@@ -82,13 +82,10 @@ list.addEventListener('click', event => {
 const dispose = bindTypeahead(input, {
   delayMs: 150,
   async search(query, { signal }) {
-    const response = await fetch('/api/search?' + new URLSearchParams({ q: query }), { signal });
-    if (!response.ok) throw new Error('Search failed.');
-    const result = await response.json();
-    if (!Array.isArray(result?.items) || result.items.some(item => typeof item !== 'string')) {
-      throw new Error('Unexpected search response.');
-    }
-    return result.items;
+    const places = ['Alwar Warehouse','Alpha Depot','Aligarh Hub','Bengaluru Warehouse','Chennai Depot','Hyderabad Hub','Mumbai Warehouse','Pune Depot','Tanuku Hub','Vijayawada Warehouse'];
+    await new Promise((resolve, reject) => { const t=setTimeout(resolve,120); signal?.addEventListener('abort',()=>{clearTimeout(t);reject(new DOMException('Aborted','AbortError'));},{once:true}); });
+    const q = query.trim().toLowerCase();
+    return places.filter(name => name.toLowerCase().includes(q));
   },
   render(update) {
     if (dismissed || document.activeElement !== input) return;
