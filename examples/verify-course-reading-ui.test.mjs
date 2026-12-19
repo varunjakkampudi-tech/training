@@ -143,7 +143,9 @@ test('all listed course headings reflow with Chromium’s doubled default text',
           url.searchParams.set('text-size-case', String(width));
           await page.goto(url.href, { waitUntil: 'domcontentloaded' });
           await page.waitForFunction(() => [...document.styleSheets].some(sheet => {
-            try { return new URL(sheet.href).pathname.endsWith('/lesson-reflow.css'); }
+            try {
+              return new URL(sheet.href).pathname.endsWith('/lesson-reflow.css') && sheet.cssRules.length > 0;
+            }
             catch { return false; }
           }), null, { timeout: 5_000 });
           const result = await page.evaluate(() => {

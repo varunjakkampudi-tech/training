@@ -27,6 +27,16 @@ main :where(pre, .diagram, .lesson-table-scroll, .table-scroll) {
 
 main .code { inline-size: 100%; max-inline-size: 100%; }
 
+/* Course-local syntax rules can have higher specificity than the shared
+   reader rule. Keep code examples locally scrollable at every text size. */
+main pre {
+  display: block;
+  inline-size: 100% !important;
+  min-inline-size: 0 !important;
+  max-inline-size: 100% !important;
+  overflow-x: auto !important;
+}
+
 /* Some older guides use bare tables. Keep those tables readable in a narrow
    viewport even when scripting is disabled and cannot add a scroll wrapper. */
 main table {
