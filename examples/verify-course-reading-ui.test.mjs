@@ -153,6 +153,19 @@ test('all listed course headings reflow with Chromium’s doubled default text',
               font: parseFloat(getComputedStyle(root).fontSize),
               pageOverflow: root.scrollWidth - root.clientWidth,
               headingOverflow: heading.scrollWidth - heading.clientWidth,
+              contentOverflow: (() => {
+                const content = document.querySelector('main .content');
+                if (!content) return [];
+                const edge = content.getBoundingClientRect().right;
+                return [...content.querySelectorAll('*')].map(el => ({ el, box: el.getBoundingClientRect() }))
+                  .filter(({ el, box }) => box.right > edge + 1 && ![...function* () {
+                    for (let p = el.parentElement; p && p !== content; p = p.parentElement) yield p;
+                  }()].some(p => ['auto','scroll'].includes(getComputedStyle(p).overflowX) &&
+                    p.getBoundingClientRect().right <= edge + 1))
+                  .sort((a, b) => b.box.right - a.box.right).slice(0, 6)
+                  .map(({ el, box }) => ({ tag: el.tagName, id: el.id, className: String(el.className).slice(0, 50),
+                    right: Math.round(box.right), width: Math.round(box.width) }));
+              })(),
               overflowSources: root.scrollWidth > root.clientWidth + 1
                 ? [...document.querySelectorAll('body *')].map(el => ({ el, bounds: el.getBoundingClientRect() }))
                   .filter(({ bounds }) => bounds.right > root.clientWidth + 1)
@@ -354,6 +367,19 @@ test('script-disabled lessons retain their original topic links on compact scree
                       right: Math.round(box.right), width: Math.round(box.width), overflowX: css.overflowX,
                       scrollWidth: parent.scrollWidth, clientWidth: parent.clientWidth }); parent = parent.parentElement;
                   } return out; })() })) : [],
+            contentOverflow: (() => {
+              const content = document.querySelector('main .content');
+              if (!content) return [];
+              const edge = content.getBoundingClientRect().right;
+              return [...content.querySelectorAll('*')].map(el => ({ el, box: el.getBoundingClientRect() }))
+                .filter(({ el, box }) => box.right > edge + 1 && ![...function* () {
+                  for (let p = el.parentElement; p && p !== content; p = p.parentElement) yield p;
+                }()].some(p => ['auto','scroll'].includes(getComputedStyle(p).overflowX) &&
+                  p.getBoundingClientRect().right <= edge + 1))
+                .sort((a, b) => b.box.right - a.box.right).slice(0, 6)
+                .map(({ el, box }) => ({ tag: el.tagName, id: el.id, className: String(el.className).slice(0, 50),
+                  right: Math.round(box.right), width: Math.round(box.width) }));
+            })(),
             topic: last?.getAttribute('href'),
           };
         });
