@@ -110,7 +110,7 @@ body.reading-course main{max-width:none!important;margin-inline:0!important;padd
 /* Shared LMS shell aligned to the committed desktop and mobile reference boards. */
 :root{--ui-sidebar-width:16rem}
 body.ui-app:not(.reading-course){
-  box-sizing:border-box;max-width:none!important;margin:0!important;padding-left:var(--ui-sidebar-width);
+  box-sizing:border-box;max-width:none!important;margin:0!important;padding:0 0 2rem var(--ui-sidebar-width)!important;
   color:var(--ui-ink);background:var(--ui-bg);
 }
 #ui-sidebar{
