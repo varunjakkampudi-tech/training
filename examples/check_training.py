@@ -41,6 +41,7 @@ class Document(HTMLParser):
 def check_evidence(courses, path=ROOT / "LEARNER-EVIDENCE.md"):
     rows = []
     problems = []
+    problems.extend(check_embedded_catalog(catalog))
     for line in path.read_text(encoding="utf-8").splitlines():
         if not line.startswith("| ") or line.startswith(("| Course ID ", "| --- ")):
             continue
@@ -158,6 +159,21 @@ def check_syllabus(courses, path=ROOT / "SYLLABUS-DEPTH-AUDIT.md"):
     if rows != list(listed):
         problems.append("syllabus rows must match the listed catalog IDs in order")
     return problems
+
+
+def check_embedded_catalog(catalog, path=ROOT / "index.html"):
+    """Keep the first-paint catalog payload synchronized with courses.json."""
+    page = path.read_text(encoding="utf-8")
+    match = re.search(r'<script type="application/json" id="course-data">(.*?)</script>', page, re.S)
+    if not match:
+        return ["index.html: missing embedded course data for first-paint rendering"]
+    try:
+        embedded = json.loads(match.group(1))
+    except json.JSONDecodeError as error:
+        return [f"index.html: embedded course data is invalid JSON: {error}"]
+    if embedded != catalog:
+        return ["index.html: embedded course data is stale; regenerate it from courses.json"]
+    return []
 
 
 def main(base_url=None):
