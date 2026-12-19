@@ -64,7 +64,7 @@ test('all listed courses retain their reading layout in responsive viewport and 
                       right: Math.round(bounds.right), width: Math.round(bounds.width),
                       scrollWidth: el.scrollWidth, clientWidth: el.clientWidth, overflowX: getComputedStyle(el).overflowX }))
                   : [],
-                readerToggleMissing: innerWidth <= 900 && document.body.classList.contains('reading-course') && (() => {
+                readerToggleMissing: innerWidth <= 1100 && document.body.classList.contains('reading-course') && (() => {
                   const button = document.querySelector('.reader-header button[aria-controls="lesson-outline"]');
                   if (!button || getComputedStyle(button).display === 'none') return true;
                   const bounds = button.getBoundingClientRect();
@@ -103,7 +103,7 @@ test('shared reader lesson toggle opens and closes by keyboard on compact layout
       const page = await context.newPage();
       await page.goto(lesson(courses[0].href), { waitUntil: 'load' });
       const toggle = page.locator('.reader-header button[aria-controls="lesson-outline"]');
-      for (const width of [768, 390, 320]) {
+      for (const width of [1024, 901, 768, 390, 320]) {
         await page.setViewportSize({ width, height: 850 });
         await toggle.focus();
         assert.ok(await toggle.evaluate((el) => {
