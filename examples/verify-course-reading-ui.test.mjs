@@ -51,6 +51,18 @@ test('all listed courses retain their reading layout in six viewport and color-m
                 clipping: [viewport, document.body, main].some(el =>
                   el && ['hidden', 'clip'].includes(getComputedStyle(el).overflowX)),
                 motion: getComputedStyle(viewport).scrollBehavior,
+                readerOverlap: (() => {
+                  const outline = document.querySelector('.reader-outline');
+                  const readerMain = document.querySelector('body.reading-course main');
+                  return innerWidth > 900 && outline && readerMain
+                    ? outline.getBoundingClientRect().right - readerMain.getBoundingClientRect().left : 0;
+                })(),
+                readerToggleMissing: innerWidth <= 900 && document.body.classList.contains('reading-course') && (() => {
+                  const button = document.querySelector('.reader-header button[aria-controls="lesson-outline"]');
+                  if (!button || getComputedStyle(button).display === 'none') return true;
+                  const bounds = button.getBoundingClientRect();
+                  return bounds.width < 44 || bounds.height < 44;
+                })(),
                 forced: matchMedia('(forced-colors: active)').matches,
                 brokenDrawer: !!active && (getComputedStyle(drawer).visibility !== 'hidden' ||
                   toggle.getAttribute('aria-expanded') !== 'false' || drawerHandle.height < 44),
@@ -58,6 +70,7 @@ test('all listed courses retain their reading layout in six viewport and color-m
             });
             if (result.headings !== 1 || result.landmarks !== 1 || result.viewportOverflow > 1 ||
               result.clipping || result.motion !== 'auto' || result.brokenDrawer ||
+              result.readerOverlap > 1 || result.readerToggleMissing ||
               result.forced !== (forcedColors === 'active') || errors.length) {
               failures.push({ id, width, forcedColors, result, errors });
             }
@@ -68,6 +81,36 @@ test('all listed courses retain their reading layout in six viewport and color-m
         await context.close();
       }
       t.diagnostic(browser.version() + `: ${courses.length} courses × six viewport/color-mode pairs, ${courses.length * 6} loads.`);
+    } finally {
+      await browser.close();
+    }
+  });
+
+
+test('shared reader lesson toggle opens and closes by keyboard on compact layouts',
+  { timeout: 20_000 }, async () => {
+    const browser = await launch();
+    try {
+      const context = await browser.newContext({ viewport: { width: 768, height: 850 }, reducedMotion: 'reduce' });
+      await context.route(/^https?:/u, (route) => route.abort());
+      const page = await context.newPage();
+      await page.goto(lesson(courses[0].href), { waitUntil: 'load' });
+      const toggle = page.locator('.reader-header button[aria-controls="lesson-outline"]');
+      for (const width of [768, 390, 320]) {
+        await page.setViewportSize({ width, height: 850 });
+        await toggle.focus();
+        assert.ok(await toggle.evaluate((el) => {
+          const bounds = el.getBoundingClientRect();
+          return getComputedStyle(el).display !== 'none' && bounds.width >= 44 && bounds.height >= 44;
+        }), width + 'px: lesson toggle must be visible and have a 44px target');
+        await page.keyboard.press('Enter');
+        assert.equal(await toggle.getAttribute('aria-expanded'), 'true');
+        assert.ok(await page.locator('.reader-outline').evaluate((el) => el.classList.contains('reader-open')));
+        await page.keyboard.press('Escape');
+        assert.equal(await toggle.getAttribute('aria-expanded'), 'false');
+        assert.equal(await page.evaluate(() => document.activeElement.matches('.reader-header button[aria-controls="lesson-outline"]')), true);
+      }
+      await context.close();
     } finally {
       await browser.close();
     }
