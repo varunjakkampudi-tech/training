@@ -372,3 +372,9 @@ body.reading-course main{max-width:74rem;padding-inline:clamp(1rem,3.5vw,3rem)}
 }
 .reader-bar,.reader-bar *{color:#e8f1f8!important}
 .reader-bar strong,.reader-crumb strong{color:#fff!important}
+
+
+/* Keep the fixed navigation inside its reserved column and meet tap-target size. */
+.reading-course .reader-outline{box-sizing:border-box}
+.reader-header button{min-height:44px}
+.reader-menu :is(a,button){min-height:44px}
