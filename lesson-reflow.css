@@ -26,6 +26,16 @@ main :where(pre, .diagram, .lesson-table-scroll, .table-scroll) {
 }
 
 main .code { inline-size: 100%; max-inline-size: 100%; }
+main .code {
+  min-inline-size: 0;
+  contain: inline-size;
+  overflow: clip;
+}
+
+main :where(.summary-list, .summary-item) {
+  min-inline-size: 0;
+  max-inline-size: 100%;
+}
 
 /* Course-local syntax rules can have higher specificity than the shared
    reader rule. Keep code examples locally scrollable at every text size. */
