@@ -40,7 +40,7 @@
       const sidebar = document.createElement('aside'); sidebar.id = 'ui-sidebar'; sidebar.setAttribute('aria-label', 'Application navigation');
       const brand = document.createElement('a'); brand.className = 'ui-sidebar-brand'; brand.href = './index.html';
       brand.innerHTML = logo + '<span><strong>Tech Learning</strong><small>Library</small></span>';
-      const sideNav = document.createElement('nav'); sideNav.setAttribute('aria-label', 'Primary navigation');
+      const sideNav = document.createElement('nav'); sideNav.id = 'ui-sidebar-nav'; sideNav.setAttribute('aria-label', 'Primary navigation');
       const links = [
         ['index.html','Home',icons.home],
         ['index.html#sections','Courses',icons.layers],
