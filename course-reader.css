@@ -394,16 +394,21 @@ body.reading-course main{max-width:74rem;padding-inline:clamp(1rem,3.5vw,3rem)}
 
 
 /* Keep the fixed reader toolbar and the first lesson controls in separate space.
-   The mobile title wraps, so a 3.65rem body offset is not enough. */
+   The toolbar wraps at tablet widths and the mobile title wraps on small screens. */
+@media (max-width:1024px){
+  body.reading-course,body.reading-course:has(#chapters){padding-top:7rem}
+  .reading-course .reader-outline{inset-block-start:7rem}
+  .reading-course .reader-bar{top:7rem}
+  .reading-course .reader-header h1.reader-course{font-size:.9rem!important;line-height:1.25!important}
+}
 @media (max-width:900px){
   body.reading-course,body.reading-course:has(#chapters){padding-top:10rem}
   .reading-course .reader-outline{inset-block-start:10rem}
   .reading-course .reader-bar{top:10rem}
-  .reading-course .reader-header h1.reader-course{font-size:.9rem!important;line-height:1.25!important}
 }
 @media (max-width:430px){
-  body.reading-course,body.reading-course:has(#chapters){padding-top:9rem}
-  .reading-course .reader-outline{inset-block-start:9rem}
-  .reading-course .reader-bar{top:9rem}
+  body.reading-course,body.reading-course:has(#chapters){padding-top:12rem}
+  .reading-course .reader-outline{inset-block-start:12rem}
+  .reading-course .reader-bar{top:12rem}
   .reading-course .reader-header h1.reader-course{font-size:.85rem!important;line-height:1.2!important}
 }
