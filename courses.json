@@ -6,7 +6,7 @@
       "courses": [
         {
           "id": "dsa-testing",
-          "icon": "\ud83e\uddea",
+          "icon": "🧪",
           "title": "DSA and Testing",
           "href": "./dsa-testing.html",
           "status": "done",
@@ -16,7 +16,10 @@
             "Binary Search",
             "Node Test",
             "Interview"
-          ]
+          ],
+          "lessons": 29,
+          "minutes": 70,
+          "level": "Intermediate"
         }
       ]
     },
@@ -26,7 +29,7 @@
       "courses": [
         {
           "id": "nextjs",
-          "icon": "\u25b2",
+          "icon": "▲",
           "title": "Next.js",
           "href": "./nextjs.html",
           "status": "done",
@@ -37,11 +40,14 @@
             "RSC",
             "Caching",
             "SSR"
-          ]
+          ],
+          "lessons": 52,
+          "minutes": 68,
+          "level": "Intermediate"
         },
         {
           "id": "javascript",
-          "icon": "\ud83d\udfe8",
+          "icon": "🟨",
           "title": "JavaScript",
           "href": "./javascript.html",
           "status": "done",
@@ -52,11 +58,14 @@
             "Event Loop",
             "Async",
             "Interview"
-          ]
+          ],
+          "lessons": 60,
+          "minutes": 76,
+          "level": "Beginner"
         },
         {
           "id": "typescript",
-          "icon": "\ud83d\udcd8",
+          "icon": "📘",
           "title": "TypeScript",
           "href": "./typescript.html",
           "status": "done",
@@ -66,11 +75,14 @@
             "Strict mode",
             "Narrowing",
             "Practice lab"
-          ]
+          ],
+          "lessons": 21,
+          "minutes": 51,
+          "level": "Intermediate"
         },
         {
           "id": "react",
-          "icon": "\u269b\ufe0f",
+          "icon": "⚛️",
           "title": "React",
           "href": "./react.html",
           "status": "done",
@@ -80,11 +92,14 @@
             "Hooks",
             "Redux",
             "Routing"
-          ]
+          ],
+          "lessons": 48,
+          "minutes": 109,
+          "level": "Intermediate"
         },
         {
           "id": "materialui",
-          "icon": "\ud83c\udfa8",
+          "icon": "🎨",
           "title": "Material UI",
           "href": "./materialui.html",
           "status": "done",
@@ -93,7 +108,10 @@
           "tags": [
             "MUI",
             "Theming"
-          ]
+          ],
+          "lessons": 27,
+          "minutes": 27,
+          "level": "Intermediate"
         }
       ]
     },
@@ -103,7 +121,7 @@
       "courses": [
         {
           "id": "mongodb",
-          "icon": "\ud83c\udf43",
+          "icon": "🍃",
           "title": "MongoDB",
           "href": "./mongodb.html",
           "status": "done",
@@ -113,11 +131,14 @@
             "Aggregation",
             "Modeling",
             "Atlas"
-          ]
+          ],
+          "lessons": 52,
+          "minutes": 83,
+          "level": "Intermediate"
         },
         {
           "id": "nodejs",
-          "icon": "\ud83d\udfe9",
+          "icon": "🟩",
           "title": "Node.js",
           "href": "./nodejs.html",
           "status": "done",
@@ -126,11 +147,14 @@
           "tags": [
             "Streams",
             "Scaling"
-          ]
+          ],
+          "lessons": 36,
+          "minutes": 46,
+          "level": "Intermediate"
         },
         {
           "id": "expressjs",
-          "icon": "\ud83d\ude82",
+          "icon": "🚂",
           "title": "Express.js",
           "href": "./expressjs.html",
           "status": "done",
@@ -139,11 +163,14 @@
           "tags": [
             "Middleware",
             "JWT"
-          ]
+          ],
+          "lessons": 33,
+          "minutes": 32,
+          "level": "Intermediate"
         },
         {
           "id": "fastapi",
-          "icon": "\u26a1",
+          "icon": "⚡",
           "title": "FastAPI",
           "href": "./fastapi.html",
           "status": "done",
@@ -152,7 +179,10 @@
           "tags": [
             "Pydantic",
             "Async"
-          ]
+          ],
+          "lessons": 31,
+          "minutes": 29,
+          "level": "Intermediate"
         }
       ]
     },
@@ -162,7 +192,7 @@
       "courses": [
         {
           "id": "restapi",
-          "icon": "\ud83d\udd0c",
+          "icon": "🔌",
           "title": "REST API",
           "href": "./restapi.html",
           "status": "done",
@@ -171,11 +201,14 @@
           "tags": [
             "HTTP",
             "OAuth"
-          ]
+          ],
+          "lessons": 31,
+          "minutes": 32,
+          "level": "Intermediate"
         },
         {
           "id": "seo",
-          "icon": "\ud83d\udd0d",
+          "icon": "🔍",
           "title": "SEO",
           "href": "./seo.html",
           "status": "done",
@@ -183,11 +216,14 @@
           "desc": "Technical SEO, meta tags, sitemaps, structured data, Core Web Vitals, React/Next SEO.",
           "tags": [
             "Core Web Vitals"
-          ]
+          ],
+          "lessons": 26,
+          "minutes": 24,
+          "level": "Intermediate"
         },
         {
           "id": "accessibility",
-          "icon": "\u267f",
+          "icon": "♿",
           "title": "Accessibility",
           "href": "./accessibility.html",
           "status": "done",
@@ -196,11 +232,14 @@
           "tags": [
             "ARIA",
             "WCAG"
-          ]
+          ],
+          "lessons": 24,
+          "minutes": 22,
+          "level": "Intermediate"
         },
         {
           "id": "crossbrowser",
-          "icon": "\ud83c\udf10",
+          "icon": "🌐",
           "title": "Cross-Browser",
           "href": "./crossbrowser.html",
           "status": "done",
@@ -209,7 +248,10 @@
           "tags": [
             "Polyfills",
             "Testing"
-          ]
+          ],
+          "lessons": 26,
+          "minutes": 20,
+          "level": "Intermediate"
         }
       ]
     },
@@ -219,7 +261,7 @@
       "courses": [
         {
           "id": "aws",
-          "icon": "\u2601\ufe0f",
+          "icon": "☁️",
           "title": "AWS",
           "href": "./aws.html",
           "status": "done",
@@ -229,11 +271,14 @@
             "EC2",
             "Serverless",
             "IaC"
-          ]
+          ],
+          "lessons": 28,
+          "minutes": 298,
+          "level": "Intermediate"
         },
         {
           "id": "linux",
-          "icon": "\ud83d\udc27",
+          "icon": "🐧",
           "title": "Linux Administration",
           "href": "./linux.html",
           "status": "done",
@@ -243,11 +288,14 @@
             "systemd",
             "Shell",
             "Security"
-          ]
+          ],
+          "lessons": 32,
+          "minutes": 42,
+          "level": "Intermediate"
         },
         {
           "id": "docker",
-          "icon": "\ud83d\udc33",
+          "icon": "🐳",
           "title": "Docker",
           "href": "./docker.html",
           "status": "done",
@@ -257,7 +305,10 @@
             "Multi-Stage",
             "Compose",
             "Real-World"
-          ]
+          ],
+          "lessons": 31,
+          "minutes": 32,
+          "level": "Intermediate"
         }
       ]
     },
@@ -267,7 +318,7 @@
       "courses": [
         {
           "id": "frontend-system-design",
-          "icon": "\ud83e\udde9",
+          "icon": "🧩",
           "title": "Frontend System Design",
           "href": "./frontend-system-design.html",
           "status": "done",
@@ -278,11 +329,14 @@
             "State",
             "Virtualization",
             "Case Studies"
-          ]
+          ],
+          "lessons": 52,
+          "minutes": 73,
+          "level": "Advanced"
         },
         {
           "id": "backend-system-design",
-          "icon": "\ud83c\udfd7\ufe0f",
+          "icon": "🏗️",
           "title": "Backend System Design",
           "href": "./backend-system-design.html",
           "status": "done",
@@ -293,11 +347,14 @@
             "Databases",
             "Microservices",
             "Case Studies"
-          ]
+          ],
+          "lessons": 56,
+          "minutes": 93,
+          "level": "Advanced"
         },
         {
           "id": "redis",
-          "icon": "\ud83d\udd34",
+          "icon": "🔴",
           "title": "Redis",
           "href": "./redis.html",
           "status": "done",
@@ -308,11 +365,14 @@
             "Data Types",
             "Cluster",
             "Patterns"
-          ]
+          ],
+          "lessons": 52,
+          "minutes": 62,
+          "level": "Intermediate"
         },
         {
           "id": "kafka",
-          "icon": "\ud83c\udf0a",
+          "icon": "🌊",
           "title": "Apache Kafka",
           "href": "./kafka.html",
           "status": "done",
@@ -323,11 +383,14 @@
             "Partitions",
             "Exactly-Once",
             "Patterns"
-          ]
+          ],
+          "lessons": 47,
+          "minutes": 44,
+          "level": "Intermediate"
         },
         {
           "id": "multitenant-saas",
-          "icon": "\ud83c\udfe2",
+          "icon": "🏢",
           "title": "Multi-tenant SaaS Design",
           "href": "./multitenant-saas.html",
           "status": "done",
@@ -337,7 +400,10 @@
             "Tenant isolation",
             "RLS",
             "System design"
-          ]
+          ],
+          "lessons": 15,
+          "minutes": 20,
+          "level": "Advanced"
         }
       ]
     },
@@ -359,7 +425,10 @@
             "Responsive",
             "Forms",
             "Interview"
-          ]
+          ],
+          "lessons": 23,
+          "minutes": 33,
+          "level": "Beginner"
         },
         {
           "id": "cicd-infrastructure",
@@ -371,7 +440,10 @@
           "live": true,
           "tags": [
             "Hands-on workshop"
-          ]
+          ],
+          "lessons": 19,
+          "minutes": 18,
+          "level": "Intermediate"
         },
         {
           "id": "kubernetes-orchestration",
@@ -383,7 +455,10 @@
           "live": true,
           "tags": [
             "Hands-on workshop"
-          ]
+          ],
+          "lessons": 19,
+          "minutes": 16,
+          "level": "Advanced"
         },
         {
           "id": "observability-sre",
@@ -395,7 +470,10 @@
           "live": true,
           "tags": [
             "Hands-on workshop"
-          ]
+          ],
+          "lessons": 20,
+          "minutes": 16,
+          "level": "Advanced"
         },
         {
           "id": "gcp-observability",
@@ -409,7 +487,10 @@
             "GCP",
             "Cloud Logging",
             "Incident Debugging"
-          ]
+          ],
+          "lessons": 33,
+          "minutes": 52,
+          "level": "Intermediate"
         },
         {
           "id": "application-security-privacy",
@@ -421,7 +502,10 @@
           "live": true,
           "tags": [
             "Hands-on workshop"
-          ]
+          ],
+          "lessons": 17,
+          "minutes": 13,
+          "level": "Advanced"
         },
         {
           "id": "git-team-workflows",
@@ -433,7 +517,10 @@
           "live": true,
           "tags": [
             "Hands-on workshop"
-          ]
+          ],
+          "lessons": 19,
+          "minutes": 41,
+          "level": "Beginner"
         },
         {
           "id": "postgresql-booking",
@@ -445,7 +532,10 @@
           "live": true,
           "tags": [
             "Hands-on workshop"
-          ]
+          ],
+          "lessons": 25,
+          "minutes": 33,
+          "level": "Intermediate"
         },
         {
           "id": "python-backend-foundations",
@@ -457,19 +547,25 @@
           "live": true,
           "tags": [
             "Hands-on workshop"
-          ]
+          ],
+          "lessons": 18,
+          "minutes": 21,
+          "level": "Beginner"
         },
         {
           "id": "aws-devops-track",
           "title": "AWS DevOps Study Track",
-          "desc": "A 12\u201316 week study plan and incident API capstone with local release gates.",
+          "desc": "A 12–16 week study plan and incident API capstone with local release gates.",
           "icon": "",
           "href": "./aws-devops-track.html",
           "status": "done",
           "live": true,
           "tags": [
             "Hands-on workshop"
-          ]
+          ],
+          "lessons": 15,
+          "minutes": 17,
+          "level": "Intermediate"
         }
       ]
     },
@@ -491,7 +587,10 @@
             "RAG",
             "MCP",
             "Evaluations"
-          ]
+          ],
+          "lessons": 31,
+          "minutes": 37,
+          "level": "Intermediate"
         },
         {
           "id": "agentic-ai-developer",
@@ -506,7 +605,10 @@
             "Agents",
             "RAG",
             "Evaluations"
-          ]
+          ],
+          "lessons": 14,
+          "minutes": 21,
+          "level": "Advanced"
         }
       ]
     }
