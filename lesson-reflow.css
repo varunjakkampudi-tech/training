@@ -78,9 +78,13 @@ main :where(section, article, .content) :where(p, dd, blockquote) {
 }
 
 main :where(h1, h2, h3, h4) {
+  min-inline-size: 0;
   line-height: 1.22;
+  overflow-wrap: anywhere;
   text-wrap: pretty;
 }
+
+main h2 { flex-wrap: wrap; }
 
 main :where(h2[id], h3[id], h4[id], section[id], article[id]) {
   scroll-margin-block-start: 1rem;
