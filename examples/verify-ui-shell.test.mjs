@@ -9,7 +9,7 @@ const browserModule = process.env.TRAINING_PLAYWRIGHT_MODULE
 const { chromium } = await import(browserModule.href);
 const route = (file) => new URL(file, root).href;
 const hubRoutes = ['index.html', 'learning-path.html', 'practice.html', 'interview-practice.html', 'syllabus-audit.html'];
-const widths = [1440, 768, 390, 320];
+const widths = [1440, 768, 720, 390, 320];
 
 test('reference LMS shell reflows across home, path, practice, interview and syllabus audit',
   { timeout: 180_000 }, async (t) => {
@@ -49,6 +49,9 @@ test('reference LMS shell reflows across home, path, practice, interview and syl
               sidebar: { ...rect(sidebar), display: getComputedStyle(sidebar).display },
               bottom: { ...rect(bottom), display: getComputedStyle(bottom).display },
               mainHeadings: document.querySelectorAll('body > header h1, main h1').length,
+              sidebarLinks: [...document.querySelectorAll('#ui-sidebar-nav a')].map(link => ({
+                label: link.textContent.trim(), hasIcon: !!link.querySelector('svg')
+              })),
               metrics,
               cards: document.querySelectorAll('#sections .card').length,
               bodyBottomPadding: parseFloat(getComputedStyle(document.body).paddingBottom)
@@ -57,6 +60,9 @@ test('reference LMS shell reflows across home, path, practice, interview and syl
           const prefix = file + ' at ' + width + 'px';
           assert.equal(state.documentWidth <= state.clientWidth + 1, true, prefix + ': no page-wide horizontal overflow');
           assert.equal(state.mainHeadings, 1, prefix + ': one main heading');
+          assert.equal(state.sidebarLinks.length, 6, prefix + ': all six navigation destinations are present');
+          assert.equal(state.sidebarLinks.every(link => link.hasIcon && !/undefined/i.test(link.label)), true,
+            prefix + ': every navigation destination has a valid icon and label');
           if (width > 900) {
             assert.equal(state.sidebar.display !== 'none', true, prefix + ': desktop navigation rail is visible');
             assert.equal(state.sidebar.width, 256, prefix + ': navigation rail matches the reference width');
