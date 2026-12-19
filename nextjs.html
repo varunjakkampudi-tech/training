@@ -246,7 +246,7 @@
         <tr><th>Plain React SPA problem</th><th>How Next.js solves it</th></tr>
         <tr><td>Blank HTML until JS loads → bad SEO &amp; slow first paint</td><td>Server-renders HTML so crawlers &amp; users see content immediately</td></tr>
         <tr><td>No routing built in (add React Router)</td><td>File-system routing built in</td></tr>
-        <tr><td>All code shipped to the browser (big bundles)</td><td>Server Components keep data/logic on the server — zero JS for them</td></tr>
+        <tr><td>All code shipped to the browser (big bundles)</td><td>Server Components keep data/logic on the server — no component JS for them (client boundaries still ship JS)</td></tr>
         <tr><td>You wire up your own bundler, code-splitting, image optimization</td><td>Built-in bundling, automatic code-splitting, <code>&lt;Image&gt;</code>, <code>&lt;font&gt;</code></td></tr>
         <tr><td>Need a separate backend for APIs</td><td>Route Handlers &amp; Server Actions run backend code in the same project</td></tr>
         <tr><td>No caching strategy</td><td>A multi-layer caching system with revalidation</td></tr>
@@ -561,7 +561,7 @@ router.<span class="tok-fn">push</span>(<span class="tok-str">"/login"</span>); 
     <!-- 12. SERVER COMPONENTS -->
     <section id="server-components">
       <h2><span class="num"></span> Server Components (RSC)</h2>
-      <p class="lead">In the App Router, components are <b>Server Components by default</b>. They render on the server, can be <code class="inline">async</code>, can access the database/filesystem directly, and ship <b>zero JavaScript</b> to the browser.</p>
+      <p class="lead">In the App Router, components are <b>Server Components by default</b>. They render on the server, can be <code class="inline">async</code>, can access the database/filesystem directly, and ship <b>no component JavaScript</b> to the browser (client components and framework runtime still ship JS).</p>
       <figure class="fig">
         <svg viewBox="0 0 720 300" role="img" aria-label="How Server and Client Components render and hydrate from server to browser">
           <defs>
