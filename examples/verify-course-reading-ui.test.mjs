@@ -166,6 +166,10 @@ test('all listed course headings reflow with Chromium’s doubled default text',
                   .map(({ el, box }) => ({ tag: el.tagName, id: el.id, className: String(el.className).slice(0, 50),
                     right: Math.round(box.right), width: Math.round(box.width) }));
               })(),
+              contentChildren: [...(document.querySelector('main .content')?.children || [])]
+                .filter(el => el.scrollWidth > el.clientWidth + 1)
+                .map(el => ({ tag: el.tagName, id: el.id, className: String(el.className).slice(0, 50),
+                  width: el.clientWidth, scrollWidth: el.scrollWidth, right: Math.round(el.getBoundingClientRect().right) })),
               overflowSources: root.scrollWidth > root.clientWidth + 1
                 ? [...document.querySelectorAll('body *')].map(el => ({ el, bounds: el.getBoundingClientRect() }))
                   .filter(({ bounds }) => bounds.right > root.clientWidth + 1)
@@ -380,6 +384,10 @@ test('script-disabled lessons retain their original topic links on compact scree
                 .map(({ el, box }) => ({ tag: el.tagName, id: el.id, className: String(el.className).slice(0, 50),
                   right: Math.round(box.right), width: Math.round(box.width) }));
             })(),
+            contentChildren: [...(document.querySelector('main .content')?.children || [])]
+              .filter(el => el.scrollWidth > el.clientWidth + 1)
+              .map(el => ({ tag: el.tagName, id: el.id, className: String(el.className).slice(0, 50),
+                width: el.clientWidth, scrollWidth: el.scrollWidth, right: Math.round(el.getBoundingClientRect().right) })),
             topic: last?.getAttribute('href'),
           };
         });
