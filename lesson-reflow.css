@@ -152,6 +152,22 @@ main .section-header .pill {
   overflow-wrap: anywhere;
 }
 
+main .code-head > * {
+  min-inline-size: 0;
+  max-inline-size: 100%;
+}
+
+main .code-head > span:first-child {
+  overflow-wrap: anywhere;
+}
+
+/* Nested semantic scroll regions own horizontal table movement; contain their
+   visual wrapper so wide table rows cannot widen the document at large text. */
+main .table-wrap:has(> .lesson-table-scroll) {
+  overflow: clip;
+  contain: inline-size;
+}
+
 
 /* Three or more columns need space for meaningful headings and comparisons. */
 main .lesson-table-scroll > table:has(tr > :nth-child(3)) {
