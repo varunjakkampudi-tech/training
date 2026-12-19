@@ -44,11 +44,21 @@ for (const vp of viewports) {
     page.on('pageerror', e => errors.push(String(e)));
     await page.goto(`${base}/${route}`, { waitUntil: 'load', timeout: 30000 });
     await page.waitForTimeout(600);
-    const overflow = await page.evaluate(() => Math.max(0, document.documentElement.scrollWidth - document.documentElement.clientWidth - 2));
+    const diagnostics = await page.evaluate(() => ({
+      overflow: Math.max(0, document.documentElement.scrollWidth - document.documentElement.clientWidth - 2),
+      offenders: [...document.querySelectorAll('body *')].map(el => {
+        const r = el.getBoundingClientRect();
+        const style = getComputedStyle(el);
+        return { tag: el.tagName.toLowerCase(), id: el.id || '', className: typeof el.className === 'string' ? el.className.slice(0, 80) : '',
+          left: Math.round(r.left), right: Math.round(r.right), width: Math.round(r.width), scrollWidth: el.scrollWidth,
+          overflowX: style.overflowX, position: style.position };
+      }).filter(x => x.right > innerWidth + 1 && x.left < innerWidth).sort((a, b) => b.right - a.right).slice(0, 8)
+    }));
+    const overflow = diagnostics.overflow;
     const file = `${route.replace('.html', '')}-${vp.name}.jpg`;
     const buf = await page.screenshot({ type: 'jpeg', quality: 62 });
     await writeFile(join(outDir, file), buf);
-    manifest.push({ route, viewport: vp.name, width: vp.width, height: vp.height, file, bytes: buf.length, sha256: createHash('sha256').update(buf).digest('hex'), overflowPx: overflow, consoleErrors: errors });
+    manifest.push({ route, viewport: vp.name, width: vp.width, height: vp.height, file, bytes: buf.length, sha256: createHash('sha256').update(buf).digest('hex'), overflowPx: overflow, consoleErrors: errors, offenders: diagnostics.offenders });
   }
   await page.close();
 }
@@ -56,5 +66,5 @@ await browser.close(); server.close();
 await writeFile(join(outDir, 'manifest.json'), JSON.stringify({ capturedAt: new Date().toISOString(), routes: routes.length, captures: manifest }, null, 2));
 const bad = manifest.filter(m => m.overflowPx > 0 || m.consoleErrors.length);
 console.log(`captured ${manifest.length} screenshots (${routes.length} routes x ${viewports.length} viewports); flagged ${bad.length}`);
-for (const b of bad) console.log('FLAG', b.route, b.viewport, 'overflow', b.overflowPx, b.consoleErrors.join('; '));
+for (const b of bad) console.log('FLAG', b.route, b.viewport, 'overflow', b.overflowPx, b.consoleErrors.join('; '), JSON.stringify(b.offenders || []));
 process.exit(bad.length ? 1 : 0);
