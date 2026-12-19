@@ -263,7 +263,7 @@ test('AI course skip link, diagrams and interview answers are keyboard usable',
     try {
       const context = await browser.newContext({ viewport: { width: 320, height: 850 }, reducedMotion: 'reduce' });
       await context.route(/^https?:/u, (route) => route.abort());
-      await context.route('**/course-reader.js', route => route.abort());
+      await context.route('**/course-reader.js*', route => route.abort());
       const page = await context.newPage();
       await page.goto(lesson('./ai-engineering.html'), { waitUntil: 'load' });
       await page.keyboard.press('Tab');
@@ -345,9 +345,9 @@ test('script-disabled lessons retain their original topic links on compact scree
         }
       }
 
-      assert.equal(guides, 17, 'Reassess the affected sidebar cohort when guides change');
+      assert.equal(guides, 19, 'Reassess the affected sidebar cohort when guides change');
       assert.deepEqual(failures, []);
-      t.diagnostic(browser.version() + ': native fragment navigation on all 17 listed sidebar guides at 320 × 420.');
+      t.diagnostic(browser.version() + ': native fragment navigation on all 19 listed sidebar guides at 320 × 420.');
       await context.close();
     } finally {
       await browser.close();
