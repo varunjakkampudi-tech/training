@@ -56,6 +56,16 @@ test('all listed courses retain their reading layout in responsive viewport and 
                 clipping: [viewport, document.body, main].some(el =>
                   el && ['hidden', 'clip'].includes(getComputedStyle(el).overflowX)),
                 motion: getComputedStyle(viewport).scrollBehavior,
+                readerHeaderOverlap: (() => {
+                  const header = document.querySelector('.reader-header');
+                  const bar = document.querySelector('.reader-bar');
+                  if (!header || !bar) return 0;
+                  const a = header.getBoundingClientRect();
+                  const b = bar.getBoundingClientRect();
+                  return a.bottom > b.top + 1 && a.top < b.bottom - 1
+                    ? Math.min(a.bottom, b.bottom) - Math.max(a.top, b.top)
+                    : 0;
+                })(),
                 readerOverlap: (() => {
                   if (!document.body.classList.contains('reading-course')) return 0;
                   const outline = document.querySelector('.reader-outline');
@@ -89,7 +99,7 @@ test('all listed courses retain their reading layout in responsive viewport and 
             });
             if (result.headings !== 1 || result.landmarks !== 1 || result.viewportOverflow > 1 ||
               result.clipping || result.motion !== 'auto' || result.brokenDrawer ||
-              result.readerOverlap > 1 || result.readerToggleMissing ||
+              result.readerOverlap > 1 || result.readerHeaderOverlap > 1 || result.readerToggleMissing ||
               result.forced !== (forcedColors === 'active') || errors.length) {
               failures.push({ id, width, forcedColors, result, errors });
             }
