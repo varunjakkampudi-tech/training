@@ -23,7 +23,29 @@
     </style>
   </head>
   <body>
-    <main id="root" aria-label="React Router version 7 promise lesson"></main>
+    <main id="root" aria-label="React Router version 7 promise lesson">
+      <h1>React Router v7 promise lab</h1>
+      <p class="status">Loading the interactive lab…</p>
+      <noscript><p class="error">This lab needs JavaScript. Enable it, or run the lab locally (below).</p></noscript>
+      <div id="lab-fallback" hidden>
+        <p class="error">The interactive bundle did not load. This lab is built and served by its local server, so opening this file directly (or from static hosting) cannot run it.</p>
+        <h2>Run it locally</h2>
+        <pre><code>cd examples/react-router-v7-streaming
+npm install
+npm start</code></pre>
+        <p>Then open the printed <code>http://127.0.0.1:&lt;port&gt;/</code> address. Read the source in <a href="./streaming.jsx">streaming.jsx</a> and the checks in <a href="./react-router-v7.test.mjs">react-router-v7.test.mjs</a>.</p>
+      </div>
+    </main>
+    <script>
+      // If the module bundle never mounts (static hosting, file://), show run instructions instead of a blank page.
+      setTimeout(() => {
+        const root = document.getElementById('root');
+        if (root && !root.dataset.mounted) {
+          document.getElementById('lab-fallback').hidden = false;
+          root.querySelector('.status')?.remove();
+        }
+      }, 2500);
+    </script>
     <script type="module" src="/app.js"></script>
   </body>
 </html>
