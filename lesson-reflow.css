@@ -23,6 +23,15 @@ main :where(pre, .diagram, .lesson-table-scroll) {
   overflow-x: auto;
 }
 
+/* Some older guides use bare tables. Keep those tables readable in a narrow
+   viewport even when scripting is disabled and cannot add a scroll wrapper. */
+main table {
+  display: block;
+  box-sizing: border-box;
+  max-inline-size: 100%;
+  overflow-x: auto;
+}
+
 main :where(pre, .diagram) {
   overflow-wrap: normal;
 }
@@ -198,6 +207,9 @@ main :where(details summary, .code button):focus-visible {
     inline-size: 100%;
     block-size: auto;
     max-block-size: clamp(7rem, 38dvh, 20rem);
+    max-height: 40vh;
+    overflow-x: hidden;
+    overflow-y: auto;
     padding-block: .85rem 1rem;
     border-inline-end: 0;
     border-block-end: 1px solid var(--border, GrayText);

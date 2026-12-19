@@ -141,8 +141,10 @@ test('all listed course headings reflow with Chromium’s doubled default text',
           // A distinct query forces navigation even when a guide has set a fragment.
           url.searchParams.set('text-size-case', String(width));
           await page.goto(url.href, { waitUntil: 'domcontentloaded' });
-          await page.waitForFunction(() => [...document.styleSheets].some(sheet =>
-            sheet.href?.endsWith('/lesson-reflow.css')), null, { timeout: 5_000 });
+          await page.waitForFunction(() => [...document.styleSheets].some(sheet => {
+            try { return new URL(sheet.href).pathname.endsWith('/lesson-reflow.css'); }
+            catch { return false; }
+          }), null, { timeout: 5_000 });
           const result = await page.evaluate(() => {
             const root = document.documentElement;
             const heading = document.querySelector('h1');
