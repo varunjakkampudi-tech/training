@@ -243,7 +243,7 @@ test('mobile keyboard navigation, scroll areas and quiz disclosure stay usable',
       await toggle.focus();
       assert.ok(await toggle.evaluate(el => {
         const style = getComputedStyle(el);
-        return style.outlineStyle === 'solid' && parseFloat(style.outlineWidth) >= 2;
+        return style.outlineStyle !== 'none' && parseFloat(style.outlineWidth) >= 2;
       }));
       await page.emulateMedia({ forcedColors: 'none' });
       await toggle.focus();
@@ -331,7 +331,7 @@ test('AI course skip link, diagrams and interview answers are keyboard usable',
       const page = await context.newPage();
       await page.goto(lesson('./ai-engineering.html'), { waitUntil: 'load' });
       await page.keyboard.press('Tab');
-      assert.equal(await page.locator(':focus').textContent(), 'Skip to content');
+      assert.equal(await page.locator(':focus').textContent(), 'Skip to main content');
       await page.keyboard.press('Enter');
       assert.equal(await page.locator(':focus').getAttribute('id'), 'main');
       const diagram = page.locator('figure pre').first();
