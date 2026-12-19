@@ -142,3 +142,13 @@ Read-only live check of the repository:
   real-device (iOS/Android) and 200% zoom checks, and Lighthouse scoring.
   Internal work is otherwise complete; this is still not claimed as 100%
   on the full deployment-ready definition until those checks pass.
+
+## Status definitions (2026-12-19)
+- Content pass: 34/34 courses written, teacher-style, live.
+- Topic-depth: syllabus cross-verified per course; 115-topic matrix in SYLLABUS-DEPTH-AUDIT.md.
+- Examples executed: capstone suites in CI (224 Python tests).
+- Hosted verification: labs static-compatible, typeahead working live.
+- Manual accessibility/device: pending physical proof — only remaining gate.
+- Performance: a11y/page-weight budget gate in CI; Lighthouse manual.
+- Security: CSP meta on labs, no secrets, static site, read-only CI.
+- Deployment: version.json marker; Pages from main.

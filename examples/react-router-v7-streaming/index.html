@@ -21,7 +21,9 @@
       @media (max-width: 420px) { body { padding: 10px; } main { padding: 16px; } }
       @media (prefers-reduced-motion: reduce) { *, *::before, *::after { scroll-behavior: auto !important; } }
     </style>
-  </head>
+  <meta name="robots" content="noindex">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline'; style-src 'self' 'unsafe-inline'; img-src 'self' data:; connect-src 'self'">
+</head>
   <body>
     <main id="root" aria-label="React Router version 7 promise lesson">
       <h1>React Router v7 promise lab</h1>
