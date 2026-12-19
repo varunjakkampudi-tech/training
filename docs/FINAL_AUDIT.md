@@ -161,3 +161,12 @@ Read-only live check of the repository:
 - Fixes in this review: responsive reader controls and outline behavior, long headings, section metadata and badges, 320px content reflow, wrapped AWS summary/checklist grids, and robust native fragment-navigation timing.
 - Not claimed complete: screenshot pixel comparison, actual browser zoom, Lighthouse, physical iOS/Android, screen-reader speech, and cross-browser engine coverage. docs/VISUAL_QA.md records the exact matrix and limits.
 - develop has not been promoted to main; the deployed Pages site therefore does not yet contain these develop-only changes. Do not call the new fixes live until a later promotion and live check.
+
+
+## Verification note — 19 Dec 2026, three-engine responsive review
+
+- Direct changes are on develop at e1da78637ca7b4726e9e10bd4790908dc9acdadd; workflow run #286 passed all jobs.
+- Chromium passed the 34-lesson viewport/color matrix (476 cases), the 200% default-font preference check (68 cases), reader/keyboard/no-JavaScript interaction tests, and course reflow checks.
+- Firefox and WebKit both passed the 34-lesson 320/1280px reflow suite, including no-JavaScript layout and semantic table scrolling/keyboard checks. This does not claim full reader-toggle or AI interaction parity in those engines.
+- Pixel-diff screenshots, actual browser zoom, Lighthouse, physical iOS/Android, and screen-reader speech remain unverified. No promotion to main occurred; these fixes are not on the deployed Pages site yet.
+- docs/VISUAL_QA.md records exact automated coverage and remaining manual gates.
