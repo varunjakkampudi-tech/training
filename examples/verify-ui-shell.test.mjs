@@ -48,7 +48,7 @@ test('reference LMS shell reflows across home, path, practice, interview and syl
               header: rect(header),
               sidebar: { ...rect(sidebar), display: getComputedStyle(sidebar).display },
               bottom: { ...rect(bottom), display: getComputedStyle(bottom).display },
-              mainHeadings: document.querySelectorAll('main h1').length,
+              mainHeadings: document.querySelectorAll('body > header h1, main h1').length,
               metrics,
               cards: document.querySelectorAll('#sections .card').length,
               bodyBottomPadding: parseFloat(getComputedStyle(document.body).paddingBottom)
