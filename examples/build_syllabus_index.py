@@ -152,7 +152,7 @@ details{{margin-top:.75rem}}summary{{cursor:pointer;font-weight:700}}summary:foc
 details h3{{margin:.6rem 0 .25rem;font-size:1rem}}details ul{{padding-inline-start:1.25rem}}
 </style>
 <link rel="stylesheet" href="./theme-a.css">
-<link rel="stylesheet" href="./ui-standard.css?v=9" />
+<link rel="stylesheet" href="./ui-standard.css?v=10" />
 </head>
 <body>
 <nav aria-label="Study resources">

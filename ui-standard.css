@@ -322,3 +322,8 @@ nav[aria-label="Course groups"] a:focus-visible,main a:focus-visible,header a:fo
   .reader-code-hint{font-size:.78rem}
   nav[aria-label="Course groups"] a{flex:1 1 calc(50% - .5rem);justify-content:center;text-align:center}
 }
+
+/* DevTools emulation QA: minimum tap targets for back links and copy buttons */
+a[href="./index.html"],a[href="./"]{display:inline-flex!important;align-items:center;min-height:44px!important;padding-block:.35rem}
+button.copy{min-width:44px;min-height:44px;padding:.55rem .8rem}
+.reading-course .reader-pager a:last-child{background:#06554f!important;border-color:#06554f!important;color:#fff!important}
