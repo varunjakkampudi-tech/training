@@ -5,16 +5,14 @@ counted per course against the definition below — never by page size, heading
 count, or build status alone.
 
 **Current state (20 Dec 2026): 34 of 34 listed courses have an individual
-syllabus/reference review and are live on `main`. The separate 115-topic
-scratch-to-professional depth audit is still open, so “34 reviewed” does not
-mean every learning outcome has independent teaching and execution evidence.
+syllabus/reference review and are live on `main`. Automated depth-audit evidence passes for all 34 courses and 200 recorded checkpoint outcomes (docs/DEPTH_AUDIT_EVIDENCE.md, examples/check_depth_audit.py); manual device, screen-reader and actual-zoom checks remain open.
 The latest `develop` build is not yet promoted to `main`.**
 
 ## Definition of 100% for one course
 
 The boxes below define the intended completion bar; the per-course table
 records individual review status, not independent proof of every syllabus
-outcome. See `SYLLABUS-DEPTH-AUDIT.md` for the open 115-topic audit.
+outcome. See `SYLLABUS-DEPTH-AUDIT.md` and `docs/DEPTH_AUDIT_EVIDENCE.md`.
 Lighthouse runs synthetically in CI; physical-device, actual 200% browser zoom
 and screen-reader speech checks remain manual gates. See `docs/VISUAL_QA.md`
 and `docs/PERFORMANCE.md` for the latest evidence.

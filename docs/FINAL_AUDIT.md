@@ -145,7 +145,7 @@ Read-only live check of the repository:
 
 ## Status definitions (2026-12-19)
 - Content pass: 34/34 courses written, teacher-style, live.
-- Topic-depth: syllabus cross-verified per course; 115-topic matrix in SYLLABUS-DEPTH-AUDIT.md.
+- Topic-depth: syllabus cross-verified per course; automated evidence in docs/DEPTH_AUDIT_EVIDENCE.md (34 courses, 200 outcomes).
 - Examples executed: capstone suites in CI (224 Python tests).
 - Hosted verification: labs static-compatible, typeahead working live.
 - Manual accessibility/device: pending physical proof — only remaining gate.
@@ -182,7 +182,7 @@ Actions pages for the current documentation commit and its CI status.
 
 - 34 listed courses received an individual syllabus/reference review and are
   present on the deployed `main` site. This is not a per-outcome mastery
-  sign-off. The 115-topic scratch-to-professional depth audit remains open;
+  sign-off. Automated depth evidence passes; manual gates remain open;
   use `SYLLABUS-DEPTH-AUDIT.md` for its stated scope and limits.
 - Browser CI checked 34 lessons across 14 viewport/color combinations
   (476 page loads), 68 doubled-default-font cases, and the reader/navigation
