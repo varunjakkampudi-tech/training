@@ -100,9 +100,41 @@ test('all listed guides reflow without page overflow and retain usable local scr
       assert.ok(await code.evaluate(el => el.scrollWidth > el.clientWidth + 2 &&
         ['auto','scroll'].includes(getComputedStyle(el).overflowX)));
       // A real failure control in the disposable browser; original course sources stay untouched.
-      await page.evaluate(() => document.querySelector('link[href="./lesson-reflow.css"]').remove());
-      assert.ok(await page.evaluate(() => document.documentElement.scrollWidth >
-        document.documentElement.clientWidth + 100),'Control must demonstrate true page overflow');
+      // Removing lesson-reflow.css alone no longer creates page overflow in any
+      // engine, because course-reader.css and ui-standard.css also constrain
+      // pre/table width. So make the overflow deliberate and measurable: inject
+      // a known 1000px-wide probe, prove the same scrollWidth measurement used
+      // above reports it, then remove the probe and prove the page returns to
+      // its pre-probe excess. This behaves identically in Chromium, Firefox
+      // and WebKit instead of depending on incidental unstyled overflow.
+      const control = await page.evaluate(() => {
+        document.querySelector('link[href="./lesson-reflow.css"]')?.remove();
+        const excess = () => document.documentElement.scrollWidth -
+          document.documentElement.clientWidth;
+        const baselineExcess = excess();
+        const probe = document.createElement('div');
+        probe.id = 'reflow-overflow-control';
+        probe.setAttribute('aria-hidden', 'true');
+        probe.style.cssText = 'width:1000px;max-width:none;height:1px;flex:none;';
+        document.body.append(probe);
+        const measured = {
+          baselineExcess,
+          clientWidth: document.documentElement.clientWidth,
+          scrollWidth: document.documentElement.scrollWidth,
+          probeWidth: probe.getBoundingClientRect().width,
+        };
+        probe.remove();
+        measured.restoredExcess = excess();
+        return measured;
+      });
+      assert.ok(control.probeWidth >= 1000,
+        'Control probe must keep its deliberate 1000px width: ' + JSON.stringify(control));
+      assert.ok(control.scrollWidth > control.clientWidth + 100 &&
+        control.scrollWidth - control.clientWidth > control.baselineExcess + 100,
+        'Control must demonstrate true page overflow: ' + JSON.stringify(control));
+      assert.ok(Math.abs(control.restoredExcess - control.baselineExcess) <= 1,
+        'Removing the control probe must restore the baseline excess: ' +
+        JSON.stringify(control));
       const enhanced = await browser.newContext({viewport:{width:320,height:800},reducedMotion:'reduce'});
       try {
         await enhanced.route(/^https?:/u,route => route.abort());
@@ -120,7 +152,7 @@ test('all listed guides reflow without page overflow and retain usable local scr
         await enhanced.close();
       }
       t.diagnostic(engine + ' ' + browser.version() + ': ' + courses.length +
-        ' listed lessons, 320/1280 CSS px JS disabled, 320px JS enabled, named/focused semantic table keyboard scroll, code overflow control.');
+        ' listed lessons, 320/1280 CSS px JS disabled, 320px JS enabled, named/focused semantic table keyboard scroll, deliberate 1000px overflow control.');
     } finally {
       await browser.close();
     }
