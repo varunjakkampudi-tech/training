@@ -46,9 +46,9 @@
 </head>
 <body>
   <header>
-    <a href="./index.html">← All guides</a>
+    <a href="./index.html">← Courses</a>
     <h1>Full-stack learning path</h1>
-    <p class="lede">Build a task board from a keyboard-friendly page into an API-backed system you can design, debug, and defend in a senior interview.</p>
+    <p class="lede">Build a task board from a keyboard-friendly page into an API-backed system you can design, debug, and explain and defend in an interview.</p>
     <p>Use this path to choose what to study first. The linked guides are reference material; the weekly evidence tells you when to move on.</p>
   </header>
   <nav class="jump" aria-label="On this page">
@@ -57,8 +57,8 @@
     <a href="#capstone">Capstone</a>
     <a href="#retry-lab">Retry lab</a>
     <a href="#interview">Interview practice</a>
-    <a href="./practice.html">Find course exercises</a>
-    <a href="./syllabus-audit.html">See course syllabi and gaps</a>
+    <a href="./practice.html">Practice</a>
+    <a href="./syllabus-audit.html">Course syllabi</a>
     <a href="./gcp-observability.html">Practice GCP incident debugging</a>
   </nav>
   <main>
@@ -72,15 +72,15 @@
         <li><strong>Operations:</strong> <a href="./linux.html#deleted-open-log">Diagnose a deleted log that still holds space</a>, then <a href="./gcp-observability.html#trace-pivot-lab">follow a trace across services</a>. Identify the evidence you would gather before changing a live system.</li>
         <li><strong>Mock interview:</strong> <a href="./interview-practice.html#cross-stack-incident">Run the timed cross-stack incident</a>. Walk through symptoms, hypotheses, a reversible mitigation, and how you would know it worked.</li>
       </ol>
-      <p>These checkpoints cover individual exercises, not every skill in the course. For full scope and open gaps, see the <a href="./syllabus-audit.html">syllabus evidence index</a>.</p>
+      <p>These checkpoints cover individual exercises, not every skill in the course. For full scope and open gaps, see the <a href="./syllabus-audit.html">course syllabi</a>.</p>
     </section>
     <section id="plan" aria-labelledby="plan-title">
       <h2 id="plan-title">Four-week plan</h2>
-      <p>For five study days a week, split three hours into 45 minutes of reading, 90 minutes of building, 30 minutes of testing, and 15 minutes of explaining what you learned without your notes. If a checkpoint fails, revisit it before adding a new technology.</p>
+      <p>For five study days a week, split three hours into 45 minutes of reading, 90 minutes of building, 30 minutes of testing, and 15 minutes of explaining what you learned without your notes. Read the named sections, not every guide end to end; Week 4 in particular is excerpt-based. If a checkpoint fails, revisit it before adding a new technology, and extend the plan beyond four weeks rather than rushing.</p>
       <article class="phase">
         <h3>Week 1 · Foundations: browser, JavaScript, and HTTP</h3>
         <p><strong>Read:</strong> <a href="./javascript.html">JavaScript</a>, <a href="./typescript.html">TypeScript boundary lab</a>, <a href="./restapi.html">REST API</a> (requests, responses, and status codes), and <a href="./accessibility.html">Accessibility</a> (semantics, focus, labels).</p>
-        <p><strong>Build:</strong> A static board with a labelled form, task list, and pending, empty, error, and success states. Put filter/sort logic in pure functions. A filtered-out task is not a deleted task.</p>
+        <p><strong>Build:</strong> A static board with a labeled form, task list, and pending, empty, error, and success states. Put filter/sort logic in pure functions. A filtered-out task is not a deleted task.</p>
         <p><strong>Evidence:</strong> Demonstrate keyboard add/edit/filter, prove a failed submission keeps the user's input, and explain why fetch can resolve even when the response is a 404.</p>
       </article>
       <article class="phase">
@@ -171,6 +171,6 @@
       </ul>
     </section>
   </main>
-<script defer src="./ui-standard.js?v=8"></script>
+<script defer src="./ui-standard.js?v=9"></script>
 </body>
 </html>

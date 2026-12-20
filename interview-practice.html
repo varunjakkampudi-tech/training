@@ -49,7 +49,7 @@ footer { padding-block:1rem } .skip { position:absolute; left:1rem; top:0; trans
 <a href="#web-apis">Web &amp; APIs</a>
 <a href="#cloud-devops">Cloud &amp; DevOps</a>
 <a href="#system-design">System Design &amp; Data Infrastructure</a>
-<a href="#workshops">Hands-on Workshops and Cloud Operations</a>
+<a href="#workshops">Hands-on Workshops</a>
 <a href="#artificial-intelligence">AI Engineering</a></nav><main id="content">
 <section id="cross-stack-incident" aria-labelledby="cross-stack-incident-title">
   <h2 id="cross-stack-incident-title">40-minute mock: the booking was saved, but the UI still says pending</h2>
@@ -154,7 +154,7 @@ footer { padding-block:1rem } .skip { position:absolute; left:1rem; top:0; trans
       <p><strong>Prevent:</strong> Revalidate the HTML entry; set long-lived immutable caching only for content-addressed assets. Retain old assets through a release overlap sized to observed session lifetimes and rollback needs; beyond that window, provide a tested refresh and draft-recovery path. Keep an old tab open during smoke testing, then exercise the lazy path in both old and fresh tabs immediately after deploy. Verify fallbacks for missing or invalid assets; a passing API probe cannot detect this failure.</p>
     </details>
     <h3>Run the loopback fixture</h3>
-    <p><a href="./examples/release-skew-interview.test.mjs" download>Download the test</a> and run <code>node --test examples/release-skew-interview.test.mjs</code> from the repository root. The test retains the first document's chunk reference, then sends real loopback requests after switching releases. Compare the retention and eager-eviction outcomes. It models an open tab using a saved reference, not an actual bundler, browser cache, service worker or CDN.</p>
+    <p><a href="./examples/release-skew-interview.test.mjs" download>Download the test</a>, place it under <code>examples/</code> in a local clone, and run <code>node --test examples/release-skew-interview.test.mjs</code> from the repository root. The test retains the first document's chunk reference, then sends real loopback requests after switching releases. Compare the retention and eager-eviction outcomes. It models an open tab using a saved reference, not an actual bundler, browser cache, service worker or CDN.</p>
     <p><strong>Score out of 8:</strong> Give up to 2 points each for separating HTML freshness from open-tab state, identifying a discriminating Network observation, ordering safe asset recovery, and covering both client generations in the smoke test.</p>
     <p>Primary references: <a href="https://vite.dev/guide/build.html#load-error-handling">Vite load error handling</a> and <a href="https://www.rfc-editor.org/rfc/rfc9111.html#section-5.2.2.4">RFC 9111 response <code>no-cache</code></a>.</p>
   </article>
@@ -163,7 +163,7 @@ footer { padding-block:1rem } .skip { position:absolute; left:1rem; top:0; trans
 <article id="interview-dsa-testing">
 <h3>DSA and Testing</h3>
 <p><strong>Scenario:</strong> One studio can take jobs of different values and times.</p>
-<p><strong>Beginner:</strong> Treat an interval as including its start and excluding its end; choose an unambiguous tie rule.</p>
+<p><strong>Core idea:</strong> Treat an interval as including its start and excluding its end; choose an unambiguous tie rule.</p>
 <p><strong>Practice:</strong> Trace [0,2):2, [2,4):2, [0,4):9, [4,5):3 and compare earliest-finish against the maximum-value schedule.</p>
 <p><strong>Interview question:</strong> How can the same solution return the chosen IDs without recursively enumerating all schedules?</p>
 <details><summary>Compare your answer</summary><p>Sort by finish, find each compatible prefix by binary search, compare take versus skip, and record predecessor and decision. Earliest finish earns 7; the optimal pair earns 12. Test against a small exhaustive oracle.</p></details>
@@ -174,7 +174,7 @@ footer { padding-block:1rem } .skip { position:absolute; left:1rem; top:0; trans
 <article id="interview-nextjs">
 <h3>Next.js</h3>
 <p><strong>Scenario:</strong> Product pages show stale prices after an admin update, but only for some visitors.</p>
-<p><strong>Beginner:</strong> Identify the serving cache layer, revalidate product tags/paths on mutation, keep personalized data out of shared cache, and verify router-cache behaviour.</p>
+<p><strong>Core idea:</strong> Identify the serving cache layer, revalidate product tags/paths on mutation, keep personalized data out of shared cache, and verify router-cache behaviour.</p>
 <p><strong>Practice:</strong> Run the capstone tests and defend static vs ISR vs dynamic for three routes.</p>
 <p><strong>Interview question:</strong> Why is proxy/middleware not an authorization boundary?</p>
 <details><summary>Compare your answer</summary><p>It runs before routing with limited context and can be bypassed by direct data access paths; authorize close to data in server components, actions, and handlers.</p></details>
@@ -183,7 +183,7 @@ footer { padding-block:1rem } .skip { position:absolute; left:1rem; top:0; trans
 <article id="interview-javascript">
 <h3>JavaScript</h3>
 <p><strong>Scenario:</strong> A search box fires fetch on every keystroke and stale results sometimes paint over newer ones.</p>
-<p><strong>Beginner:</strong> Debounce input, cancel superseded requests with AbortController or sequence tokens, check response.ok, render with textContent, and keep loading/empty/error states explicit.</p>
+<p><strong>Core idea:</strong> Debounce input, cancel superseded requests with AbortController or sequence tokens, check response.ok, render with textContent, and keep loading/empty/error states explicit.</p>
 <p><strong>Practice:</strong> Run the capstone tests, then explain the event-loop order of sync code, a resolved promise, and setTimeout(0) without executing it.</p>
 <p><strong>Interview question:</strong> Why do microtasks run before timers, and how does that affect UI updates?</p>
 <details><summary>Compare your answer</summary><p>After each task the engine drains the microtask queue before rendering and before the next macrotask, so promise reactions run before setTimeout callbacks; long microtask chains can starve rendering.</p></details>
@@ -192,7 +192,7 @@ footer { padding-block:1rem } .skip { position:absolute; left:1rem; top:0; trans
 <article id="interview-typescript">
 <h3>TypeScript</h3>
 <p><strong>Scenario:</strong> API responses are typed with an interface, yet production crashes on missing fields.</p>
-<p><strong>Beginner:</strong> Types are erased; parse unknown input at the boundary with guards or a schema, model outcomes as discriminated unions, and prove exhaustiveness with never.</p>
+<p><strong>Core idea:</strong> Types are erased; parse unknown input at the boundary with guards or a schema, model outcomes as discriminated unions, and prove exhaustiveness with never.</p>
 <p><strong>Practice:</strong> Run the capstone tests and explain why satisfies differs from as and from an annotation.</p>
 <p><strong>Interview question:</strong> unknown vs any vs never — when is each correct?</p>
 <details><summary>Compare your answer</summary><p>unknown for unvalidated input that must be narrowed; any only as a governed escape hatch; never for impossible states and exhaustive checks.</p></details>
@@ -201,7 +201,7 @@ footer { padding-block:1rem } .skip { position:absolute; left:1rem; top:0; trans
 <article id="interview-react">
 <h3>React</h3>
 <p><strong>Scenario:</strong> A list re-renders fully on every keystroke and rows lose their local state when filtered.</p>
-<p><strong>Beginner:</strong> Stable keys, colocated state, derived data during render, memoized rows with stable props, transitions for non-urgent updates, virtualization for long lists.</p>
+<p><strong>Core idea:</strong> Stable keys, colocated state, derived data during render, memoized rows with stable props, transitions for non-urgent updates, virtualization for long lists.</p>
 <p><strong>Practice:</strong> Run the capstone tests and explain optimistic rollback in the reducer.</p>
 <p><strong>Interview question:</strong> When do you use context, Redux, and a server-state library?</p>
 <details><summary>Compare your answer</summary><p>Context for low-frequency shared values, Redux Toolkit for complex client state, TanStack Query for cached server state; keep URL and form state separate.</p></details>
@@ -210,7 +210,7 @@ footer { padding-block:1rem } .skip { position:absolute; left:1rem; top:0; trans
 <article id="interview-materialui">
 <h3>Material UI</h3>
 <p><strong>Scenario:</strong> A rebrand needs new colors, dark mode, and denser tables without touching every component.</p>
-<p><strong>Beginner:</strong> Change design tokens in createTheme, use color schemes/CSS variables for dark mode, density and component overrides for tables; sx only for one-offs.</p>
+<p><strong>Core idea:</strong> Change design tokens in createTheme, use color schemes/CSS variables for dark mode, density and component overrides for tables; sx only for one-offs.</p>
 <p><strong>Practice:</strong> Run the capstone tests and explain the contrast gate.</p>
 <p><strong>Interview question:</strong> sx vs styled vs theme overrides — when each?</p>
 <details><summary>Compare your answer</summary><p>Theme for global defaults, styled for reusable variants, sx for one-off layout. That order prevents specificity debt.</p></details>
@@ -221,7 +221,7 @@ footer { padding-block:1rem } .skip { position:absolute; left:1rem; top:0; trans
 <article id="interview-mongodb">
 <h3>MongoDB</h3>
 <p><strong>Scenario:</strong> A dashboard aggregation takes 20s and memory-errors under load.</p>
-<p><strong>Beginner:</strong> Match/sort early for index use, project fewer fields, shrink $lookup input, check explain() docs examined, precompute with computed pattern if read-heavy.</p>
+<p><strong>Core idea:</strong> Match/sort early for index use, project fewer fields, shrink $lookup input, check explain() docs examined, precompute with computed pattern if read-heavy.</p>
 <p><strong>Practice:</strong> Run the capstone tests and explain stage order.</p>
 <p><strong>Interview question:</strong> Embed vs reference — how do you decide?</p>
 <details><summary>Compare your answer</summary><p>Access pattern and cardinality: embed bounded read-together data, reference unbounded/independent data; avoid unbounded arrays.</p></details>
@@ -230,7 +230,7 @@ footer { padding-block:1rem } .skip { position:absolute; left:1rem; top:0; trans
 <article id="interview-nodejs">
 <h3>Node.js</h3>
 <p><strong>Scenario:</strong> API latency spikes for all users whenever one request uploads a large file.</p>
-<p><strong>Beginner:</strong> Stream instead of buffering, respect backpressure, bound concurrency, set body limits/timeouts, move CPU work to workers, monitor event-loop lag.</p>
+<p><strong>Core idea:</strong> Stream instead of buffering, respect backpressure, bound concurrency, set body limits/timeouts, move CPU work to workers, monitor event-loop lag.</p>
 <p><strong>Practice:</strong> Run the capstone tests and explain mapLimit ordering.</p>
 <p><strong>Interview question:</strong> Cluster vs worker threads — when each?</p>
 <details><summary>Compare your answer</summary><p>Cluster for multi-core serving/isolation; workers for CPU-bound JS. Neither helps I/O-bound work.</p></details>
@@ -239,7 +239,7 @@ footer { padding-block:1rem } .skip { position:absolute; left:1rem; top:0; trans
 <article id="interview-expressjs">
 <h3>Express.js</h3>
 <p><strong>Scenario:</strong> Some requests hang forever and others return HTML stack traces.</p>
-<p><strong>Beginner:</strong> Find middleware missing next/response, centralize 4-arg error handler last, hide internals in production, add request timeouts and logging.</p>
+<p><strong>Core idea:</strong> Find middleware missing next/response, centralize 4-arg error handler last, hide internals in production, add request timeouts and logging.</p>
 <p><strong>Practice:</strong> Run capstone tests and explain error skipping.</p>
 <p><strong>Interview question:</strong> Express 5 vs 4 key differences?</p>
 <details><summary>Compare your answer</summary><p>Async error forwarding, path syntax, removed deprecated APIs, req.query read-only; verify installed major.</p></details>
@@ -248,7 +248,7 @@ footer { padding-block:1rem } .skip { position:absolute; left:1rem; top:0; trans
 <article id="interview-fastapi">
 <h3>FastAPI</h3>
 <p><strong>Scenario:</strong> API freezes for all users when one endpoint calls a slow external service.</p>
-<p><strong>Beginner:</strong> Async client with timeouts, no blocking calls in async endpoints, bounded concurrency, circuit breaker, background queue for non-critical work.</p>
+<p><strong>Core idea:</strong> Async client with timeouts, no blocking calls in async endpoints, bounded concurrency, circuit breaker, background queue for non-critical work.</p>
 <p><strong>Practice:</strong> Run capstone tests and explain 401 vs 403 vs 422.</p>
 <p><strong>Interview question:</strong> async def vs def endpoints?</p>
 <details><summary>Compare your answer</summary><p>async def on event loop for async I/O only; def in threadpool for blocking code.</p></details>
@@ -259,7 +259,7 @@ footer { padding-block:1rem } .skip { position:absolute; left:1rem; top:0; trans
 <article id="interview-restapi">
 <h3>REST API</h3>
 <p><strong>Scenario:</strong> Mobile retries create duplicate payments on flaky networks.</p>
-<p><strong>Beginner:</strong> Idempotency-Key with stored response replay, conflict on body mismatch, safe retry policy, reconciliation job.</p>
+<p><strong>Core idea:</strong> Idempotency-Key with stored response replay, conflict on body mismatch, safe retry policy, reconciliation job.</p>
 <p><strong>Practice:</strong> Run capstone tests and explain ETag writes.</p>
 <p><strong>Interview question:</strong> PUT vs PATCH and idempotency?</p>
 <details><summary>Compare your answer</summary><p>PUT full replace idempotent; PATCH partial, depends on format; POST needs key for safe retry.</p></details>
@@ -268,7 +268,7 @@ footer { padding-block:1rem } .skip { position:absolute; left:1rem; top:0; trans
 <article id="interview-seo">
 <h3>SEO</h3>
 <p><strong>Scenario:</strong> Organic traffic dropped 40% after a site migration.</p>
-<p><strong>Beginner:</strong> Check indexation, redirect mapping, canonicals, robots, rendered content parity, GSC coverage; compare pre/post by template.</p>
+<p><strong>Core idea:</strong> Check indexation, redirect mapping, canonicals, robots, rendered content parity, GSC coverage; compare pre/post by template.</p>
 <p><strong>Practice:</strong> Run capstone audit and explain robots vs noindex.</p>
 <p><strong>Interview question:</strong> Field vs lab Core Web Vitals?</p>
 <details><summary>Compare your answer</summary><p>Field is real-user CrUX at 75th percentile; lab Lighthouse diagnoses causes.</p></details>
@@ -277,7 +277,7 @@ footer { padding-block:1rem } .skip { position:absolute; left:1rem; top:0; trans
 <article id="interview-accessibility">
 <h3>Accessibility</h3>
 <p><strong>Scenario:</strong> Automated score is 100 but keyboard users cannot complete checkout.</p>
-<p><strong>Beginner:</strong> Manual keyboard journey, focus order/visibility, modal trap/return, error announcement, AT testing; fix semantics before ARIA.</p>
+<p><strong>Core idea:</strong> Manual keyboard journey, focus order/visibility, modal trap/return, error announcement, AT testing; fix semantics before ARIA.</p>
 <p><strong>Practice:</strong> Run capstone checker and explain automation limits.</p>
 <p><strong>Interview question:</strong> First rule of ARIA?</p>
 <details><summary>Compare your answer</summary><p>Native HTML first; ARIA only where HTML falls short, with full keyboard behavior.</p></details>
@@ -286,7 +286,7 @@ footer { padding-block:1rem } .skip { position:absolute; left:1rem; top:0; trans
 <article id="interview-crossbrowser">
 <h3>Cross-Browser</h3>
 <p><strong>Scenario:</strong> Checkout works in Chrome but submit is dead on iPhone Safari.</p>
-<p><strong>Beginner:</strong> Reproduce real device, console/API support, date/storage quirks, feature-detect fork, regression across matrix.</p>
+<p><strong>Core idea:</strong> Reproduce real device, console/API support, date/storage quirks, feature-detect fork, regression across matrix.</p>
 <p><strong>Practice:</strong> Run capstone tests and explain Baseline rule.</p>
 <p><strong>Interview question:</strong> Transpile vs polyfill?</p>
 <details><summary>Compare your answer</summary><p>Syntax rewrite vs runtime API addition with bundle cost.</p></details>
@@ -297,7 +297,7 @@ footer { padding-block:1rem } .skip { position:absolute; left:1rem; top:0; trans
 <article id="interview-aws">
 <h3>AWS</h3>
 <p><strong>Scenario:</strong> An inventory reader lists S3 objects in multiple pages and stops after the first response.</p>
-<p><strong>Beginner:</strong> A service continuation token is opaque and distinct from a CLI resume token.</p>
+<p><strong>Core idea:</strong> A service continuation token is opaque and distinct from a CLI resume token.</p>
 <p><strong>Practice:</strong> Replay the loopback pagination sample and record each token source; confirm exhausting response pages changes the result.</p>
 <p><strong>Interview question:</strong> What would be needed to claim this works safely against a real bucket?</p>
 <details><summary>Compare your answer</summary><p>Validate least-privilege identity in an approved account, pagination and throttling on real data, auth and cost boundaries, and rollback. A loopback response proves only the local client contract.</p></details>
@@ -306,7 +306,7 @@ footer { padding-block:1rem } .skip { position:absolute; left:1rem; top:0; trans
 <article id="interview-linux">
 <h3>Linux Administration</h3>
 <p><strong>Scenario:</strong> A checker reports a process exists but clients still receive 503.</p>
-<p><strong>Beginner:</strong> A process, listening socket and application readiness are three independently observable states.</p>
+<p><strong>Core idea:</strong> A process, listening socket and application readiness are three independently observable states.</p>
 <p><strong>Practice:</strong> Run the local lab and distinguish no process, no listener and a live endpoint returning not ready.</p>
 <p><strong>Interview question:</strong> When should an on-call engineer restart the process rather than adjust a readiness signal?</p>
 <details><summary>Compare your answer</summary><p>Investigate the failing dependency or startup invariant first. A restart is appropriate only with evidence and a bounded rollback plan; a readiness failure need not imply a crashed process.</p></details>
@@ -315,7 +315,7 @@ footer { padding-block:1rem } .skip { position:absolute; left:1rem; top:0; trans
 <article id="interview-docker">
 <h3>Docker</h3>
 <p><strong>Scenario:</strong> Production image is 2GB, runs as root, secret found in history.</p>
-<p><strong>Beginner:</strong> Multi-stage minimal pinned base, non-root, BuildKit secret mounts, scan/SBOM, rotate leaked secret, deploy by digest.</p>
+<p><strong>Core idea:</strong> Multi-stage minimal pinned base, non-root, BuildKit secret mounts, scan/SBOM, rotate leaked secret, deploy by digest.</p>
 <p><strong>Practice:</strong> Run capstone lint and explain layer cache order.</p>
 <p><strong>Interview question:</strong> Tag vs digest?</p>
 <details><summary>Compare your answer</summary><p>Tag mutable; digest immutable content address.</p></details>
@@ -326,7 +326,7 @@ footer { padding-block:1rem } .skip { position:absolute; left:1rem; top:0; trans
 <article id="interview-frontend-system-design">
 <h3>Frontend System Design</h3>
 <p><strong>Scenario:</strong> Design a news feed for 10M daily users on low-end Android.</p>
-<p><strong>Beginner:</strong> RADIO: cursor pagination, virtualization, image budgets, optimistic actions, offline cache, CWV gates, a11y.</p>
+<p><strong>Core idea:</strong> RADIO: cursor pagination, virtualization, image budgets, optimistic actions, offline cache, CWV gates, a11y.</p>
 <p><strong>Practice:</strong> Run capstone tests and design autocomplete aloud.</p>
 <p><strong>Interview question:</strong> State taxonomy?</p>
 <details><summary>Compare your answer</summary><p>Local, shared client, server cache, URL, form.</p></details>
@@ -335,7 +335,7 @@ footer { padding-block:1rem } .skip { position:absolute; left:1rem; top:0; trans
 <article id="interview-backend-system-design">
 <h3>Backend System Design</h3>
 <p><strong>Scenario:</strong> An order commits and the publisher crashes before emitting an event.</p>
-<p><strong>Beginner:</strong> A database and broker do not share an automatic atomic commit.</p>
+<p><strong>Core idea:</strong> A database and broker do not share an automatic atomic commit.</p>
 <p><strong>Practice:</strong> Run the local crash/replay exercise and count durable outbox rows and resulting projection updates.</p>
 <p><strong>Interview question:</strong> Why is at-least-once delivery compatible with exactly-once effects for a chosen consumer operation?</p>
 <details><summary>Compare your answer</summary><p>A stable message ID plus a deduplication check and effect in the same consumer transaction can prevent repeat effects within the retained scope. Test crashes and retention separately.</p></details>
@@ -344,7 +344,7 @@ footer { padding-block:1rem } .skip { position:absolute; left:1rem; top:0; trans
 <article id="interview-redis">
 <h3>Redis</h3>
 <p><strong>Scenario:</strong> Cache expiry at peak causes database meltdown.</p>
-<p><strong>Beginner:</strong> TTL jitter, single-flight stampede guard, negative caching, stale-while-revalidate, hot-key handling, load shed.</p>
+<p><strong>Core idea:</strong> TTL jitter, single-flight stampede guard, negative caching, stale-while-revalidate, hot-key handling, load shed.</p>
 <p><strong>Practice:</strong> Run capstone tests and explain Sentinel vs Cluster.</p>
 <p><strong>Interview question:</strong> Pub/Sub vs Streams?</p>
 <details><summary>Compare your answer</summary><p>At-most-once fan-out vs durable consumer-group log.</p></details>
@@ -353,7 +353,7 @@ footer { padding-block:1rem } .skip { position:absolute; left:1rem; top:0; trans
 <article id="interview-kafka">
 <h3>Apache Kafka</h3>
 <p><strong>Scenario:</strong> Order events processed twice after consumer rebalance.</p>
-<p><strong>Beginner:</strong> At-least-once assumption, idempotent handler with event-ID dedup, commit after process, DLQ for poison.</p>
+<p><strong>Core idea:</strong> At-least-once assumption, idempotent handler with event-ID dedup, commit after process, DLQ for poison.</p>
 <p><strong>Practice:</strong> Run capstone tests and explain ordering.</p>
 <p><strong>Interview question:</strong> Exactly-once boundary?</p>
 <details><summary>Compare your answer</summary><p>Kafka-to-Kafka only; external effects need dedup.</p></details>
@@ -362,18 +362,18 @@ footer { padding-block:1rem } .skip { position:absolute; left:1rem; top:0; trans
 <article id="interview-multitenant-saas">
 <h3>Multi-tenant SaaS Design</h3>
 <p><strong>Scenario:</strong> Enterprise tenant demands data isolation proof after a leak scare.</p>
-<p><strong>Beginner:</strong> Tenant from signed claims, RLS + scoped queries + constraints, cache/queue isolation, automated cross-tenant tests, audit trail.</p>
+<p><strong>Core idea:</strong> Tenant from signed claims, RLS + scoped queries + constraints, cache/queue isolation, automated cross-tenant tests, audit trail.</p>
 <p><strong>Practice:</strong> Run capstone tests and explain silo vs pool.</p>
 <p><strong>Interview question:</strong> RLS enough alone?</p>
 <details><summary>Compare your answer</summary><p>No: defense in depth plus leak tests every path.</p></details>
 <p><a href="./multitenant-saas.html">Read the Multi-tenant SaaS Design guide</a> · <a href="./practice.html#practice-multitenant-saas">Find its runnable lab</a></p>
 </article>
 </section>
-<section id="workshops" aria-labelledby="workshops-title"><h2 id="workshops-title">Hands-on Workshops and Cloud Operations</h2>
+<section id="workshops" aria-labelledby="workshops-title"><h2 id="workshops-title">Hands-on Workshops</h2>
 <article id="interview-web-platform-foundations">
 <h3>Web Platform Foundations (HTML &amp; CSS)</h3>
 <p><strong>Scenario:</strong> A booking form works on desktop Chrome but scrolls sideways and loses data on a small phone.</p>
-<p><strong>Beginner:</strong> Semantic HTML, named labelled controls, native validation, fluid layout and local scroll regions are the baseline; JavaScript enhances, never owns correctness.</p>
+<p><strong>Core idea:</strong> Semantic HTML, named labelled controls, native validation, fluid layout and local scroll regions are the baseline; JavaScript enhances, never owns correctness.</p>
 <p><strong>Practice:</strong> Run the capstone checks, then complete the form keyboard-only at 320px with JavaScript disabled and inspect the submitted query.</p>
 <p><strong>Interview question:</strong> How do you debug mobile overflow and missing form data with evidence?</p>
 <details><summary>Compare your answer</summary><p>Find the overflowing element in device mode (flex min-width, wide table/code, 100vw), fix with minmax(0,1fr) and local scroll containers, not overflow-x hidden. For missing data inspect the payload: unnamed or disabled controls are not submitted. Server re-validates everything.</p></details>
@@ -382,7 +382,7 @@ footer { padding-block:1rem } .skip { position:absolute; left:1rem; top:0; trans
 <article id="interview-cicd-infrastructure">
 <h3>CI/CD and Infrastructure as Code</h3>
 <p><strong>Scenario:</strong> Deploy broke production and rollback failed.</p>
-<p><strong>Beginner:</strong> Immutable artifacts, expand-contract migrations, canary with auto-rollback, health gates, rollback drills.</p>
+<p><strong>Core idea:</strong> Immutable artifacts, expand-contract migrations, canary with auto-rollback, health gates, rollback drills.</p>
 <p><strong>Practice:</strong> Run capstone tests and explain build-once.</p>
 <p><strong>Interview question:</strong> OIDC vs stored cloud keys?</p>
 <details><summary>Compare your answer</summary><p>Short-lived federated credentials, nothing long-lived to leak.</p></details>
@@ -391,7 +391,7 @@ footer { padding-block:1rem } .skip { position:absolute; left:1rem; top:0; trans
 <article id="interview-kubernetes-orchestration">
 <h3>Kubernetes and Orchestration</h3>
 <p><strong>Scenario:</strong> Pods Pending after node pool change, service has no endpoints.</p>
-<p><strong>Beginner:</strong> Events first: taints/resources/PVC; selector/readiness for endpoints; topology/PDB for resilience.</p>
+<p><strong>Core idea:</strong> Events first: taints/resources/PVC; selector/readiness for endpoints; topology/PDB for resilience.</p>
 <p><strong>Practice:</strong> Run capstone lint and explain probes.</p>
 <p><strong>Interview question:</strong> Requests vs limits?</p>
 <details><summary>Compare your answer</summary><p>Scheduling guarantee vs cap; memory over limit OOMKills.</p></details>
@@ -400,7 +400,7 @@ footer { padding-block:1rem } .skip { position:absolute; left:1rem; top:0; trans
 <article id="interview-observability-sre">
 <h3>Observability and Site Reliability Engineering</h3>
 <p><strong>Scenario:</strong> Dashboard green but checkout failing for users.</p>
-<p><strong>Beginner:</strong> User-journey SLI, black-box checks, metrics-traces-logs correlation, burn-rate alert.</p>
+<p><strong>Core idea:</strong> User-journey SLI, black-box checks, metrics-traces-logs correlation, burn-rate alert.</p>
 <p><strong>Practice:</strong> Run capstone tests and explain budget policy.</p>
 <p><strong>Interview question:</strong> Golden signals?</p>
 <details><summary>Compare your answer</summary><p>Latency, traffic, errors, saturation.</p></details>
@@ -409,7 +409,7 @@ footer { padding-block:1rem } .skip { position:absolute; left:1rem; top:0; trans
 <article id="interview-gcp-observability">
 <h3>GCP Cloud Logging, Monitoring and Incident Debugging</h3>
 <p><strong>Scenario:</strong> Cloud Run 5xx spike after deploy, logs unstructured.</p>
-<p><strong>Beginner:</strong> Revision metric, severity query, error group, trace correlation, audit who deployed, rollback mitigate.</p>
+<p><strong>Core idea:</strong> Revision metric, severity query, error group, trace correlation, audit who deployed, rollback mitigate.</p>
 <p><strong>Practice:</strong> Run capstone tests and write structured log.</p>
 <p><strong>Interview question:</strong> Exclusion vs export?</p>
 <details><summary>Compare your answer</summary><p>Exclusion avoids ingestion charge; export ingests then routes.</p></details>
@@ -418,7 +418,7 @@ footer { padding-block:1rem } .skip { position:absolute; left:1rem; top:0; trans
 <article id="interview-application-security-privacy">
 <h3>Application Security and Privacy</h3>
 <p><strong>Scenario:</strong> User changed id in URL and saw another customer invoice.</p>
-<p><strong>Beginner:</strong> BOLA object-level authorization server-side, tenant scope, audit, regression matrix.</p>
+<p><strong>Core idea:</strong> BOLA object-level authorization server-side, tenant scope, audit, regression matrix.</p>
 <p><strong>Practice:</strong> Run capstone tests and explain mass assignment.</p>
 <p><strong>Interview question:</strong> Password storage?</p>
 <details><summary>Compare your answer</summary><p>Argon2id/bcrypt slow salted hash.</p></details>
@@ -427,7 +427,7 @@ footer { padding-block:1rem } .skip { position:absolute; left:1rem; top:0; trans
 <article id="interview-git-team-workflows">
 <h3>Git and Collaborative Engineering</h3>
 <p><strong>Scenario:</strong> A shared branch contains a mistaken change, and several teammates have built on top of it.</p>
-<p><strong>Beginner:</strong> The working tree, index and commits are separate; a revert adds new history.</p>
+<p><strong>Core idea:</strong> The working tree, index and commits are separate; a revert adds new history.</p>
 <p><strong>Practice:</strong> Reproduce a conflict in a temporary repo and inspect the index before resolving; then recover without changing published history.</p>
 <p><strong>Interview question:</strong> Why choose revert over reset for a public branch?</p>
 <details><summary>Compare your answer</summary><p>Revert preserves other contributors&#x27; public ancestry and records the reversal. Reset changes local history and may require a destructive force-push. A revert can still conflict and must be reviewed.</p></details>
@@ -436,7 +436,7 @@ footer { padding-block:1rem } .skip { position:absolute; left:1rem; top:0; trans
 <article id="interview-postgresql-booking">
 <h3>SQL and PostgreSQL</h3>
 <p><strong>Scenario:</strong> Orders report totals double after adding items join.</p>
-<p><strong>Beginner:</strong> Join fan-out: pre-aggregate items or distinct count, verify grain.</p>
+<p><strong>Core idea:</strong> Join fan-out: pre-aggregate items or distinct count, verify grain.</p>
 <p><strong>Practice:</strong> Run capstone tests and explain keyset pagination.</p>
 <p><strong>Interview question:</strong> WHERE vs HAVING?</p>
 <details><summary>Compare your answer</summary><p>Row filter pre-group vs group filter post-aggregate.</p></details>
@@ -445,7 +445,7 @@ footer { padding-block:1rem } .skip { position:absolute; left:1rem; top:0; trans
 <article id="interview-python-backend-foundations">
 <h3>Python Backend Foundations</h3>
 <p><strong>Scenario:</strong> Async API freezes under load despite low CPU.</p>
-<p><strong>Beginner:</strong> Blocking sync call on event loop; async driver/threadpool, timeouts, load test.</p>
+<p><strong>Core idea:</strong> Blocking sync call on event loop; async driver/threadpool, timeouts, load test.</p>
 <p><strong>Practice:</strong> Run capstone tests and explain Decimal.</p>
 <p><strong>Interview question:</strong> GIL?</p>
 <details><summary>Compare your answer</summary><p>Threads for I/O, multiprocessing for CPU parallelism.</p></details>
@@ -454,7 +454,7 @@ footer { padding-block:1rem } .skip { position:absolute; left:1rem; top:0; trans
 <article id="interview-aws-devops-track">
 <h3>AWS DevOps Study Track</h3>
 <p><strong>Scenario:</strong> Deploy caused 5xx spike, rollback manual and slow.</p>
-<p><strong>Beginner:</strong> Blue-green/canary with alarm auto-rollback, immutable artifact, expand-contract DB.</p>
+<p><strong>Core idea:</strong> Blue-green/canary with alarm auto-rollback, immutable artifact, expand-contract DB.</p>
 <p><strong>Practice:</strong> Run capstone tests and choose DR strategy.</p>
 <p><strong>Interview question:</strong> OIDC vs access keys?</p>
 <details><summary>Compare your answer</summary><p>Short-lived federated credentials, nothing long-lived to leak.</p></details>
@@ -465,7 +465,7 @@ footer { padding-block:1rem } .skip { position:absolute; left:1rem; top:0; trans
 <article id="interview-ai-engineering">
 <h3>AI Foundations and Engineering</h3>
 <p><strong>Scenario:</strong> A library assistant answers a schedule question from the wrong policy version.</p>
-<p><strong>Beginner:</strong> Keep retrieval relevance, user permission and model grounding separate.</p>
+<p><strong>Core idea:</strong> Keep retrieval relevance, user permission and model grounding separate.</p>
 <p><strong>Practice:</strong> Run the local synthetic attention and retrieval tests and add an answerable and an abstention evaluation case.</p>
 <p><strong>Interview question:</strong> What should you inspect first when retrieval appears accurate but answers are unsupported?</p>
 <details><summary>Compare your answer</summary><p>Compare the versioned evidence that actually reached the prompt with each claim and citation. Measure retrieval and generation separately.</p></details>
@@ -474,11 +474,11 @@ footer { padding-block:1rem } .skip { position:absolute; left:1rem; top:0; trans
 <article id="interview-agentic-ai-developer">
 <h3>Agentic AI with LangChain and LangGraph</h3>
 <p><strong>Scenario:</strong> A library assistant must answer from a handbook and prepare a summary, but must never act without explicit approval.</p>
-<p><strong>Beginner:</strong> Graph state, checkpoints, tool allowlists and approval interrupts are separate controls; a model proposal is not authorization.</p>
+<p><strong>Core idea:</strong> Graph state, checkpoints, tool allowlists and approval interrupts are separate controls; a model proposal is not authorization.</p>
 <p><strong>Practice:</strong> Run the offline LangGraph lab: verify the bounded lookup trace, reject and approve the interrupt, and check abstention when evidence is missing.</p>
 <p><strong>Interview question:</strong> Why is a checkpointed interrupt safer than letting the model call a write tool directly?</p>
 <details><summary>Compare your answer</summary><p>The graph pauses with durable state and an explicit resume decision, so approval, identity and scope can be checked outside the model. Bound tool inputs/outputs, validate citations, cap steps and cost, and evaluate grounding, abstention and tool misuse separately.</p></details>
 <p><a href="./agentic-ai-developer.html">Read the Agentic AI with LangChain and LangGraph guide</a> · <a href="./practice.html#practice-agentic-ai-developer">Find its runnable lab</a></p>
 </article>
 </section>
-</main><footer><p><a href="./practice.html">Return to runnable practice</a></p><p>Optional for frontend performance: <a href="https://www.youtube.com/watch?v=cmtfM4emG5k">Chrome for Developers: Optimizing INP</a>. Use <a href="https://web.dev/articles/optimize-long-tasks">the official long-task guide</a> to understand lab observations without presenting them as field INP.</p></footer><script defer src="./ui-standard.js?v=8"></script></body></html>
+</main><footer><p><a href="./practice.html">Return to runnable practice</a></p><p>Optional for frontend performance: <a href="https://www.youtube.com/watch?v=cmtfM4emG5k">Chrome for Developers: Optimizing INP</a>. Use <a href="https://web.dev/articles/optimize-long-tasks">the official long-task guide</a> to understand lab observations without presenting them as field INP.</p></footer><script defer src="./ui-standard.js?v=9"></script></body></html>

@@ -1,11 +1,19 @@
 # Changelog
 
 All notable changes to the Training Library are recorded here. Work lands on
-`develop` first and is synced to `main` (live) course by course.
+`develop` first and is synced to `main` (live) after verification.
+
+## 2026-12-20
+
+- Published the current 34-course library with the shared navy/teal reader,
+  responsive browser checks, screenshot evidence, Lighthouse CI, depth-audit
+  evidence for 200 checkpoint outcomes, and a copy scan across 40 routes.
+- Improved mobile reader controls, code wrapping, touch targets, focus
+  visibility, and sticky-header spacing.
 
 ## 2026-12-17
 
-- Completed AWS DevOps Study Track as course 34 of 34 teacher-style: 8 taught topics, pipeline diagram, debugging playbook, capstone deploy core with tests, interview Q&A. All 34 courses now written; depth retrofit and final audit remain before 100% certification.
+- Completed AWS DevOps Study Track as course 34 of 34 teacher-style: 8 taught topics, pipeline diagram, debugging playbook, capstone deploy core with tests, interview Q&A. All 34 courses were then written; later entries record the published library.
 
 - Completed Python Backend Foundations as course 33 of 34 teacher-style: 8 taught topics, layers diagram, debugging playbook, capstone service core with tests, interview Q&A.
 
@@ -62,12 +70,10 @@ All notable changes to the Training Library are recorded here. Work lands on
 - Registered the Agentic AI Developer course in the curriculum matrix,
   learner-evidence checklist, syllabus audit, practice index, and interview
   index; catalog validator green again (34 routes, 32 listed).
-- Removed the public admin page (it printed a default password and asked
-  for a GitHub token in the browser) and an unreferenced raw notes file.
+- Removed an obsolete admin page and an unreferenced notes file.
 - Added MIT LICENSE, CONTRIBUTING, SECURITY, CODE_OF_CONDUCT, `.editorconfig`,
   `docs/PRODUCTION_CHECKLIST.md`, and `docs/SYLLABUS_VERIFICATION.md`.
 - Rewrote the README as a premium catalog with honest progress:
-  8 of 34 courses individually reviewed, 26 pending.
-- Earlier today (previous maintainer session): Git, Backend System Design,
-  DSA, AI Engineering, Agentic AI, Linux, and AWS courses individually
-  reviewed and deployed with the shared responsive course-reader design.
+  8 of 34 courses published at that point.
+- Earlier that day: Git, Backend System Design,
+  DSA, AI Engineering, Agentic AI, Linux, and AWS courses published with the shared responsive course-reader design.

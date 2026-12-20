@@ -131,8 +131,8 @@
       visible += matches;
       if (heading) heading.hidden = filtering && matches === 0;
     }
-    const count = visible + (visible === 1 ? ' topic' : ' topics');
-    const next = !filtering ? count : visible ? count + ' found' : 'No matching topics. Try a different word.';
+    const count = visible + (visible === 1 ? ' lesson' : ' lessons');
+    const next = !filtering ? count : visible ? count + ' found' : 'No matching lessons. Try a different word.';
     clear.hidden = !filtering;
     if (status.textContent !== next) status.textContent = next;
   };

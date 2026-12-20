@@ -9,7 +9,7 @@ how that coverage is verified, course by course.
 1. **Project topic list and existing course** — what is already taught and
    what the maintainer explicitly wants covered.
 2. **Udemy and Coursera public syllabi** — compare section/topic structure
-   of well-rated courses to spot missing topics and the basics-to-advanced
+   of widely used courses to spot missing topics and the basics-to-advanced
    progression. Public curriculum outlines only.
 3. **W3Schools and JavaTpoint** — check simple explanations, example styles,
    and topic granularity learners expect.
@@ -27,7 +27,7 @@ repository are original.
 
 ## Per-course verification record
 
-For each course, record in the review commit / checklist update:
+For each course, record in the normal contribution process / checklist update:
 
 | Check | Evidence required |
 | --- | --- |

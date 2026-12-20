@@ -149,7 +149,7 @@ HEADER = """<!doctype html>
   <main>
   <aside aria-labelledby="start-title">
     <h2 id="start-title">Start without a cloud account</h2>
-    <p>Use Node.js 22 or newer for <a href="#practice-dsa-testing">DSA and Testing</a> or Python 3 for <a href="#practice-python-backend-foundations">Python Backend Foundations</a>. Start in the repository root unless the lab says otherwise. Use the linked guide for installed browsers, Docker, databases, or version-specific setup; do not count a prerequisite you skipped as a pass.</p>
+    <p>Use Node.js 22 or newer for <a href="#practice-dsa-testing">DSA and Testing</a> or Python 3 for <a href="#practice-python-backend-foundations">Python Backend Foundations</a>. Clone the repository and start in its root unless the lab says otherwise. Use the linked guide for installed browsers, Docker, databases, or version-specific setup; do not count a prerequisite you skipped as a pass.</p>
     <p><strong>Keep:</strong> the revision, command, expected result, actual result and one limitation. Mark real devices, assistive technology and hosted systems separately.</p>
   </aside>
   <nav aria-label="Course groups">
@@ -158,7 +158,7 @@ HEADER = """<!doctype html>
 FOOTER = """
   </main>
   <footer><a href="./index.html">Return to all guides</a></footer>
-<script defer src="./ui-standard.js?v=8"></script>
+<script defer src="./ui-standard.js?v=9"></script>
 </body>
 </html>
 """

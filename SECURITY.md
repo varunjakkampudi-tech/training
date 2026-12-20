@@ -1,6 +1,6 @@
 # Security Policy
 
-## Supported version
+## Supported branches
 
 Only the current `main` branch (the live GitHub Pages site) and the active
 `develop` branch are supported.
@@ -17,7 +17,7 @@ fix is published.
 - Never commit passwords, API keys, tokens, or personal data.
 - Never paste a GitHub token or any credential into a page served from this
   site. There is no admin page and no login; catalog changes are made by
-  editing `courses.json` in a reviewed commit.
+  editing `courses.json` through the normal contribution process.
 - Course examples use synthetic data only and must not call production
   services, send real messages, or create paid cloud resources by default.
 - External syllabus sources (Udemy, Coursera, W3Schools, JavaTpoint, YouTube)
