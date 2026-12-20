@@ -60,7 +60,7 @@ def main() -> int:
     args = parser.parse_args()
     try:
         with args.source.open(encoding="utf-8") as source, closing(
-            sqlite3.connect(args.database, timeout=1.0, autocommit=True)
+            sqlite3.connect(args.database, timeout=5.0, autocommit=True)
         ) as db:
             totals = import_batch(db, source)
     except InvalidInput as exc:
