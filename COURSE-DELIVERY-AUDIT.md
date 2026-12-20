@@ -37,3 +37,21 @@ The public source tree at [Training #150](https://github.com/varunjakkampudi-tec
 - Keep course-specific production, hosted, and specialist gaps in the existing matrix. A passing layout check does not change those evidence states.
 
 [W3C guidance on reflow and content that requires two-dimensional layout](https://www.w3.org/WAI/WCAG22/Understanding/reflow.html)
+
+
+## Current delivery snapshot — 20 December 2026
+
+The current public catalog contains 34 listed guides. On `develop` commit
+`1503a64`, CI run [#356](https://github.com/varunjakkampudi-tech/training/actions/runs/50535846941)
+passed the static/core checks, responsive Chromium suite, and Firefox/WebKit
+reflow suites. The latest screenshot run covered all 40 top-level HTML pages
+(including hub/error pages) at 1440, 768, 390 and 320 CSS px: 160 captures,
+zero page overflow and zero console/page errors. See
+[`docs/VISUAL_QA.md`](./docs/VISUAL_QA.md) for exact scope and artifact.
+
+This update supersedes the older “current Chromium result” cohort counts
+above for the shared reader geometry check. It does not close the separate
+115-topic syllabus-depth audit, individual lesson technical correctness
+re-verification, actual browser zoom, physical device checks, or manual
+screen-reader testing. The 34-course count is catalog review status, not a
+claim that each learning outcome has been independently demonstrated.

@@ -23,7 +23,7 @@
   09:19 IST check; the earlier "578 runs remain" note is superseded).
 - Screen-reader speech, real-device (iOS/Android) and 200% zoom checks not performed.
 - Version-specific claims (framework/cloud) must be re-verified against installed versions before teaching as current; noted in each course.
-- Lighthouse/accessibility automated gates not yet added to CI.
+- Lighthouse evidence recorded locally 19 Dec 2026 (docs/PERFORMANCE.md); not in CI, live PageSpeed still external.
 
 ## Batch note — 18 December 2026 (non-UI)
 
@@ -145,7 +145,7 @@ Read-only live check of the repository:
 
 ## Status definitions (2026-12-19)
 - Content pass: 34/34 courses written, teacher-style, live.
-- Topic-depth: syllabus cross-verified per course; 115-topic matrix in SYLLABUS-DEPTH-AUDIT.md.
+- Topic-depth: syllabus cross-verified per course; automated evidence in docs/DEPTH_AUDIT_EVIDENCE.md (34 courses, 200 outcomes).
 - Examples executed: capstone suites in CI (224 Python tests).
 - Hosted verification: labs static-compatible, typeahead working live.
 - Manual accessibility/device: pending physical proof — only remaining gate.
@@ -170,3 +170,47 @@ Read-only live check of the repository:
 - Firefox and WebKit both passed the 34-lesson 320/1280px reflow suite, including no-JavaScript layout and semantic table scrolling/keyboard checks. This does not claim full reader-toggle or AI interaction parity in those engines.
 - Pixel-diff screenshots, actual browser zoom, Lighthouse, physical iOS/Android, and screen-reader speech remain unverified. No promotion to main occurred; these fixes are not on the deployed Pages site yet.
 - docs/VISUAL_QA.md records exact automated coverage and remaining manual gates.
+
+
+## Current develop snapshot — 20 December 2026
+
+This note supersedes older browser and performance status above where
+dates or scope differ. The latest code and visual verification recorded here
+is [run #356](https://github.com/varunjakkampudi-tech/training/actions/runs/50535846941)
+on `1503a64`, and all five jobs passed. Read the live `develop` branch and
+Actions pages for the current documentation commit and its CI status.
+
+- 34 listed courses received an individual syllabus/reference review and are
+  present on the deployed `main` site. This is not a per-outcome mastery
+  sign-off. Automated depth evidence passes; manual gates remain open;
+  use `SYLLABUS-DEPTH-AUDIT.md` for its stated scope and limits.
+- Browser CI checked 34 lessons across 14 viewport/color combinations
+  (476 page loads), 68 doubled-default-font cases, and the reader/navigation
+  interactions listed in `VISUAL_QA.md`.
+- Chromium captured 160 screenshots across all 40 top-level HTML routes at
+  1440, 768, 390 and 320 CSS px. The run reported zero overflow and console
+  errors. The artifact and its 7-day expiry are linked in `VISUAL_QA.md`.
+- Lighthouse 13.9.1 now runs in CI against five mobile hub routes and desktop
+  home. Scores are synthetic local-runner measurements, not live PageSpeed
+  or field metrics; see `PERFORMANCE.md`.
+- Still open: actual 200% browser zoom, physical iOS/Android review,
+  screen-reader speech/usability, live PageSpeed, and outcome-by-outcome
+  content depth verification.
+- Current changes are on `develop`; they are not promoted to `main` or
+  deployed to GitHub Pages.
+
+The percentages reported in chat are a practical readiness estimate, not a
+formal release certification. Automated passing gates do not close the
+manual, external, or learning-outcome evidence above.
+
+
+### Wording scan — 20 December 2026
+
+A temporary, pinned Codespell 2.4.3 pass covered the current HTML and
+Markdown. It reported one learner-copy spelling choice, now changed from
+“browseable” to “browsable” in `LEARNER-EVIDENCE.md`. The other hits were
+technical terms/identifiers or HTML-tag fragments (for example, CSS class
+`ans`, AWS CAF, MongoDB `$nin`, PostgreSQL BRIN, and words split by
+inline emphasis tags). This is a spelling scan, not a grammar, clarity,
+technical-accuracy or every-sentence editorial sign-off. The full course-copy
+review remains open and must not be counted complete from this result.

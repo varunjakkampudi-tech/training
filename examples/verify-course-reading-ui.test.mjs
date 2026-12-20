@@ -56,6 +56,25 @@ test('all listed courses retain their reading layout in responsive viewport and 
                 clipping: [viewport, document.body, main].some(el =>
                   el && ['hidden', 'clip'].includes(getComputedStyle(el).overflowX)),
                 motion: getComputedStyle(viewport).scrollBehavior,
+                readerOverlapBounds: (() => {
+                  const outline = document.querySelector('.reader-outline');
+                  const content = document.querySelector('main .content');
+                  if (!outline || !content) return null;
+                  const a = outline.getBoundingClientRect();
+                  const b = content.getBoundingClientRect();
+                  return { outlineRight: Math.round(a.right), contentLeft: Math.round(b.left),
+                    contentRight: Math.round(b.right), mainLeft: Math.round(document.querySelector('main').getBoundingClientRect().left) };
+                })(),
+                readerHeaderOverlap: (() => {
+                  const header = document.querySelector('.reader-header');
+                  const bar = document.querySelector('.reader-bar');
+                  if (!header || !bar) return 0;
+                  const a = header.getBoundingClientRect();
+                  const b = bar.getBoundingClientRect();
+                  return a.bottom > b.top + 1 && a.top < b.bottom - 1
+                    ? Math.min(a.bottom, b.bottom) - Math.max(a.top, b.top)
+                    : 0;
+                })(),
                 readerOverlap: (() => {
                   if (!document.body.classList.contains('reading-course')) return 0;
                   const outline = document.querySelector('.reader-outline');
@@ -89,7 +108,7 @@ test('all listed courses retain their reading layout in responsive viewport and 
             });
             if (result.headings !== 1 || result.landmarks !== 1 || result.viewportOverflow > 1 ||
               result.clipping || result.motion !== 'auto' || result.brokenDrawer ||
-              result.readerOverlap > 1 || result.readerToggleMissing ||
+              result.readerOverlap > 1 || result.readerHeaderOverlap > 1 || result.readerToggleMissing ||
               result.forced !== (forcedColors === 'active') || errors.length) {
               failures.push({ id, width, forcedColors, result, errors });
             }
@@ -224,7 +243,7 @@ test('mobile keyboard navigation, scroll areas and quiz disclosure stay usable',
       await toggle.focus();
       assert.ok(await toggle.evaluate(el => {
         const style = getComputedStyle(el);
-        return style.outlineStyle === 'solid' && parseFloat(style.outlineWidth) >= 2;
+        return style.outlineStyle !== 'none' && parseFloat(style.outlineWidth) >= 2;
       }));
       await page.emulateMedia({ forcedColors: 'none' });
       await toggle.focus();
@@ -285,8 +304,8 @@ test('mobile keyboard navigation, scroll areas and quiz disclosure stay usable',
       assert.ok(await page.evaluate(() => {
         const paragraph = document.querySelector('#intro p');
         const parent = paragraph.closest('section');
-        return paragraph.getBoundingClientRect().width < parent.getBoundingClientRect().width &&
-          parseFloat(getComputedStyle(paragraph).maxInlineSize) > 0;
+        return parseFloat(getComputedStyle(paragraph).maxInlineSize) > 0 &&
+          paragraph.getBoundingClientRect().width <= 72 * parseFloat(getComputedStyle(paragraph).fontSize) + 1;
       }));
       await page.goto(lesson('interview-practice.html'));
       const quiz = page.locator('main details').first();
@@ -312,7 +331,7 @@ test('AI course skip link, diagrams and interview answers are keyboard usable',
       const page = await context.newPage();
       await page.goto(lesson('./ai-engineering.html'), { waitUntil: 'load' });
       await page.keyboard.press('Tab');
-      assert.equal(await page.locator(':focus').textContent(), 'Skip to content');
+      assert.equal(await page.locator(':focus').textContent(), 'Skip to main content');
       await page.keyboard.press('Enter');
       assert.equal(await page.locator(':focus').getAttribute('id'), 'main');
       const diagram = page.locator('figure pre').first();

@@ -1,5 +1,5 @@
 {
-  "capturedAt": "2026-12-19T18:26:27.321Z",
+  "capturedAt": "2026-12-20T03:36:29.141Z",
   "routes": 40,
   "captures": [
     {
@@ -8,10 +8,11 @@
       "width": 1440,
       "height": 900,
       "file": "404-desktop.jpg",
-      "bytes": 25181,
-      "sha256": "bc1fd178e34f32300413409b41bc41a511831af5d83ce7046dd0d4fbf9f6260d",
+      "bytes": 35555,
+      "sha256": "7461b8d8cbf01ad149770dea2dc29b2cca69c73c4735eeeb0688e88fa27de172",
       "overflowPx": 0,
-      "consoleErrors": []
+      "consoleErrors": [],
+      "offenders": []
     },
     {
       "route": "accessibility.html",
@@ -19,10 +20,11 @@
       "width": 1440,
       "height": 900,
       "file": "accessibility-desktop.jpg",
-      "bytes": 129523,
-      "sha256": "8b55e878a62bf0ffed695d59a3fe68778b767a1e82d8191a013d30e063a304f7",
+      "bytes": 132018,
+      "sha256": "27271ac35598de9e5e4a503046e362fd9fdff2106b8333f5cd31f63f9ddee84e",
       "overflowPx": 0,
-      "consoleErrors": []
+      "consoleErrors": [],
+      "offenders": []
     },
     {
       "route": "agentic-ai-developer.html",
@@ -30,10 +32,11 @@
       "width": 1440,
       "height": 900,
       "file": "agentic-ai-developer-desktop.jpg",
-      "bytes": 128978,
-      "sha256": "b29c580d48611b6546d32b5ae4ef9f23915d5a40260587bdf72b736930bc6f6f",
+      "bytes": 131029,
+      "sha256": "d5b88dcb5cabad286a089bc68e6f63721e8df0eff535ec3c67abd20407e71ec1",
       "overflowPx": 0,
-      "consoleErrors": []
+      "consoleErrors": [],
+      "offenders": []
     },
     {
       "route": "ai-engineering.html",
@@ -41,10 +44,11 @@
       "width": 1440,
       "height": 900,
       "file": "ai-engineering-desktop.jpg",
-      "bytes": 143398,
-      "sha256": "490f40de02649e81f82b58b8ed71dc15a8dc315f724b248a003e0f9989120f4a",
+      "bytes": 141269,
+      "sha256": "826099431b346e070ad73ea8ba2d7aa0b663d1eb3b0453ed710c15aab4084e8f",
       "overflowPx": 0,
-      "consoleErrors": []
+      "consoleErrors": [],
+      "offenders": []
     },
     {
       "route": "application-security-privacy.html",
@@ -52,10 +56,11 @@
       "width": 1440,
       "height": 900,
       "file": "application-security-privacy-desktop.jpg",
-      "bytes": 87296,
-      "sha256": "981432fae4859fa46db2d3f6ac4a3a07df5aad0813d530ff83acdb9a1394e269",
+      "bytes": 88256,
+      "sha256": "ae643addd01ce25430c981751f39bbbac7e9bb23233f0b8fd16f7706d5ded4d9",
       "overflowPx": 0,
-      "consoleErrors": []
+      "consoleErrors": [],
+      "offenders": []
     },
     {
       "route": "aws-devops-track.html",
@@ -63,10 +68,11 @@
       "width": 1440,
       "height": 900,
       "file": "aws-devops-track-desktop.jpg",
-      "bytes": 76005,
-      "sha256": "8533db5e741c3f878872473d5e0423dc1ecf5ee5ec179dfa36a59c475f824e28",
+      "bytes": 76602,
+      "sha256": "ffed49f22d2a6bbe2fc894fe015008edd74c0c888bfcf4e5bcbaabe3d1b25b4c",
       "overflowPx": 0,
-      "consoleErrors": []
+      "consoleErrors": [],
+      "offenders": []
     },
     {
       "route": "aws.html",
@@ -74,10 +80,11 @@
       "width": 1440,
       "height": 900,
       "file": "aws-desktop.jpg",
-      "bytes": 113121,
-      "sha256": "a915465fa86748a0c22f97541d6483e09b0e4c63c8ceb1f17d18edd49cb66760",
+      "bytes": 109060,
+      "sha256": "6c2c4987a498af9ba0e61df947ad8bfcd2e0a9e7ac46ad8352ca98c4656206bf",
       "overflowPx": 0,
-      "consoleErrors": []
+      "consoleErrors": [],
+      "offenders": []
     },
     {
       "route": "backend-system-design.html",
@@ -85,10 +92,11 @@
       "width": 1440,
       "height": 900,
       "file": "backend-system-design-desktop.jpg",
-      "bytes": 94500,
-      "sha256": "00fdcb631bdf07cbc59bdd2820621a4531eed8fdf365e9ce6f143711d9ea529a",
+      "bytes": 95362,
+      "sha256": "f4e450c4507bcfbd2c995e7317bd1bb9f1f6bef29a490049213f697c5e5acab2",
       "overflowPx": 0,
-      "consoleErrors": []
+      "consoleErrors": [],
+      "offenders": []
     },
     {
       "route": "cicd-infrastructure.html",
@@ -96,10 +104,11 @@
       "width": 1440,
       "height": 900,
       "file": "cicd-infrastructure-desktop.jpg",
-      "bytes": 82991,
-      "sha256": "8c44a215e0c1951c6824b8521295ae4c70697035a43263abc919702734db2813",
+      "bytes": 84060,
+      "sha256": "808d5b5a24ced22267dd84255b3401c0c42cd2d641ac40e2b156fd783fba8a0e",
       "overflowPx": 0,
-      "consoleErrors": []
+      "consoleErrors": [],
+      "offenders": []
     },
     {
       "route": "crossbrowser.html",
@@ -107,10 +116,11 @@
       "width": 1440,
       "height": 900,
       "file": "crossbrowser-desktop.jpg",
-      "bytes": 124941,
-      "sha256": "18b7f6f1552991c473d0312dce9f0f9e430ca62e86d5158ee5e3aa218da1c63e",
+      "bytes": 131682,
+      "sha256": "0df0a8a7235d60d70f132986e3437f86285b9fec85f7e744ddf4230dd13cfdbe",
       "overflowPx": 0,
-      "consoleErrors": []
+      "consoleErrors": [],
+      "offenders": []
     },
     {
       "route": "docker.html",
@@ -118,10 +128,11 @@
       "width": 1440,
       "height": 900,
       "file": "docker-desktop.jpg",
-      "bytes": 117741,
-      "sha256": "943c90d2d88cdcdb9d7838be12cac73c7e8f9b1044a0223d94cc2e58a9427ac0",
+      "bytes": 121003,
+      "sha256": "0f102a3d0151c99343b8a936e4554e414a56c42bac8be3107f739adba58962f8",
       "overflowPx": 0,
-      "consoleErrors": []
+      "consoleErrors": [],
+      "offenders": []
     },
     {
       "route": "dsa-testing.html",
@@ -129,10 +140,11 @@
       "width": 1440,
       "height": 900,
       "file": "dsa-testing-desktop.jpg",
-      "bytes": 101197,
-      "sha256": "cd7c170079d9fcafb45bb4bb13d33b984d21dde4b3d3d0b2aa87d5e015ed227c",
+      "bytes": 102004,
+      "sha256": "ef2d88a3a8d14c7b05b7c88f55fea05f6c4673c316e6cfc0e0a0b2cb41b4ed10",
       "overflowPx": 0,
-      "consoleErrors": []
+      "consoleErrors": [],
+      "offenders": []
     },
     {
       "route": "expressjs.html",
@@ -140,10 +152,11 @@
       "width": 1440,
       "height": 900,
       "file": "expressjs-desktop.jpg",
-      "bytes": 99506,
-      "sha256": "531f1168c4c04d1e315f2e57965fa9d92338c6f9c82aaba21d79996c74d356de",
+      "bytes": 99847,
+      "sha256": "d5b02f22cf286df2d4e63292957687d5908caba8866169c55bfd5a6af2ad0be9",
       "overflowPx": 0,
-      "consoleErrors": []
+      "consoleErrors": [],
+      "offenders": []
     },
     {
       "route": "fastapi.html",
@@ -151,10 +164,11 @@
       "width": 1440,
       "height": 900,
       "file": "fastapi-desktop.jpg",
-      "bytes": 103981,
-      "sha256": "cb29230221725ebe50dae880070f12215de71fdf9d3a1d6e829a1d3ab74ad41f",
+      "bytes": 104773,
+      "sha256": "f0c47b8876df1e089d8909dc8cf7fd04e21f4f9a38114c521f4f61e8d5b01955",
       "overflowPx": 0,
-      "consoleErrors": []
+      "consoleErrors": [],
+      "offenders": []
     },
     {
       "route": "frontend-system-design.html",
@@ -162,10 +176,11 @@
       "width": 1440,
       "height": 900,
       "file": "frontend-system-design-desktop.jpg",
-      "bytes": 125234,
-      "sha256": "3b825c912305bb9bf3ed4860699ee8355d3350845e84bf56e7db42a9a330efe5",
+      "bytes": 122315,
+      "sha256": "ada11cb425aac674c2690ba7ba9a08e652309ff1c78fb6c506d43b4c6cf6acd5",
       "overflowPx": 0,
-      "consoleErrors": []
+      "consoleErrors": [],
+      "offenders": []
     },
     {
       "route": "gcp-observability.html",
@@ -173,10 +188,11 @@
       "width": 1440,
       "height": 900,
       "file": "gcp-observability-desktop.jpg",
-      "bytes": 131696,
-      "sha256": "481545a5a70036d0b45e901da9448a30bbbce9cdcbd1eb9169dec1a0a38b49fc",
+      "bytes": 123920,
+      "sha256": "cc34185bc76482a9afbbe35c9d68b8fa6ccddd946fecf77ddcf467181800077e",
       "overflowPx": 0,
-      "consoleErrors": []
+      "consoleErrors": [],
+      "offenders": []
     },
     {
       "route": "git-team-workflows.html",
@@ -184,10 +200,11 @@
       "width": 1440,
       "height": 900,
       "file": "git-team-workflows-desktop.jpg",
-      "bytes": 108182,
-      "sha256": "ede6db8702dde27f7eb4116a5b7186d972bcb500780a5847c3effea3e4a5775a",
+      "bytes": 107201,
+      "sha256": "c99c8f2bbf86cbb827ba904b483a6f11b37ca5a806f4c46d325b8ec90fb7eeb0",
       "overflowPx": 0,
-      "consoleErrors": []
+      "consoleErrors": [],
+      "offenders": []
     },
     {
       "route": "index.html",
@@ -195,10 +212,11 @@
       "width": 1440,
       "height": 900,
       "file": "index-desktop.jpg",
-      "bytes": 67750,
-      "sha256": "42e6b71c798df8ff540a8ca5dac6c60dfbbd694cf577ca19f245c192333b74f6",
+      "bytes": 68161,
+      "sha256": "79721772d7a7b78799449af96c3d18e2f4795044a0edca0bb7d96a15d2d0dafc",
       "overflowPx": 0,
-      "consoleErrors": []
+      "consoleErrors": [],
+      "offenders": []
     },
     {
       "route": "interview-practice.html",
@@ -206,10 +224,11 @@
       "width": 1440,
       "height": 900,
       "file": "interview-practice-desktop.jpg",
-      "bytes": 75701,
-      "sha256": "bab8fdc806b1981f0b492c64ea751ce02af9cceae21236b4739bd26c064ca2b5",
+      "bytes": 101488,
+      "sha256": "c30faea9d1f589f89f5c448d195570c2bd14c48aa6ac3be84ef151e0b92914ed",
       "overflowPx": 0,
-      "consoleErrors": []
+      "consoleErrors": [],
+      "offenders": []
     },
     {
       "route": "javascript.html",
@@ -217,10 +236,11 @@
       "width": 1440,
       "height": 900,
       "file": "javascript-desktop.jpg",
-      "bytes": 115224,
-      "sha256": "e4b191fa70eb812ca71e3a5ca01508e876d38b2f87153241c7f978d84fe1fd78",
+      "bytes": 113762,
+      "sha256": "572c68ca6a5901712eb699620874e5c3b153a855b2b4f133a58ab58b0addb7a1",
       "overflowPx": 0,
-      "consoleErrors": []
+      "consoleErrors": [],
+      "offenders": []
     },
     {
       "route": "kafka.html",
@@ -228,10 +248,11 @@
       "width": 1440,
       "height": 900,
       "file": "kafka-desktop.jpg",
-      "bytes": 125035,
-      "sha256": "9fbda70d92c5eb581ac999e180335af927d5294531b94757b2ebfdb9ce24ac46",
+      "bytes": 121244,
+      "sha256": "c33e83d9eca2b4e8537b20df8eb8c05284d7e95eb88830d07f0076b21a8c1e07",
       "overflowPx": 0,
-      "consoleErrors": []
+      "consoleErrors": [],
+      "offenders": []
     },
     {
       "route": "kubernetes-orchestration.html",
@@ -239,10 +260,11 @@
       "width": 1440,
       "height": 900,
       "file": "kubernetes-orchestration-desktop.jpg",
-      "bytes": 84665,
-      "sha256": "b3cadcc4cd6053a54b871ea0e880be9269ab0258b7a93e5b9be942c30af80a5d",
+      "bytes": 85608,
+      "sha256": "3480c59c5787379a00d55c0423af64cd4dad4a985702189da39b59a6e5362ea6",
       "overflowPx": 0,
-      "consoleErrors": []
+      "consoleErrors": [],
+      "offenders": []
     },
     {
       "route": "learning-path.html",
@@ -250,10 +272,11 @@
       "width": 1440,
       "height": 900,
       "file": "learning-path-desktop.jpg",
-      "bytes": 92125,
-      "sha256": "0d2dee57a9ca9834ad091955aaeeea56d2dc8307e86597295db86aab8d7306a7",
+      "bytes": 102542,
+      "sha256": "d42d498c2d89aa47f53e383d34adb58dc6560f0fb6a7c4fc56ad50cdd1f0f6d8",
       "overflowPx": 0,
-      "consoleErrors": []
+      "consoleErrors": [],
+      "offenders": []
     },
     {
       "route": "linux.html",
@@ -261,10 +284,11 @@
       "width": 1440,
       "height": 900,
       "file": "linux-desktop.jpg",
-      "bytes": 108248,
-      "sha256": "693c3a533e28dd39523caa05e05bca6588cfd392a1bcdd61a475f0d408984b2d",
+      "bytes": 108294,
+      "sha256": "67a5843858a3a3cedbf02029b8879c612802562945fbfdc1f3de6d1243ed759e",
       "overflowPx": 0,
-      "consoleErrors": []
+      "consoleErrors": [],
+      "offenders": []
     },
     {
       "route": "materialui.html",
@@ -272,10 +296,11 @@
       "width": 1440,
       "height": 900,
       "file": "materialui-desktop.jpg",
-      "bytes": 102607,
-      "sha256": "0e449bf11ed82cb96e1dc343174e64eaad4f3cb896101d1a321de99a8b27e87d",
+      "bytes": 103827,
+      "sha256": "816bb45bf483140fb03f824001582c759b3107b620915f4a197114a116b90d78",
       "overflowPx": 0,
-      "consoleErrors": []
+      "consoleErrors": [],
+      "offenders": []
     },
     {
       "route": "mongodb.html",
@@ -283,10 +308,11 @@
       "width": 1440,
       "height": 900,
       "file": "mongodb-desktop.jpg",
-      "bytes": 92183,
-      "sha256": "e449c4bcf0d69f6af3693e65c639f8cc2c63f459006b37e3f1eb391bf6646cb3",
+      "bytes": 91718,
+      "sha256": "6fece0217da41e7aac8b7e43eb801dd927fe8d0ebaf2c9a3f6df212a6c7ed1c4",
       "overflowPx": 0,
-      "consoleErrors": []
+      "consoleErrors": [],
+      "offenders": []
     },
     {
       "route": "multitenant-saas.html",
@@ -294,10 +320,11 @@
       "width": 1440,
       "height": 900,
       "file": "multitenant-saas-desktop.jpg",
-      "bytes": 110496,
-      "sha256": "fcda43552cdeaea5c56bab3d5efee4c2191dda3d9e0a9c78c842e5a432e0be89",
+      "bytes": 116434,
+      "sha256": "64419897b18a644221113f4b8f2ecc01cccd788d7da92e61f6192611a62112b6",
       "overflowPx": 0,
-      "consoleErrors": []
+      "consoleErrors": [],
+      "offenders": []
     },
     {
       "route": "nextjs.html",
@@ -305,10 +332,11 @@
       "width": 1440,
       "height": 900,
       "file": "nextjs-desktop.jpg",
-      "bytes": 117183,
-      "sha256": "f456b19b0c694c21a374cd7d92283f91283419f30496d7e56ec9b9102b9613f4",
+      "bytes": 118402,
+      "sha256": "776b6834c9a843dfbad8bcdbd0c368d5641da7bcb7c8581c442adff5dcda426b",
       "overflowPx": 0,
-      "consoleErrors": []
+      "consoleErrors": [],
+      "offenders": []
     },
     {
       "route": "nodejs.html",
@@ -316,10 +344,11 @@
       "width": 1440,
       "height": 900,
       "file": "nodejs-desktop.jpg",
-      "bytes": 106536,
-      "sha256": "8d8aa2b80c0e72eab53f0103a1ab373777aa989f2f7b51f65158121ee235302a",
+      "bytes": 107525,
+      "sha256": "715ae3ba50fe5152fc6cf12613e5139d1a6b187c074c830d01da622f5263b468",
       "overflowPx": 0,
-      "consoleErrors": []
+      "consoleErrors": [],
+      "offenders": []
     },
     {
       "route": "observability-sre.html",
@@ -327,10 +356,11 @@
       "width": 1440,
       "height": 900,
       "file": "observability-sre-desktop.jpg",
-      "bytes": 89979,
-      "sha256": "761d75f33ff7b25611e856444a598e9ac564d1287d0821c8797401ba14ccdc09",
+      "bytes": 90831,
+      "sha256": "b0bcdb1b9e51b29bdefc04e55066c525ddbf1b17f35fe953426c581a40e261ef",
       "overflowPx": 0,
-      "consoleErrors": []
+      "consoleErrors": [],
+      "offenders": []
     },
     {
       "route": "postgresql-booking.html",
@@ -338,10 +368,11 @@
       "width": 1440,
       "height": 900,
       "file": "postgresql-booking-desktop.jpg",
-      "bytes": 107046,
-      "sha256": "a1a347e8924794a833e255b203aaedfc7f90bf310571ecc7737a2f539c48fa15",
+      "bytes": 104468,
+      "sha256": "5756786e6b3d3a167536fea3da5f77d91769cae6da5cc6b6732c87ffc4e12ecc",
       "overflowPx": 0,
-      "consoleErrors": []
+      "consoleErrors": [],
+      "offenders": []
     },
     {
       "route": "practice.html",
@@ -349,10 +380,11 @@
       "width": 1440,
       "height": 900,
       "file": "practice-desktop.jpg",
-      "bytes": 83550,
-      "sha256": "4baa3e7cbc9c2ba60359a5119039847b4a2498d105dd6ac271509c1966860b53",
+      "bytes": 97443,
+      "sha256": "31f0cd03f8a609f88351d6321e07eb683502e32ed31ea5fd124dd686e0f598e9",
       "overflowPx": 0,
-      "consoleErrors": []
+      "consoleErrors": [],
+      "offenders": []
     },
     {
       "route": "python-backend-foundations.html",
@@ -360,10 +392,11 @@
       "width": 1440,
       "height": 900,
       "file": "python-backend-foundations-desktop.jpg",
-      "bytes": 138993,
-      "sha256": "023f2d7684670252b0fec1868fa0fa8e4f0b769bf7706539cbaa54f7e1118c20",
+      "bytes": 135003,
+      "sha256": "751d16fd9ff3f2b41c474db48e13e9e872835ca3a388c5bb7ef26cdc21225e00",
       "overflowPx": 0,
-      "consoleErrors": []
+      "consoleErrors": [],
+      "offenders": []
     },
     {
       "route": "react.html",
@@ -371,10 +404,11 @@
       "width": 1440,
       "height": 900,
       "file": "react-desktop.jpg",
-      "bytes": 111801,
-      "sha256": "b0e62acc97b0b6fb11b9a3c007797c449ad762982018c0c3707f10fdf0b60d72",
+      "bytes": 110819,
+      "sha256": "72b525b19bc03219dff8dbaf8334496237714b9150018b9393862fb39824b5bc",
       "overflowPx": 0,
-      "consoleErrors": []
+      "consoleErrors": [],
+      "offenders": []
     },
     {
       "route": "redis.html",
@@ -382,10 +416,11 @@
       "width": 1440,
       "height": 900,
       "file": "redis-desktop.jpg",
-      "bytes": 127384,
-      "sha256": "aa18226140101a5e3992b2ea66f95a5b57fc5d77f5007ed27dca521a1e4d67db",
+      "bytes": 128282,
+      "sha256": "79589b4093f508b49b295d158d54cd43ded9e48aa693755dea0720e9dc763826",
       "overflowPx": 0,
-      "consoleErrors": []
+      "consoleErrors": [],
+      "offenders": []
     },
     {
       "route": "restapi.html",
@@ -393,10 +428,11 @@
       "width": 1440,
       "height": 900,
       "file": "restapi-desktop.jpg",
-      "bytes": 97948,
-      "sha256": "65884f2bc69c3bc0bef078c70f05aabbe265374bf9e51f5a7c6e5c706a0acf66",
+      "bytes": 97002,
+      "sha256": "f003776e54ff5ebaaa60e415a46b839dbedec9928aebbdb24d135ef8e6bef047",
       "overflowPx": 0,
-      "consoleErrors": []
+      "consoleErrors": [],
+      "offenders": []
     },
     {
       "route": "seo.html",
@@ -404,10 +440,11 @@
       "width": 1440,
       "height": 900,
       "file": "seo-desktop.jpg",
-      "bytes": 101148,
-      "sha256": "47ad665f652afd04296ab1ba2378243991ad0c29be0834918f349b96b506713f",
+      "bytes": 105515,
+      "sha256": "5a5e849c0ab6b91326dec6b072176f1f9ae802dd735a67b90338399a34adad21",
       "overflowPx": 0,
-      "consoleErrors": []
+      "consoleErrors": [],
+      "offenders": []
     },
     {
       "route": "syllabus-audit.html",
@@ -415,10 +452,11 @@
       "width": 1440,
       "height": 900,
       "file": "syllabus-audit-desktop.jpg",
-      "bytes": 105003,
-      "sha256": "518fc03081617eb6d607bdb0af4821daea0271c5b08ca8d3cc00d05f1b79e1d7",
+      "bytes": 106778,
+      "sha256": "bae6b1869c6b9f2b678745133ef153ce3192997df1faff9bfa5dd86e54e921b3",
       "overflowPx": 0,
-      "consoleErrors": []
+      "consoleErrors": [],
+      "offenders": []
     },
     {
       "route": "typescript.html",
@@ -426,10 +464,11 @@
       "width": 1440,
       "height": 900,
       "file": "typescript-desktop.jpg",
-      "bytes": 132611,
-      "sha256": "025e7559851ed4f8fbda3f64e6111a5fde16b467b92816c15c044db5df8340a2",
+      "bytes": 130768,
+      "sha256": "0f97291dc0ee63a2f39389754f9df3b243dc18360e408ebe88c4173a1c6bd827",
       "overflowPx": 0,
-      "consoleErrors": []
+      "consoleErrors": [],
+      "offenders": []
     },
     {
       "route": "web-platform-foundations.html",
@@ -437,10 +476,11 @@
       "width": 1440,
       "height": 900,
       "file": "web-platform-foundations-desktop.jpg",
-      "bytes": 87077,
-      "sha256": "d972c06143f0dc2c8c94d38ffa1843c49ad0ecc2723543f5fa7727bbb7af0dd7",
+      "bytes": 87985,
+      "sha256": "d4e808374d11e12d32588009f8318fd2c2fb9fe5ca1f80cbba86dc8c590097e2",
       "overflowPx": 0,
-      "consoleErrors": []
+      "consoleErrors": [],
+      "offenders": []
     },
     {
       "route": "404.html",
@@ -448,10 +488,11 @@
       "width": 768,
       "height": 1024,
       "file": "404-tablet.jpg",
-      "bytes": 21614,
-      "sha256": "a942b05bb6713b2dab4c5c4f52aef8c6d8e56a96a39221ee566ff9417d83e63f",
+      "bytes": 24244,
+      "sha256": "95a6ca57640d553c8fecb5cd3b6bd0eaa69625483218fb377954062ed687e447",
       "overflowPx": 0,
-      "consoleErrors": []
+      "consoleErrors": [],
+      "offenders": []
     },
     {
       "route": "accessibility.html",
@@ -459,10 +500,11 @@
       "width": 768,
       "height": 1024,
       "file": "accessibility-tablet.jpg",
-      "bytes": 107522,
-      "sha256": "e73a76810b8a2789cc30845dedcc08e94c543318a8c1ded56ad10b3eb1b29030",
+      "bytes": 98979,
+      "sha256": "85ee95f731ca83a961c853ac2d991a7794177791fe705bea52cd39de84a5db38",
       "overflowPx": 0,
-      "consoleErrors": []
+      "consoleErrors": [],
+      "offenders": []
     },
     {
       "route": "agentic-ai-developer.html",
@@ -470,10 +512,100 @@
       "width": 768,
       "height": 1024,
       "file": "agentic-ai-developer-tablet.jpg",
-      "bytes": 70295,
-      "sha256": "0de17bb069ed64648e3a90c6ba7344ea7fe3d2d3be94979dc27d37ec70ae3b35",
+      "bytes": 76060,
+      "sha256": "3e96d2442ad781ca4280292af7b29303707889c6e86fd3f39fbfdf7d0fb54e5a",
       "overflowPx": 0,
-      "consoleErrors": []
+      "consoleErrors": [],
+      "offenders": [
+        {
+          "tag": "thead",
+          "id": "",
+          "className": "",
+          "left": 44,
+          "right": 925,
+          "width": 881,
+          "scrollWidth": 881,
+          "overflowX": "visible",
+          "position": "static"
+        },
+        {
+          "tag": "tr",
+          "id": "",
+          "className": "",
+          "left": 44,
+          "right": 925,
+          "width": 881,
+          "scrollWidth": 881,
+          "overflowX": "visible",
+          "position": "static"
+        },
+        {
+          "tag": "th",
+          "id": "",
+          "className": "",
+          "left": 748,
+          "right": 925,
+          "width": 177,
+          "scrollWidth": 176,
+          "overflowX": "visible",
+          "position": "static"
+        },
+        {
+          "tag": "tbody",
+          "id": "",
+          "className": "",
+          "left": 44,
+          "right": 925,
+          "width": 881,
+          "scrollWidth": 881,
+          "overflowX": "visible",
+          "position": "static"
+        },
+        {
+          "tag": "tr",
+          "id": "",
+          "className": "",
+          "left": 44,
+          "right": 925,
+          "width": 881,
+          "scrollWidth": 881,
+          "overflowX": "visible",
+          "position": "static"
+        },
+        {
+          "tag": "td",
+          "id": "",
+          "className": "",
+          "left": 748,
+          "right": 925,
+          "width": 177,
+          "scrollWidth": 176,
+          "overflowX": "visible",
+          "position": "static"
+        },
+        {
+          "tag": "tr",
+          "id": "",
+          "className": "",
+          "left": 44,
+          "right": 925,
+          "width": 881,
+          "scrollWidth": 881,
+          "overflowX": "visible",
+          "position": "static"
+        },
+        {
+          "tag": "td",
+          "id": "",
+          "className": "",
+          "left": 748,
+          "right": 925,
+          "width": 177,
+          "scrollWidth": 176,
+          "overflowX": "visible",
+          "position": "static"
+        }
+      ]
     },
     {
       "route": "ai-engineering.html",
@@ -481,10 +613,11 @@
       "width": 768,
       "height": 1024,
       "file": "ai-engineering-tablet.jpg",
-      "bytes": 112741,
-      "sha256": "43d6801f11650669ccad9581cd3557537319fbd3eb6f72a39425e276f2d39727",
+      "bytes": 109086,
+      "sha256": "e8019156caedf454909dff3fdcdcfda30da98697cf400419e1c1b20dfec130b4",
       "overflowPx": 0,
-      "consoleErrors": []
+      "consoleErrors": [],
+      "offenders": []
     },
     {
       "route": "application-security-privacy.html",
@@ -492,10 +625,11 @@
       "width": 768,
       "height": 1024,
       "file": "application-security-privacy-tablet.jpg",
-      "bytes": 61763,
-      "sha256": "c8deb4ab0cb96034494bdc4df2978394560c27c6ed19f29e7240777c5e010162",
+      "bytes": 61217,
+      "sha256": "3bb153ec6fbff994e300ce90c44b871b9d58553b44168222a49fb47dd2e67d57",
       "overflowPx": 0,
-      "consoleErrors": []
+      "consoleErrors": [],
+      "offenders": []
     },
     {
       "route": "aws-devops-track.html",
@@ -503,10 +637,11 @@
       "width": 768,
       "height": 1024,
       "file": "aws-devops-track-tablet.jpg",
-      "bytes": 45097,
-      "sha256": "178452ab300abb8f37e99c8072a6e6f46b52d3269824ee9f8bc798315391aacb",
+      "bytes": 40791,
+      "sha256": "774ba7b5374aca38ccb41b828676e47e69290169ccc8d83debbc2767d2527fc2",
       "overflowPx": 0,
-      "consoleErrors": []
+      "consoleErrors": [],
+      "offenders": []
     },
     {
       "route": "aws.html",
@@ -514,10 +649,11 @@
       "width": 768,
       "height": 1024,
       "file": "aws-tablet.jpg",
-      "bytes": 89761,
-      "sha256": "109ece0f390863de35e63e561a25efddcfc450df1c23ab2cd409a3851623a89d",
+      "bytes": 79129,
+      "sha256": "8f6cd70334faa2ab8e1c7aab1de2c108c9f089a90492943b5253a0af64fe3924",
       "overflowPx": 0,
-      "consoleErrors": []
+      "consoleErrors": [],
+      "offenders": []
     },
     {
       "route": "backend-system-design.html",
@@ -525,10 +661,11 @@
       "width": 768,
       "height": 1024,
       "file": "backend-system-design-tablet.jpg",
-      "bytes": 73342,
-      "sha256": "67dc9160fedfb7b7e7feb396f30680153068006a30f0a22685b5c97ad45675ce",
+      "bytes": 70267,
+      "sha256": "c3d3d1c091350ba56978fdc9d1404998bd0320f06cc4f97a87be4422d6dbe1a1",
       "overflowPx": 0,
-      "consoleErrors": []
+      "consoleErrors": [],
+      "offenders": []
     },
     {
       "route": "cicd-infrastructure.html",
@@ -536,10 +673,11 @@
       "width": 768,
       "height": 1024,
       "file": "cicd-infrastructure-tablet.jpg",
-      "bytes": 57496,
-      "sha256": "3f0960b169799311ca6e19b9ec5dfa71cf13fc26cd9f02911f9bfcbc7b005875",
+      "bytes": 57032,
+      "sha256": "4dc19111399c08e70dcfbffb99ee138ed0695f50dda67f01280f1d8f87c6069f",
       "overflowPx": 0,
-      "consoleErrors": []
+      "consoleErrors": [],
+      "offenders": []
     },
     {
       "route": "crossbrowser.html",
@@ -547,10 +685,11 @@
       "width": 768,
       "height": 1024,
       "file": "crossbrowser-tablet.jpg",
-      "bytes": 111182,
-      "sha256": "fa22e34aacaf122bd3b4846c639d7798e923a8e8ee9a0fe74b978f8daa6d3c81",
+      "bytes": 103922,
+      "sha256": "00396b8a7decd10a8a4ac6bbc1a37eec89dad06ba03f96dfd28231389f65ff8b",
       "overflowPx": 0,
-      "consoleErrors": []
+      "consoleErrors": [],
+      "offenders": []
     },
     {
       "route": "docker.html",
@@ -558,10 +697,11 @@
       "width": 768,
       "height": 1024,
       "file": "docker-tablet.jpg",
-      "bytes": 96129,
-      "sha256": "36af3b4b2b41557a206cc1c985bd1570ebad085cba0748f7a18dda0cb4210ff6",
+      "bytes": 92047,
+      "sha256": "43c9ca2c75635c3880580bc3b0e4826f061f8022103f1ceaf7964a7330bfb88c",
       "overflowPx": 0,
-      "consoleErrors": []
+      "consoleErrors": [],
+      "offenders": []
     },
     {
       "route": "dsa-testing.html",
@@ -569,10 +709,11 @@
       "width": 768,
       "height": 1024,
       "file": "dsa-testing-tablet.jpg",
-      "bytes": 82071,
-      "sha256": "9756468be05cad9ea15dd14142e0c99b97305174be8031d4bb6a7b6576853c47",
+      "bytes": 77918,
+      "sha256": "6a408ceb94c11fde1129a18fd2c0d9fee05e814b16e1fda2fc0bbb7cb401134f",
       "overflowPx": 0,
-      "consoleErrors": []
+      "consoleErrors": [],
+      "offenders": []
     },
     {
       "route": "expressjs.html",
@@ -580,10 +721,11 @@
       "width": 768,
       "height": 1024,
       "file": "expressjs-tablet.jpg",
-      "bytes": 80408,
-      "sha256": "424ffc3702b41c8cee72d4a1f871c8672f31e54e0759f0ab4295e2636e79a867",
+      "bytes": 75153,
+      "sha256": "67f8e69410e96058aacd6b8004b4b9e42134788738386e0fc1d547ca63443135",
       "overflowPx": 0,
-      "consoleErrors": []
+      "consoleErrors": [],
+      "offenders": []
     },
     {
       "route": "fastapi.html",
@@ -591,10 +733,34 @@
       "width": 768,
       "height": 1024,
       "file": "fastapi-tablet.jpg",
-      "bytes": 89051,
-      "sha256": "e82565c5f21300dc962f5c82cb5fa014556d7301fc9f989793e32b7dcc06e057",
+      "bytes": 82289,
+      "sha256": "7d72cededc8ea7e62a366c62e45ac437826b16cea71b4317e76f4600259230ee",
       "overflowPx": 0,
-      "consoleErrors": []
+      "consoleErrors": [],
+      "offenders": [
+        {
+          "tag": "span",
+          "id": "",
+          "className": "tok-com",
+          "left": 127,
+          "right": 818,
+          "width": 691,
+          "scrollWidth": 0,
+          "overflowX": "visible",
+          "position": "static"
+        },
+        {
+          "tag": "span",
+          "id": "",
+          "className": "tok-com",
+          "left": 431,
+          "right": 782,
+          "width": 350,
+          "scrollWidth": 0,
+          "overflowX": "visible",
+          "position": "static"
+        }
+      ]
     },
     {
       "route": "frontend-system-design.html",
@@ -602,10 +768,11 @@
       "width": 768,
       "height": 1024,
       "file": "frontend-system-design-tablet.jpg",
-      "bytes": 102362,
-      "sha256": "5658c94311eacc05a5779c250c8a350f1331da9dfdc4f301bc5d2b0fcd58880e",
+      "bytes": 96391,
+      "sha256": "6e80be4cb603352f33f927c774c5ed45b1fe64c15256808179aa0edabd6bd636",
       "overflowPx": 0,
-      "consoleErrors": []
+      "consoleErrors": [],
+      "offenders": []
     },
     {
       "route": "gcp-observability.html",
@@ -613,10 +780,11 @@
       "width": 768,
       "height": 1024,
       "file": "gcp-observability-tablet.jpg",
-      "bytes": 89178,
-      "sha256": "c156a4f4805ee7b2c197b3006115257018362765f7559e75c06a91febcb17a4a",
+      "bytes": 80546,
+      "sha256": "f8668f9967a912685359d2b90a3af8a34c839fe7424e36aa48d9c4e1aa062f98",
       "overflowPx": 0,
-      "consoleErrors": []
+      "consoleErrors": [],
+      "offenders": []
     },
     {
       "route": "git-team-workflows.html",
@@ -624,10 +792,11 @@
       "width": 768,
       "height": 1024,
       "file": "git-team-workflows-tablet.jpg",
-      "bytes": 82849,
-      "sha256": "8cc337fdfad46327db83ad26c8f53082f60c2db907362fccfb1806b9f2ed9756",
+      "bytes": 76490,
+      "sha256": "d28abd3a5c076eac9808efb7c96c170a2a01ecf07f29e8573ff68e8edb4e9c73",
       "overflowPx": 0,
-      "consoleErrors": []
+      "consoleErrors": [],
+      "offenders": []
     },
     {
       "route": "index.html",
@@ -635,10 +804,11 @@
       "width": 768,
       "height": 1024,
       "file": "index-tablet.jpg",
-      "bytes": 48804,
-      "sha256": "1d86b4d625cda953ccfc1da49e243b1a697f89c7e7159e9e6f75b13cf8588eb7",
+      "bytes": 44322,
+      "sha256": "65cb7b7a0cdbe90261e511ccb7970d6968cad9fdeb97bc90f9828ed3cc8bd5f5",
       "overflowPx": 0,
-      "consoleErrors": []
+      "consoleErrors": [],
+      "offenders": []
     },
     {
       "route": "interview-practice.html",
@@ -646,10 +816,11 @@
       "width": 768,
       "height": 1024,
       "file": "interview-practice-tablet.jpg",
-      "bytes": 79849,
-      "sha256": "753ace581a72e24467c35a78a2c799b001aae7853b5d437667bd5bd12c38202c",
+      "bytes": 78185,
+      "sha256": "6077a40a29e0fb4c8c5b8bd70dbc204718e014765d4e79dff84c9bde8836099d",
       "overflowPx": 0,
-      "consoleErrors": []
+      "consoleErrors": [],
+      "offenders": []
     },
     {
       "route": "javascript.html",
@@ -657,10 +828,11 @@
       "width": 768,
       "height": 1024,
       "file": "javascript-tablet.jpg",
-      "bytes": 96161,
-      "sha256": "7926ba178bbe0f6bfe10ff6b0b05ffd20ed957f7899aff6dc48ccc23b34b40aa",
+      "bytes": 89319,
+      "sha256": "460cfd0bc84a70b64d468bc70e947be24acc1b6df5888af763160f4ccd904d44",
       "overflowPx": 0,
-      "consoleErrors": []
+      "consoleErrors": [],
+      "offenders": []
     },
     {
       "route": "kafka.html",
@@ -668,10 +840,11 @@
       "width": 768,
       "height": 1024,
       "file": "kafka-tablet.jpg",
-      "bytes": 94046,
-      "sha256": "dc15179a6ecdc077d230e1bb120ae044236d4a50ee7a71d395adb8577f891463",
+      "bytes": 91186,
+      "sha256": "3e38e1f0cc909ddac6488838a8e7e73c4a38914efee41c322c514101b4b560f6",
       "overflowPx": 0,
-      "consoleErrors": []
+      "consoleErrors": [],
+      "offenders": []
     },
     {
       "route": "kubernetes-orchestration.html",
@@ -679,10 +852,11 @@
       "width": 768,
       "height": 1024,
       "file": "kubernetes-orchestration-tablet.jpg",
-      "bytes": 58528,
-      "sha256": "4335cd3d7338e67ee5a349ab02d5014613715f15c88ab8804d3ce34e46b2cd32",
+      "bytes": 58046,
+      "sha256": "1d781032b30cdcafc6d5ade256b837eacfdffc59d14d4a9cd71b61c410123d96",
       "overflowPx": 0,
-      "consoleErrors": []
+      "consoleErrors": [],
+      "offenders": []
     },
     {
       "route": "learning-path.html",
@@ -690,10 +864,11 @@
       "width": 768,
       "height": 1024,
       "file": "learning-path-tablet.jpg",
-      "bytes": 76896,
-      "sha256": "e30ecbf635bb6afe1a0e12283b587f92466aa9f32fb613028a6bbd7402e7c65b",
+      "bytes": 86762,
+      "sha256": "de34ee8a128806f102bfc988e5ea81e8f5144c959a8334a187e37f292da74a59",
       "overflowPx": 0,
-      "consoleErrors": []
+      "consoleErrors": [],
+      "offenders": []
     },
     {
       "route": "linux.html",
@@ -701,10 +876,11 @@
       "width": 768,
       "height": 1024,
       "file": "linux-tablet.jpg",
-      "bytes": 83595,
-      "sha256": "5b01f6328b6010d481156dfb9f668652f334385fce56ff49dfa6ff7ade16f35d",
+      "bytes": 77214,
+      "sha256": "b4e61412d44228148617099e556d2f91d53a910897c4b4a37ed1d3126bd515ec",
       "overflowPx": 0,
-      "consoleErrors": []
+      "consoleErrors": [],
+      "offenders": []
     },
     {
       "route": "materialui.html",
@@ -712,10 +888,23 @@
       "width": 768,
       "height": 1024,
       "file": "materialui-tablet.jpg",
-      "bytes": 89302,
-      "sha256": "59fad1d9a314c08b664ab6d875956990032c2b86763f707e345d17bec23f700e",
+      "bytes": 82001,
+      "sha256": "e6106bbda94567bcef940c855c20b598e3b129a2067291ac0c1e8ba30381f4b0",
       "overflowPx": 0,
-      "consoleErrors": []
+      "consoleErrors": [],
+      "offenders": [
+        {
+          "tag": "span",
+          "id": "",
+          "className": "tok-com",
+          "left": 487,
+          "right": 772,
+          "width": 286,
+          "scrollWidth": 0,
+          "overflowX": "visible",
+          "position": "static"
+        }
+      ]
     },
     {
       "route": "mongodb.html",
@@ -723,10 +912,11 @@
       "width": 768,
       "height": 1024,
       "file": "mongodb-tablet.jpg",
-      "bytes": 74462,
-      "sha256": "9bceb74c98e018c5b0183216075497c83c6334bc30f6ebfc6232bb6061a8f88b",
+      "bytes": 67501,
+      "sha256": "ac89dbc59e510c8225b0a0226d882fdf8661415ece06e9da62587aba775d9f92",
       "overflowPx": 0,
-      "consoleErrors": []
+      "consoleErrors": [],
+      "offenders": []
     },
     {
       "route": "multitenant-saas.html",
@@ -734,10 +924,11 @@
       "width": 768,
       "height": 1024,
       "file": "multitenant-saas-tablet.jpg",
-      "bytes": 79868,
-      "sha256": "696b50e16e21ab681e9f6b1a360c1ac5ad930233e607880839de2b6bf9174a5c",
+      "bytes": 76251,
+      "sha256": "640f0dda0b1e321b10843e811ec1f3c88f84d32e62c8be6deb59fa7fa67959b3",
       "overflowPx": 0,
-      "consoleErrors": []
+      "consoleErrors": [],
+      "offenders": []
     },
     {
       "route": "nextjs.html",
@@ -745,10 +936,23 @@
       "width": 768,
       "height": 1024,
       "file": "nextjs-tablet.jpg",
-      "bytes": 93076,
-      "sha256": "e605e3ac950f8d4b377b7e59262906985df88e39192bf55fdad862787e760e1b",
+      "bytes": 88364,
+      "sha256": "fbb774f04402c44181118e381a3dec614ee09ec5b44461f1bea3f40901012d89",
       "overflowPx": 0,
-      "consoleErrors": []
+      "consoleErrors": [],
+      "offenders": [
+        {
+          "tag": "span",
+          "id": "",
+          "className": "tok-com",
+          "left": 459,
+          "right": 1021,
+          "width": 562,
+          "scrollWidth": 0,
+          "overflowX": "visible",
+          "position": "static"
+        }
+      ]
     },
     {
       "route": "nodejs.html",
@@ -756,10 +960,23 @@
       "width": 768,
       "height": 1024,
       "file": "nodejs-tablet.jpg",
-      "bytes": 90672,
-      "sha256": "a813206817f78b76665b1fdf47eeb8c728f2f864763b323fd798e46ad9f6ca0d",
+      "bytes": 85188,
+      "sha256": "a87af74fa23bc4e713d725e16a162b597c3d97711b4e7ad6189394b0dc4e97f9",
       "overflowPx": 0,
-      "consoleErrors": []
+      "consoleErrors": [],
+      "offenders": [
+        {
+          "tag": "span",
+          "id": "",
+          "className": "tok-com",
+          "left": 487,
+          "right": 920,
+          "width": 433,
+          "scrollWidth": 0,
+          "overflowX": "visible",
+          "position": "static"
+        }
+      ]
     },
     {
       "route": "observability-sre.html",
@@ -767,10 +984,11 @@
       "width": 768,
       "height": 1024,
       "file": "observability-sre-tablet.jpg",
-      "bytes": 61421,
-      "sha256": "9934cc1cbf2c0d4ca43caea2337570f8a1814c8fb49e22c4ed5cc820457fe0b6",
+      "bytes": 60919,
+      "sha256": "5a403d9db607b88e1f985a5e7faa9bebaf0ceb5f0199de861228df940159c2b0",
       "overflowPx": 0,
-      "consoleErrors": []
+      "consoleErrors": [],
+      "offenders": []
     },
     {
       "route": "postgresql-booking.html",
@@ -778,10 +996,11 @@
       "width": 768,
       "height": 1024,
       "file": "postgresql-booking-tablet.jpg",
-      "bytes": 79586,
-      "sha256": "c981aeb54e51cc07a4723f6e034a616290c63c61cb72b2ce4fbcc0985de7b446",
+      "bytes": 70926,
+      "sha256": "df796b5cd6afb08a64c07fb320bfe49bd96072f14153b860cc11cc9e3cd96ac7",
       "overflowPx": 0,
-      "consoleErrors": []
+      "consoleErrors": [],
+      "offenders": []
     },
     {
       "route": "practice.html",
@@ -789,10 +1008,11 @@
       "width": 768,
       "height": 1024,
       "file": "practice-tablet.jpg",
-      "bytes": 86099,
-      "sha256": "651c0655ae98b34b352d0c35cafbb4e5243e8d3f3f4a3b641228e2a21ebad30d",
+      "bytes": 82386,
+      "sha256": "45d6e09496fa5fd21a14eaaebdaa59b7226c894aa3e4117127972f1b1fcf61d4",
       "overflowPx": 0,
-      "consoleErrors": []
+      "consoleErrors": [],
+      "offenders": []
     },
     {
       "route": "python-backend-foundations.html",
@@ -800,10 +1020,11 @@
       "width": 768,
       "height": 1024,
       "file": "python-backend-foundations-tablet.jpg",
-      "bytes": 105484,
-      "sha256": "174c46a574129721afa719a33f80b85122c466337913197cfce3b1788eb6fda2",
+      "bytes": 101431,
+      "sha256": "af59ec9126a7624bcdadb60c3d7611048d4a440b9ce2c9baf3e323ae3dc950dd",
       "overflowPx": 0,
-      "consoleErrors": []
+      "consoleErrors": [],
+      "offenders": []
     },
     {
       "route": "react.html",
@@ -811,10 +1032,23 @@
       "width": 768,
       "height": 1024,
       "file": "react-tablet.jpg",
-      "bytes": 89262,
-      "sha256": "4406a08d6a22eb6728d44dc90f5bed5b3e3b57f406d759f8c1950b43a729955c",
+      "bytes": 84021,
+      "sha256": "68afb2c9555a2a4d6b0515bc802f2aa4c1340e142a07633352c9d430611eedac",
       "overflowPx": 0,
-      "consoleErrors": []
+      "consoleErrors": [],
+      "offenders": [
+        {
+          "tag": "span",
+          "id": "",
+          "className": "tok-com",
+          "left": 394,
+          "right": 772,
+          "width": 378,
+          "scrollWidth": 0,
+          "overflowX": "visible",
+          "position": "static"
+        }
+      ]
     },
     {
       "route": "redis.html",
@@ -822,10 +1056,11 @@
       "width": 768,
       "height": 1024,
       "file": "redis-tablet.jpg",
-      "bytes": 88632,
-      "sha256": "c91ee1862518b25c89fdfccf8a5b35205871f8d10858112e38f1b08dcac96acd",
+      "bytes": 88608,
+      "sha256": "b4bbf9c7870a2f6f8c7900989e5ee2e48ecfaee7cd30ac7fd8799c9ca668e133",
       "overflowPx": 0,
-      "consoleErrors": []
+      "consoleErrors": [],
+      "offenders": []
     },
     {
       "route": "restapi.html",
@@ -833,10 +1068,11 @@
       "width": 768,
       "height": 1024,
       "file": "restapi-tablet.jpg",
-      "bytes": 88147,
-      "sha256": "da275a2916f4e790525a19ecca14626a01b5a4ffb84ba94bda2e3b6f35a09053",
+      "bytes": 81884,
+      "sha256": "ad87c8c8876e8163e0577ff1f1e7c5978c38e4d50c83a5b73da68f518f3ebfad",
       "overflowPx": 0,
-      "consoleErrors": []
+      "consoleErrors": [],
+      "offenders": []
     },
     {
       "route": "seo.html",
@@ -844,10 +1080,11 @@
       "width": 768,
       "height": 1024,
       "file": "seo-tablet.jpg",
-      "bytes": 89383,
-      "sha256": "a0f0dc138272e54ea972124311556f87334b4f0316b6da458553de2b9d1ca40c",
+      "bytes": 81394,
+      "sha256": "3abb1193f38eb7d04f798aa4958fb55d82181e96d44fdb0aa76105d487699bbb",
       "overflowPx": 0,
-      "consoleErrors": []
+      "consoleErrors": [],
+      "offenders": []
     },
     {
       "route": "syllabus-audit.html",
@@ -855,10 +1092,11 @@
       "width": 768,
       "height": 1024,
       "file": "syllabus-audit-tablet.jpg",
-      "bytes": 94459,
-      "sha256": "1bca6ba5ac181d609c310ecd1aaa3e0fafeafc563c227925d5b1a8dba3546929",
+      "bytes": 92564,
+      "sha256": "ec45a7826691234ba8a565c86b46256ab48444bb59e49082941b31dab11ad816",
       "overflowPx": 0,
-      "consoleErrors": []
+      "consoleErrors": [],
+      "offenders": []
     },
     {
       "route": "typescript.html",
@@ -866,10 +1104,11 @@
       "width": 768,
       "height": 1024,
       "file": "typescript-tablet.jpg",
-      "bytes": 87677,
-      "sha256": "d441faf0abace47b226da31032effe9ec5b32a9aa3f8e0446e2a92c2f3e6acf6",
+      "bytes": 80661,
+      "sha256": "d4f4bee0c04ed94f054d250b80569ed5982f68b3fc6b87e499670f904c65d594",
       "overflowPx": 0,
-      "consoleErrors": []
+      "consoleErrors": [],
+      "offenders": []
     },
     {
       "route": "web-platform-foundations.html",
@@ -877,10 +1116,11 @@
       "width": 768,
       "height": 1024,
       "file": "web-platform-foundations-tablet.jpg",
-      "bytes": 59041,
-      "sha256": "c4752977a604fddda2a9cfc3bcd6a03d899d8a6ae24a5d33df2bb66d4002492d",
+      "bytes": 58524,
+      "sha256": "f70fcba24010caa90b58eebb528bb237ef136f32539dcfa9ca0fcfb11cf8494c",
       "overflowPx": 0,
-      "consoleErrors": []
+      "consoleErrors": [],
+      "offenders": []
     },
     {
       "route": "404.html",
@@ -888,10 +1128,11 @@
       "width": 390,
       "height": 844,
       "file": "404-mobile.jpg",
-      "bytes": 18147,
-      "sha256": "302247f17378c4ed6867770b565eeb3e58a35fe3ccf1fc6faea00264e4f7f9d9",
+      "bytes": 18579,
+      "sha256": "595e9902b6b506ab92a1d22832152435d64a8e082334834a1fa2376812d9ec03",
       "overflowPx": 0,
-      "consoleErrors": []
+      "consoleErrors": [],
+      "offenders": []
     },
     {
       "route": "accessibility.html",
@@ -899,10 +1140,11 @@
       "width": 390,
       "height": 844,
       "file": "accessibility-mobile.jpg",
-      "bytes": 46739,
-      "sha256": "a006258218277fc1d3a8ea44af2c599eef269f9c79b886d7ecd46ce5027da6c1",
+      "bytes": 40381,
+      "sha256": "64fe8d727df7330fe7bec0e0cb68bfade49192b2b61be41ae13c8be095097552",
       "overflowPx": 0,
-      "consoleErrors": []
+      "consoleErrors": [],
+      "offenders": []
     },
     {
       "route": "agentic-ai-developer.html",
@@ -910,10 +1152,100 @@
       "width": 390,
       "height": 844,
       "file": "agentic-ai-developer-mobile.jpg",
-      "bytes": 40258,
-      "sha256": "4417d054c647d4763d51d9492a8ed6f57fffdfd4b01f4dbaf9f747d7e1bf8758",
+      "bytes": 42342,
+      "sha256": "72bd1855597bbd4f3780e270fd8f4685ef2cbc5a802f0bc273b560542641fe9c",
       "overflowPx": 0,
-      "consoleErrors": []
+      "consoleErrors": [],
+      "offenders": [
+        {
+          "tag": "thead",
+          "id": "",
+          "className": "",
+          "left": 37,
+          "right": 917,
+          "width": 881,
+          "scrollWidth": 881,
+          "overflowX": "visible",
+          "position": "static"
+        },
+        {
+          "tag": "tr",
+          "id": "",
+          "className": "",
+          "left": 37,
+          "right": 917,
+          "width": 881,
+          "scrollWidth": 881,
+          "overflowX": "visible",
+          "position": "static"
+        },
+        {
+          "tag": "tbody",
+          "id": "",
+          "className": "",
+          "left": 37,
+          "right": 917,
+          "width": 881,
+          "scrollWidth": 881,
+          "overflowX": "visible",
+          "position": "static"
+        },
+        {
+          "tag": "tr",
+          "id": "",
+          "className": "",
+          "left": 37,
+          "right": 917,
+          "width": 881,
+          "scrollWidth": 881,
+          "overflowX": "visible",
+          "position": "static"
+        },
+        {
+          "tag": "tr",
+          "id": "",
+          "className": "",
+          "left": 37,
+          "right": 917,
+          "width": 881,
+          "scrollWidth": 881,
+          "overflowX": "visible",
+          "position": "static"
+        },
+        {
+          "tag": "tr",
+          "id": "",
+          "className": "",
+          "left": 37,
+          "right": 917,
+          "width": 881,
+          "scrollWidth": 881,
+          "overflowX": "visible",
+          "position": "static"
+        },
+        {
+          "tag": "tr",
+          "id": "",
+          "className": "",
+          "left": 37,
+          "right": 917,
+          "width": 881,
+          "scrollWidth": 881,
+          "overflowX": "visible",
+          "position": "static"
+        },
+        {
+          "tag": "tr",
+          "id": "",
+          "className": "",
+          "left": 37,
+          "right": 917,
+          "width": 881,
+          "scrollWidth": 881,
+          "overflowX": "visible",
+          "position": "static"
+        }
+      ]
     },
     {
       "route": "ai-engineering.html",
@@ -921,10 +1253,11 @@
       "width": 390,
       "height": 844,
       "file": "ai-engineering-mobile.jpg",
-      "bytes": 50574,
-      "sha256": "b9dd0eb10cd400c3658dc84ef4cbd5c6263753defb3fba385d3687e88816cec8",
+      "bytes": 45828,
+      "sha256": "c7e80f754ef6baf7476e45bcdac57cf01f5e4d317e6384643a3bd08d065bb340",
       "overflowPx": 0,
-      "consoleErrors": []
+      "consoleErrors": [],
+      "offenders": []
     },
     {
       "route": "application-security-privacy.html",
@@ -932,10 +1265,11 @@
       "width": 390,
       "height": 844,
       "file": "application-security-privacy-mobile.jpg",
-      "bytes": 38122,
-      "sha256": "6e81f6cdf46c750b6ec95f7de8d7195d4104e86e52fe205db40d0587fa6bc13f",
+      "bytes": 37780,
+      "sha256": "a7bd498d929c60301849729289ae70ac56241973160ebee9c92f565fa0e2031a",
       "overflowPx": 0,
-      "consoleErrors": []
+      "consoleErrors": [],
+      "offenders": []
     },
     {
       "route": "aws-devops-track.html",
@@ -943,10 +1277,11 @@
       "width": 390,
       "height": 844,
       "file": "aws-devops-track-mobile.jpg",
-      "bytes": 28510,
-      "sha256": "ca692af625da7bdbbce573660d2631ad881e03e6ee1c504fe429bc067cd8a809",
+      "bytes": 28156,
+      "sha256": "25938acd40f8c1d9abf5bd05a55b2c6a537e9f0699fdbefde0814892d780305c",
       "overflowPx": 0,
-      "consoleErrors": []
+      "consoleErrors": [],
+      "offenders": []
     },
     {
       "route": "aws.html",
@@ -954,10 +1289,100 @@
       "width": 390,
       "height": 844,
       "file": "aws-mobile.jpg",
-      "bytes": 38274,
-      "sha256": "9ef1783ce7e4c3976b040fcb82928ffdf9bcd5bfdf27ec283e8901ac091c301f",
+      "bytes": 33115,
+      "sha256": "e6de4e783248c3ef2f4c2adfcc6704cb0dacce3ccad7e05a99a67429ca0ea091",
       "overflowPx": 0,
-      "consoleErrors": []
+      "consoleErrors": [],
+      "offenders": [
+        {
+          "tag": "table",
+          "id": "",
+          "className": "",
+          "left": 57,
+          "right": 537,
+          "width": 480,
+          "scrollWidth": 480,
+          "overflowX": "auto",
+          "position": "static"
+        },
+        {
+          "tag": "thead",
+          "id": "",
+          "className": "",
+          "left": 57,
+          "right": 537,
+          "width": 480,
+          "scrollWidth": 480,
+          "overflowX": "visible",
+          "position": "static"
+        },
+        {
+          "tag": "tr",
+          "id": "",
+          "className": "",
+          "left": 57,
+          "right": 537,
+          "width": 480,
+          "scrollWidth": 480,
+          "overflowX": "visible",
+          "position": "static"
+        },
+        {
+          "tag": "tbody",
+          "id": "",
+          "className": "",
+          "left": 57,
+          "right": 537,
+          "width": 480,
+          "scrollWidth": 480,
+          "overflowX": "visible",
+          "position": "static"
+        },
+        {
+          "tag": "tr",
+          "id": "",
+          "className": "",
+          "left": 57,
+          "right": 537,
+          "width": 480,
+          "scrollWidth": 480,
+          "overflowX": "visible",
+          "position": "static"
+        },
+        {
+          "tag": "tr",
+          "id": "",
+          "className": "",
+          "left": 57,
+          "right": 537,
+          "width": 480,
+          "scrollWidth": 480,
+          "overflowX": "visible",
+          "position": "static"
+        },
+        {
+          "tag": "tr",
+          "id": "",
+          "className": "",
+          "left": 57,
+          "right": 537,
+          "width": 480,
+          "scrollWidth": 480,
+          "overflowX": "visible",
+          "position": "static"
+        },
+        {
+          "tag": "th",
+          "id": "",
+          "className": "",
+          "left": 292,
+          "right": 428,
+          "width": 137,
+          "scrollWidth": 137,
+          "overflowX": "visible",
+          "position": "sticky"
+        }
+      ]
     },
     {
       "route": "backend-system-design.html",
@@ -965,10 +1390,11 @@
       "width": 390,
       "height": 844,
       "file": "backend-system-design-mobile.jpg",
-      "bytes": 33270,
-      "sha256": "d05700cf3f69d1ef499bd9b91614d43e072ab9bc54589145c0383d5e307c1dc4",
+      "bytes": 30644,
+      "sha256": "d8ffca8992db90781d564e6a9de542a6cf55a54b4d08fbfcb50b7f57803279bc",
       "overflowPx": 0,
-      "consoleErrors": []
+      "consoleErrors": [],
+      "offenders": []
     },
     {
       "route": "cicd-infrastructure.html",
@@ -976,10 +1402,11 @@
       "width": 390,
       "height": 844,
       "file": "cicd-infrastructure-mobile.jpg",
-      "bytes": 38300,
-      "sha256": "c693416076ce89f69a7dab54e38191e09f2b3877d75d77edcf637768cec8517a",
+      "bytes": 37960,
+      "sha256": "842fc405e5e14dc19c26b3526bdc76ceef76b3c0790c2024311f5f6b7ffbaf51",
       "overflowPx": 0,
-      "consoleErrors": []
+      "consoleErrors": [],
+      "offenders": []
     },
     {
       "route": "crossbrowser.html",
@@ -987,10 +1414,11 @@
       "width": 390,
       "height": 844,
       "file": "crossbrowser-mobile.jpg",
-      "bytes": 43179,
-      "sha256": "c9e8742c0171c248235ef3d306c33b08b6183dfb01a2dbc50ffad9e5865bfd66",
+      "bytes": 37819,
+      "sha256": "05c33361e1b48775cf52da9a8cdfb46ea70a3075669ee335e2308a7075b8f5e7",
       "overflowPx": 0,
-      "consoleErrors": []
+      "consoleErrors": [],
+      "offenders": []
     },
     {
       "route": "docker.html",
@@ -998,10 +1426,11 @@
       "width": 390,
       "height": 844,
       "file": "docker-mobile.jpg",
-      "bytes": 47275,
-      "sha256": "67add2a3a6993e65365edd87c5130d22cfc75251dd3aa04be327982704abf4ef",
+      "bytes": 43393,
+      "sha256": "ee9d6d3d12da4c7e37151adffba3155b58144d0dc83403166232aa940f52ba11",
       "overflowPx": 0,
-      "consoleErrors": []
+      "consoleErrors": [],
+      "offenders": []
     },
     {
       "route": "dsa-testing.html",
@@ -1009,10 +1438,11 @@
       "width": 390,
       "height": 844,
       "file": "dsa-testing-mobile.jpg",
-      "bytes": 48346,
-      "sha256": "174ec78f40a6c77edac61ce32f823a0cd089e756b971ec0b2a943e879bb7125d",
+      "bytes": 45006,
+      "sha256": "9f0ca6b300fa854bb1ee1c132a41b0fdc2772fa6448ccab927592ec962e04907",
       "overflowPx": 0,
-      "consoleErrors": []
+      "consoleErrors": [],
+      "offenders": []
     },
     {
       "route": "expressjs.html",
@@ -1020,10 +1450,34 @@
       "width": 390,
       "height": 844,
       "file": "expressjs-mobile.jpg",
-      "bytes": 42653,
-      "sha256": "49f05462e753f9be13ebfaa6dd02e8ddc024af66c18be15bcacab0be3ccf7e58",
+      "bytes": 38104,
+      "sha256": "5b896cc1f936e0ac5274e6a46e9b54f350ce607a64f3347f627c5b25bc17c04f",
       "overflowPx": 0,
-      "consoleErrors": []
+      "consoleErrors": [],
+      "offenders": [
+        {
+          "tag": "span",
+          "id": "",
+          "className": "tok-com",
+          "left": 100,
+          "right": 538,
+          "width": 437,
+          "scrollWidth": 0,
+          "overflowX": "visible",
+          "position": "static"
+        },
+        {
+          "tag": "span",
+          "id": "",
+          "className": "tok-com",
+          "left": 100,
+          "right": 513,
+          "width": 413,
+          "scrollWidth": 0,
+          "overflowX": "visible",
+          "position": "static"
+        }
+      ]
     },
     {
       "route": "fastapi.html",
@@ -1031,10 +1485,45 @@
       "width": 390,
       "height": 844,
       "file": "fastapi-mobile.jpg",
-      "bytes": 42592,
-      "sha256": "c54c48e4bebe86c4e979675af08333306e7cabf8709a13d2ec5595ee3a42ea42",
+      "bytes": 38897,
+      "sha256": "7760379f6df1c568b7abbd46773d1d55aa388df5c1ef2097cb63ba4eb71a8f5e",
       "overflowPx": 0,
-      "consoleErrors": []
+      "consoleErrors": [],
+      "offenders": [
+        {
+          "tag": "span",
+          "id": "",
+          "className": "tok-com",
+          "left": 100,
+          "right": 719,
+          "width": 619,
+          "scrollWidth": 0,
+          "overflowX": "visible",
+          "position": "static"
+        },
+        {
+          "tag": "span",
+          "id": "",
+          "className": "tok-com",
+          "left": 373,
+          "right": 686,
+          "width": 314,
+          "scrollWidth": 0,
+          "overflowX": "visible",
+          "position": "static"
+        },
+        {
+          "tag": "span",
+          "id": "",
+          "className": "tok-com",
+          "left": 100,
+          "right": 406,
+          "width": 305,
+          "scrollWidth": 0,
+          "overflowX": "visible",
+          "position": "static"
+        }
+      ]
     },
     {
       "route": "frontend-system-design.html",
@@ -1042,10 +1531,11 @@
       "width": 390,
       "height": 844,
       "file": "frontend-system-design-mobile.jpg",
-      "bytes": 45400,
-      "sha256": "dc5a91bf4e0ef9f62ae87a9a2f70e6672ebd6f0e89055ad4208302c90962e0a4",
+      "bytes": 42937,
+      "sha256": "a25ac99b90727d0b0a08c389a531ef4206203b835359b9d346e526e671adc853",
       "overflowPx": 0,
-      "consoleErrors": []
+      "consoleErrors": [],
+      "offenders": []
     },
     {
       "route": "gcp-observability.html",
@@ -1053,10 +1543,11 @@
       "width": 390,
       "height": 844,
       "file": "gcp-observability-mobile.jpg",
-      "bytes": 43992,
-      "sha256": "1e2dbae592654815c1c2a44a895b83418108511028a182f39d8957c218aa8539",
+      "bytes": 36764,
+      "sha256": "a6780fb3e0fd440d4b25c4b37fe0881cf811ecc025d3a462b98bd1a96129c9fb",
       "overflowPx": 0,
-      "consoleErrors": []
+      "consoleErrors": [],
+      "offenders": []
     },
     {
       "route": "git-team-workflows.html",
@@ -1064,10 +1555,11 @@
       "width": 390,
       "height": 844,
       "file": "git-team-workflows-mobile.jpg",
-      "bytes": 49715,
-      "sha256": "60f5407327548ffb7baac748da27fec382c8eaa87b81404933c6350d9a9d9959",
+      "bytes": 45890,
+      "sha256": "c9fe3956a50e2f40a129c86e6e31a34c9f587f79d85e83009320ee1debc8d786",
       "overflowPx": 0,
-      "consoleErrors": []
+      "consoleErrors": [],
+      "offenders": []
     },
     {
       "route": "index.html",
@@ -1075,10 +1567,11 @@
       "width": 390,
       "height": 844,
       "file": "index-mobile.jpg",
-      "bytes": 34023,
-      "sha256": "83deff76f6b4bfae0cc060ae113579acd8d020d153f6dae2526a2da140749d47",
+      "bytes": 30409,
+      "sha256": "5161dda3902efe336291c3638d475891553162886b8529f9fe58f740b8df536e",
       "overflowPx": 0,
-      "consoleErrors": []
+      "consoleErrors": [],
+      "offenders": []
     },
     {
       "route": "interview-practice.html",
@@ -1086,10 +1579,11 @@
       "width": 390,
       "height": 844,
       "file": "interview-practice-mobile.jpg",
-      "bytes": 32216,
-      "sha256": "1fe13816a3d9467af0a6d18dba5ae3ba881f19ce8723768a1f434b15c188adcd",
+      "bytes": 30120,
+      "sha256": "9bfaeecff619add1b7e354df69213246f4638de7bb9eb0419696a940718ed8fc",
       "overflowPx": 0,
-      "consoleErrors": []
+      "consoleErrors": [],
+      "offenders": []
     },
     {
       "route": "javascript.html",
@@ -1097,10 +1591,67 @@
       "width": 390,
       "height": 844,
       "file": "javascript-mobile.jpg",
-      "bytes": 42550,
-      "sha256": "53e1a658e1c02973f20bc73efc2a2187f9281d68e63cb4bb36053dd3ab6fe6c8",
+      "bytes": 39245,
+      "sha256": "1816c7be4e8127722d76ba2125d0238cf6137973b42e042b2a41dc5bc96b1b8b",
       "overflowPx": 0,
-      "consoleErrors": []
+      "consoleErrors": [],
+      "offenders": [
+        {
+          "tag": "span",
+          "id": "",
+          "className": "tok-com",
+          "left": 340,
+          "right": 637,
+          "width": 297,
+          "scrollWidth": 0,
+          "overflowX": "visible",
+          "position": "static"
+        },
+        {
+          "tag": "span",
+          "id": "",
+          "className": "tok-com",
+          "left": 331,
+          "right": 637,
+          "width": 305,
+          "scrollWidth": 0,
+          "overflowX": "visible",
+          "position": "static"
+        },
+        {
+          "tag": "span",
+          "id": "",
+          "className": "tok-com",
+          "left": 315,
+          "right": 637,
+          "width": 322,
+          "scrollWidth": 0,
+          "overflowX": "visible",
+          "position": "static"
+        },
+        {
+          "tag": "span",
+          "id": "",
+          "className": "tok-com",
+          "left": 340,
+          "right": 562,
+          "width": 223,
+          "scrollWidth": 0,
+          "overflowX": "visible",
+          "position": "static"
+        },
+        {
+          "tag": "span",
+          "id": "",
+          "className": "tok-com",
+          "left": 323,
+          "right": 538,
+          "width": 215,
+          "scrollWidth": 0,
+          "overflowX": "visible",
+          "position": "static"
+        }
+      ]
     },
     {
       "route": "kafka.html",
@@ -1108,10 +1659,11 @@
       "width": 390,
       "height": 844,
       "file": "kafka-mobile.jpg",
-      "bytes": 49771,
-      "sha256": "123f8d9ab6cd8ab0ccd5d882264f7bbd1a51fa56378f74961b1c95654eb86a22",
+      "bytes": 47333,
+      "sha256": "7830e4a74df5cb9ef353247d1354b5d0b8bd10bfd926eaa27b1dfc7272f53529",
       "overflowPx": 0,
-      "consoleErrors": []
+      "consoleErrors": [],
+      "offenders": []
     },
     {
       "route": "kubernetes-orchestration.html",
@@ -1119,10 +1671,11 @@
       "width": 390,
       "height": 844,
       "file": "kubernetes-orchestration-mobile.jpg",
-      "bytes": 37929,
-      "sha256": "48d1bd036cb983edd05ab4acbba49be6967d4a12924b4d28843463c128571ffd",
+      "bytes": 37555,
+      "sha256": "8f8751564f73a8224b127ac0a822e9596a8adc4505859bf0c9240519c44bd65e",
       "overflowPx": 0,
-      "consoleErrors": []
+      "consoleErrors": [],
+      "offenders": []
     },
     {
       "route": "learning-path.html",
@@ -1130,10 +1683,23 @@
       "width": 390,
       "height": 844,
       "file": "learning-path-mobile.jpg",
-      "bytes": 34562,
-      "sha256": "d463878e0d6abd43bd3edc2cd3908fb591ca8b3a8a27732d7d571b1683d1bfd4",
+      "bytes": 32428,
+      "sha256": "e18d043267ee09050172453ba00e49af79c2c4e819da48295aac2e68062d0a41",
       "overflowPx": 0,
-      "consoleErrors": []
+      "consoleErrors": [],
+      "offenders": [
+        {
+          "tag": "code",
+          "id": "",
+          "className": "",
+          "left": 25,
+          "right": 467,
+          "width": 442,
+          "scrollWidth": 0,
+          "overflowX": "visible",
+          "position": "static"
+        }
+      ]
     },
     {
       "route": "linux.html",
@@ -1141,10 +1707,45 @@
       "width": 390,
       "height": 844,
       "file": "linux-mobile.jpg",
-      "bytes": 49580,
-      "sha256": "d3f8a2993e0b0c6972b3faf32b99ce14c0c4fc7010802646f6e6325d6baea78c",
+      "bytes": 42901,
+      "sha256": "f947b2775828f9cb8fa3a526288d39a85f368fa59c3f8cdaee4191012e652bcd",
       "overflowPx": 0,
-      "consoleErrors": []
+      "consoleErrors": [],
+      "offenders": [
+        {
+          "tag": "span",
+          "id": "",
+          "className": "tok-com",
+          "left": 100,
+          "right": 670,
+          "width": 569,
+          "scrollWidth": 0,
+          "overflowX": "visible",
+          "position": "static"
+        },
+        {
+          "tag": "span",
+          "id": "",
+          "className": "tok-com",
+          "left": 100,
+          "right": 546,
+          "width": 446,
+          "scrollWidth": 0,
+          "overflowX": "visible",
+          "position": "static"
+        },
+        {
+          "tag": "span",
+          "id": "",
+          "className": "tok-com",
+          "left": 100,
+          "right": 521,
+          "width": 421,
+          "scrollWidth": 0,
+          "overflowX": "visible",
+          "position": "static"
+        }
+      ]
     },
     {
       "route": "materialui.html",
@@ -1152,10 +1753,56 @@
       "width": 390,
       "height": 844,
       "file": "materialui-mobile.jpg",
-      "bytes": 44039,
-      "sha256": "ec00f066010894e4f00304e118ea9c89474ba9f415c0a2159265f95010eefa8c",
+      "bytes": 39346,
+      "sha256": "d3172256ad51d5b95d75b8829042933e4ca666e823b9d37827be6898440b205e",
       "overflowPx": 0,
-      "consoleErrors": []
+      "consoleErrors": [],
+      "offenders": [
+        {
+          "tag": "span",
+          "id": "",
+          "className": "tok-com",
+          "left": 100,
+          "right": 620,
+          "width": 520,
+          "scrollWidth": 0,
+          "overflowX": "visible",
+          "position": "static"
+        },
+        {
+          "tag": "span",
+          "id": "",
+          "className": "tok-com",
+          "left": 100,
+          "right": 472,
+          "width": 371,
+          "scrollWidth": 0,
+          "overflowX": "visible",
+          "position": "static"
+        },
+        {
+          "tag": "span",
+          "id": "",
+          "className": "tok-str",
+          "left": 381,
+          "right": 455,
+          "width": 74,
+          "scrollWidth": 0,
+          "overflowX": "visible",
+          "position": "static"
+        },
+        {
+          "tag": "span",
+          "id": "",
+          "className": "tok-tag",
+          "left": 331,
+          "right": 406,
+          "width": 74,
+          "scrollWidth": 0,
+          "overflowX": "visible",
+          "position": "static"
+        }
+      ]
     },
     {
       "route": "mongodb.html",
@@ -1163,10 +1810,45 @@
       "width": 390,
       "height": 844,
       "file": "mongodb-mobile.jpg",
-      "bytes": 40963,
-      "sha256": "4e71a3d89767260d43b8df811aa033f2fe86ff9c0a1ccb03c0cc3b043488f1fb",
+      "bytes": 38091,
+      "sha256": "deefafdd90b04722ff44fbda923d7aeb55b9af644a8db8ff589589278615e23c",
       "overflowPx": 0,
-      "consoleErrors": []
+      "consoleErrors": [],
+      "offenders": [
+        {
+          "tag": "span",
+          "id": "",
+          "className": "tok-com",
+          "left": 381,
+          "right": 587,
+          "width": 206,
+          "scrollWidth": 0,
+          "overflowX": "visible",
+          "position": "static"
+        },
+        {
+          "tag": "span",
+          "id": "",
+          "className": "tok-com",
+          "left": 100,
+          "right": 513,
+          "width": 413,
+          "scrollWidth": 0,
+          "overflowX": "visible",
+          "position": "static"
+        },
+        {
+          "tag": "span",
+          "id": "",
+          "className": "tok-com",
+          "left": 100,
+          "right": 422,
+          "width": 322,
+          "scrollWidth": 0,
+          "overflowX": "visible",
+          "position": "static"
+        }
+      ]
     },
     {
       "route": "multitenant-saas.html",
@@ -1174,10 +1856,11 @@
       "width": 390,
       "height": 844,
       "file": "multitenant-saas-mobile.jpg",
-      "bytes": 41496,
-      "sha256": "6caf2307d4bf0e4c859e37459484837494825b04f475dd7ab5ab056f6708e23d",
+      "bytes": 38914,
+      "sha256": "b8e511dc5106014532b62c396d78f33deba47d81f404a08131da22fdac17cc31",
       "overflowPx": 0,
-      "consoleErrors": []
+      "consoleErrors": [],
+      "offenders": []
     },
     {
       "route": "nextjs.html",
@@ -1185,10 +1868,11 @@
       "width": 390,
       "height": 844,
       "file": "nextjs-mobile.jpg",
-      "bytes": 47895,
-      "sha256": "481dfab652a4a60c1c62522f907b6bf5a75ace6ab739fc01048f94cbc78b4bc0",
+      "bytes": 43261,
+      "sha256": "3ba7b8fec7f06e76b6e16ecf76ac4affbe80ab1585c23a72a5f6b8da6d6131f6",
       "overflowPx": 0,
-      "consoleErrors": []
+      "consoleErrors": [],
+      "offenders": []
     },
     {
       "route": "nodejs.html",
@@ -1196,10 +1880,34 @@
       "width": 390,
       "height": 844,
       "file": "nodejs-mobile.jpg",
-      "bytes": 42971,
-      "sha256": "948d814e65a1f6d4783933fa3ebea4eedd9c8dc14898b9fb6babe2b59bbc390d",
+      "bytes": 38272,
+      "sha256": "efdb9ee3700d2426702020410ee53326b1f5f520a152e12e5351059e62ea7611",
       "overflowPx": 0,
-      "consoleErrors": []
+      "consoleErrors": [],
+      "offenders": [
+        {
+          "tag": "span",
+          "id": "",
+          "className": "tok-str",
+          "left": 199,
+          "right": 505,
+          "width": 305,
+          "scrollWidth": 0,
+          "overflowX": "visible",
+          "position": "static"
+        },
+        {
+          "tag": "span",
+          "id": "",
+          "className": "tok-com",
+          "left": 100,
+          "right": 447,
+          "width": 347,
+          "scrollWidth": 0,
+          "overflowX": "visible",
+          "position": "static"
+        }
+      ]
     },
     {
       "route": "observability-sre.html",
@@ -1207,10 +1915,11 @@
       "width": 390,
       "height": 844,
       "file": "observability-sre-mobile.jpg",
-      "bytes": 36749,
-      "sha256": "5eddb036aeafec1c00ce9fe3e4067948e8363f5dcc1e7d694b195ffcdedbb086",
+      "bytes": 36460,
+      "sha256": "bf44365893871546c12a3138d7eda11e0fbc143a9a06f566d9f0e346a318af14",
       "overflowPx": 0,
-      "consoleErrors": []
+      "consoleErrors": [],
+      "offenders": []
     },
     {
       "route": "postgresql-booking.html",
@@ -1218,10 +1927,11 @@
       "width": 390,
       "height": 844,
       "file": "postgresql-booking-mobile.jpg",
-      "bytes": 48370,
-      "sha256": "ba2b9326269df40afc6ff2826f47966d68fd6d6df37753de35438f60970d723b",
+      "bytes": 45850,
+      "sha256": "93bbdbc25030a7c18453675102ecf7f231ca6b99d4cbe4d910a825ea788289c0",
       "overflowPx": 0,
-      "consoleErrors": []
+      "consoleErrors": [],
+      "offenders": []
     },
     {
       "route": "practice.html",
@@ -1229,10 +1939,11 @@
       "width": 390,
       "height": 844,
       "file": "practice-mobile.jpg",
-      "bytes": 41550,
-      "sha256": "a51d84f6bef381fbca838bccae7642a37deb5a5f977ccb5c8027db746af263fb",
+      "bytes": 47450,
+      "sha256": "0b2c7aa13dde8e4a284f085ccbd1fad78d35ecf72cb22737abc2371f2a149a7d",
       "overflowPx": 0,
-      "consoleErrors": []
+      "consoleErrors": [],
+      "offenders": []
     },
     {
       "route": "python-backend-foundations.html",
@@ -1240,10 +1951,11 @@
       "width": 390,
       "height": 844,
       "file": "python-backend-foundations-mobile.jpg",
-      "bytes": 50809,
-      "sha256": "cfebb159eed0fbd2a5487ad32d919de10727c2095fda0a6a8a07c3ed0da71934",
+      "bytes": 48766,
+      "sha256": "1a5e0c8fdac79b5b9ab43cc7d0a3c7dc6c5c703f5fb5072e2a4969ea6b0b173b",
       "overflowPx": 0,
-      "consoleErrors": []
+      "consoleErrors": [],
+      "offenders": []
     },
     {
       "route": "react.html",
@@ -1251,10 +1963,67 @@
       "width": 390,
       "height": 844,
       "file": "react-mobile.jpg",
-      "bytes": 40628,
-      "sha256": "d021e099ba50cd54968ab3fe6038fdcda2da33f87b08cad382419b7700d2a649",
+      "bytes": 38759,
+      "sha256": "8c3c7dbe1e33e757058e20474f412fa0286f495be2c2c43a4f605f7f99bd8aca",
       "overflowPx": 0,
-      "consoleErrors": []
+      "consoleErrors": [],
+      "offenders": [
+        {
+          "tag": "span",
+          "id": "",
+          "className": "tok-com",
+          "left": 340,
+          "right": 678,
+          "width": 338,
+          "scrollWidth": 0,
+          "overflowX": "visible",
+          "position": "static"
+        },
+        {
+          "tag": "span",
+          "id": "",
+          "className": "tok-com",
+          "left": 100,
+          "right": 579,
+          "width": 479,
+          "scrollWidth": 0,
+          "overflowX": "visible",
+          "position": "static"
+        },
+        {
+          "tag": "span",
+          "id": "",
+          "className": "tok-com",
+          "left": 100,
+          "right": 472,
+          "width": 371,
+          "scrollWidth": 0,
+          "overflowX": "visible",
+          "position": "static"
+        },
+        {
+          "tag": "span",
+          "id": "",
+          "className": "tok-fn",
+          "left": 364,
+          "right": 430,
+          "width": 66,
+          "scrollWidth": 0,
+          "overflowX": "visible",
+          "position": "static"
+        },
+        {
+          "tag": "span",
+          "id": "",
+          "className": "tok-fn",
+          "left": 331,
+          "right": 397,
+          "width": 66,
+          "scrollWidth": 0,
+          "overflowX": "visible",
+          "position": "static"
+        }
+      ]
     },
     {
       "route": "redis.html",
@@ -1262,10 +2031,11 @@
       "width": 390,
       "height": 844,
       "file": "redis-mobile.jpg",
-      "bytes": 51912,
-      "sha256": "5926730a828241ed0a66a0f9f633b6bac8f9e5e65c38d0f18f8d85327a5e124d",
+      "bytes": 48498,
+      "sha256": "4b1a130a5e7d38d752c9e8fd2a5d89d4ef5f5ea1e3bfb2f35030acb9eb356bcc",
       "overflowPx": 0,
-      "consoleErrors": []
+      "consoleErrors": [],
+      "offenders": []
     },
     {
       "route": "restapi.html",
@@ -1273,10 +2043,11 @@
       "width": 390,
       "height": 844,
       "file": "restapi-mobile.jpg",
-      "bytes": 42865,
-      "sha256": "32d0bf0ebdb331e1427b6acbffe48848a472531b392236e88a9f67fca4316fa7",
+      "bytes": 39204,
+      "sha256": "3bda6c6e082110abab8feb1b7aeb87dbcd174dd28845b5bc358dfb9edd377526",
       "overflowPx": 0,
-      "consoleErrors": []
+      "consoleErrors": [],
+      "offenders": []
     },
     {
       "route": "seo.html",
@@ -1284,10 +2055,11 @@
       "width": 390,
       "height": 844,
       "file": "seo-mobile.jpg",
-      "bytes": 47221,
-      "sha256": "f7681ac53542c5ee42f44410f1bda6298e768c9b8b4013e4d3b779c852acf007",
+      "bytes": 42649,
+      "sha256": "42dadefdbc8d86529f8dc63ab5ef31f663b1de7a21d6ff5b1e87cb5c578b56fc",
       "overflowPx": 0,
-      "consoleErrors": []
+      "consoleErrors": [],
+      "offenders": []
     },
     {
       "route": "syllabus-audit.html",
@@ -1295,10 +2067,11 @@
       "width": 390,
       "height": 844,
       "file": "syllabus-audit-mobile.jpg",
-      "bytes": 46180,
-      "sha256": "97045157265c4b7b95072accd7fcff4a70ff47133964a4d3393a13d973a54bf9",
+      "bytes": 42738,
+      "sha256": "94b4c8d7407ba55a89cd23acb7c22f9a7bd4cabc974d37d705bbf43eb5c66d96",
       "overflowPx": 0,
-      "consoleErrors": []
+      "consoleErrors": [],
+      "offenders": []
     },
     {
       "route": "typescript.html",
@@ -1306,10 +2079,11 @@
       "width": 390,
       "height": 844,
       "file": "typescript-mobile.jpg",
-      "bytes": 47201,
-      "sha256": "1f3a0e2353fe411626949c085f167af704e818bcf7c783421eca9d188e444500",
+      "bytes": 45764,
+      "sha256": "ec3eb23b63e9196b9abb43223315b7c5fc89b9ed3c5e3d84e4a40dc6dad3f6c0",
       "overflowPx": 0,
-      "consoleErrors": []
+      "consoleErrors": [],
+      "offenders": []
     },
     {
       "route": "web-platform-foundations.html",
@@ -1317,10 +2091,964 @@
       "width": 390,
       "height": 844,
       "file": "web-platform-foundations-mobile.jpg",
-      "bytes": 38717,
-      "sha256": "eb88795be19b65e299020c36be08982b5cfeeba8060bfcd4891b08bedb77a06f",
+      "bytes": 38373,
+      "sha256": "c74675bdde1e7b313e9461742309fd098135429c913ba1051712508eb0cfd943",
       "overflowPx": 0,
-      "consoleErrors": []
+      "consoleErrors": [],
+      "offenders": []
+    },
+    {
+      "route": "404.html",
+      "viewport": "small-mobile",
+      "width": 320,
+      "height": 720,
+      "file": "404-small-mobile.jpg",
+      "bytes": 17648,
+      "sha256": "415abbe0e60fc3b36eaab8f7b225b2048f7d4a29898163902d1cd9471ec336b4",
+      "overflowPx": 0,
+      "consoleErrors": [],
+      "offenders": []
+    },
+    {
+      "route": "accessibility.html",
+      "viewport": "small-mobile",
+      "width": 320,
+      "height": 720,
+      "file": "accessibility-small-mobile.jpg",
+      "bytes": 28869,
+      "sha256": "e46fee7ab6b95d260ac6689ad5e43a4935ef5b1b783b74c51d9019541cbf0cfd",
+      "overflowPx": 0,
+      "consoleErrors": [],
+      "offenders": []
+    },
+    {
+      "route": "agentic-ai-developer.html",
+      "viewport": "small-mobile",
+      "width": 320,
+      "height": 720,
+      "file": "agentic-ai-developer-small-mobile.jpg",
+      "bytes": 33478,
+      "sha256": "d5a76ad560e9cd1e305bd2ee4c238100bedb4a0bf20f19e5ebd9a4fb1aba7aa7",
+      "overflowPx": 0,
+      "consoleErrors": [],
+      "offenders": [
+        {
+          "tag": "thead",
+          "id": "",
+          "className": "",
+          "left": 37,
+          "right": 917,
+          "width": 881,
+          "scrollWidth": 881,
+          "overflowX": "visible",
+          "position": "static"
+        },
+        {
+          "tag": "tr",
+          "id": "",
+          "className": "",
+          "left": 37,
+          "right": 917,
+          "width": 881,
+          "scrollWidth": 881,
+          "overflowX": "visible",
+          "position": "static"
+        },
+        {
+          "tag": "tbody",
+          "id": "",
+          "className": "",
+          "left": 37,
+          "right": 917,
+          "width": 881,
+          "scrollWidth": 881,
+          "overflowX": "visible",
+          "position": "static"
+        },
+        {
+          "tag": "tr",
+          "id": "",
+          "className": "",
+          "left": 37,
+          "right": 917,
+          "width": 881,
+          "scrollWidth": 881,
+          "overflowX": "visible",
+          "position": "static"
+        },
+        {
+          "tag": "tr",
+          "id": "",
+          "className": "",
+          "left": 37,
+          "right": 917,
+          "width": 881,
+          "scrollWidth": 881,
+          "overflowX": "visible",
+          "position": "static"
+        },
+        {
+          "tag": "tr",
+          "id": "",
+          "className": "",
+          "left": 37,
+          "right": 917,
+          "width": 881,
+          "scrollWidth": 881,
+          "overflowX": "visible",
+          "position": "static"
+        },
+        {
+          "tag": "tr",
+          "id": "",
+          "className": "",
+          "left": 37,
+          "right": 917,
+          "width": 881,
+          "scrollWidth": 881,
+          "overflowX": "visible",
+          "position": "static"
+        },
+        {
+          "tag": "tr",
+          "id": "",
+          "className": "",
+          "left": 37,
+          "right": 917,
+          "width": 881,
+          "scrollWidth": 881,
+          "overflowX": "visible",
+          "position": "static"
+        }
+      ]
+    },
+    {
+      "route": "ai-engineering.html",
+      "viewport": "small-mobile",
+      "width": 320,
+      "height": 720,
+      "file": "ai-engineering-small-mobile.jpg",
+      "bytes": 30183,
+      "sha256": "b940cb1d266e2ddfc0c4bd7e428331f7a86e20243a5a0828d920067dd8ab5b3b",
+      "overflowPx": 0,
+      "consoleErrors": [],
+      "offenders": []
+    },
+    {
+      "route": "application-security-privacy.html",
+      "viewport": "small-mobile",
+      "width": 320,
+      "height": 720,
+      "file": "application-security-privacy-small-mobile.jpg",
+      "bytes": 31226,
+      "sha256": "a8b12397ed640fdf5ef14c0c72c9d4b624639c006a07a2dbcf0ae98ec4709feb",
+      "overflowPx": 0,
+      "consoleErrors": [],
+      "offenders": []
+    },
+    {
+      "route": "aws-devops-track.html",
+      "viewport": "small-mobile",
+      "width": 320,
+      "height": 720,
+      "file": "aws-devops-track-small-mobile.jpg",
+      "bytes": 25459,
+      "sha256": "4031e001c0c0d4a3ffb20a22a5b7b2958c6b6651200fc3461096f35d0bc36c8a",
+      "overflowPx": 0,
+      "consoleErrors": [],
+      "offenders": []
+    },
+    {
+      "route": "aws.html",
+      "viewport": "small-mobile",
+      "width": 320,
+      "height": 720,
+      "file": "aws-small-mobile.jpg",
+      "bytes": 24273,
+      "sha256": "509cddb2579dd4c07b53633889e751cd10b5eb6c59801901332db1b3e1164c56",
+      "overflowPx": 0,
+      "consoleErrors": [],
+      "offenders": [
+        {
+          "tag": "table",
+          "id": "",
+          "className": "",
+          "left": 57,
+          "right": 537,
+          "width": 480,
+          "scrollWidth": 480,
+          "overflowX": "auto",
+          "position": "static"
+        },
+        {
+          "tag": "thead",
+          "id": "",
+          "className": "",
+          "left": 57,
+          "right": 537,
+          "width": 480,
+          "scrollWidth": 480,
+          "overflowX": "visible",
+          "position": "static"
+        },
+        {
+          "tag": "tr",
+          "id": "",
+          "className": "",
+          "left": 57,
+          "right": 537,
+          "width": 480,
+          "scrollWidth": 480,
+          "overflowX": "visible",
+          "position": "static"
+        },
+        {
+          "tag": "tbody",
+          "id": "",
+          "className": "",
+          "left": 57,
+          "right": 537,
+          "width": 480,
+          "scrollWidth": 480,
+          "overflowX": "visible",
+          "position": "static"
+        },
+        {
+          "tag": "tr",
+          "id": "",
+          "className": "",
+          "left": 57,
+          "right": 537,
+          "width": 480,
+          "scrollWidth": 480,
+          "overflowX": "visible",
+          "position": "static"
+        },
+        {
+          "tag": "tr",
+          "id": "",
+          "className": "",
+          "left": 57,
+          "right": 537,
+          "width": 480,
+          "scrollWidth": 480,
+          "overflowX": "visible",
+          "position": "static"
+        },
+        {
+          "tag": "tr",
+          "id": "",
+          "className": "",
+          "left": 57,
+          "right": 537,
+          "width": 480,
+          "scrollWidth": 480,
+          "overflowX": "visible",
+          "position": "static"
+        },
+        {
+          "tag": "th",
+          "id": "",
+          "className": "",
+          "left": 292,
+          "right": 428,
+          "width": 137,
+          "scrollWidth": 137,
+          "overflowX": "visible",
+          "position": "sticky"
+        }
+      ]
+    },
+    {
+      "route": "backend-system-design.html",
+      "viewport": "small-mobile",
+      "width": 320,
+      "height": 720,
+      "file": "backend-system-design-small-mobile.jpg",
+      "bytes": 23852,
+      "sha256": "d61d4291693c4cb4b7c0e47c69a15a4d1086008191c613e8f8eb95c9f2256df8",
+      "overflowPx": 0,
+      "consoleErrors": [],
+      "offenders": []
+    },
+    {
+      "route": "cicd-infrastructure.html",
+      "viewport": "small-mobile",
+      "width": 320,
+      "height": 720,
+      "file": "cicd-infrastructure-small-mobile.jpg",
+      "bytes": 31010,
+      "sha256": "f54bdcf7bcfcc36f3f07b812b288ca9dc14ae17668eace4cebc277c9e3927685",
+      "overflowPx": 0,
+      "consoleErrors": [],
+      "offenders": []
+    },
+    {
+      "route": "crossbrowser.html",
+      "viewport": "small-mobile",
+      "width": 320,
+      "height": 720,
+      "file": "crossbrowser-small-mobile.jpg",
+      "bytes": 28087,
+      "sha256": "5903285ff8391efbbd90b1cf06ccccaff0f549a7e3f9594f8e3fda5dae2a2e6a",
+      "overflowPx": 0,
+      "consoleErrors": [],
+      "offenders": []
+    },
+    {
+      "route": "docker.html",
+      "viewport": "small-mobile",
+      "width": 320,
+      "height": 720,
+      "file": "docker-small-mobile.jpg",
+      "bytes": 28379,
+      "sha256": "105e7eb6634ae5aaff0e32b750e5c31f904637e99950eb36afe107a5d2e8cc35",
+      "overflowPx": 0,
+      "consoleErrors": [],
+      "offenders": []
+    },
+    {
+      "route": "dsa-testing.html",
+      "viewport": "small-mobile",
+      "width": 320,
+      "height": 720,
+      "file": "dsa-testing-small-mobile.jpg",
+      "bytes": 34120,
+      "sha256": "1f87db37137b46e5558b301e008afc36445d765f16f079420b1751d8a45d4859",
+      "overflowPx": 0,
+      "consoleErrors": [],
+      "offenders": []
+    },
+    {
+      "route": "expressjs.html",
+      "viewport": "small-mobile",
+      "width": 320,
+      "height": 720,
+      "file": "expressjs-small-mobile.jpg",
+      "bytes": 27313,
+      "sha256": "0aaef38d810ecdadf64736788185a12cce7ac909610e3b284fda1a641bf1ba18",
+      "overflowPx": 0,
+      "consoleErrors": [],
+      "offenders": [
+        {
+          "tag": "span",
+          "id": "",
+          "className": "tok-com",
+          "left": 100,
+          "right": 538,
+          "width": 437,
+          "scrollWidth": 0,
+          "overflowX": "visible",
+          "position": "static"
+        },
+        {
+          "tag": "span",
+          "id": "",
+          "className": "tok-com",
+          "left": 100,
+          "right": 513,
+          "width": 413,
+          "scrollWidth": 0,
+          "overflowX": "visible",
+          "position": "static"
+        },
+        {
+          "tag": "span",
+          "id": "",
+          "className": "tok-fn",
+          "left": 232,
+          "right": 331,
+          "width": 99,
+          "scrollWidth": 0,
+          "overflowX": "visible",
+          "position": "static"
+        }
+      ]
+    },
+    {
+      "route": "fastapi.html",
+      "viewport": "small-mobile",
+      "width": 320,
+      "height": 720,
+      "file": "fastapi-small-mobile.jpg",
+      "bytes": 27996,
+      "sha256": "059b36dcc58690a8cc4ce8b380bad1494f83175a08c680da862599ba3901b4ec",
+      "overflowPx": 0,
+      "consoleErrors": [],
+      "offenders": [
+        {
+          "tag": "span",
+          "id": "",
+          "className": "tok-com",
+          "left": 100,
+          "right": 719,
+          "width": 619,
+          "scrollWidth": 0,
+          "overflowX": "visible",
+          "position": "static"
+        },
+        {
+          "tag": "span",
+          "id": "",
+          "className": "tok-com",
+          "left": 100,
+          "right": 406,
+          "width": 305,
+          "scrollWidth": 0,
+          "overflowX": "visible",
+          "position": "static"
+        }
+      ]
+    },
+    {
+      "route": "frontend-system-design.html",
+      "viewport": "small-mobile",
+      "width": 320,
+      "height": 720,
+      "file": "frontend-system-design-small-mobile.jpg",
+      "bytes": 32267,
+      "sha256": "d635cc304274ccac2a9e9bcdbb2f735bf1b25140db1360b1fbc536eb938ed2e5",
+      "overflowPx": 0,
+      "consoleErrors": [],
+      "offenders": []
+    },
+    {
+      "route": "gcp-observability.html",
+      "viewport": "small-mobile",
+      "width": 320,
+      "height": 720,
+      "file": "gcp-observability-small-mobile.jpg",
+      "bytes": 29120,
+      "sha256": "968fe2811a364b8b4ffd730ed01ba980e33e2782f0e93fe2ea2875613ebfa44c",
+      "overflowPx": 0,
+      "consoleErrors": [],
+      "offenders": []
+    },
+    {
+      "route": "git-team-workflows.html",
+      "viewport": "small-mobile",
+      "width": 320,
+      "height": 720,
+      "file": "git-team-workflows-small-mobile.jpg",
+      "bytes": 33606,
+      "sha256": "8e17d3b87caca5a8af0098dd9a2f4641d19361ab865aa932b747c78a57919d84",
+      "overflowPx": 0,
+      "consoleErrors": [],
+      "offenders": []
+    },
+    {
+      "route": "index.html",
+      "viewport": "small-mobile",
+      "width": 320,
+      "height": 720,
+      "file": "index-small-mobile.jpg",
+      "bytes": 24800,
+      "sha256": "c1fecc792663916063f49af0043ff741aa5e26e3919edfce44e2e0b4ab7d8b7e",
+      "overflowPx": 0,
+      "consoleErrors": [],
+      "offenders": []
+    },
+    {
+      "route": "interview-practice.html",
+      "viewport": "small-mobile",
+      "width": 320,
+      "height": 720,
+      "file": "interview-practice-small-mobile.jpg",
+      "bytes": 23585,
+      "sha256": "6042ab07df3db737de8e9680a6eb4806e5fe25b41a3a6390daa325d62c6fcb4a",
+      "overflowPx": 0,
+      "consoleErrors": [],
+      "offenders": []
+    },
+    {
+      "route": "javascript.html",
+      "viewport": "small-mobile",
+      "width": 320,
+      "height": 720,
+      "file": "javascript-small-mobile.jpg",
+      "bytes": 27748,
+      "sha256": "2eefe992079297a2d1e126c46f7cb0ec4d010cc6068ce3a2b1c7721e029803b0",
+      "overflowPx": 0,
+      "consoleErrors": [],
+      "offenders": [
+        {
+          "tag": "span",
+          "id": "",
+          "className": "tok-com",
+          "left": 315,
+          "right": 637,
+          "width": 322,
+          "scrollWidth": 0,
+          "overflowX": "visible",
+          "position": "static"
+        }
+      ]
+    },
+    {
+      "route": "kafka.html",
+      "viewport": "small-mobile",
+      "width": 320,
+      "height": 720,
+      "file": "kafka-small-mobile.jpg",
+      "bytes": 30499,
+      "sha256": "a98af0f848ddaa5380d590487bea260b378233189434faa493c03953786980ec",
+      "overflowPx": 0,
+      "consoleErrors": [],
+      "offenders": []
+    },
+    {
+      "route": "kubernetes-orchestration.html",
+      "viewport": "small-mobile",
+      "width": 320,
+      "height": 720,
+      "file": "kubernetes-orchestration-small-mobile.jpg",
+      "bytes": 30354,
+      "sha256": "cf5f8d38c301e002f6031451c82adc18327c8e0b630e0c38b56be30983f58d72",
+      "overflowPx": 0,
+      "consoleErrors": [],
+      "offenders": []
+    },
+    {
+      "route": "learning-path.html",
+      "viewport": "small-mobile",
+      "width": 320,
+      "height": 720,
+      "file": "learning-path-small-mobile.jpg",
+      "bytes": 21267,
+      "sha256": "3b7e5e9b1a1e3ca8e950e5c28174a71491d2474b7418fa6aaf9753ff84051695",
+      "overflowPx": 0,
+      "consoleErrors": [],
+      "offenders": [
+        {
+          "tag": "code",
+          "id": "",
+          "className": "",
+          "left": 25,
+          "right": 467,
+          "width": 442,
+          "scrollWidth": 0,
+          "overflowX": "visible",
+          "position": "static"
+        }
+      ]
+    },
+    {
+      "route": "linux.html",
+      "viewport": "small-mobile",
+      "width": 320,
+      "height": 720,
+      "file": "linux-small-mobile.jpg",
+      "bytes": 26229,
+      "sha256": "baa2478a8d8139fd7530b3053d084b053c54fecfc8f95996e9fdfbecb2b99a07",
+      "overflowPx": 0,
+      "consoleErrors": [],
+      "offenders": [
+        {
+          "tag": "span",
+          "id": "",
+          "className": "tok-com",
+          "left": 100,
+          "right": 670,
+          "width": 569,
+          "scrollWidth": 0,
+          "overflowX": "visible",
+          "position": "static"
+        },
+        {
+          "tag": "span",
+          "id": "",
+          "className": "tok-com",
+          "left": 100,
+          "right": 546,
+          "width": 446,
+          "scrollWidth": 0,
+          "overflowX": "visible",
+          "position": "static"
+        },
+        {
+          "tag": "span",
+          "id": "",
+          "className": "tok-com",
+          "left": 100,
+          "right": 521,
+          "width": 421,
+          "scrollWidth": 0,
+          "overflowX": "visible",
+          "position": "static"
+        }
+      ]
+    },
+    {
+      "route": "materialui.html",
+      "viewport": "small-mobile",
+      "width": 320,
+      "height": 720,
+      "file": "materialui-small-mobile.jpg",
+      "bytes": 26504,
+      "sha256": "9c836f86d5bae2da5fc0c71da81caf09fc36f2bfd2902f752313b91b06d02da2",
+      "overflowPx": 0,
+      "consoleErrors": [],
+      "offenders": [
+        {
+          "tag": "span",
+          "id": "",
+          "className": "tok-com",
+          "left": 100,
+          "right": 620,
+          "width": 520,
+          "scrollWidth": 0,
+          "overflowX": "visible",
+          "position": "static"
+        },
+        {
+          "tag": "span",
+          "id": "",
+          "className": "tok-com",
+          "left": 100,
+          "right": 472,
+          "width": 371,
+          "scrollWidth": 0,
+          "overflowX": "visible",
+          "position": "static"
+        },
+        {
+          "tag": "span",
+          "id": "",
+          "className": "tok-str",
+          "left": 232,
+          "right": 323,
+          "width": 91,
+          "scrollWidth": 0,
+          "overflowX": "visible",
+          "position": "static"
+        }
+      ]
+    },
+    {
+      "route": "mongodb.html",
+      "viewport": "small-mobile",
+      "width": 320,
+      "height": 720,
+      "file": "mongodb-small-mobile.jpg",
+      "bytes": 31024,
+      "sha256": "70299303926928e7735e8e8fcedf112fa3be7710ecf0a262654ee9aa128a4adb",
+      "overflowPx": 0,
+      "consoleErrors": [],
+      "offenders": [
+        {
+          "tag": "span",
+          "id": "",
+          "className": "tok-com",
+          "left": 100,
+          "right": 513,
+          "width": 413,
+          "scrollWidth": 0,
+          "overflowX": "visible",
+          "position": "static"
+        },
+        {
+          "tag": "span",
+          "id": "",
+          "className": "tok-com",
+          "left": 100,
+          "right": 422,
+          "width": 322,
+          "scrollWidth": 0,
+          "overflowX": "visible",
+          "position": "static"
+        },
+        {
+          "tag": "span",
+          "id": "",
+          "className": "tok-com",
+          "left": 100,
+          "right": 348,
+          "width": 248,
+          "scrollWidth": 0,
+          "overflowX": "visible",
+          "position": "static"
+        },
+        {
+          "tag": "span",
+          "id": "",
+          "className": "tok-str",
+          "left": 290,
+          "right": 348,
+          "width": 58,
+          "scrollWidth": 0,
+          "overflowX": "visible",
+          "position": "static"
+        },
+        {
+          "tag": "span",
+          "id": "",
+          "className": "tok-com",
+          "left": 100,
+          "right": 331,
+          "width": 231,
+          "scrollWidth": 0,
+          "overflowX": "visible",
+          "position": "static"
+        },
+        {
+          "tag": "span",
+          "id": "",
+          "className": "tok-com",
+          "left": 100,
+          "right": 331,
+          "width": 231,
+          "scrollWidth": 0,
+          "overflowX": "visible",
+          "position": "static"
+        },
+        {
+          "tag": "span",
+          "id": "",
+          "className": "tok-com",
+          "left": 100,
+          "right": 331,
+          "width": 231,
+          "scrollWidth": 0,
+          "overflowX": "visible",
+          "position": "static"
+        },
+        {
+          "tag": "span",
+          "id": "",
+          "className": "tok-com",
+          "left": 100,
+          "right": 331,
+          "width": 231,
+          "scrollWidth": 0,
+          "overflowX": "visible",
+          "position": "static"
+        }
+      ]
+    },
+    {
+      "route": "multitenant-saas.html",
+      "viewport": "small-mobile",
+      "width": 320,
+      "height": 720,
+      "file": "multitenant-saas-small-mobile.jpg",
+      "bytes": 32785,
+      "sha256": "5d5050b4c3e8f70b31de699cb656d210df0275bee1fa540e55119ead22f0bea8",
+      "overflowPx": 0,
+      "consoleErrors": [],
+      "offenders": []
+    },
+    {
+      "route": "nextjs.html",
+      "viewport": "small-mobile",
+      "width": 320,
+      "height": 720,
+      "file": "nextjs-small-mobile.jpg",
+      "bytes": 29290,
+      "sha256": "b557a673ac9e879bdddcb583e0a20b232135e0fbc758ce5e9d038ed4d7489b30",
+      "overflowPx": 0,
+      "consoleErrors": [],
+      "offenders": []
+    },
+    {
+      "route": "nodejs.html",
+      "viewport": "small-mobile",
+      "width": 320,
+      "height": 720,
+      "file": "nodejs-small-mobile.jpg",
+      "bytes": 26425,
+      "sha256": "0c0aafbad60ac5a6911468de70ad78788547440f0f038b99f45a911fefc6ea44",
+      "overflowPx": 0,
+      "consoleErrors": [],
+      "offenders": [
+        {
+          "tag": "span",
+          "id": "",
+          "className": "tok-str",
+          "left": 199,
+          "right": 505,
+          "width": 305,
+          "scrollWidth": 0,
+          "overflowX": "visible",
+          "position": "static"
+        },
+        {
+          "tag": "span",
+          "id": "",
+          "className": "tok-com",
+          "left": 100,
+          "right": 447,
+          "width": 347,
+          "scrollWidth": 0,
+          "overflowX": "visible",
+          "position": "static"
+        }
+      ]
+    },
+    {
+      "route": "observability-sre.html",
+      "viewport": "small-mobile",
+      "width": 320,
+      "height": 720,
+      "file": "observability-sre-small-mobile.jpg",
+      "bytes": 31524,
+      "sha256": "888d13e510a9214cf76f7dc81244a09b1f2316bb3655217cd16848048ee3d3e5",
+      "overflowPx": 0,
+      "consoleErrors": [],
+      "offenders": []
+    },
+    {
+      "route": "postgresql-booking.html",
+      "viewport": "small-mobile",
+      "width": 320,
+      "height": 720,
+      "file": "postgresql-booking-small-mobile.jpg",
+      "bytes": 33024,
+      "sha256": "85cdbe3650dcce66facc653dbf5252e56b18f67c65116c1e408d52063ef7bb61",
+      "overflowPx": 0,
+      "consoleErrors": [],
+      "offenders": []
+    },
+    {
+      "route": "practice.html",
+      "viewport": "small-mobile",
+      "width": 320,
+      "height": 720,
+      "file": "practice-small-mobile.jpg",
+      "bytes": 33959,
+      "sha256": "4b4dbe131d2a0e10d4c8255390dc3bb638f9c51321b0df17089c95e8d85add70",
+      "overflowPx": 0,
+      "consoleErrors": [],
+      "offenders": []
+    },
+    {
+      "route": "python-backend-foundations.html",
+      "viewport": "small-mobile",
+      "width": 320,
+      "height": 720,
+      "file": "python-backend-foundations-small-mobile.jpg",
+      "bytes": 33038,
+      "sha256": "a6aaece929c2c93ae8e01096f844020a436b1f621621d09bad117cb1b93a0e03",
+      "overflowPx": 0,
+      "consoleErrors": [],
+      "offenders": []
+    },
+    {
+      "route": "react.html",
+      "viewport": "small-mobile",
+      "width": 320,
+      "height": 720,
+      "file": "react-small-mobile.jpg",
+      "bytes": 25988,
+      "sha256": "3e8a65fd8ac7d28d27ccaa54b208bda4902ea696c1d27b84e4e3104fa02fa2b2",
+      "overflowPx": 0,
+      "consoleErrors": [],
+      "offenders": [
+        {
+          "tag": "span",
+          "id": "",
+          "className": "tok-com",
+          "left": 100,
+          "right": 579,
+          "width": 479,
+          "scrollWidth": 0,
+          "overflowX": "visible",
+          "position": "static"
+        },
+        {
+          "tag": "span",
+          "id": "",
+          "className": "tok-com",
+          "left": 100,
+          "right": 472,
+          "width": 371,
+          "scrollWidth": 0,
+          "overflowX": "visible",
+          "position": "static"
+        },
+        {
+          "tag": "span",
+          "id": "",
+          "className": "tok-str",
+          "left": 274,
+          "right": 331,
+          "width": 58,
+          "scrollWidth": 0,
+          "overflowX": "visible",
+          "position": "static"
+        }
+      ]
+    },
+    {
+      "route": "redis.html",
+      "viewport": "small-mobile",
+      "width": 320,
+      "height": 720,
+      "file": "redis-small-mobile.jpg",
+      "bytes": 28787,
+      "sha256": "ec3fb5e73d7cf7a2d2031b5b9a1656699107d4e107ef01f1ae160742f84314b5",
+      "overflowPx": 0,
+      "consoleErrors": [],
+      "offenders": []
+    },
+    {
+      "route": "restapi.html",
+      "viewport": "small-mobile",
+      "width": 320,
+      "height": 720,
+      "file": "restapi-small-mobile.jpg",
+      "bytes": 27174,
+      "sha256": "bbf1aa3aa9ffb1260b56098701ba208ebd4a94ab9be4c110033ff7a7287c1eaa",
+      "overflowPx": 0,
+      "consoleErrors": [],
+      "offenders": []
+    },
+    {
+      "route": "seo.html",
+      "viewport": "small-mobile",
+      "width": 320,
+      "height": 720,
+      "file": "seo-small-mobile.jpg",
+      "bytes": 28025,
+      "sha256": "549128e482d0a4c1d3cf376c5e2a35c2eab6be179450d7cab030947ce82383ff",
+      "overflowPx": 0,
+      "consoleErrors": [],
+      "offenders": []
+    },
+    {
+      "route": "syllabus-audit.html",
+      "viewport": "small-mobile",
+      "width": 320,
+      "height": 720,
+      "file": "syllabus-audit-small-mobile.jpg",
+      "bytes": 31746,
+      "sha256": "5f04febb849370f398f389334b1b169f0d6d4f2eec695459bf7ed0db1cc79192",
+      "overflowPx": 0,
+      "consoleErrors": [],
+      "offenders": []
+    },
+    {
+      "route": "typescript.html",
+      "viewport": "small-mobile",
+      "width": 320,
+      "height": 720,
+      "file": "typescript-small-mobile.jpg",
+      "bytes": 29978,
+      "sha256": "2dcabef48dcf9660cf1616ff72f9a6a628d1c6382301a2e2b81296fe8891bd28",
+      "overflowPx": 0,
+      "consoleErrors": [],
+      "offenders": []
+    },
+    {
+      "route": "web-platform-foundations.html",
+      "viewport": "small-mobile",
+      "width": 320,
+      "height": 720,
+      "file": "web-platform-foundations-small-mobile.jpg",
+      "bytes": 30991,
+      "sha256": "5c30ebd94bfb8f4fc1cd234b8fbcad0ecaae1da5d57ae677fbc9558f0f7be9cc",
+      "overflowPx": 0,
+      "consoleErrors": [],
+      "offenders": []
     }
   ]
 }

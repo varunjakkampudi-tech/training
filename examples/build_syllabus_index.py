@@ -121,8 +121,10 @@ def document(catalog, text, checkpoints):
     total = sum(counts.values())
     return f"""<!doctype html>
 <html lang="en">
+<head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
+<script>document.documentElement.classList.add('app-shell')</script>
 <meta name="description" content="Course syllabi, checkpoints and remaining gaps across the Tech Learning Library.">
 <title>Course syllabi and next gaps</title>
 <link rel="icon" type="image/svg+xml" href="./favicon.svg">
@@ -138,19 +140,21 @@ def document(catalog, text, checkpoints):
 <meta name="twitter:description" content="Course syllabi, checkpoints and remaining gaps across the Tech Learning Library." />
 <meta name="twitter:image" content="https://varunjakkampudi-tech.github.io/training/social-preview.svg" />
 <style>
-body{{max-width:74rem;margin:auto;padding:1rem;font:1rem/1.6 system-ui,sans-serif;color:#162a3a;background:#f4f8fb;overflow-wrap:anywhere}}
+body{{box-sizing:border-box;width:100%;max-width:none;margin:0;padding:1rem;font:1rem/1.6 system-ui,sans-serif;color:#162a3a;background:#f4f8fb;overflow-wrap:anywhere}}
 a{{color:#075787;text-underline-offset:.15em}}
 a:focus-visible{{outline:3px solid #10749b;outline-offset:3px}}
 nav{{display:flex;flex-wrap:wrap;gap:.5rem 1.25rem}}
-ol{{margin:0;padding:0;list-style:none;display:grid;gap:1rem}}
-article{{min-width:0;overflow-wrap:anywhere;background:white;border:1px solid #b6cad7;border-radius:.7rem;padding:1rem}}
+ol{{box-sizing:border-box;width:100%;min-width:0;margin:0;padding:0;list-style:none;display:grid;grid-template-columns:minmax(0,1fr);gap:1rem}}ol>li{{min-width:0}}
+article{{box-sizing:border-box;width:100%;min-width:0;overflow-wrap:anywhere;background:white;border:1px solid #b6cad7;border-radius:.7rem;padding:1rem}}
 h2{{margin:0;font-size:1.25rem}}dl{{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,16rem),1fr));gap:1rem}}
 dt{{font-weight:700}}dd{{margin:0}} article p{{margin-bottom:0}}
 details{{margin-top:.75rem}}summary{{cursor:pointer;font-weight:700}}summary:focus-visible{{outline:3px solid #10749b;outline-offset:3px}}
 details h3{{margin:.6rem 0 .25rem;font-size:1rem}}details ul{{padding-inline-start:1.25rem}}
 </style>
 <link rel="stylesheet" href="./theme-a.css">
-<link rel="stylesheet" href="./ui-standard.css?v=7" />
+<link rel="stylesheet" href="./ui-standard.css?v=8" />
+</head>
+<body>
 <nav aria-label="Study resources">
 <a href="./index.html">All courses</a>
 <a href="./learning-path.html">Learning path</a>
@@ -165,7 +169,8 @@ details h3{{margin:.6rem 0 .25rem;font-size:1rem}}details ul{{padding-inline-sta
 {body}
 </ol>
 </main>
-<script defer src="./ui-standard.js?v=7"></script>
+<script defer src="./ui-standard.js?v=8"></script>
+</body>
 </html>
 """
 

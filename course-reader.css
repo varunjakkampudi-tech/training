@@ -27,7 +27,7 @@ body.reading-course{overflow-wrap:anywhere}
 .reader-bar progress::-webkit-progress-bar{background:#d9e6ed}
 .reader-bar progress::-webkit-progress-value{background:#08776f}
 .reader-pager{justify-content:space-between;margin:2rem 0 3rem}
-.reader-pager a:last-child{background:#086b63;color:white;border:1px solid #086b63}
+.reading-course .reader-pager a:last-child{background:#06554f;color:#fff;border:1px solid #06554f}
 .reader-pager a:last-child:hover{background:#06554f}
 .reader-pager[hidden],.reader-bar progress[hidden]{display:none}
 .reading-course :is(.reader-bar,.reader-pager) :focus-visible{outline:3px solid #2873ba;outline-offset:3px}
@@ -40,7 +40,7 @@ body.reading-course{overflow-wrap:anywhere}
 .reading-course #sidebar ~ main .content{max-inline-size:62rem;margin-inline:auto}
 .reading-course #sidebar ~ main .content > section{padding-block-start:1rem}
 .reading-course #sidebar nav a{font-size:.91rem;padding-block:.54rem;line-height:1.45}
-.reading-course #sidebar nav a.section-title{font-size:.74rem}
+.reading-course #sidebar nav .section-title{font-size:.74rem}
 .reading-course #sidebar nav a.active{box-shadow:inset 3px 0 currentColor}
 .reading-course:has(#chapters){display:block;max-width:55rem}
 .reading-course:has(#chapters) .hero{margin-top:1rem;padding:1.55rem}
@@ -68,7 +68,7 @@ body.reading-course{overflow-wrap:anywhere}
 .reading-course main h2 .num{display:none}
 @media(max-width:800px){.reading-course .shell .toc{height:auto;padding:.75rem}.reading-course .shell .toc :is(h2,nav){display:none}}
 .reading-course #sidebar ~ main section > p{color:var(--text)}
-.reading-course #sidebar nav a:not(.section-title){color:var(--text)}
+.reading-course #sidebar nav a{color:var(--text)}
 .reading-course #sidebar nav a.active{font-weight:700}
 
 /* Shared course workspace */
@@ -391,3 +391,12 @@ body.reading-course main{max-width:74rem;padding-inline:clamp(1rem,3.5vw,3rem)}
 @media(max-width:620px){
   .reading-course .reader-bar>span:not(.reader-crumb){white-space:normal;min-width:0}
 }
+
+
+/* Theme A reference: light product bar and clear lesson metadata over the dark rail/code. */
+.reading-course .reader-header{background:#fff!important;color:#0f1e33!important;border-bottom:1px solid #dbe6ef!important;box-shadow:0 1px 0 rgba(15,30,51,.03)!important}
+.reader-header a{color:#0f1e33!important}
+.reader-header h1.reader-course{color:#0f1e33!important;border-left-color:#dbe6ef!important}
+.reader-header button{color:#21344a!important;background:#fff!important;border-color:#dbe6ef!important}
+.reader-header button:hover{background:#f1f6f8!important;border-color:#b8cbd8!important}
+.reader-header button[aria-pressed=true]{background:#0a6e6d!important;border-color:#0a6e6d!important;color:#fff!important}

@@ -215,7 +215,7 @@ main :where(details summary, .code button):focus-visible {
   overflow-wrap: anywhere;
 }
 
-#sidebar nav a.section-title {
+#sidebar nav .section-title {
   color: var(--blue-dark, var(--text));
 }
 

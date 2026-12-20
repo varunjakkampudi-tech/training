@@ -19,17 +19,20 @@ readable on mobile and desktop.
 🎤 [Interview prep](https://varunjakkampudi-tech.github.io/training/interview-practice.html) ·
 🗺️ [Syllabus audit](https://varunjakkampudi-tech.github.io/training/syllabus-audit.html)
 
-> **Honest progress:** 34 of 34 courses have been individually reviewed
-> against external syllabi and deployed. Remaining gates are manual only:
-> screen-reader, real-device and 200% zoom checks, plus Lighthouse scoring.
-> See the [production checklist](docs/PRODUCTION_CHECKLIST.md) — progress is
-> counted per verified course, never inflated.
+> **Honest progress:** all 34 listed courses have had an individual
+> syllabus/reference review and are deployed on `main`. That is not a
+> complete sign-off of every learning outcome: automated depth-audit evidence now passes for all 34 courses and 200 recorded checkpoint outcomes (docs/DEPTH_AUDIT_EVIDENCE.md); manual device, screen-reader and actual-zoom checks remain open. Automated Lighthouse
+> checks run in CI; hands-on 200% zoom, physical-device and screen-reader
+> checks remain. Current evidence and limits are in the
+> [production checklist](docs/PRODUCTION_CHECKLIST.md) and
+> [visual QA report](docs/VISUAL_QA.md).
 
 ## ✨ What every completed course includes
 
-- **Complete syllabus** — every topic and subtopic, cross-verified against
-  Udemy/Coursera public syllabi, W3Schools, JavaTpoint, YouTube walkthroughs,
-  and official documentation ([method](docs/SYLLABUS_VERIFICATION.md))
+- **Broad syllabus coverage** — course scope compared with public
+  Udemy/Coursera syllabi, W3Schools, JavaTpoint, YouTube walkthroughs and
+  official documentation ([method](docs/SYLLABUS_VERIFICATION.md)); the
+  automated outcome evidence passes (docs/DEPTH_AUDIT_EVIDENCE.md); manual gates remain
 - **Simple first, then advanced** — plain-language explanations, common
   mistakes, best practices, and production trade-offs
 - **Runnable code** — examples and labs you can execute, with expected

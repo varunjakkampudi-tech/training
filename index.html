@@ -3,6 +3,7 @@
 <head>
 <meta charset="UTF-8" />
 <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<script>document.documentElement.classList.add('app-shell')</script>
 <meta name="description" content="Tech Learning Library — complete hands-on guides for JavaScript, React, Node.js, Express, MongoDB, FastAPI, REST API, SEO, Accessibility, and more. Interview handbooks and focused practice labs." />
 <title>Tech Learning Library — Complete Interview & Reference Guides</title>
 <link rel="icon" type="image/svg+xml" href="./favicon.svg">
@@ -65,7 +66,7 @@ h2.section{margin-top:1.35rem}
 #sections{min-height:40vh}#matches{min-height:1.6em}
 </style>
 <link rel="stylesheet" href="./theme-a.css" />
-<link rel="stylesheet" href="./ui-standard.css?v=7" />
+<link rel="stylesheet" href="./ui-standard.css?v=8" />
 </head>
 <body>
   <header><div class="intro">
@@ -86,6 +87,12 @@ h2.section{margin-top:1.35rem}
       <label>Subject<select id="subject"><option value="">All subjects</option></select></label>
       <button id="clear" type="button">Reset</button>
     </div>
+    <section class="ui-library-overview" aria-label="Library at a glance">
+      <article class="ui-stat"><strong>34</strong><span>Live courses</span></article>
+      <article class="ui-stat"><strong>8</strong><span>Subject areas</span></article>
+      <article class="ui-stat"><strong>1,062</strong><span>Listed lessons</span></article>
+      <article class="ui-stat"><strong>28h</strong><span>Estimated reading</span></article>
+    </section>
     <div id="matches" role="status"></div>
     <div id="sections"></div>
     <div id="loading" class="empty" hidden>Loading guides…</div>
@@ -847,6 +854,6 @@ h2.section{margin-top:1.35rem}
       });
   })();
   </script>
-<script defer src="./ui-standard.js?v=7"></script>
+<script defer src="./ui-standard.js?v=8"></script>
 </body>
 </html>

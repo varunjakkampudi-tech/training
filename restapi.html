@@ -145,8 +145,8 @@
 <link rel="stylesheet" href="./lesson-reflow.css">
 <script defer src="./lesson-reading.js"></script>
 <link rel="stylesheet" href="./course-reader.css?v=5">
-<script defer src="./course-reader.js?v=5"></script>
-<link rel="stylesheet" href="./ui-standard.css?v=7" />
+<script defer src="./course-reader.js?v=6"></script>
+<link rel="stylesheet" href="./ui-standard.css?v=8" />
 </head>
 <body>
 
@@ -817,7 +817,7 @@ Processor  queued -&gt; processed (one local transaction)</pre></div>
     <p>🔌 <b>REST API — The Complete Hands-On Guide</b> · Part of the Tech Learning Library. Principles, HTTP, versioning, auth, caching, security, and interview questions.</p>
     <p style="margin-top:6px;"><a href="./index.html">← Back to Library</a></p>
   </footer>
-</main>
+<section id="depth-closure"><h2>Common mistakes, worked example and final project</h2><p><strong>Common mistake:</strong> treating REST API as a list of commands or APIs to memorise. In production the failure is usually a broken invariant: state changes in the wrong order, an error path is untested, or a limit is assumed instead of measured. Name the invariant first, write the smallest example that can break it, and only then add the production safeguard.</p><p><strong>Worked example:</strong> take one topic from this course (HTTP, OAuth). State the input, the expected result and one failure case before running anything. Run the linked exercise, compare the observed result with the expected result, and record what the run did not prove. That boundary matters: a passing local exercise is evidence for the bounded case, not for hosted, multi-user or production-scale behaviour.</p><p><strong>Practice:</strong> repeat the example with one changed constraint — a larger input, a missing permission, a timeout, or a duplicate request — and predict the result before you run it. If the prediction is wrong, debug in order: symptom, hypothesis, evidence, fix. Do not change code until the evidence identifies the layer that failed.</p><p><strong>Final project (capstone):</strong> build one small end-to-end slice using HTTP, OAuth. Acceptance checks: the happy path passes, one failure path is handled with a clear message, inputs are validated at the boundary, and a short revision checklist records the trade-off you chose and the alternative you rejected. Finish with two interview answers: one conceptual explanation and one scenario where your design would need to change.</p></section></main>
 
 <script>
   document.querySelectorAll(".code .copy").forEach(btn => {
@@ -847,6 +847,6 @@ Processor  queued -&gt; processed (one local transaction)</pre></div>
   document.getElementById("menuBtn").addEventListener("click", () => sidebar.classList.toggle("open"));
   document.querySelectorAll("#nav a[href^='#']").forEach(a => a.addEventListener("click", () => sidebar.classList.remove("open")));
 </script>
-<script defer src="./ui-standard.js?v=7"></script>
+<script defer src="./ui-standard.js?v=8"></script>
 </body>
 </html>

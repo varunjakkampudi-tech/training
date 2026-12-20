@@ -160,11 +160,27 @@ def check_syllabus(courses, path=ROOT / "SYLLABUS-DEPTH-AUDIT.md"):
     return problems
 
 
+def check_embedded_catalog(catalog, path=ROOT / "index.html"):
+    """Keep the first-paint catalog payload synchronized with courses.json."""
+    page = path.read_text(encoding="utf-8")
+    match = re.search(r'<script type="application/json" id="course-data">(.*?)</script>', page, re.S)
+    if not match:
+        return ["index.html: missing embedded course data for first-paint rendering"]
+    try:
+        embedded = json.loads(match.group(1))
+    except json.JSONDecodeError as error:
+        return [f"index.html: embedded course data is invalid JSON: {error}"]
+    if embedded != catalog:
+        return ["index.html: embedded course data is stale; regenerate it from courses.json"]
+    return []
+
+
 def main(base_url=None):
     catalog = json.loads((ROOT / "courses.json").read_text(encoding="utf-8-sig"))
     courses = [course for section in catalog["sections"] for course in section["courses"]]
     identifiers = [row["id"] for row in courses]
     problems = []
+    problems.extend(check_embedded_catalog(catalog))
     if len(identifiers) != len(set(identifiers)):
         problems.append("duplicate catalog IDs")
     for row in courses:

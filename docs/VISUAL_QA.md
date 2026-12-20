@@ -16,4 +16,18 @@ The static CI jobs passed on Ubuntu 24.04 and Windows 2025, including the 34-rou
 
 ## Limits and remaining checks
 
-These are browser geometry, interaction, keyboard and accessibility-basics checks; they are not pixel-diff screenshot baselines. This run did not capture or inspect screenshots, exercise physical iOS/Android devices, test actual browser zoom at 200%, test screen-reader speech, or run Lighthouse. Those remain separate verification items. Firefox and WebKit cover layout/reflow and semantic table interaction; the broader reader-toggle, keyboard-navigation and AI interaction suite runs in Chromium.
+Automated geometry, interaction, keyboard and accessibility-basics checks passed, but automated checks do not substitute for hands-on assistive-technology or device testing. The doubled default-font test (68 cases) is not equivalent to using browser zoom at 200%. No physical iOS/Android devices or screen-reader speech were tested. The screenshot matrix is not a pixel-diff baseline.
+
+## Current screenshot and Lighthouse evidence — 20 Dec 2026
+
+Run [#356](https://github.com/varunjakkampudi-tech/training/actions/runs/50535846941) passed on `develop` commit `1503a64be1aee7e86f81bd3a4f38afcca90e1fec`.
+
+- Chromium captured **160 screenshots**: all 40 top-level HTML routes at 1440x900 desktop, 768x1024 tablet, 390x844 mobile, and 320x720 small mobile.
+- The capture manifest reports **zero horizontal overflow and zero console/page errors** across those screenshots.
+- I visually reviewed the current home and course-reader screenshots at desktop/mobile sizes against the supplied navy/teal reference. This confirms representative visual alignment, not an individual human review of every screenshot or a pixel-perfect comparison.
+- The downloadable [training-visual-qa artifact](https://github.com/varunjakkampudi-tech/training/actions/runs/50535846941/artifacts/17328768465) contains screenshots, manifest and Lighthouse reports; GitHub expires it after seven days.
+- Lighthouse 13.9.1 runs in CI for five hub pages on mobile and the home page on desktop. Scores and limits are in [PERFORMANCE.md](./PERFORMANCE.md).
+
+The screenshots show the actual static learning library. Reference-only user profiles, streaks, course ratings and personalized completion data are not fabricated because this app has no verified learner-account source for those values.
+
+Still open: hands-on 200% browser zoom, physical iOS/Android checks, and screen-reader speech/usability. Live PageSpeed field data is also not captured. Browser coverage details above describe the automated cases and their limits.

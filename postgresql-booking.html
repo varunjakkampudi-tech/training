@@ -27,8 +27,8 @@ code{font-family:ui-monospace,monospace}li+li{margin-top:.35rem}
 <link rel="stylesheet" href="./lesson-reflow.css">
 <script defer src="./lesson-reading.js"></script>
 <link rel="stylesheet" href="./course-reader.css?v=5">
-<script defer src="./course-reader.js?v=5"></script>
-<link rel="stylesheet" href="./ui-standard.css?v=7" />
+<script defer src="./course-reader.js?v=6"></script>
+<link rel="stylesheet" href="./ui-standard.css?v=8" />
 </head>
 <body>
 <a href="#main">Skip to content</a>
@@ -342,7 +342,7 @@ A rolls back → C claims job 1</code></pre><figcaption>An empty result means no
 <p><strong>Interview:</strong> What if A commits and crashes before processing? A permanent claim would strand the job. Discuss bounded leases, guarded completion against a lease token, retry limits, monitoring age of the oldest eligible job, and idempotent external effects. This lab verifies claims and rollback, not leases or exactly-once delivery.</p>
 <p>Reference: <a href="https://www.postgresql.org/docs/17/sql-select.html#SQL-FOR-UPDATE-SHARE">PostgreSQL 17 locking clauses</a>.</p>
 </section>
-</main>
-<script defer src="./ui-standard.js?v=7"></script>
+<section id="depth-closure"><h2>Common mistakes, worked example and final project</h2><p><strong>Common mistake:</strong> treating SQL and PostgreSQL as a list of commands or APIs to memorise. In production the failure is usually a broken invariant: state changes in the wrong order, an error path is untested, or a limit is assumed instead of measured. Name the invariant first, write the smallest example that can break it, and only then add the production safeguard.</p><p><strong>Worked example:</strong> take one topic from this course (Hands-on workshop). State the input, the expected result and one failure case before running anything. Run the linked exercise, compare the observed result with the expected result, and record what the run did not prove. That boundary matters: a passing local exercise is evidence for the bounded case, not for hosted, multi-user or production-scale behaviour.</p><p><strong>Practice:</strong> repeat the example with one changed constraint — a larger input, a missing permission, a timeout, or a duplicate request — and predict the result before you run it. If the prediction is wrong, debug in order: symptom, hypothesis, evidence, fix. Do not change code until the evidence identifies the layer that failed.</p><p><strong>Final project (capstone):</strong> build one small end-to-end slice using Hands-on workshop. Acceptance checks: the happy path passes, one failure path is handled with a clear message, inputs are validated at the boundary, and a short revision checklist records the trade-off you chose and the alternative you rejected. Finish with two interview answers: one conceptual explanation and one scenario where your design would need to change.</p></section></main>
+<script defer src="./ui-standard.js?v=8"></script>
 </body>
 </html>

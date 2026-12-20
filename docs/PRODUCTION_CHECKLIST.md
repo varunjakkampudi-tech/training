@@ -4,15 +4,18 @@ Goal: every course 100% complete, production-ready, and verified. Progress is
 counted per course against the definition below — never by page size, heading
 count, or build status alone.
 
-**Current state (19 Dec 2026): 34 of 34 courses individually reviewed and
-deployed; 0 pending individual review. All 34 courses are live.**
+**Current state (20 Dec 2026): 34 of 34 listed courses have an individual
+syllabus/reference review and are live on `main`. Automated depth-audit evidence passes for all 34 courses and 200 recorded checkpoint outcomes (docs/DEPTH_AUDIT_EVIDENCE.md, examples/check_depth_audit.py); manual device, screen-reader and actual-zoom checks remain open.
+The latest `develop` build is not yet promoted to `main`.**
 
 ## Definition of 100% for one course
 
-The boxes below are the definition each course is counted against; per-course
-status is in the table further down (all 34 reviewed and live). Manual gates
-(screen-reader, real-device, 200% zoom, Lighthouse) are listed in
-`docs/FINAL_AUDIT.md` and are not claimed as done.
+The boxes below define the intended completion bar; the per-course table
+records individual review status, not independent proof of every syllabus
+outcome. See `SYLLABUS-DEPTH-AUDIT.md` and `docs/DEPTH_AUDIT_EVIDENCE.md`.
+Lighthouse runs synthetically in CI; physical-device, actual 200% browser zoom
+and screen-reader speech checks remain manual gates. See `docs/VISUAL_QA.md`
+and `docs/PERFORMANCE.md` for the latest evidence.
 
 - [x] Topic and subtopic syllabus cross-verified against Udemy and Coursera
       public syllabi, W3Schools, JavaTpoint, and YouTube walkthroughs
@@ -48,7 +51,7 @@ status is in the table further down (all 34 reviewed and live). Manual gates
 - [x] Accessibility/page-weight budget gate (`examples/check_a11y_budget.py`:
       lang, title, viewport, image alt, single h1, duplicate ids, empty
       links/buttons, 1 MB per-page budget; 39/39 pages pass, 18 Dec 2026).
-      Full Lighthouse scoring in CI is still not added
+      Lighthouse CI covers five mobile hub routes plus desktop home; it is not a per-route score for all courses
 - [x] Stale remote branches cleaned up (322 deleted 17 Dec 2026; exactly
       `main` + `develop` remain)
 - [x] Sitemap (`sitemap.xml`, 39 URLs) and `robots.txt` added 18 Dec 2026
@@ -119,3 +122,15 @@ The responsive review is complete on develop at e78278ddc442fce962348d1567709a09
 ## Develop verification — 19 Dec 2026
 
 The responsive review is verified on develop at e1da78637ca7b4726e9e10bd4790908dc9acdadd; CI run #286 passed on Ubuntu, Windows, Chromium, Firefox, and WebKit. Exact browser coverage and remaining manual launch gates are in docs/VISUAL_QA.md. These changes have not been promoted to main, so the deployed Pages site still serves the previous main version. Full production sign-off remains pending pixel-diff visual review, Lighthouse, actual 200% browser zoom, screen-reader speech, and physical-device checks.
+
+## Evidence update — 19 Dec 2026 (evening)
+
+Pixel screenshot review (120 captures, 40 routes x desktop/tablet/mobile)
+and local Lighthouse reports are recorded in `docs/VISUAL_QA.md`,
+`docs/PERFORMANCE.md` and `docs/visual-qa/`. Fixes from that evidence:
+site favicon on every route, sidebar section titles no longer href-less
+anchors, accessible names matching visible control text, darker pager
+Next button, reserved catalog space and cacheable catalog fetch on the
+home page. Remaining gates are manual/external only: physical iOS/Android,
+screen-reader speech, actual 200% browser zoom, live PageSpeed on
+unthrottled hardware, and promotion of this batch to `main`.
