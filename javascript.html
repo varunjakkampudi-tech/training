@@ -243,13 +243,13 @@
       <p class="lead">JavaScript is a high-level, single-threaded, dynamically-typed language that runs in browsers and on servers (Node.js). It's the language of the web — the only one browsers natively execute.</p>
       <h3>Why companies use it</h3>
       <ul>
-        <li><b>Ubiquitous</b> — runs on every browser, server (Node), mobile (React Native), and desktop (Electron).</li>
+        <li><b>Ubiquitous</b> — runs in every browser and on servers (Node), mobile (React Native), and desktop (Electron).</li>
         <li><b>Full-stack</b> — one language for frontend and backend.</li>
         <li><b>Huge ecosystem</b> — npm is the largest package registry in the world.</li>
         <li><b>Event-driven &amp; non-blocking</b> — great for I/O-heavy apps.</li>
       </ul>
       <h3>In plain English (start here if you're new)</h3>
-      <p>JavaScript is a set of <b>instructions you write as text</b> that a program called an <b>engine</b> reads and runs. In a browser, that engine is built in — when a web page loads a <code class="inline">.js</code> file, the browser runs it top-to-bottom. That code can react to clicks, change what's on screen, talk to servers, and store data. On a server, the same language runs through <b>Node.js</b> (the browser engine, packaged to run outside the browser).</p>
+      <p>JavaScript is a set of <b>instructions you write as text</b> that a program called an <b>engine</b> reads and runs. In a browser, that engine is built in — when a web page loads a <code class="inline">.js</code> file, the browser runs it top-to-bottom. That code can react to clicks, change what's on screen, talk to servers, and store data. On a server, the same language runs through <b>Node.js</b>, which uses the V8 engine outside the browser.</p>
       <ul>
         <li><b>High-level</b> — you don't manage memory or CPU registers by hand; the engine does it for you.</li>
         <li><b>Dynamically typed</b> — a variable can hold a number now and a string later; you don't declare the type up front.</li>
@@ -326,7 +326,7 @@ console.<span class="tok-fn">log</span>(<span class="tok-fn">greet</span>(name))
 <span class="tok-com">// SLOWER: mixing types forces the engine to de-optimize</span>
 <span class="tok-fn">dist</span>({ x: <span class="tok-num">3</span>, y: <span class="tok-num">4</span> });      <span class="tok-com">// numbers</span>
 <span class="tok-fn">dist</span>({ x: <span class="tok-str">"3"</span>, y: <span class="tok-str">"4"</span> });  <span class="tok-com">// strings -> new hidden shape -> slow path</span></pre></div>
-      <div class="callout tip"><b>Two engines, same idea:</b> V8 (Chrome, Edge, Node) uses <em>Ignition</em> (interpreter) + <em>TurboFan</em> (optimizer). Firefox's SpiderMonkey and Safari's JavaScriptCore work the same way with different names — you don't need to memorize them, just the concept.</div>
+      <div class="callout tip"><b>Same idea across engines:</b> V8 (Chrome, Edge, Node) uses <em>Ignition</em> (interpreter) + <em>TurboFan</em> (optimizer). Firefox's SpiderMonkey and Safari's JavaScriptCore work the same way with different names — you don't need to memorize them, just the concept.</div>
     </section>
 
     <!-- EXECUTION CONTEXT -->
@@ -427,7 +427,7 @@ sayBye();                <span class="tok-com">// ❌ TypeError: sayBye is not a
     <!-- SCOPE -->
     <section id="scope">
       <h2><span class="num"></span> Scope &amp; Lexical Scope</h2>
-      <p class="lead"><b>Scope</b> defines where variables are accessible. <b>Lexical (static) scope</b> means inner functions can access variables of their outer functions, determined by where code is <em>written</em>, not called.</p>
+      <p class="lead"><b>Scope</b> defines where variables are accessible. <b>Lexical (static) scope</b> means inner functions can access variables of their outer functions, determined by where the code is <em>written</em>, not where it is called.</p>
       <div class="code"><div class="code-head"><span>Scope chain</span><button class="copy">Copy</button></div><pre><span class="tok-key">const</span> g = <span class="tok-str">"global"</span>;
 <span class="tok-key">function</span> <span class="tok-fn">outer</span>() {
   <span class="tok-key">const</span> o = <span class="tok-str">"outer"</span>;
@@ -512,7 +512,7 @@ sayBye();                <span class="tok-com">// ❌ TypeError: sayBye is not a
     <!-- TYPES -->
     <section id="types">
       <h2><span class="num"></span> Types &amp; Coercion</h2>
-      <p class="lead">JS has 7 primitives (<code class="inline">string, number, boolean, null, undefined, symbol, bigint</code>) and objects. Primitives are immutable and copied by value; objects by reference.</p>
+      <p class="lead">JS has 7 primitives (<code class="inline">string, number, boolean, null, undefined, symbol, bigint</code>) and objects. Primitives are immutable and copied by value; objects are copied by reference.</p>
       <h3>Value vs reference — the #1 beginner confusion</h3>
       <p>A <b>primitive</b> is copied by its actual value: change the copy, the original is untouched. An <b>object</b> (including arrays and functions) is copied by <b>reference</b> — the copy points to the <em>same</em> box in memory, so changing one changes both.</p>
       <div class="code"><div class="code-head"><span>Copy by value vs by reference</span><button class="copy">Copy</button></div><pre><span class="tok-key">let</span> a = <span class="tok-num">1</span>; <span class="tok-key">let</span> b = a; b = <span class="tok-num">99</span>;
@@ -652,7 +652,7 @@ s.<span class="tok-fn">padStart</span>(<span class="tok-num">12</span>, <span cl
       <figure><pre tabindex="0"><code>Input text → grapheme segmenter available?
   yes → first boundary after the budget → slice at that UTF-16 index
   no  → preserve original text          → wrap in the preview area</code></pre><figcaption>Only an actual truncation adds an ellipsis; the marker is outside this example’s budget.</figcaption></figure>
-      <p><strong>Practice:</strong> run <code>node --test examples/grapheme-preview.test.mjs</code> (<a href="./examples/grapheme-preview.test.mjs">exercise source</a>). Replace the boundary index with the grapheme count and observe which cases fail. A notice starting with 👩‍💻 should preserve the whole emoji at budget one, and a one-cluster string should not gain an ellipsis.</p>
+      <p><strong>Practice:</strong> run <code>node --test examples/grapheme-preview.test.mjs</code> (<a href="./examples/grapheme-preview.test.mjs">exercise source</a>). Replace the boundary index with the grapheme count and observe which cases fail. A notice starting with 👩‍💻 should preserve the whole emoji with a budget of one, and a one-cluster string should not gain an ellipsis.</p>
       <p><strong>Interview:</strong> why does an index returned by <code>Intl.Segmenter</code> work with <code>slice</code>? Both use UTF-16 code-unit offsets even though the budget counts clusters. Why not use it as a database limit? Byte storage, glyph widths, and cluster counts are different. A legacy client can wrap the full preview, while a strict product requirement needs a conformance-tested fallback. Do not modify the stored text to fit a preview.</p>
       <p><strong>References:</strong> <a href="https://tc39.es/ecma402/#segmenter-objects">ECMA-402 Segmenter</a> and <a href="https://www.unicode.org/reports/tr29/">Unicode text segmentation</a>. This local Node exercise covers selected strings, not every Unicode or browser version.</p>
     </section>
@@ -668,14 +668,14 @@ s.<span class="tok-fn">padStart</span>(<span class="tok-num">12</span>, <span cl
                               | disposed?     -&gt; skip; no callback
 dispose: unregister the subscription and clear its callable reference</code></pre><figcaption>Threshold is sampled at publication; the callback's eligibility is checked later, at delivery.</figcaption></figure>
 <p>Run <code>node --test examples/reading-closure.test.mjs</code> with Node.js 22+. Read the <a href="./examples/reading-closure.mjs">channel implementation</a> and <a href="./examples/reading-closure.test.mjs">regressions</a>. The widget copies a normalized threshold from its setup object. The owner can explicitly update the closed-over threshold, but mutating the original object does not change the rule. A queued event carries the old value; a disposed subscriber receives nothing. Both synchronous and asynchronous listener failures are returned as rejected outcomes without suppressing other accepted subscribers.</p>
-<p><strong>Practice:</strong> Predict which callbacks run for: publish 6 under limit 5, change the limit to 9, then dispose before the next JavaScript job. Compare that with the still-registered subscriber and explain why <code>await publish()</code> is useful for checking all outcomes.</p>
+<p><strong>Practice:</strong> Predict which callbacks run in this sequence: publish 6 under limit 5, change the limit to 9, then dispose before the next JavaScript job. Compare that with the still-registered subscriber and explain why <code>await publish()</code> is useful for checking all outcomes.</p>
 <p><strong>Interview:</strong> What does a closure retain, and which changes affect an event already in flight? Why is unregistering from a registry not necessarily enough to stop callbacks already scheduled? This lab verifies observable lifetime and registration count. It does not measure engine heap retention, promise cancellation, network cancellation, throughput or field performance. See <a href="https://developer.mozilla.org/en-US/docs/Web/JavaScript/Guide/Closures">MDN closures</a> and <a href="https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/Number">MDN Number conversion</a>.</p>
 </section>
 <section id="this">
       <h2><span class="num"></span> this / call / apply / bind</h2>
       <p class="lead"><code class="inline">this</code> is determined by <em>how a function is called</em>, not where it's defined (except arrow functions, which inherit <code class="inline">this</code> lexically).</p>
       <h3>The one question that answers <code class="inline">this</code></h3>
-      <p>Every time a normal function runs, ask: <b>“what is to the left of the dot at the call site?”</b> That's <code class="inline">this</code>. If there's nothing to the left, <code class="inline">this</code> is <code class="inline">undefined</code> in strict mode (or the global object otherwise).</p>
+      <p>Every time a normal function runs, ask: <b>“What is to the left of the dot at the call site?”</b> That's <code class="inline">this</code>. If there's nothing to the left, <code class="inline">this</code> is <code class="inline">undefined</code> in strict mode (or the global object otherwise).</p>
       <div class="code"><div class="code-head"><span>Left of the dot</span><button class="copy">Copy</button></div><pre><span class="tok-key">const</span> user = {
   name: <span class="tok-str">"Aria"</span>,
   <span class="tok-fn">hello</span>() { <span class="tok-key">return</span> this.name; }
@@ -745,7 +745,7 @@ arr.<span class="tok-fn">hasOwnProperty</span>(<span class="tok-str">"length"</s
     <!-- CLASSES -->
     <section id="classes">
       <h2><span class="num"></span> Classes &amp; OOP</h2>
-      <p class="lead">ES6 <code class="inline">class</code> is syntactic sugar over prototypes, with cleaner inheritance via <code class="inline">extends</code>/<code class="inline">super</code>.</p>
+      <p class="lead">The ES6 <code class="inline">class</code> syntax is syntactic sugar over prototypes, with cleaner inheritance via <code class="inline">extends</code>/<code class="inline">super</code>.</p>
       <div class="code"><div class="code-head"><span>Class inheritance</span><button class="copy">Copy</button></div><pre><span class="tok-key">class</span> <span class="tok-fn">Animal</span> {
   <span class="tok-fn">constructor</span>(name) { this.name = name; }
   <span class="tok-fn">speak</span>() { <span class="tok-key">return</span> <span class="tok-str">`${this.name} makes a sound`</span>; }
@@ -758,7 +758,7 @@ arr.<span class="tok-fn">hasOwnProperty</span>(<span class="tok-str">"length"</s
 <span class="tok-key">new</span> <span class="tok-fn">Dog</span>(<span class="tok-str">"Rex"</span>).<span class="tok-fn">speak</span>(); <span class="tok-com">// "Rex barks"</span></pre></div>
       <div class="lesson-table-scroll" tabindex="0" role="group" aria-label="Scrollable table 7"><table>
         <tr><th>Keyword</th><th>What it does</th></tr>
-        <tr><td><code>constructor</code></td><td>Runs once when you <code>new</code> the class; sets up instance fields</td></tr>
+        <tr><td><code>constructor</code></td><td>Runs once when you instantiate the class with <code>new</code>; sets up instance fields</td></tr>
         <tr><td><code>extends</code></td><td>Inherit from a parent class (sets up the prototype chain)</td></tr>
         <tr><td><code>super()</code></td><td>Call the parent constructor (required before using <code>this</code> in a subclass)</td></tr>
         <tr><td><code>static</code></td><td>Method/field on the class itself, not on instances</td></tr>
@@ -840,7 +840,7 @@ p.<span class="tok-fn">then</span>(v =&gt; v.<span class="tok-fn">toUpperCase</s
 
 <span class="tok-com">// Run in parallel — don't await sequentially!</span>
 <span class="tok-key">const</span> [a, b] = <span class="tok-key">await</span> Promise.<span class="tok-fn">all</span>([<span class="tok-fn">getUser</span>(<span class="tok-num">1</span>), <span class="tok-fn">getUser</span>(<span class="tok-num">2</span>)]);</pre></div>
-      <div class="callout warn"><b>Performance bug:</b> <code class="inline">await</code>ing in a loop runs requests sequentially. Collect promises and <code class="inline">Promise.all</code> them for parallelism.</div>
+      <div class="callout warn"><b>Performance bug:</b> <code class="inline">await</code>ing in a loop runs requests sequentially. Collect the promises and pass them to <code class="inline">Promise.all</code> for parallelism.</div>
     </section>
 
     <!-- EVENT LOOP -->
@@ -947,7 +947,7 @@ g.<span class="tok-fn">next</span>().value; <span class="tok-com">// 2</span>
     <!-- ES6 -->
     <section id="es6">
       <h2><span class="num"></span> ES6+ Features</h2>
-      <p class="lead">“ES6” (ECMAScript 2015) modernized JavaScript; new features ship yearly. These are the ones you'll use daily — know what each does and reads like.</p>
+      <p class="lead">“ES6” (ECMAScript 2015) modernized JavaScript; new features ship yearly. These are the ones you'll use daily — know what each one does and how to read it.</p>
       <ul>
         <li><b>Destructuring</b> — pull values out of arrays/objects into variables: <code class="inline">const {name} = user</code>.</li>
         <li><b>Spread <code class="inline">...</code></b> — expand an array/object into another: <code class="inline">[...a, ...b]</code>, <code class="inline">{...obj}</code>.</li>
@@ -1153,7 +1153,7 @@ m.<span class="tok-fn">set</span>(<span class="tok-str">"a"</span>, <span class=
 
 JSON.<span class="tok-fn">stringify</span>(user, <span class="tok-key">null</span>, <span class="tok-num">2</span>);              <span class="tok-com">// pretty-print with 2-space indent</span>
 JSON.<span class="tok-fn">stringify</span>(user, [<span class="tok-str">"name"</span>]);            <span class="tok-com">// allow-list fields -&gt; {"name":"Aria"}</span></pre></div>
-      <div class="callout warn"><b>What JSON drops:</b> <code class="inline">stringify</code> silently loses <code class="inline">undefined</code>, functions, and <code class="inline">Symbol</code>s; turns <code class="inline">Date</code> into a string and <code class="inline">NaN</code>/<code class="inline">Infinity</code> into <code class="inline">null</code>; and throws on <code class="inline">BigInt</code> or circular references. That's why <code class="inline">JSON.parse(JSON.stringify(obj))</code> is a lossy deep-clone — prefer <code class="inline">structuredClone()</code>.</div>
+      <div class="callout warn"><b>What JSON drops:</b> <code class="inline">stringify</code> silently drops <code class="inline">undefined</code>, functions, and <code class="inline">Symbol</code>s from objects; turns <code class="inline">Date</code> into a string and <code class="inline">NaN</code>/<code class="inline">Infinity</code> into <code class="inline">null</code>; and throws on <code class="inline">BigInt</code> or circular references. That's why <code class="inline">JSON.parse(JSON.stringify(obj))</code> is a lossy deep-clone — prefer <code class="inline">structuredClone()</code>.</div>
       <div class="code"><div class="code-head"><span>replacer / reviver for custom types</span><button class="copy">Copy</button></div><pre><span class="tok-com">// reviver runs on every parsed value — restore Dates</span>
 <span class="tok-key">const</span> obj = JSON.<span class="tok-fn">parse</span>(text, (key, val) =&gt;
   <span class="tok-key">typeof</span> val === <span class="tok-str">"string"</span> &amp;&amp; /^\d{4}-\d{2}-\d{2}T/.<span class="tok-fn">test</span>(val) ? <span class="tok-key">new</span> <span class="tok-fn">Date</span>(val) : val);
@@ -1443,7 +1443,7 @@ user.name;      <span class="tok-com">// "&lt;no name&gt;"</span></pre></div>
         </details>
       </div></div>
       <div class="problem" id="javascript-promise-all-contract"><div class="p-head">Promise.all: protocol before implementation <span class="tag">Hard</span></div><div class="p-body">
-        <p class="prompt"><b>Task:</b> Explain why a <code class="inline">forEach</code>-based helper is not a Promise.all implementation. Native <code class="inline">Promise.all</code> accepts sync iterables, including arrays with holes and Sets; it fulfills empty input; it preserves iteration order rather than completion order; and it rejects when an input rejects.</p>
+        <p class="prompt"><b>Task:</b> Explain why a <code class="inline">forEach</code>-based helper is not a Promise.all implementation. Native <code class="inline">Promise.all</code> accepts sync iterables, including arrays with holes and Sets; it fulfills with an empty array for empty input; it preserves iteration order rather than completion order; and it rejects when an input rejects.</p>
         <details class="solution"><summary>Show solution</summary>
           <div class="code"><div class="code-head"><span>Use the native operation in production</span><button class="copy">Copy</button></div><pre><span class="tok-key">const</span> values = <span class="tok-key">await</span> Promise.<span class="tok-fn">all</span>(iterable);
 <span class="tok-com">// values follow iterable order, not settlement order.</span>
@@ -1581,7 +1581,7 @@ try {
       <details class="qa"><summary>var vs let vs const?</summary><div class="ans"><p><code class="inline">var</code> is function-scoped and hoisted to undefined; <code class="inline">let</code>/<code class="inline">const</code> are block-scoped with a TDZ; <code class="inline">const</code> can't be reassigned.</p></div></details>
       <details class="qa"><summary>Explain prototypal inheritance.</summary><div class="ans"><p>Objects link to a prototype via <code class="inline">[[Prototype]]</code>; property lookups walk the chain until found or null. Classes are sugar over this.</p></div></details>
       <details class="qa"><summary>Debounce vs throttle?</summary><div class="ans"><p>Debounce runs after activity stops for N ms (search input). Throttle runs at most once per N ms (scroll).</p></div></details>
-      <details class="qa"><summary>Shallow vs deep copy?</summary><div class="ans"><p>Shallow copies top-level only (spread/assign) — nested objects are shared. Deep copies everything (<code class="inline">structuredClone</code>).</p></div></details>
+      <details class="qa"><summary>Shallow vs deep copy?</summary><div class="ans"><p>Shallow copies top-level only (spread/assign) — nested objects are shared. Deep copying duplicates nested data (for example, with <code class="inline">structuredClone</code>).</p></div></details>
       <details class="qa"><summary>Promise.all vs allSettled vs race vs any?</summary><div class="ans"><p><b>all</b>: all or reject on first error. <b>allSettled</b>: waits for all with per-item status. <b>race</b>: first to settle. <b>any</b>: first fulfilled.</p></div></details>
       <details class="qa"><summary>What is hoisting?</summary><div class="ans"><p>Declarations are processed in the creation phase: <code class="inline">var</code>/functions are hoisted (function fully), <code class="inline">let</code>/<code class="inline">const</code> are hoisted but uninitialized (TDZ).</p></div></details>
       <details class="qa"><summary>call vs apply vs bind?</summary><div class="ans"><p>All set <code class="inline">this</code>. <code class="inline">call</code> takes comma args, <code class="inline">apply</code> takes an args array, <code class="inline">bind</code> returns a new bound function.</p></div></details>
@@ -1679,23 +1679,23 @@ const response = await fetch(previewUrl, { signal });</code></pre>
 <h2>Teacher-style deep lessons</h2>
 <p>Each lesson: simple idea first, why it matters, common mistake, practice.</p>
 <h3>Lesson 1: Values and equality</h3>
-<p>Primitives vs references; === always; NaN !== NaN use Number.isNaN. <strong>Mistake:</strong> == coercion surprises. <strong>Practice:</strong> write a minimal example, break it deliberately, explain fix aloud.</p>
+<p>Primitives vs references; === always; NaN !== NaN; use Number.isNaN. <strong>Mistake:</strong> == coercion surprises. <strong>Practice:</strong> write a minimal example, break it deliberately, explain the fix aloud.</p>
 <h3>Lesson 2: Scope, closures, hoisting</h3>
-<p>let/const block scope; closure captures variables not values; TDZ. <strong>Mistake:</strong> var in loop async callback. <strong>Practice:</strong> write a minimal example, break it deliberately, explain fix aloud.</p>
+<p>let/const block scope; closure captures variables not values; TDZ. <strong>Mistake:</strong> var in loop async callback. <strong>Practice:</strong> write a minimal example, break it deliberately, explain the fix aloud.</p>
 <h3>Lesson 3: this and prototypes</h3>
-<p>this by call site; arrow inherits; prototype chain lookup. <strong>Mistake:</strong> Extracting method losing this. <strong>Practice:</strong> write a minimal example, break it deliberately, explain fix aloud.</p>
+<p>this by call site; arrow inherits; prototype chain lookup. <strong>Mistake:</strong> Extracting method losing this. <strong>Practice:</strong> write a minimal example, break it deliberately, explain the fix aloud.</p>
 <h3>Lesson 4: Arrays and objects</h3>
-<p>map/filter/reduce, destructuring, spread shallow copy, Map/Set. <strong>Mistake:</strong> Mutating nested shared object. <strong>Practice:</strong> write a minimal example, break it deliberately, explain fix aloud.</p>
+<p>map/filter/reduce, destructuring, spread shallow copy, Map/Set. <strong>Mistake:</strong> Mutating nested shared object. <strong>Practice:</strong> write a minimal example, break it deliberately, explain the fix aloud.</p>
 <h3>Lesson 5: Async and event loop</h3>
-<p>Call stack, microtasks before macrotasks; Promise states; async/await error handling. <strong>Mistake:</strong> await in loop serializing parallel work. <strong>Practice:</strong> write a minimal example, break it deliberately, explain fix aloud.</p>
+<p>Call stack, microtasks before macrotasks; Promise states; async/await error handling. <strong>Mistake:</strong> await in loop serializing parallel work. <strong>Practice:</strong> write a minimal example, break it deliberately, explain the fix aloud.</p>
 <h3>Lesson 6: DOM and events</h3>
-<p>Event delegation, preventDefault, forms, storage limits. <strong>Mistake:</strong> innerHTML with user data XSS. <strong>Practice:</strong> write a minimal example, break it deliberately, explain fix aloud.</p>
+<p>Event delegation, preventDefault, forms, storage limits. <strong>Mistake:</strong> innerHTML with user data, enabling XSS. <strong>Practice:</strong> write a minimal example, break it deliberately, explain the fix aloud.</p>
 <h3>Lesson 7: Modules and tooling</h3>
-<p>ESM import/export, bundling, tree-shaking, source maps. <strong>Mistake:</strong> Circular imports undefined. <strong>Practice:</strong> write a minimal example, break it deliberately, explain fix aloud.</p>
+<p>ESM import/export, bundling, tree-shaking, source maps. <strong>Mistake:</strong> circular imports yielding undefined bindings. <strong>Practice:</strong> write a minimal example, break it deliberately, explain the fix aloud.</p>
 <h3>Lesson 8: Errors and debugging</h3>
-<p>Stack traces, breakpoints, structured logging, unhandled rejection. <strong>Mistake:</strong> catch swallow empty. <strong>Practice:</strong> write a minimal example, break it deliberately, explain fix aloud.</p>
+<p>Stack traces, breakpoints, structured logging, unhandled rejection. <strong>Mistake:</strong> an empty catch block swallowing errors. <strong>Practice:</strong> write a minimal example, break it deliberately, explain the fix aloud.</p>
 <h3>Lesson 9: Performance and memory</h3>
-<p>Avoid layout thrash, debounce, leak via listeners/closures. <strong>Mistake:</strong> Retaining large arrays in closure. <strong>Practice:</strong> write a minimal example, break it deliberately, explain fix aloud.</p>
+<p>Avoid layout thrash, debounce, leak via listeners/closures. <strong>Mistake:</strong> Retaining large arrays in closure. <strong>Practice:</strong> write a minimal example, break it deliberately, explain the fix aloud.</p>
 </section>
 
 </main>

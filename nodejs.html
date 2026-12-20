@@ -213,7 +213,7 @@
     <!-- INTRO -->
     <section id="intro">
       <h2><span class="num"></span> Overview</h2>
-      <p class="lead">Node.js is a JavaScript runtime built on Chrome's V8 engine. It's single-threaded, event-driven, and non-blocking — ideal for I/O-heavy, real-time applications.</p>
+      <p class="lead">Node.js is a JavaScript runtime built on Chrome's V8 engine. Its JavaScript runs on a single thread and is event-driven and non-blocking — ideal for I/O-heavy, real-time applications.</p>
       <ul>
         <li><b>Non-blocking I/O</b> — handles thousands of concurrent connections with one thread.</li>
         <li><b>Event-driven</b> — callbacks/promises fire when I/O completes.</li>
@@ -385,7 +385,7 @@ const { pipeline } = require("node:stream");
           <rect x="480" y="40" width="150" height="56" rx="10" class="bx"/><text x="555" y="64" text-anchor="middle" class="s-lbl" font-size="11">Writable</text><text x="555" y="81" text-anchor="middle" class="s-sub" font-size="9">fs.createWriteStream</text>
           <path d="M170,68 L248,68" class="arl" marker-end="url(#amSt)"/>
           <path d="M400,68 L478,68" class="arl" marker-end="url(#amSt)"/>
-          <rect x="200" y="112" width="280" height="34" rx="8" class="bxr"/><text x="340" y="134" text-anchor="middle" class="s-sub" font-size="9.5" fill="#b91c1c">write() returns false → source .pause()'d until 'drain'</text>
+          <rect x="200" y="112" width="280" height="34" rx="8" class="bxr"/><text x="340" y="134" text-anchor="middle" class="s-sub" font-size="9.5" fill="#b91c1c">write() returns false → source paused until 'drain'</text>
         </svg>
         <figcaption>Chunks flow left to right through each stream. If the writable end can't keep up, it signals back (backpressure) and <code class="inline">pipe</code>/<code class="inline">pipeline</code> pause the readable source until the sink drains, provided the source and transforms respect the stream contract.</figcaption>
       </figure>
@@ -403,7 +403,7 @@ const { pipeline } = require("node:stream");
         <li><b>Object mode</b> — stream JS objects instead of buffers/strings.</li>
         <li><b>Zero-copy</b> — <code class="inline">sendfile</code> can avoid a user-space data copy in supported transfers. Node stream <code class="inline">pipe()</code> manages flow but does not itself promise zero-copy.</li>
       </ul>
-      <div class="callout tip" id="stream-backpressure-lab"><b>Runnable exercise: streaming an export to a slow consumer.</b> Use Node.js 22+ from the repository root. Open the <a href="./examples/stream-backpressure.mjs">lab source</a> and <a href="./examples/stream-backpressure.test.mjs">regression tests</a>. No packages, network access, or account are required.</div>
+      <div class="callout tip" id="stream-backpressure-lab"><b>Runnable exercise: streaming an export to a slow consumer.</b> Use Node.js 22+ from the repository root. Open the <a href="./examples/stream-backpressure.mjs">lab source</a> and <a href="./examples/stream-backpressure.test.mjs">regression tests</a>. No packages, network access, or account is required.</div>
       <pre tabindex="0"><code>node examples/stream-backpressure.mjs
 node --test examples/stream-backpressure.test.mjs</code></pre>
       <p>Imagine exporting 80 audit records to a slow downstream writer. The lab holds the first write until it can inspect both stream queues. On Node.js 22.23.2, the source paused after producing just five records: three queued at the source and two at the sink, including the in-flight write. No records had completed yet. Releasing the writer delivers all 80. In the other runs, cancellation and a synthetic sink error each stop production and destroy both streams exactly once. Verify this from the printed counters, then change the thresholds and predict what you will see.</p>
@@ -460,7 +460,7 @@ app.<span class="tok-fn">listen</span>(<span class="tok-num">3000</span>);</pre>
     <!-- CLUSTER -->
     <section id="cluster">
       <h2><span class="num"></span> Cluster (Multi-Core)</h2>
-      <p class="lead">Node is single-threaded, so a process uses one CPU core. The <code class="inline">cluster</code> module forks workers to use all cores, sharing the same port.</p>
+      <p class="lead">Node runs your JavaScript on a single thread, so one process mainly uses one CPU core for that code. The <code class="inline">cluster</code> module forks workers to use all cores, sharing the same port.</p>
       <div class="code"><div class="code-head"><span>cluster</span><button class="copy">Copy</button></div><pre><span class="tok-key">const</span> cluster = <span class="tok-fn">require</span>(<span class="tok-str">"cluster"</span>);
 <span class="tok-key">const</span> os = <span class="tok-fn">require</span>(<span class="tok-str">"os"</span>);
 <span class="tok-key">if</span> (cluster.isPrimary) {
@@ -854,7 +854,7 @@ TRAINING_PG_BIN=/absolute/path/to/pg17/bin node --test examples/node-pg-cursor/v
     <section id="complete-syllabus">
 <h2>Complete syllabus check (verified 17 December 2026)</h2>
 <p>Cross-verified against Udemy/Coursera public Node.js syllabi, W3Schools and JavaTpoint/Tpoint Tech indexes, official Node.js Learn/API docs, and YouTube outlines. Coverage references only; content original. Each topic below is taught teacher-style: what it is, why it matters, an example, and the common mistake.</p>
-<figure><svg viewBox="0 0 720 170" role="img" aria-labelledby="nd-title nd-desc" style="width:100%;height:auto"><title id="nd-title">Node.js event loop</title><desc id="nd-desc">JavaScript runs on one thread; timers, poll for I/O, check for setImmediate, close callbacks, with nextTick and promise microtasks drained between callbacks. Libuv thread pool handles file, DNS lookup and some crypto work.</desc><defs><marker id="ndarr" markerWidth="8" markerHeight="8" refX="7" refY="3" orient="auto"><path d="M0 0L7 3L0 6z" fill="#0855a0"/></marker></defs><g font-family="system-ui" font-size="15" text-anchor="middle"><rect x="10" y="55" width="120" height="60" rx="10" fill="#e7f2ff" stroke="#0855a0"/><text x="70" y="90">Timers</text><rect x="175" y="55" width="120" height="60" rx="10" fill="#e6f7ef" stroke="#08776f"/><text x="235" y="82">Poll (I/O)</text><text x="235" y="102" font-size="13">network, fs</text><rect x="340" y="55" width="130" height="60" rx="10" fill="#fff4e0" stroke="#b36b00"/><text x="405" y="90">Check</text><rect x="515" y="55" width="190" height="60" rx="10" fill="#f3e8ff" stroke="#6b21a8"/><text x="610" y="82">Microtasks between</text><text x="610" y="102" font-size="13">nextTick, then promises</text><path d="M130 85h40M295 85h40M470 85h40" stroke="#0855a0" stroke-width="2" marker-end="url(#ndarr)"/></g></svg><figcaption>One JS thread, phased loop, microtasks drained between callbacks; libuv pool (default 4) handles fs/DNS-lookup/some crypto.</figcaption></figure>
+<figure><svg viewBox="0 0 720 170" role="img" aria-labelledby="nd-title nd-desc" style="width:100%;height:auto"><title id="nd-title">Node.js event loop</title><desc id="nd-desc">JavaScript runs on one thread; timers, poll for I/O, check for setImmediate, close callbacks, with nextTick and promise microtasks drained between callbacks. The libuv thread pool handles file, DNS lookup and some crypto work.</desc><defs><marker id="ndarr" markerWidth="8" markerHeight="8" refX="7" refY="3" orient="auto"><path d="M0 0L7 3L0 6z" fill="#0855a0"/></marker></defs><g font-family="system-ui" font-size="15" text-anchor="middle"><rect x="10" y="55" width="120" height="60" rx="10" fill="#e7f2ff" stroke="#0855a0"/><text x="70" y="90">Timers</text><rect x="175" y="55" width="120" height="60" rx="10" fill="#e6f7ef" stroke="#08776f"/><text x="235" y="82">Poll (I/O)</text><text x="235" y="102" font-size="13">network, fs</text><rect x="340" y="55" width="130" height="60" rx="10" fill="#fff4e0" stroke="#b36b00"/><text x="405" y="90">Check</text><rect x="515" y="55" width="190" height="60" rx="10" fill="#f3e8ff" stroke="#6b21a8"/><text x="610" y="82">Microtasks between</text><text x="610" y="102" font-size="13">nextTick, then promises</text><path d="M130 85h40M295 85h40M470 85h40" stroke="#0855a0" stroke-width="2" marker-end="url(#ndarr)"/></g></svg><figcaption>One JS thread, phased loop, microtasks drained between callbacks; libuv pool (default 4) handles fs/DNS-lookup/some crypto.</figcaption></figure>
 
 <h3>1. What Node.js is</h3>
 <p><strong>What:</strong> JavaScript runtime = V8 engine + libuv + core libraries, outside the browser. <strong>Why:</strong> one language for frontend and backend, excellent at I/O-heavy APIs. <strong>Example:</strong> a server handling 10,000 mostly-idle connections works because waiting costs almost nothing. <strong>Mistake:</strong> CPU-heavy loops (image processing, huge JSON parse) block every request — move those to worker threads or another service.</p>
@@ -888,12 +888,12 @@ TRAINING_PG_BIN=/absolute/path/to/pg17/bin node --test examples/node-pg-cursor/v
 <li><strong>Memory grows forever.</strong> Heap snapshot diff; look for caches without eviction, listeners never removed, closures retaining buffers.</li>
 <li><strong>Unhandled rejection crash.</strong> Missing await/catch; add policy: log, alert, graceful exit for programmer errors.</li>
 <li><strong>EMFILE / socket exhaustion.</strong> Unclosed connections, no keep-alive agent tuning, unbounded concurrency.</li>
-<li><strong>Slow file/DNS operations.</strong> Libuv pool saturation (default 4); measure before raising UV_THREADPOOL_SIZE.</li>
+<li><strong>Slow file/DNS operations.</strong> libuv pool saturation (default 4); measure before raising UV_THREADPOOL_SIZE.</li>
 </ol>
 </section>
 <section id="node-capstone">
 <h2>Capstone project: bounded concurrency, timeout, retry core</h2>
-<p>Run <a href="./examples/nodejs-capstone/concurrency.mjs">examples/nodejs-capstone/concurrency.mjs</a>: mapLimit, withTimeout, exponential-backoff retry — verified by <code>node --test examples/nodejs-capstone.test.mjs</code>. Build the service on top: HTTP API with validation, structured logs, graceful shutdown, health checks, and load test evidence.</p>
+<p>Run <a href="./examples/nodejs-capstone/concurrency.mjs">examples/nodejs-capstone/concurrency.mjs</a>: mapLimit, withTimeout, exponential-backoff retry — verified by <code>node --test examples/nodejs-capstone.test.mjs</code>. Build a service on top of it: HTTP API with validation, structured logs, graceful shutdown, health checks, and load test evidence.</p>
 </section>
 <section id="node-interview-qa">
 <h2>Interview Q&amp;A</h2>
@@ -917,7 +917,7 @@ TRAINING_PG_BIN=/absolute/path/to/pg17/bin node --test examples/node-pg-cursor/v
       <details class="qa"><summary>Is Node.js single-threaded?</summary><div class="ans"><p>Your JS runs on a single thread with an event loop, but libuv uses a background thread pool for some async I/O (fs, crypto, DNS). CPU work should go to worker threads.</p></div></details>
       <details class="qa"><summary>Explain the event loop phases.</summary><div class="ans"><p>timers → pending callbacks → poll → check (<code class="inline">setImmediate</code>) → close. <code class="inline">process.nextTick</code> and promise microtasks run between phases, nextTick first.</p></div></details>
       <details class="qa"><summary>setImmediate vs setTimeout vs process.nextTick?</summary><div class="ans"><p><code class="inline">nextTick</code> runs before other microtasks; <code class="inline">setImmediate</code> runs in the check phase; <code class="inline">setTimeout(0)</code> in the timers phase. nextTick can starve I/O if overused.</p></div></details>
-      <details class="qa"><summary>What are streams and why use them?</summary><div class="ans"><p>Interfaces to process data in chunks (readable/writable/duplex/transform), enabling low memory for large files/network data with automatic backpressure.</p></div></details>
+      <details class="qa"><summary>What are streams and why use them?</summary><div class="ans"><p>Interfaces to process data in chunks (readable/writable/duplex/transform), enabling low memory for large files/network data with backpressure handling.</p></div></details>
       <details class="qa"><summary>Cluster vs worker threads?</summary><div class="ans"><p>Cluster forks separate processes to scale I/O across cores (shared port). Worker threads share memory and are for CPU-bound tasks within a process.</p></div></details>
       <details class="qa"><summary>How do you handle errors in async code?</summary><div class="ans"><p>try/catch with async/await, <code class="inline">.catch</code> on promises, Express error middleware, and global <code class="inline">unhandledRejection</code>/<code class="inline">uncaughtException</code> handlers (log + restart).</p></div></details>
       <details class="qa"><summary>What is middleware?</summary><div class="ans"><p>Functions <code class="inline">(req, res, next)</code> that run in order to parse, authenticate, log, or handle errors before/around route handlers.</p></div></details>
@@ -925,7 +925,7 @@ TRAINING_PG_BIN=/absolute/path/to/pg17/bin node --test examples/node-pg-cursor/v
       <details class="qa"><summary>package.json vs package-lock.json?</summary><div class="ans"><p><code class="inline">package.json</code> declares dependencies with ranges; the lockfile pins the exact resolved tree for reproducible installs (<code class="inline">npm ci</code>).</p></div></details>
       <details class="qa"><summary>How do you scale a Node app?</summary><div class="ans"><p>Cluster/PM2 across cores, horizontal scaling behind a load balancer, caching (Redis)/CDN, stateless services, connection pooling, and offloading CPU/async jobs to queues.</p></div></details>
       <details class="qa"><summary>What is backpressure?</summary><div class="ans"><p>When a writable stream can't keep up with a readable source; <code class="inline">pipe</code>/<code class="inline">pipeline</code> pause the source to avoid unbounded memory growth.</p></div></details>
-      <details class="qa"><summary>Callback hell — how to avoid?</summary><div class="ans"><p>Use promises and async/await, modularize functions, and <code class="inline">Promise.all</code> for parallelism.</p></div></details>
+      <details class="qa"><summary>Callback hell — how to avoid?</summary><div class="ans"><p>Use promises and async/await, modularize functions, and <code class="inline">Promise.all</code> for concurrency.</p></div></details>
       <details class="qa"><summary>What is the difference between exports and module.exports?</summary><div class="ans"><p><code class="inline">module.exports</code> is the actual exported object; <code class="inline">exports</code> is a reference to it. Reassigning <code class="inline">exports</code> breaks the link — assign to <code class="inline">module.exports</code>.</p></div></details>
       <details class="qa"><summary>How do you do graceful shutdown?</summary><div class="ans"><p>Listen for SIGTERM/SIGINT, stop accepting new connections (<code class="inline">server.close</code>), drain in-flight requests, close DB/Redis, then exit.</p></div></details>
       <details class="qa"><summary>What is the thread pool used for?</summary><div class="ans"><p>libuv's pool (default 4, <code class="inline">UV_THREADPOOL_SIZE</code>) runs blocking ops like file I/O, DNS, crypto, and compression off the main thread.</p></div></details>
@@ -941,7 +941,7 @@ TRAINING_PG_BIN=/absolute/path/to/pg17/bin node --test examples/node-pg-cursor/v
       <details class="qa"><summary>How do you observe a Node service in prod?</summary><div class="ans"><p>Metrics (Prometheus/OpenTelemetry: latency, error rate, event-loop lag), structured logs with correlation IDs, and distributed tracing.</p></div></details>
       <details class="qa"><summary>What is Buffer?</summary><div class="ans"><p>A fixed-length raw binary data container outside the V8 heap, used for file/network I/O and binary protocols.</p></div></details>
       <details class="qa"><summary>How do background jobs work in Node?</summary><div class="ans"><p>Push work to a queue (BullMQ + Redis) and process it in separate worker processes — decoupling request latency from heavy tasks.</p></div></details>
-      <details class="qa"><summary>Why avoid blocking the event loop?</summary><div class="ans"><p>It's single-threaded — one slow synchronous operation stalls every concurrent request. Use async APIs, streams, and workers.</p></div></details>
+      <details class="qa"><summary>Why avoid blocking the event loop?</summary><div class="ans"><p>It runs on one thread — one slow synchronous operation stalls every concurrent request. Use async APIs, streams, and workers.</p></div></details>
     </section>
 
     <!-- CHEAT SHEET -->

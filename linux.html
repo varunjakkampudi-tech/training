@@ -211,18 +211,18 @@
       <h2><span class="num"></span> Overview</h2>
       <p class="lead">Linux runs most servers, containers, and cloud infrastructure. Administration means managing files, users, processes, services, networking, storage, and security from the command line.</p>
       <h3>In plain English (start here if you're new)</h3>
-      <p><b>Linux</b> is an operating system, like Windows or macOS, but it's free, open-source, and dominates servers because it's stable, lightweight, and scriptable. On a server there's usually no desktop — you control everything by typing commands into a <b>shell</b> (a text prompt, also called the terminal). Learning Linux administration is really about learning that handful of commands and how they fit together.</p>
+      <p><b>Linux</b> is an operating system, like Windows or macOS, but it's free, open-source, and dominates servers because it's stable, lightweight, and scriptable. On a server there's usually no desktop — you control everything by typing commands into a <b>shell</b> (a text prompt in a terminal). Learning Linux administration is really about learning that handful of commands and how they fit together.</p>
       <div class="code"><div class="code-head"><span>How to read a command</span><button class="copy">Copy</button></div><pre><span class="tok-cmd">ls</span> -lah /var/log
 <span class="tok-com"># │   │    └ argument: WHAT to act on (a path here)</span>
 <span class="tok-com"># │   └ options/flags: HOW to do it (-l long, -a all, -h human sizes)</span>
 <span class="tok-com"># └ the command: WHAT to run (list directory contents)</span></pre></div>
-      <div class="callout tip"><b>Your survival kit:</b> <code class="inline">pwd</code> (where am I?), <code class="inline">ls</code> (what's here?), <code class="inline">cd</code> (go somewhere), <code class="inline">cat</code>/<code class="inline">less</code> (read a file), <code class="inline">man command</code> (built-in manual), and <code class="inline">--help</code> after any command. When stuck, <code class="inline">man ls</code> or <code class="inline">ls --help</code> explains every option.</div>
+      <div class="callout tip"><b>Your survival kit:</b> <code class="inline">pwd</code> (where am I?), <code class="inline">ls</code> (what's here?), <code class="inline">cd</code> (go somewhere), <code class="inline">cat</code>/<code class="inline">less</code> (read a file), <code class="inline">man command</code> (manual pages), and <code class="inline">--help</code> after any command. When stuck, <code class="inline">man ls</code> or <code class="inline">ls --help</code> explains every option.</div>
       <div class="lesson-table-scroll" tabindex="0" role="group" aria-label="Scrollable table 1"><table>
         <tr><th>Concept</th><th>Meaning</th></tr>
         <tr><td>Kernel</td><td>Core that manages hardware, processes, memory</td></tr>
         <tr><td>Shell</td><td>Command interpreter (bash, zsh)</td></tr>
         <tr><td>Distro</td><td>Kernel + tools (Ubuntu/Debian, RHEL/CentOS, Alpine)</td></tr>
-        <tr><td>Everything is a file</td><td>Devices, sockets, processes exposed as files</td></tr>
+        <tr><td>Everything is a file</td><td>Many devices, sockets, and processes are exposed through file-like interfaces</td></tr>
       </table></div>
       <div class="callout tip"><b>Interview importance:</b> permissions, processes/systemd, networking, log/troubleshooting, and shell scripting are the most-asked Linux admin topics.</div>
     </section>
@@ -236,9 +236,9 @@
         <tr><td><code>/etc</code></td><td>System config files</td></tr>
         <tr><td><code>/var</code></td><td>Logs, spool, variable data (<code>/var/log</code>)</td></tr>
         <tr><td><code>/home</code></td><td>User home directories</td></tr>
-        <tr><td><code>/usr</code></td><td>User binaries &amp; libraries</td></tr>
+        <tr><td><code>/usr</code></td><td>System programs and libraries for users</td></tr>
         <tr><td><code>/bin</code>, <code>/sbin</code></td><td>Essential / admin binaries</td></tr>
-        <tr><td><code>/tmp</code></td><td>Temporary files (cleared on reboot)</td></tr>
+        <tr><td><code>/tmp</code></td><td>Temporary files (often cleared on reboot)</td></tr>
         <tr><td><code>/proc</code>, <code>/sys</code></td><td>Kernel/process virtual filesystems</td></tr>
         <tr><td><code>/dev</code></td><td>Device files</td></tr>
         <tr><td><code>/opt</code>, <code>/srv</code></td><td>Optional/third-party &amp; served data</td></tr>
@@ -260,7 +260,7 @@
 <span class="tok-cmd">less</span> file       <span class="tok-com"># paged viewer</span>
 <span class="tok-cmd">head</span> -n 20 file  <span class="tok-cmd">tail</span> -f app.log  <span class="tok-com"># follow live logs</span>
 <span class="tok-cmd">wc</span> -l file       <span class="tok-com"># line count</span></pre></div>
-      <div class="callout warn"><b>Danger:</b> <code class="inline">rm -rf /</code> or a stray space (<code class="inline">rm -rf / tmp</code>) can wipe the system. Double-check paths; prefer <code class="inline">trash-cli</code> where possible.</div>
+      <div class="callout warn"><b>Danger:</b> <code class="inline">rm -rf /</code> or a stray space (<code class="inline">rm -rf / tmp</code>) can delete far more than intended. Double-check paths; prefer <code class="inline">trash-cli</code> where possible.</div>
     </section>
 
     <!-- PERMISSIONS -->
@@ -312,7 +312,7 @@
         <tr><td>5</td><td>r-x</td></tr>
         <tr><td>4</td><td>r--</td></tr>
       </table></div>
-      <div class="callout tip"><b>Special bits:</b> <code class="inline">setuid</code> (4xxx) runs as owner, <code class="inline">setgid</code> (2xxx) inherits group, <code class="inline">sticky</code> (1xxx, on <code class="inline">/tmp</code>) only owner can delete their files. Treat setuid/setgid binaries as privileged code: never make them writable by unprivileged users, and note setuid is ignored for scripts on Linux.</div>
+      <div class="callout tip"><b>Special bits:</b> <code class="inline">setuid</code> (4xxx) runs as the file owner; <code class="inline">setgid</code> (2xxx) runs with the file's group (on a directory, new files inherit the group); <code class="inline">sticky</code> (1xxx, on <code class="inline">/tmp</code>) only a file's owner, the directory owner, or root can delete it. Treat setuid/setgid binaries as privileged code: never make them writable by unprivileged users, and note setuid is ignored for scripts on Linux.</div>
     </section>
 
     <section id="directory-search-permission">
@@ -342,7 +342,7 @@ search  search    search   read</code></pre>
       <div class="lesson-table-scroll" tabindex="0" role="group" aria-label="Scrollable table 4"><table>
         <tr><th>File</th><th>Holds</th></tr>
         <tr><td><code>/etc/passwd</code></td><td>User accounts</td></tr>
-        <tr><td><code>/etc/shadow</code></td><td>Password hashes (root-readable only; never copy or share it)</td></tr>
+        <tr><td><code>/etc/shadow</code></td><td>Password hashes (readable only by root; never copy or share the file)</td></tr>
         <tr><td><code>/etc/group</code></td><td>Groups</td></tr>
         <tr><td><code>/etc/sudoers</code></td><td>sudo rules (edit with <code>visudo</code>)</td></tr>
       </table></div>
@@ -361,7 +361,7 @@ search  search    search   read</code></pre>
         <tr><th>Signal</th><th>Meaning</th></tr>
         <tr><td>SIGTERM (15)</td><td>Ask to stop gracefully</td></tr>
         <tr><td>SIGKILL (9)</td><td>Force kill (can't be caught)</td></tr>
-        <tr><td>SIGHUP (1)</td><td>Hangup; some daemons reload config on it, others terminate — check the service docs</td></tr>
+        <tr><td>SIGHUP (1)</td><td>Hangup; some daemons reload their configuration in response to it, others terminate — check the service docs</td></tr>
         <tr><td>SIGINT (2)</td><td>Ctrl+C interrupt</td></tr>
       </table></div>
     </section>
@@ -372,15 +372,15 @@ search  search    search   read</code></pre>
       <figure>
         <ol>
           <li><strong>Stopped (<code>T</code>):</strong> the lab pauses its own child; <code>ps</code> shows the child and its parent.</li>
-          <li><strong>Exited and unreaped (<code>Z</code>):</strong> the child resumes, handles the pending TERM and exits with code 23. The parent observes the exit without consuming it.</li>
+          <li><strong>Exited and unreaped (<code>Z</code>):</strong> the child resumes, handles the pending SIGTERM and exits with code 23. The parent observes the exit without consuming it.</li>
           <li><strong>Reaped:</strong> the parent collects the exit code with <code>waitpid()</code>. A second wait finds no such child of this parent.</li>
         </ol>
         <figcaption>Follow this owned child's state and parent, not the PID alone.</figcaption>
       </figure>
-      <p>Download the <a href="./examples/linux-process-reaping.py">Linux process-state verifier</a> or run it from the repository root. Use Linux, Python 3.10+ and procps <code>ps</code>. No elevated permissions, files, network or service changes are needed.</p>
+      <p>Download the <a href="./examples/linux-process-reaping.py">Linux process-state verifier</a> or run it from the repository root. Use Linux, Python 3.10+ and procps <code>ps</code>. No elevated permissions, file, network, or service changes are needed.</p>
       <div class="code"><div class="code-head"><span>Run against a disposable child</span><button class="copy">Copy</button></div><pre>python3 -B examples/linux-process-reaping.py</pre></div>
-      <p>The test controls one child it creates and uses a deliberate <code>waitid(..., WNOWAIT)</code> to keep the exit status visible until <code>waitpid()</code>. In the zombie state, signal 0 succeeds because it tests existence and permission, not liveness. The marker code 23 is specific to the fixture, not the default result of SIGTERM. The printed <code>T</code>, <code>Z</code> and <code>Reaped</code> lines should appear in that order.</p>
-      <p><strong>Operational response:</strong> Use <code>ps -p "$pid" -o pid,ppid,stat,comm</code> for a known PID and <code>top</code> for trends. In <code>ps</code>, read the first state letter before flags; a displayed PID or a successful signal-0 probe is not a health check. Investigate persistent zombies in the parent or its supervisor. Follow the service's restart policy if remediation is required; sending KILL to a zombie does not collect its exit status. Do not signal a PID based on a stale observation.</p>
+      <p>The test controls one child it creates and uses a deliberate <code>waitid(..., WNOWAIT)</code> to keep the exit status visible until it calls <code>waitpid()</code>. In the zombie state, signal 0 succeeds because it tests existence and permission, not liveness. The marker code 23 is specific to the fixture, not the default result of SIGTERM. The printed <code>T</code>, <code>Z</code> and <code>Reaped</code> lines should appear in that order.</p>
+      <p><strong>Operational response:</strong> Use <code>ps -p "$pid" -o pid,ppid,stat,comm</code> for a known PID and <code>top</code> for trends. In <code>ps</code>, read the first state letter before flags; a displayed PID or a successful signal-0 probe is not a health check. Investigate persistent zombies in the parent or its supervisor. Follow the service's restart policy if remediation is required; sending SIGKILL to a zombie does not collect its exit status. Do not signal a PID based on a stale observation.</p>
       <details class="qa"><summary>Interview: signal 0 succeeds but the process shows Z. What next?</summary><div class="ans"><p>Identify the parent and confirm that unreaped children persist. The child is already dead; fix the path that collects child exits and verify the count drops. Check service health independently and avoid blindly restarting a parent shared by other workloads.</p></div></details>
       <p>References: <a href="https://man7.org/linux/man-pages/man1/ps.1.html">procps process states</a>, <a href="https://man7.org/linux/man-pages/man2/kill.2.html">Linux kill()</a>, and <a href="https://man7.org/linux/man-pages/man2/wait.2.html">Linux waitid()/waitpid()</a>. This lab does not exercise host PID namespaces, process managers, or a live service.</p>
     </section>
@@ -414,7 +414,7 @@ ProtectHome=true
 
 [Install]
 WantedBy=multi-user.target</pre></div>
-      <div class="callout tip"><b>After editing units:</b> <code class="inline">sudo systemctl daemon-reload</code> then <code class="inline">enable --now app</code>. Use <code class="inline">Restart=on-failure</code> with a restart delay for crash recovery; <code class="inline">always</code> also restarts after a clean exit and can loop a broken configuration.</div>
+      <div class="callout tip"><b>After editing units:</b> <code class="inline">sudo systemctl daemon-reload</code> then <code class="inline">sudo systemctl enable --now app</code>. Use <code class="inline">Restart=on-failure</code> with a restart delay for crash recovery; <code class="inline">Restart=always</code> also restarts after a clean exit and can loop a broken configuration.</div>
     </section>
 
     <!-- PACKAGES -->
@@ -434,7 +434,7 @@ WantedBy=multi-user.target</pre></div>
 <span class="tok-cmd">dnf</span> search &lt;pkg&gt;</pre></div>
         </div>
       </div>
-      <div class="callout"><b>Also:</b> <code class="inline">apk</code> (Alpine), <code class="inline">snap</code>/<code class="inline">flatpak</code> (universal). Installing a local package file (<code class="inline">dpkg -i</code>/<code class="inline">rpm -i</code>, or <code class="inline">apt install ./file.deb</code>) runs its maintainer scripts as root and bypasses repository selection, so only install files from a trusted source after verifying the signature/checksum.</div>
+      <div class="callout"><b>Also:</b> <code class="inline">apk</code> (Alpine), <code class="inline">snap</code>/<code class="inline">flatpak</code> (cross-distribution). Installing a local package file (<code class="inline">dpkg -i</code>/<code class="inline">rpm -i</code>, or <code class="inline">apt install ./file.deb</code>) runs its maintainer scripts as root and bypasses repository selection, so only install files from a trusted source after verifying the signature/checksum.</div>
     </section>
 
     <!-- NETWORKING -->
@@ -452,7 +452,7 @@ WantedBy=multi-user.target</pre></div>
         <tr><td>Who's on a port</td><td><code>ss -tulpn | grep :80</code></td></tr>
         <tr><td>Test HTTPS</td><td><code>curl -v https://host/</code> (never disable certificate verification to make it pass)</td></tr>
         <tr><td>DNS lookup</td><td><code>dig +short host</code></td></tr>
-        <tr><td>Download</td><td><code>curl -fLO https://host/file</code> — check the remote filename cannot overwrite a local file, then verify a published checksum/signature before running it</td></tr>
+        <tr><td>Download</td><td><code>curl -fLO https://host/file</code> — check that the remote filename cannot overwrite a local file, then verify a published checksum/signature before running it</td></tr>
       </table></div>
     </section>
 
@@ -463,12 +463,12 @@ WantedBy=multi-user.target</pre></div>
 <span class="tok-cmd">du</span> -sh /var/*      <span class="tok-com"># dir sizes (find space hogs)</span>
 <span class="tok-cmd">lsblk</span>;  <span class="tok-cmd">blkid</span>       <span class="tok-com"># block devices / UUIDs</span>
 <span class="tok-com"># persist mounts in /etc/fstab (by UUID)</span></pre></div>
-      <div class="callout warn"><b>Full disk?</b> <code class="inline">df -h</code> shows which FS is full, <code class="inline">du -sh /var/* | sort -h</code> finds the hog. Watch out for large logs, <code class="inline">/tmp</code>, and deleted-but-open files (<code class="inline">lsof | grep deleted</code>).</div>
+      <div class="callout warn"><b>Full disk?</b> <code class="inline">df -h</code> shows which filesystem is full, and <code class="inline">du -sh /var/* | sort -h</code> finds the largest directories. Watch out for large logs, <code class="inline">/tmp</code>, and deleted-but-open files (<code class="inline">lsof | grep deleted</code>).</div>
     </section>
 
     <section id="deleted-open-log">
       <h2><span class="num"></span> Disk incident lab: a deleted log that still holds space</h2>
-      <p>You rotated a log on the filesystem that is full. The old name is gone, so <code class="inline">du</code> cannot reach the old inode, but the logging process may still have it open. A pathname is a directory entry; an inode represents the file; a file descriptor is a process’s handle. Once the last directory link is removed, the old inode remains accessible through open references until those references are released.</p>
+      <p>You rotated a log on the filesystem that is full. The old name is gone, so <code class="inline">du</code> cannot reach the old inode, but the logging process may still have it open. A pathname is a directory entry; an inode holds the file's metadata and data references; a file descriptor is a process’s handle. Once the last directory link is removed, the old inode remains accessible through open references until those references are released.</p>
       <figure>
         <figcaption>What happens when the log is unlinked and a new file is created with the same name</figcaption>
         <pre>Before:   app.log ──────► inode A ◄────── old descriptor
@@ -480,8 +480,8 @@ Reopen:   app.log ──────► inode B         old descriptor closes
       <ol>
         <li>Use <code class="inline">df -h</code> on the affected path to identify its filesystem and block pressure. Use <code class="inline">df -i</code> on that same path for inode exhaustion; freeing bytes does not resolve a limit on the count of files.</li>
         <li>On GNU/Linux, run <code class="inline">du -xhd1</code> on the affected mount to compare visible allocations without crossing into other filesystems. Permission errors or another mount hiding a directory can make the totals incomplete. A gap is a lead, not proof of deleted files.</li>
-        <li>For a known service you’re authorized to inspect, compare relevant <code class="inline">/proc/&lt;pid&gt;/fd</code> entries with the affected filesystem. Look for a regular file on that device, zero hard links, and significant allocation. A <code class="inline">(deleted)</code> suffix alone is not enough, and an unprivileged reader may not be allowed to inspect another service’s descriptors.</li>
-        <li>If the writer is still using the old inode, use its documented log-reopen mechanism through the service runbook. If reopening is unsupported, plan any restart with the service owner and check redundancy first. Don’t truncate a live descriptor or restart blindly. Recheck free space, that new log events reach the replacement, and that no other writer retains the old inode.</li>
+        <li>For a known service you’re authorized to inspect, compare relevant <code class="inline">/proc/&lt;pid&gt;/fd</code> entries with the affected filesystem. Look for a regular file on that device with zero hard links and significant allocation. A <code class="inline">(deleted)</code> suffix alone is not enough, and an unprivileged reader may not be allowed to inspect another service’s descriptors.</li>
+        <li>If the writer is still using the old inode, use its documented log-reopen mechanism through the service runbook. If reopening is unsupported, plan any restart with the service owner and check redundancy first. Don’t truncate a live descriptor or restart blindly. Recheck free space and confirm that new log events reach the replacement and that no other writer retains the old inode.</li>
       </ol>
       <h3>Run the disposable Linux experiment</h3>
       <p>Use Python 3.10+ on Linux with procfs mounted. Download <a href="./examples/linux_open_log_lab.py">the lab source</a> or run from the repository root. The lab writes only bounded synthetic data in a private temporary directory, and uses no packages, network, elevated privileges, or existing logs.</p>
@@ -506,7 +506,7 @@ python -B -m unittest discover -s examples -p 'test_linux_open_log_lab.py'</code
     <!-- TEXT -->
     <section id="text">
       <h2><span class="num"></span> Text Processing (grep/sed/awk)</h2>
-      <p class="lead">On Linux you process text by piping small tools together. <code class="inline">grep</code> filters lines, <code class="inline">sed</code> edits streams, <code class="inline">awk</code> works with columns, and <code class="inline">cut/sort/uniq</code> slice and count.</p>
+      <p class="lead">On Linux you process text by piping small tools together. <code class="inline">grep</code> filters lines, <code class="inline">sed</code> edits streams, <code class="inline">awk</code> works with columns, <code class="inline">cut</code> selects fields, <code class="inline">sort</code> orders lines, and <code class="inline">uniq</code> collapses adjacent duplicates.</p>
       <div class="code"><div class="code-head"><span>The power trio + pipes</span><button class="copy">Copy</button></div><pre><span class="tok-cmd">grep</span> -rIn <span class="tok-str">"error"</span> /var/log/app   <span class="tok-com"># recursive, skip binaries, line #; scope the path — logs can contain secrets</span>
 <span class="tok-cmd">sed</span> -i.bak <span class="tok-str">'s/old/new/g'</span> file  <span class="tok-com"># in-place with backup; review the diff, note symlinks are replaced</span>
 <span class="tok-cmd">awk</span> <span class="tok-str">'{print $1, $9}'</span> access.log  <span class="tok-com"># columns</span>
@@ -545,7 +545,7 @@ shopt -s nullglob
   echo <span class="tok-str">"backup: $f"</span>
 <span class="tok-key">done</span>
 echo <span class="tok-str">"Done ✓"</span></pre></div>
-      <div class="callout tip"><b>Always</b> start scripts with <code class="inline">set -euo pipefail</code>, quote variables (<code class="inline">"$var"</code>), and check with <b>shellcheck</b>. Note <code class="inline">set -e</code> has exceptions (conditions, pipelines), so check critical commands explicitly. A checksum detects corruption only if it is stored somewhere an attacker cannot also rewrite; encrypt and copy backups off-host.</div>
+      <div class="callout tip">Start bash scripts with <code class="inline">set -euo pipefail</code> unless you have a reason not to, quote variables (<code class="inline">"$var"</code>), and check with <b>shellcheck</b>. Note <code class="inline">set -e</code> has exceptions (conditions, pipelines), so check critical commands explicitly. A checksum detects corruption only if it is stored somewhere an attacker cannot also rewrite; encrypt and copy backups off-host.</div>
     </section>
 
     <!-- CRON -->
@@ -557,9 +557,9 @@ echo <span class="tok-str">"Done ✓"</span></pre></div>
 <span class="tok-num">0</span> <span class="tok-num">0</span> * * <span class="tok-num">0</span>   /srv/weekly.sh          <span class="tok-com"># Sunday midnight</span></pre></div>
       <h3 id="sparse-job-environment">Debug a job that only works in your terminal</h3>
       <p>A command can work interactively because your shell supplies a custom <code>PATH</code> and you are already in the application directory. A scheduled job may start with different values. Investigate the exit status, the resolved executable and the working directory separately; do not assume the schedule itself failed.</p>
-      <p><strong>Try it:</strong> Run <code>python -B examples/test_linux_sparse_job.py</code> on Linux or another POSIX system with <code>/bin/sh</code>. <a href="./examples/test_linux_sparse_job.py" download>Download the sparse job lab</a>. The fixture starts four bounded child processes. A missing command returns 127; an absolute command with the wrong directory exits 65 (chosen by this fixture) because its relative input is missing. An absolute executable and explicit working directory pass even with no usable directories in <code>PATH</code>.</p>
+      <p><strong>Try it:</strong> Run <code>python -B examples/test_linux_sparse_job.py</code> on Linux or another POSIX system with <code>/bin/sh</code>. <a href="./examples/test_linux_sparse_job.py" download>Download the sparse job lab</a>. The fixture starts four bounded child processes. A missing command returns 127; an absolute-path command run in the wrong directory exits 65 (chosen by this fixture) because its relative input is missing. An absolute executable and explicit working directory pass even with no usable directories in <code>PATH</code>.</p>
       <p><strong>Interview check:</strong> What evidence would distinguish a launch failure from an application failure? Capture the exit code and safe diagnostics from one controlled invocation, then compare its environment with the scheduler configuration. If the program itself depends on other commands, provide a narrow, explicit <code>PATH</code> too. This exercise models a one-shot launch; it does not test a cron daemon, timer semantics, or production scheduling.</p>
-      <div class="callout"><b>Alternatives:</b> systemd <b>timers</b> (better logging/dependencies), <code class="inline">at</code> for one-off jobs, <code class="inline">anacron</code> for machines not always on. A script run by root's cron must not be writable by unprivileged users, and frequent jobs should use a lock (for example <code class="inline">flock</code>) so overlapping runs cannot corrupt shared output.</div>
+      <div class="callout"><b>Alternatives:</b> systemd <b>timers</b> (better logging/dependencies), <code class="inline">at</code> for one-off jobs, <code class="inline">anacron</code> for machines that are not always running. A script run by root's cron must not be writable by unprivileged users, and frequent jobs should use a lock (for example <code class="inline">flock</code>) so overlapping runs cannot corrupt shared output.</div>
     </section>
 
     <!-- SSH -->
@@ -570,7 +570,7 @@ echo <span class="tok-str">"Done ✓"</span></pre></div>
 <span class="tok-cmd">ssh</span> -p 2222 user@host
 <span class="tok-cmd">scp</span> -- file user@host:/path     <span class="tok-com"># copy over ssh</span>
 <span class="tok-cmd">rsync</span> -avz -- src/ user@host:/dst  <span class="tok-com"># efficient sync; check trailing slashes</span></pre></div>
-      <div class="callout warn"><b>Harden SSH</b> (<code class="inline">/etc/ssh/sshd_config</code>): disable root login (<code class="inline">PermitRootLogin no</code>), disable password auth (keys only) and restrict source addresses in the firewall. Changing the port only reduces log noise; it is not a security control. Before reloading, test key login in a second session, keep the current session open, and validate with <code class="inline">sshd -t</code> so you cannot lock yourself out.</div>
+      <div class="callout warn"><b>Harden SSH</b> (<code class="inline">/etc/ssh/sshd_config</code>): disable root login (<code class="inline">PermitRootLogin no</code>), disable password auth (keys only) and restrict source addresses in the firewall. Changing the port only reduces log noise; it is not a security control. Before reloading, test key login in a second session, keep the current session open, and validate with <code class="inline">sshd -t</code> to avoid locking yourself out.</div>
     </section>
 
     <!-- FIREWALL -->
@@ -585,10 +585,10 @@ echo <span class="tok-str">"Done ✓"</span></pre></div>
 <span class="tok-com"># published by Docker can bypass ufw rules.</span>
 <span class="tok-com"># RHEL: firewall-cmd --add-service=https --permanent; --reload</span></pre></div>
       <ul>
-        <li>Least privilege: only open needed ports; deny by default.</li>
+        <li>Least privilege: open only the ports you need; deny by default.</li>
         <li>Keep packages patched (<code class="inline">unattended-upgrades</code>).</li>
-        <li>Use <b>fail2ban</b> against brute force; SELinux/AppArmor for MAC.</li>
-        <li>Least-sudo; audit with <code class="inline">auditd</code>.</li>
+        <li>Use <b>fail2ban</b> against brute force; SELinux/AppArmor for mandatory access control (MAC).</li>
+        <li>Grant least-privilege sudo; audit with <code class="inline">auditd</code>.</li>
       </ul>
     </section>
 
@@ -601,18 +601,18 @@ echo <span class="tok-str">"Done ✓"</span></pre></div>
 <span class="tok-cmd">uptime</span>;  <span class="tok-cmd">w</span>       <span class="tok-com"># load average, who's on</span>
 <span class="tok-cmd">lsof</span> -i :8080     <span class="tok-com"># what's using a port</span>
 <span class="tok-cmd">strace</span> -p &lt;pid&gt;    <span class="tok-com"># syscalls; can slow the process and expose sensitive data</span></pre></div>
-      <div class="callout tip"><b>Load average</b> (1/5/15 min) &gt; number of CPU cores = overloaded. Correlate with <code class="inline">top</code> (CPU vs IO wait) to find the cause.</div>
+      <div class="callout tip"><b>Load average</b> (1/5/15 min) above the number of CPU cores can indicate overload. Correlate with <code class="inline">top</code> (CPU vs IO wait) to find the cause.</div>
     </section>
 
     <!-- SCENARIO -->
     <section id="inode-triage">
       <h2>Debug a full filesystem with free space</h2>
-      <p>A report worker fails to create its next spool file. The disk still has room for bytes. A filesystem with a fixed inode pool can run out of records for files before it runs out of blocks.</p>
+      <p>A report worker fails to create its next spool file. The disk still has space for data. A filesystem with a fixed inode pool can run out of records for files before it runs out of blocks.</p>
       <h3>1. Confirm the filesystem and the limiting resource</h3>
       <pre tabindex="0"><code>df -h -- .
 df -i -- .
 findmnt -T .</code></pre>
-      <p>Run from the failing directory or replace the dot with its path. In a container, measure from the worker’s mount namespace. Compare the mount source in both reports. A synthetic reading of 300 MiB free and zero free inodes points to inode exhaustion. A healthy reading on a different mount tells you little about the failure.</p>
+      <p>Run from the failing directory or replace the dot with its path. In a container, measure inside the worker’s mount namespace. Compare the mount source in both reports. A synthetic reading of 300 MiB free and zero free inodes points to inode exhaustion. A healthy reading on a different mount tells you little about the failure.</p>
       <h3>2. Reproduce the file behavior without filling a disk</h3>
       <pre tabindex="0"><code>python -B examples/linux_inode_triage.py -v</code></pre>
       <p>Run from the checkout with Python 3.10+ on Linux. The <a href="./examples/linux_inode_triage.py">lab</a> creates two names for one inode in a temporary directory. Removing the first name drops the link count from two to one. Reading the second still returns the original data. The capacity diagnosis uses fabricated readings.</p>
@@ -620,7 +620,7 @@ findmnt -T .</code></pre>
           ├→ inode → data blocks
 alias ────┘</code></pre>
       <h3>3. Recover and verify</h3>
-      <ol><li>Confirm the service’s spool path and check how many files it contains. Sample first. A complete traversal can add load during an incident.</li><li>Stop the producer or reduce its rate. Archive or remove only verified expired files under the retention policy. Check open handles if a deleted file still holds space.</li><li>Recheck free inodes, create one disposable file as the service user and check that the backlog drains. Monitor inode availability and file creation failures separately from byte capacity.</li></ol>
+      <ol><li>Confirm the service’s spool path and check how many files it contains. Sample the contents first. A complete traversal can add load during an incident.</li><li>Stop the producer or reduce its rate. Archive or remove only verified expired files under the retention policy. Check open handles if a deleted file still holds space.</li><li>Recheck free inodes, create one disposable file as the service user and check that the backlog drains. Monitor inode availability and file creation failures separately from byte capacity.</li></ol>
       <details><summary>Interview · Both reports show capacity. What next?</summary><p>Check the exact error code, quotas for user or project, whether the mount is read-only, and whether you measured the worker’s actual path. Compare a failed creation with a successful one from the same service identity. Filesystems can allocate inodes differently.</p></details>
       <p>Compare the options in the <a href="https://www.gnu.org/software/coreutils/manual/html_node/df-invocation.html">GNU df manual</a>.</p>
     </section>
@@ -629,40 +629,40 @@ alias ────┘</code></pre>
       <h2><span class="num"></span> Scenario-Based Questions</h2>
       <div class="problem"><div class="p-head">Scenario 1 — Disk is 100% full <span class="tag">Storage</span></div><div class="p-body">
         <p class="prompt"><b>Q:</b> An app crashes; the server disk is full. How do you find &amp; fix it?</p>
-        <details class="solution"><summary>Show approach</summary><p><code class="inline">df -h</code> to find the full FS, <code class="inline">du -sh /* | sort -h</code> (then drill down) to find the hog — usually logs. Check <code class="inline">df -i</code> for inode pressure and inspect visible allocations on that same mount. If a log is deleted but still open, <a href="#deleted-open-log">prove which process holds it</a> and follow its documented reopen procedure. Confirm new writes and resource recovery before closing the incident.</p></details>
+        <details class="solution"><summary>Show approach</summary><p><code class="inline">df -h</code> to find the full filesystem, then <code class="inline">du -xhd1 /</code> (and drill down) to find the largest directories — usually logs. Check <code class="inline">df -i</code> for inode pressure and inspect visible allocations on that same mount. If a log is deleted but still open, <a href="#deleted-open-log">prove which process holds it</a> and follow its documented reopen procedure. Confirm new writes and resource recovery before closing the incident.</p></details>
       </div></div>
       <div class="problem"><div class="p-head">Scenario 2 — Service won't start <span class="tag">systemd</span></div><div class="p-body">
         <p class="prompt"><b>Q:</b> <code class="inline">systemctl start app</code> fails.</p>
-        <details class="solution"><summary>Show approach</summary><p><code class="inline">systemctl status app</code> and <code class="inline">journalctl -u app -e</code> for the error. Common causes: wrong <code class="inline">ExecStart</code> path, permission/user issue, port already in use (<code class="inline">ss -tulpn</code>), missing env/config. Fix, <code class="inline">daemon-reload</code>, restart.</p></details>
+        <details class="solution"><summary>Show approach</summary><p><code class="inline">systemctl status app</code> and <code class="inline">journalctl -u app -e</code> for the error. Common causes: wrong <code class="inline">ExecStart</code> path, permission/user issue, port already in use (<code class="inline">ss -tulpn</code>), missing env/config. Fix the cause, run <code class="inline">daemon-reload</code> if the unit changed, then restart.</p></details>
       </div></div>
       <div class="problem"><div class="p-head">Scenario 3 — High load / slow server <span class="tag">Performance</span></div><div class="p-body">
         <p class="prompt"><b>Q:</b> The server is sluggish; load average is high.</p>
-        <details class="solution"><summary>Show approach</summary><p><code class="inline">uptime</code>/<code class="inline">top</code> — is it CPU, memory, or IO wait? <code class="inline">free -h</code> for swap thrash, <code class="inline">iostat</code> for disk, <code class="inline">ps</code> to find the hog. Kill/renice the offender, add resources, or fix the root cause (runaway process, memory leak).</p></details>
+        <details class="solution"><summary>Show approach</summary><p><code class="inline">uptime</code>/<code class="inline">top</code> — is it CPU, memory, or IO wait? <code class="inline">free -h</code> for swap thrash, <code class="inline">iostat</code> for disk, <code class="inline">ps</code> to find the busiest process. Stop or renice the offender, add resources, or fix the root cause (runaway process, memory leak).</p></details>
       </div></div>
       <div class="problem"><div class="p-head">Scenario 4 — Can't reach a service on a port <span class="tag">Networking</span></div><div class="p-body">
         <p class="prompt"><b>Q:</b> A client can't connect to your app on :8080.</p>
-        <details class="solution"><summary>Show approach</summary><p>Is it listening? <code class="inline">ss -tulpn | grep 8080</code>. Bound to <code class="inline">0.0.0.0</code> or just localhost? Firewall open? <code class="inline">ufw status</code>. Test locally (<code class="inline">curl http://127.0.0.1:8080/</code>) then remotely (<code class="inline">nc -zv host 8080</code>). Check security groups if cloud.</p></details>
+        <details class="solution"><summary>Show approach</summary><p>Is it listening? <code class="inline">ss -tulpn | grep 8080</code>. Bound to <code class="inline">0.0.0.0</code> or just localhost? Is the firewall open? Check <code class="inline">ufw status</code>. Test locally (<code class="inline">curl http://127.0.0.1:8080/</code>) then remotely (<code class="inline">nc -zv host 8080</code>). Check security groups if it is in the cloud.</p></details>
       </div></div>
     </section>
 
     <!-- INTERVIEW -->
     <section id="interview">
       <h2><span class="num"></span> Top Interview Questions</h2>
-      <details class="qa"><summary>Explain Linux file permissions.</summary><div class="ans"><p>Each file has read/write/execute for owner, group, others (e.g. <code class="inline">rwxr-xr--</code> = 754). Set with <code class="inline">chmod</code> (octal or symbolic); ownership with <code class="inline">chown</code>.</p></div></details>
-      <details class="qa"><summary>SIGTERM vs SIGKILL?</summary><div class="ans"><p>SIGTERM (15) asks a process to stop gracefully (can clean up); SIGKILL (9) forcibly terminates it and can't be caught. Try TERM first.</p></div></details>
-      <details class="qa"><summary>What is systemd?</summary><div class="ans"><p>The init system and service manager: starts/stops services (units), manages dependencies, boot, logging (journald), and timers. Managed via <code class="inline">systemctl</code>.</p></div></details>
-      <details class="qa"><summary>How do you find what's using a port?</summary><div class="ans"><p><code class="inline">ss -tulpn | grep :PORT</code> (or <code class="inline">lsof -i :PORT</code>) shows the listening process and PID.</p></div></details>
-      <details class="qa"><summary>How do you troubleshoot a full disk?</summary><div class="ans"><p><code class="inline">df -h</code> finds the full filesystem; <code class="inline">du -sh</code> drills into the biggest dirs; check logs, <code class="inline">/tmp</code>, and deleted-open files via <code class="inline">lsof</code>. Rotate/clean and alert.</p></div></details>
-      <details class="qa"><summary>What is the difference between a hard link and a symbolic link?</summary><div class="ans"><p>A hard link is another name for the same inode (same data, same FS). A symlink is a pointer to a path (can cross filesystems, breaks if the target moves).</p></div></details>
+      <details class="qa"><summary>Explain Linux file permissions.</summary><div class="ans"><p>Each file has read/write/execute for owner, group, others (e.g. <code class="inline">rwxr-xr--</code> = 754). Set permissions with <code class="inline">chmod</code> (octal or symbolic); set ownership with <code class="inline">chown</code>.</p></div></details>
+      <details class="qa"><summary>SIGTERM vs SIGKILL?</summary><div class="ans"><p>SIGTERM (15) asks a process to stop gracefully (can clean up); SIGKILL (9) forcibly terminates it and can't be caught. Try SIGTERM first.</p></div></details>
+      <details class="qa"><summary>What is systemd?</summary><div class="ans"><p>The init system and service manager: starts and stops services (units) and manages dependencies, boot, logging (journald), and timers. Managed via <code class="inline">systemctl</code>.</p></div></details>
+      <details class="qa"><summary>How do you find what's using a port?</summary><div class="ans"><p><code class="inline">ss -tulpn | grep :PORT</code> (or <code class="inline">lsof -i :PORT</code>) shows the listening process and PID (process details may need sudo).</p></div></details>
+      <details class="qa"><summary>How do you troubleshoot a full disk?</summary><div class="ans"><p><code class="inline">df -h</code> finds the full filesystem; <code class="inline">du -sh</code> drills into the largest directories; check logs, <code class="inline">/tmp</code>, and deleted-but-open files via <code class="inline">lsof</code>. Rotate/clean and alert.</p></div></details>
+      <details class="qa"><summary>What is the difference between a hard link and a symbolic link?</summary><div class="ans"><p>A hard link is another name for the same inode (same data, same filesystem). A symlink is a pointer to a path (can cross filesystems, breaks if the target moves).</p></div></details>
       <details class="qa"><summary>What does chmod 755 mean?</summary><div class="ans"><p>Owner rwx (7), group r-x (5), others r-x (5) — common for executables/scripts and directories.</p></div></details>
       <details class="qa"><summary>How do you schedule a task?</summary><div class="ans"><p><code class="inline">crontab -e</code> for cron jobs, or a systemd timer for better logging/dependency handling; <code class="inline">at</code> for one-offs.</p></div></details>
-      <details class="qa"><summary>What is load average?</summary><div class="ans"><p>Average number of processes runnable/uninterruptible over 1/5/15 minutes. Above the CPU core count indicates overload; distinguish CPU vs IO wait.</p></div></details>
-      <details class="qa"><summary>How do you run a process in the background / after logout?</summary><div class="ans"><p><code class="inline">cmd &amp;</code> backgrounds it; <code class="inline">nohup cmd &amp;</code> or a systemd service survives logout; <code class="inline">disown</code> detaches a job.</p></div></details>
+      <details class="qa"><summary>What is load average?</summary><div class="ans"><p>Average number of processes runnable/uninterruptible over 1/5/15 minutes. A value above the CPU core count can indicate overload; distinguish CPU vs IO wait.</p></div></details>
+      <details class="qa"><summary>How do you run a process in the background / after logout?</summary><div class="ans"><p><code class="inline">cmd &amp;</code> runs it in the background; <code class="inline">nohup cmd &amp;</code> or a systemd service survives logout; <code class="inline">disown</code> detaches a job from the shell.</p></div></details>
       <details class="qa"><summary>What is the difference between apt and dnf?</summary><div class="ans"><p>Package managers for different families: <code class="inline">apt</code> (Debian/Ubuntu, .deb) and <code class="inline">dnf</code>/<code class="inline">yum</code> (RHEL/Fedora, .rpm). Both install/update/remove and resolve dependencies.</p></div></details>
       <details class="qa"><summary>How do you view live logs?</summary><div class="ans"><p><code class="inline">tail -f /var/log/...</code> or <code class="inline">journalctl -u service -f</code> for systemd-managed services.</p></div></details>
       <details class="qa"><summary>What is a runlevel / target?</summary><div class="ans"><p>systemd "targets" replace SysV runlevels — e.g. <code class="inline">multi-user.target</code> (server) vs <code class="inline">graphical.target</code> (desktop). Set with <code class="inline">systemctl set-default</code>.</p></div></details>
       <details class="qa"><summary>How do you secure an SSH server?</summary><div class="ans"><p>Key-only auth (disable passwords), <code class="inline">PermitRootLogin no</code>, firewall source restrictions, prompt patching, and fail2ban/rate limiting against brute force. A non-default port only reduces noise.</p></div></details>
-      <details class="qa"><summary>What does set -euo pipefail do?</summary><div class="ans"><p>In bash: <code class="inline">-e</code> exit on error, <code class="inline">-u</code> error on unset variables, <code class="inline">-o pipefail</code> fail if any command in a pipe fails — making scripts safer.</p></div></details>
+      <details class="qa"><summary>What does set -euo pipefail do?</summary><div class="ans"><p>In bash: <code class="inline">-e</code> exits on many errors, <code class="inline">-u</code> errors on unset variables, and <code class="inline">-o pipefail</code> makes a pipeline fail if any command in it fails — making scripts safer.</p></div></details>
     </section>
 
     <!-- CHEAT SHEET -->
@@ -687,13 +687,13 @@ alias ────┘</code></pre>
       <h2><span class="num"></span> Lab: find why a service cannot read its runbook</h2>
       <p>An operations handoff left the runbook readable, but the service still reports <code>EACCES</code>. Distinguish the login running your shell, the service process identity, each parent directory's search permission, and the final file mode before changing anything.</p>
       <ol>
-        <li>A root-owned readable file (0644) sits under a directory (0744) that the fixture service cannot traverse.</li>
-        <li>Change only the directory to 0711. The service can read its known file path even though it cannot list the directory. The fixture's own process ID matches Linux's <code>/proc/self/status</code>.</li>
+        <li>A root-owned readable file (0644) sits under a directory (0744) that the fixture service identity cannot traverse.</li>
+        <li>Change only the directory to 0711. The service can read its known file path even though it cannot list the directory. The fixture's own process ID matches the PID reported in <code>/proc/self/status</code>.</li>
         <li>Leave the directory searchable and change the file to 0600. The service is denied again; parent access does not grant file access.</li>
       </ol>
       <pre tabindex="0"><code>$lab = (Resolve-Path ./examples/linux-identity-path.mjs).Path
 docker run --rm --pull=never --network none --read-only --tmpfs /tmp:rw,noexec,nosuid,nodev,size=8m --user 0:0 --cap-drop ALL --cap-add SETUID --cap-add SETGID --security-opt no-new-privileges --memory 128m --pids-limit 32 --mount "type=bind,source=$lab,target=/lab.mjs,readonly" node@sha256:ebfe2f90462722a7a4de65e91990e97fe0d401c70e0e762c5b53302f905ec1c1 node /lab.mjs</code></pre>
-      <p>Run only on a local Linux Docker engine with that pinned image already present. Setup is container root; observations are made by the child at UID/GID 1000. Only the exercise file is mounted, read-only; fixture data stays on disposable tmpfs. Expect one PASS line. This does not verify host ACLs, Linux security modules, systemd, or a production identity policy.</p>
+      <p>Run only on a local Linux Docker engine with that pinned image already present. Setup runs as root in the container; observations are made by a child process running as UID/GID 1000. Only the exercise file is mounted, read-only; fixture data stays on disposable tmpfs. Expect one PASS line. This does not verify host ACLs, Linux security modules, systemd, or a production identity policy.</p>
       <p><strong>Interview prompt:</strong> Why could a service read a known filename in a directory it cannot list? Explain directory search versus read permission, then name the two identities you would check before changing permissions. See <a href="https://man7.org/linux/man-pages/man7/path_resolution.7.html">Linux pathname resolution</a>.</p>
     </section>
 
@@ -702,9 +702,9 @@ docker run --rm --pull=never --network none --read-only --tmpfs /tmp:rw,noexec,n
       <p>A running process, a listening socket and a healthy HTTP response are separate facts. From the repository root on Docker Desktop with a local Linux engine and PowerShell, run the <a href="./examples/linux-process-socket.mjs">synthetic lab</a> inside a disposable container:</p>
       <pre tabindex="0"><code>$lab = (Resolve-Path ./examples/linux-process-socket.mjs).Path
 docker run --rm --network none --read-only --user 1000:1000 --cap-drop ALL --security-opt no-new-privileges --memory 128m --pids-limit 32 --mount "type=bind,source=$lab,target=/lab.mjs,readonly" node@sha256:be8204d4bd327363357f532187b752ff62759c31bedf98e9e18fc08c9cbd605c node /lab.mjs</code></pre>
-      <p>Only this script is mounted, read-only. Nothing is published to the host; the server binds container loopback. Docker may pull the pinned image the first time. Expect these cases:</p>
+      <p>Only this script is mounted, read-only. Nothing is published to the host; the server binds to container loopback. Docker may pull the pinned image the first time. Expect these cases:</p>
       <ol><li>No fixture: <code>ECONNREFUSED</code>, no listener.</li><li>Startup failure: exit 23 and a synthetic log entry, no listener.</li><li>Running but not bound: Linux PID visible, no listening socket.</li><li>Degraded: PID and listening socket present, HTTP 503.</li><li>Recovery: PID and listening socket present, HTTP 200, then no residual listener.</li></ol>
-      <p>On a Linux service host, start with <code>systemctl status SERVICE</code> and <code>journalctl -u SERVICE</code> for supervisor and startup evidence, then <code>ss -ltnp</code> in the service's network namespace and an HTTP request to the agreed readiness endpoint. A refusal on this loopback fixture means no listener at the tested endpoint; it does not diagnose a remote firewall or prove every interface was checked. A 503 means an HTTP responder was reachable, not that the dependency or application is healthy. Change one layer at a time and repeat the same probe.</p>
+      <p>On a Linux service host, start with <code>systemctl status SERVICE</code> and <code>journalctl -u SERVICE</code> for supervisor and startup evidence, then check <code>ss -ltnp</code> in the service's network namespace and make an HTTP request to the agreed readiness endpoint. A refusal on this loopback fixture means no listener at the tested endpoint; it does not diagnose a remote firewall or prove every interface was checked. A 503 means an HTTP responder was reachable, not that the dependency or application is healthy. Change one layer at a time and repeat the same probe.</p>
       <p>The fixture reads Linux process and TCP tables so it does not need extra container packages. The <a href="https://www.kernel.org/doc/html/latest/networking/proc_net_tcp.html">kernel documentation</a> notes that the TCP proc table is deprecated; use <a href="https://man7.org/linux/man-pages/man8/ss.8.html">ss</a> for normal investigation. This container does not run systemd or test automated unit restart. See the <a href="https://www.freedesktop.org/software/systemd/man/latest/systemctl.html">systemctl manual</a> and <a href="https://docs.docker.com/engine/network/drivers/none/">Docker none network reference</a>.</p>
     </section>
     <section id="systemd-user-lifecycle">
@@ -717,29 +717,29 @@ python -B examples/linux-systemd-user-lifecycle.py</code></pre>
 Restart with candidate config → new PID and listener → HTTP 503
 Restore known-good config and restart → another PID → HTTP 200
 Stop → inactive or collected unit, PID gone, listener closed</code></pre><figcaption>Use the same health check to reject a candidate and verify rollback. An active unit is not the release decision.</figcaption></figure>
-      <p>The verifier uses <code>systemd-run --user</code> to create one uniquely named transient service, then <code>systemctl --user</code> to observe, restart and stop only that unit. It joins this process's descriptor inodes to TCP LISTEN rows so an unrelated listener or journal socket doesn't count. The HTTP endpoint binds a random loopback port and writes only to a temporary directory. The candidate and rollback both start a new process; a readiness toggle alone cannot pass.</p>
-      <p>If PID 1 is not systemd or the current user manager is absent, the script reports the environment unverified (exit 77). That is not a failed service check or permission to create a manager. If a prepared VM instead fails an assertion, inspect whether the supervisor, owned listener or HTTP probe failed before claiming recovery. Do not broaden the probe to system units or an installed application.</p>
+      <p>The verifier uses <code>systemd-run --user</code> to create one uniquely named transient service, then <code>systemctl --user</code> to observe, restart and stop only that unit. It matches this process's descriptor inodes against TCP LISTEN rows so an unrelated listener or journal socket does not count. The HTTP endpoint binds a random loopback port and writes only to a temporary directory. The candidate and rollback both start a new process; a readiness toggle alone cannot pass.</p>
+      <p>If PID 1 is not systemd or the current user manager is absent, the script reports the environment as unverified (exit 77). That is not a failed service check or permission to create a manager. If a prepared VM instead fails an assertion, inspect whether the supervisor, the owned listener, or the HTTP probe failed before claiming recovery. Do not broaden the probe to system units or an installed application.</p>
       <details class="qa"><summary>Interview: What would justify returning the service to traffic?</summary><div class="ans"><p>Verify the replacement process, the intended listener and a healthy response with the known-good configuration. Record the failed candidate separately. In production, also verify the relevant dependencies, ingress and traffic controls; a successful loopback probe cannot prove those.</p></div></details>
       <p><strong>Scope:</strong> The native exercise ran on a disposable Ubuntu 24.04 GitHub-hosted VM using the unprivileged systemd 255 user manager. It does not validate system-service policies, automatic restart loops, host boot, real deployments or production traffic. See the <a href="https://github.com/varunjakkampudi-tech/training/actions/runs/48666398487/job/149580587616">recorded hosted run</a>, the <a href="https://www.freedesktop.org/software/systemd/man/latest/systemd-run.html">systemd-run reference</a> and the <a href="https://www.freedesktop.org/software/systemd/man/latest/systemctl.html">systemctl reference</a>.</p>
     </section>
     <section id="atomic-config-publish">
       <h2>Lab: Publish a Linux config without exposing a partial write</h2>
-      <p>A worker rereads a JSON listener config by pathname. An in-place overwrite can leave that pathname pointing to half a document. Instead, write and validate a candidate in a trusted directory on the same filesystem, then use <code>os.replace</code> to publish it as one rename. A new reader sees the old or new complete file name binding, while a process already holding the old file open keeps that descriptor.</p>
+      <p>A worker rereads a JSON listener config by pathname. An in-place overwrite can leave that pathname pointing to half a document. Instead, write and validate a candidate in a trusted directory on the same filesystem, then use <code>os.replace</code> to publish it as one rename. A new reader sees the old or new complete file through that name, while a process already holding the old file open keeps that descriptor.</p>
       <figure><pre tabindex="0"><code>Live pathname → old config (8080)
   Write candidate separately → parse + validate → replace pathname
   New open → new config (8081)
   Already-open descriptor → old config (8080)</code></pre><figcaption>Publishing a pathname and reloading a running service are separate events.</figcaption></figure>
       <ol>
-        <li>On Linux (including WSL or an existing Linux container), download the <a href="./examples/linux_atomic_config.py" download>Python exercise</a> into <code>examples</code>. Run <code>python -B examples/linux_atomic_config.py</code> from its parent. No admin access or real service is involved.</li>
+        <li>On Linux (including WSL or an existing Linux container), download the <a href="./examples/linux_atomic_config.py" download>Python exercise</a> into <code>examples</code>. Run <code>python -B examples/linux_atomic_config.py</code> from the parent directory. No admin access or real service is involved.</li>
         <li>The writer pauses after writing only the prefix of the staged file, and the reader opens the live name at that exact point. The result should be <code>during=8080; new open=8081; prior descriptor=8080</code>.</li>
         <li>Repeat with <code>python -B examples/linux_atomic_config.py --in-place</code>. It should fail because the live pathname exposes the incomplete bytes at the same pause. Both runs use and remove their own temporary directory.</li>
       </ol>
       <details><summary>Interview: The file changed but the service still uses the old port. Why?</summary><p>It may cache parsed settings or retain an open descriptor. Check the actual loaded revision, run the documented reload/restart procedure if needed, and verify readiness at the new configuration. Preserve intended ownership, permissions, and other file metadata before cutover. If multiple writers can publish, decide who owns the update and handle ordering explicitly.</p></details>
-      <p>This lab proves visibility on a local filesystem and no concurrent writer or service reload. It does not simulate power loss: when crash durability is required, test a protocol that syncs the staged file before rename and the parent directory after rename on the chosen filesystem. See <a href="https://man7.org/linux/man-pages/man2/rename.2.html">Linux rename(2)</a>, <a href="https://docs.python.org/3/library/os.html#os.replace">Python os.replace</a> and <a href="https://man7.org/linux/man-pages/man2/fsync.2.html">Linux fsync(2)</a>.</p>
+      <p>This lab proves visibility on a local filesystem with no concurrent writer or service reload. It does not simulate power loss: when crash durability is required, test a protocol that syncs the staged file before rename and the parent directory after rename on the chosen filesystem. See <a href="https://man7.org/linux/man-pages/man2/rename.2.html">Linux rename(2)</a>, <a href="https://docs.python.org/3/library/os.html#os.replace">Python os.replace</a> and <a href="https://man7.org/linux/man-pages/man2/fsync.2.html">Linux fsync(2)</a>.</p>
     </section>
     <section id="operations-rollout">
       <h2><span class="num"></span> Hands-on: confirm that a rollout serves users</h2>
-      <p>Diagnose a missing listener, a running but unready process and a user-facing HTTP error. Run the <a href="./aws-devops-track.html#http-rollout">local HTTP rollout lab</a> before mapping the same evidence to a real service.</p>
+      <p>Diagnose a missing listener, a running-but-unready process and a user-facing HTTP error. Run the <a href="./aws-devops-track.html#http-rollout">local HTTP rollout lab</a> before mapping the same evidence to a real service.</p>
     </section>
 
   </div>
@@ -751,7 +751,7 @@ Stop → inactive or collected unit, PID gone, listener closed</code></pre><figc
 
 <section id="pipeline-status-lab">
 <h2>Diagnose a false zero in a log count</h2>
-<p>A deploy check counts literal ERROR lines. The result <code>0</code> might mean the log has no matching lines, or that the filter never read the log. Standard output alone does not distinguish these outcomes.</p>
+<p>A deploy check counts literal ERROR lines. A result of <code>0</code> might mean the log has no matching lines, or that the filter never read the log. Standard output alone does not distinguish these outcomes.</p>
 <figure><pre tabindex="0"><code>log → grep -F -- ERROR → wc -l → count
       filter status       count status</code></pre><figcaption>Inspect both stages before interpreting the count.</figcaption></figure>
 <p>Bash normally returns the last command's status. With <code>set -o pipefail</code>, it returns the rightmost nonzero status, or zero when all stages succeed. Capture both the aggregate status and the individual stages immediately: <code>printf '%s\n' "$?" "${PIPESTATUS[@]}"</code>. Another shell command can overwrite them.</p>
@@ -760,67 +760,67 @@ Stop → inactive or collected unit, PID gone, listener closed</code></pre><figc
 <p><a href="https://www.gnu.org/software/bash/manual/html_node/Pipelines.html">Bash pipeline semantics</a> · <a href="https://www.gnu.org/software/grep/manual/html_node/Exit-Status.html">GNU grep exit status</a>.</p>
 </section>
 <section id="linux-command-workshops"><h2>Linux command workshops: navigate, inspect and diagnose</h2>
-<p>Use Linux with common GNU and procps tools, Python 3.10+, and a disposable workspace. The verifier creates synthetic files and one owned child; it never uses sudo, system services or a remote SSH host. See the command entries for manual pager use.</p>
+<p>Use Linux with common GNU and procps tools, Python 3.10+, and a disposable workspace. The verifier creates synthetic files and one owned child; it never uses sudo, system services or a remote SSH host. See the command entries for how to use the manual pager.</p>
 <figure><pre tabindex="0"><code>Confirm path → inspect file/permission/process → choose the smallest change → verify the effect.</code></pre><figcaption>Read before changing state; record each before and after check.</figcaption></figure>
-<p><strong>Practice setup:</strong> For a manual replay, create your own disposable path with <code>lab=$(mktemp -d)</code>, confirm it with <code>test -n "$lab" &amp;&amp; test -d "$lab"</code>, and use synthetic files only. The verifier creates and cleans its own directory. Commands using <code>$pid</code> refer only to a child you started and identified for the exercise. Do not use a server path, administrator rights or a live user’s session.</p>
-<p><strong>Debugging exercise:</strong> Make one tiny log containing an INFO and an ERROR line. Record <code>grep</code> results for a matching line, a nonmatch and an absent file. Verify the configured SSH port using the client-only <code>-G</code> example; no DNS lookup, login or host-key enrollment is necessary.</p>
+<p><strong>Practice setup:</strong> For a manual replay, create your own disposable path with <code>lab=$(mktemp -d)</code>, confirm it with <code>test -n "$lab" &amp;&amp; test -d "$lab"</code>, and use synthetic files only. The verifier creates and cleans its own directory. Commands using <code>$pid</code> refer only to a child you started and identified for the exercise. Do not use a server path, administrator rights, or a live user session.</p>
+<p><strong>Debugging exercise:</strong> Make one tiny log containing one INFO line and one ERROR line. Record <code>grep</code> results for a matching line, a nonmatch and an absent file. Verify the configured SSH port using the client-only <code>-G</code> example; no DNS lookup, login or host-key enrollment is necessary.</p>
 <p>From the repository root, run <code>python -B examples/linux-command-workshop.py</code>. Read the <a href="./examples/linux-command-workshop.py">bounded executable verifier</a> and its <a href="./examples/command_workshop_env.py">isolated environment helper</a> (save both together if downloading).</p>
 <h3>Navigate and create a safe workspace</h3><dl>
-<dt id="linux-cmd-ls"><code>ls</code></dt><dd><p><code>ls -la -- .</code></p><p>Show names and metadata including dotfiles; the mode, owner and size columns help triage permissions and capacity. Do not parse ls for automation or assume hidden files are protected. Quote paths and use -- where supported.</p></dd>
-<dt id="linux-cmd-cd"><code>cd</code></dt><dd><p><code>cd -- &quot;$lab/space dir&quot;</code></p><p>Change the current shell working directory. A subshell or other terminal has its own working directory. Check failures before running relative follow-ups: cd ... &amp;&amp; pwd. Quote spaces and shell metacharacters.</p></dd>
+<dt id="linux-cmd-ls"><code>ls</code></dt><dd><p><code>ls -la -- .</code></p><p>Show names and metadata including dotfiles; the mode, owner and size columns help triage permissions and capacity. Do not parse ls output for automation or assume hidden files are protected. Quote paths and use -- where supported.</p></dd>
+<dt id="linux-cmd-cd"><code>cd</code></dt><dd><p><code>cd -- &quot;$lab/space dir&quot;</code></p><p>Change the current shell working directory. A subshell or another terminal session has its own working directory. Check whether cd succeeded before running relative follow-ups: cd ... &amp;&amp; pwd. Quote spaces and shell metacharacters.</p></dd>
 <dt id="linux-cmd-pwd"><code>pwd</code></dt><dd><p><code>pwd -P</code></p><p>Print the physical current directory, resolving symlinks. The output is the anchor for reviewing relative paths. Compare logical and physical paths when a symlink changes which filesystem or tree you are looking at.</p></dd>
-<dt id="linux-cmd-mkdir"><code>mkdir</code></dt><dd><p><code>mkdir -p -- &quot;$lab/space dir&quot;</code></p><p>Create a directory and any missing parents. -p also accepts an already existing directory, not a file of the same name. Inspect the parent and ownership. Avoid creating application directories as root just to bypass permission errors.</p></dd>
+<dt id="linux-cmd-mkdir"><code>mkdir</code></dt><dd><p><code>mkdir -p -- &quot;$lab/space dir&quot;</code></p><p>Create a directory and any missing parents. -p also succeeds if the directory already exists, but not if a file has the same name. Inspect the parent and ownership. Avoid creating application directories as root just to bypass permission errors.</p></dd>
 <dt id="linux-cmd-touch"><code>touch</code></dt><dd><p><code>touch -- &quot;$lab/space dir/new.txt&quot;</code></p><p>Create an empty file if absent, or update access/modification timestamps of an existing file without rewriting content. Verify using stat or a size check. touch is not a way to erase contents or write a line.</p></dd>
 </dl>
 <h3>Manage and read a small file</h3><dl>
-<dt id="linux-cmd-cp"><code>cp</code></dt><dd><p><code>cp -i -- &quot;$lab/run.log&quot; &quot;$lab/run.copy&quot;</code></p><p>Copy data into a distinct file. -i asks before replacing an existing destination; the original still exists after a copy. Review destination, compare contents, and distinguish plain copy from metadata-preserving archive use.</p></dd>
+<dt id="linux-cmd-cp"><code>cp</code></dt><dd><p><code>cp -i -- &quot;$lab/run.log&quot; &quot;$lab/run.copy&quot;</code></p><p>Copy data into a distinct file. -i asks before replacing an existing destination; the original still exists after a copy. Review the destination, compare contents, and distinguish a plain copy from metadata-preserving archive use.</p></dd>
 <dt id="linux-cmd-mv"><code>mv</code></dt><dd><p><code>mv -i -- &quot;$lab/run.copy&quot; &quot;$lab/run.saved&quot;</code></p><p>Rename or move the selected entry. A same-filesystem rename differs from crossing filesystems, which can require a copy and removal. Check that the destination is correct and that no process assumes the old path. Decline an unexpected overwrite.</p></dd>
-<dt id="linux-cmd-rm"><code>rm</code></dt><dd><p><code>rm -i -- &quot;$lab/disposable.marker&quot;</code></p><p>Remove one reviewed fixture file, after a prompt. On most shells this is not a move to Trash. Inspect the exact absolute path first and avoid broad globs/recursion. An open removed file can keep allocating space until it is closed.</p></dd>
-<dt id="linux-cmd-cat"><code>cat</code></dt><dd><p><code>cat -- &quot;$lab/run.log&quot;</code></p><p>Read a small text file to standard output or concatenate selected inputs. For a big or binary file this is often the wrong view. Use less for paging or grep for a selection. Redirecting output to the very same input may truncate it before cat starts.</p></dd>
+<dt id="linux-cmd-rm"><code>rm</code></dt><dd><p><code>rm -i -- &quot;$lab/disposable.marker&quot;</code></p><p>Remove one reviewed fixture file, after a prompt. rm is not a move to Trash. Inspect the exact absolute path first and avoid broad globs/recursion. An open removed file can keep allocating space until it is closed.</p></dd>
+<dt id="linux-cmd-cat"><code>cat</code></dt><dd><p><code>cat -- &quot;$lab/run.log&quot;</code></p><p>Read a small text file to standard output or concatenate selected inputs. For a big or binary file this is often the wrong view. Use less for paging or grep for a selection. Redirecting output to the same file you are reading may truncate it before cat starts.</p></dd>
 <dt id="linux-cmd-less"><code>less</code></dt><dd><p><code>less -- &quot;$lab/run.log&quot;</code></p><p>Page through a text file interactively; /ERROR searches and q quits. It does not edit the file. For automation choose a noninteractive command. If less is absent, read a bounded excerpt; do not dump private logs.</p><p id="less-terminal-lab"><strong>Interactive terminal lab (POSIX; requires <code>less</code>):</strong> run <code>LESS_PTY_LAB=1 python -B examples/test_linux_less_pty.py -v</code> or <a href="./examples/test_linux_less_pty.py" download>download the terminal lab</a>. Redirected output contains the whole fixture. In a real pseudo-terminal with a small screen, the error starts off-screen, <code>/ERROR</code> brings it into view, and <code>q</code> exits without modifying the file. No system logs are read. For a negative control, search for <code>/ABSENT</code> instead: the bounded wait should fail.</p><p><strong>Interview check:</strong> Why can redirecting output not prove search or quit behavior? It does not exercise the pager's interactive terminal mode. For unattended work, use an explicit bounded search and check its exit status.</p></dd>
 </dl>
 <h3>Search and control access</h3><dl>
 <dt id="linux-cmd-grep"><code>grep</code></dt><dd><p><code>grep -nF -- &#x27;ERROR&#x27; &quot;$lab/run.log&quot;</code></p><p>Find literal matches with line numbers. Exit 0 means a match, 1 means none, and 2 indicates an error with GNU grep. Do not hide all nonzero outcomes: a missing input is different from a clean log with no matching line.</p></dd>
-<dt id="linux-cmd-find"><code>find</code></dt><dd><p><code>find &quot;$lab&quot; -type f -name &#x27;*.log&#x27; -print</code></p><p>Search beneath a scoped starting point. Quote the pattern to let find match names rather than expanding it in the shell. Review the complete output before any action. Do not add -delete across a system tree or follow links without an explicit reason.</p></dd>
-<dt id="linux-cmd-chmod"><code>chmod</code></dt><dd><p><code>chmod u=rw,go= -- &quot;$lab/run.log&quot;</code></p><p>Set owner read/write and remove group/other access on this file. Octal 600 represents the same regular-file mode. Use stat to confirm. On a directory, execute means traversal; use the required permission on each ancestor instead of chmod 777.</p></dd>
-<dt id="linux-cmd-chown"><code>chown</code></dt><dd><p><code>chown -- &quot;$(id -u):$(id -g)&quot; &quot;$lab/run.log&quot;</code></p><p>Set file owner and group (here the same synthetic file owner/group). Assigning a different user usually needs an authorized privilege. Inspect with stat, trust the actual service identity, and do not run recursive ownership changes or sudo in this lab.</p></dd>
+<dt id="linux-cmd-find"><code>find</code></dt><dd><p><code>find &quot;$lab&quot; -type f -name &#x27;*.log&#x27; -print</code></p><p>Search beneath a scoped starting point. Quote the pattern to let find match names rather than expanding it in the shell. Review the complete output before any action. Do not add -delete when searching a system tree, or follow links, without an explicit reason.</p></dd>
+<dt id="linux-cmd-chmod"><code>chmod</code></dt><dd><p><code>chmod u=rw,go= -- &quot;$lab/run.log&quot;</code></p><p>Set owner read/write and remove group/other access on this file. Octal 600 represents the same regular-file mode. Use stat to confirm. On a directory, execute means traversal; set the required permission on each ancestor instead of using chmod 777.</p></dd>
+<dt id="linux-cmd-chown"><code>chown</code></dt><dd><p><code>chown -- &quot;$(id -u):$(id -g)&quot; &quot;$lab/run.log&quot;</code></p><p>Set file owner and group (here the same synthetic file owner/group). Assigning a different user usually needs an authorized privilege. Inspect with stat, verify the actual service identity, and do not run recursive ownership changes or sudo in this lab.</p></dd>
 </dl>
 <h3>Investigate process, storage and SSH</h3><dl>
-<dt id="linux-cmd-ps"><code>ps</code></dt><dd><p><code>ps -p &quot;$pid&quot; -o pid=,ppid=,stat=,comm=</code></p><p>Inspect one known process at a point in time. Check PID, parent and command to identify the intended work. A listed process does not prove it serves traffic. Inspect socket binding and a safe health request separately. Use the <a href="#process-reaping-lab">process-state lab</a> to compare an owned stopped process with an exited child.</p></dd>
+<dt id="linux-cmd-ps"><code>ps</code></dt><dd><p><code>ps -p &quot;$pid&quot; -o pid=,ppid=,stat=,comm=</code></p><p>Inspect one known process at a point in time. Check PID, parent and command to identify the intended work. A listed process does not prove that it serves traffic. Inspect socket binding and a safe health request separately. Use the <a href="#process-reaping-lab">process-state lab</a> to compare an owned stopped process with an exited child.</p></dd>
 <dt id="linux-cmd-top"><code>top</code></dt><dd><p><code>top -b -n 1 -p &quot;$pid&quot;</code></p><p>On Linux procps, collect a single noninteractive snapshot for the known PID. Interactive top displays changing samples; q exits. Do not infer a sustained CPU or memory problem from one sample. Confirm the workload, cgroup and time window.</p></dd>
-<dt id="linux-cmd-kill"><code>kill</code></dt><dd><p><code>kill -TERM &quot;$pid&quot;</code></p><p>Request termination of the exact child created for this fixture; wait for the process and check its result. TERM can be handled or ignored. Never target a guessed PID or start with KILL: confirm identity/ownership and follow the service stop procedure.</p></dd>
+<dt id="linux-cmd-kill"><code>kill</code></dt><dd><p><code>kill -TERM &quot;$pid&quot;</code></p><p>Request termination of the exact child created for this fixture; wait for the process and check its result. SIGTERM can be handled or ignored. Never target a guessed PID or start with SIGKILL: confirm identity/ownership and follow the service stop procedure.</p></dd>
 <dt id="linux-cmd-df"><code>df</code></dt><dd><p><code>df -h -- &quot;$lab&quot;</code></p><p>Report usage and free blocks of the filesystem containing this path. Use df -i when inodes may be exhausted. A full filesystem does not identify the large directory. Check the target mount and compare with a scoped du.</p></dd>
-<dt id="linux-cmd-du"><code>du</code></dt><dd><p><code>du -sh -- &quot;$lab&quot;</code></p><p>Summarize disk blocks reachable from this directory. It may differ from df because of deleted-open files, permissions, other users/directories, sparse files, reserved blocks or mount boundaries.</p></dd>
+<dt id="linux-cmd-du"><code>du</code></dt><dd><p><code>du -sh -- &quot;$lab&quot;</code></p><p>Summarize disk blocks reachable from this directory. It may differ from df because of deleted-but-open files, permissions, other users/directories, sparse files, reserved blocks or mount boundaries.</p></dd>
 <dt id="linux-cmd-ssh"><code>ssh</code></dt><dd><p><code>ssh -G -F /dev/null -o StrictHostKeyChecking=yes -p 2222 student@example.invalid</code></p><p>Print effective client settings without connecting. -F /dev/null avoids the learner&#x27;s usual config for this example. For an authorized real host, confirm address, user and verified fingerprint first. A changed host key is a reason to investigate, not disable verification.</p></dd>
 </dl>
-<details><summary>Beginner: why quote the find pattern and the directory?</summary><p>The shell would otherwise split paths or expand the pattern before find sees it.</p></details>
+<details><summary>Beginner: why quote the find pattern and the directory path?</summary><p>The shell would otherwise split paths or expand the pattern before find sees it.</p></details>
 <details><summary>Builder: permission looks correct on the file but the service cannot read it. What next?</summary><p>Check the service UID/group and traversal on every ancestor. Do not broaden every permission to hide which boundary failed.</p></details>
-<details><summary>Professional: users report a full filesystem but du finds little below the application path. What next?</summary><p>Confirm the mount with df, then check inodes, authorized process/file ownership and deleted-but-open files before changing retention or restarting a service.</p></details>
+<details><summary>Professional: users report a full filesystem but du finds little below the application path. What next?</summary><p>Confirm the mount with df, then check inodes, deleted-but-open files, and process and file ownership you are authorized to inspect before changing retention or restarting a service.</p></details>
 <p>Primary references: <a href="https://www.gnu.org/software/coreutils/manual/html_node/">GNU Coreutils</a>, <a href="https://www.gnu.org/software/findutils/manual/html_mono/find.html">GNU Findutils</a>, and <a href="https://man.openbsd.org/ssh">OpenSSH client manual</a>.</p></section>
 <section id="teacher-deep-lessons">
 <h2>Teacher-style deep lessons</h2>
 <p>Each lesson: simple idea first, why it matters, worked example, common mistake, practice.</p>
 <h3>Lesson 1: Filesystem and paths</h3>
-<p>Everything under /; absolute vs relative; permissions rwx owner/group/other. <code>ls -la</code>, <code>chmod</code>, <code>chown</code>. <strong>Mistake:</strong> chmod 777 fixing access.</p>
+<p>Everything under /; absolute vs relative; permissions rwx owner/group/other. <code>ls -la</code>, <code>chmod</code>, <code>chown</code>. <strong>Mistake:</strong> using chmod 777 to fix access.</p>
 <h3>Lesson 2: Shell fluency</h3>
 <p>Pipes, redirection, quoting, variables, exit codes, <code>set -euo pipefail</code> scripts. <strong>Example:</strong> <code>grep ERROR app.log | wc -l</code>. <strong>Mistake:</strong> unquoted variables splitting paths.</p>
 <h3>Lesson 3: Processes and signals</h3>
-<p>ps/top, kill TERM before KILL, jobs/background, systemd services/journalctl. <strong>Practice:</strong> write unit file with restart policy.</p>
+<p>ps/top; send SIGTERM before SIGKILL; jobs and background processes; systemd services and journalctl. <strong>Practice:</strong> write a unit file with a restart policy.</p>
 <h3>Lesson 4: Users, sudo, SSH</h3>
-<p>Least privilege, key auth, disable password login, fail2ban awareness. <strong>Mistake:</strong> root SSH password.</p>
+<p>Least privilege, key auth, disable password login, fail2ban awareness. <strong>Mistake:</strong> allowing root SSH login with a password.</p>
 <h3>Lesson 5: Networking tools</h3>
-<p>ip/ss/curl/dig/traceroute; listening ports, DNS resolution order, firewall ufw/nftables. <strong>Debug:</strong> curl works localhost not remote → bind address/firewall.</p>
+<p>ip/ss/curl/dig/traceroute; listening ports, DNS resolution order, firewall ufw/nftables. <strong>Debug:</strong> curl works on localhost but not remotely → check the bind address and firewall.</p>
 <h3>Lesson 6: Disk, memory, logs</h3>
-<p>df/du, free, vmstat, log rotation, journal vacuum. <strong>Mistake:</strong> deleting open log file, space not freed.</p>
+<p>df/du, free, vmstat, log rotation, journal vacuum. <strong>Mistake:</strong> deleting an open log file and expecting its space to be freed.</p>
 <h3>Lesson 7: Packages and updates</h3>
-<p>apt/dnf, repositories, security updates, reboot needs. Pin critical versions consciously.</p>
+<p>apt/dnf, repositories, security updates, and whether a reboot is needed. Pin critical versions consciously.</p>
 <h3>Lesson 8: Text processing</h3>
-<p>grep/sed/awk/jq for logs and JSON; structured logs beat regex. <strong>Practice:</strong> top error codes from log file.</p>
+<p>grep/sed/awk/jq for logs and JSON; structured logs beat regex. <strong>Practice:</strong> find the most frequent error codes in a log file.</p>
 <h3>Lesson 9: Backup and recovery</h3>
-<p>tar/rsync snapshots, restore drill, cron/systemd timers. Untested backup = hope.</p>
+<p>tar/rsync snapshots, restore drill, cron/systemd timers. An untested backup is only a hope.</p>
 </section>
 
-<section id="depth-closure"><h2>Common mistakes, worked example and final project</h2><p><strong>Common mistake:</strong> treating Linux Administration as a list of commands or APIs to memorise. In production the failure is usually a broken invariant: state changes in the wrong order, an error path is untested, or a limit is assumed instead of measured. Name the invariant first, write the smallest example that can break it, and only then add the production safeguard.</p><p><strong>Worked example:</strong> take one topic from this course (systemd, Shell, Security). State the input, the expected result and one failure case before running anything. Run the linked exercise, compare the observed result with the expected result, and record what the run did not prove. That boundary matters: a passing local exercise is evidence for the bounded case, not for hosted, multi-user or production-scale behaviour.</p><p><strong>Practice:</strong> repeat the example with one changed constraint — a larger input, a missing permission, a timeout, or a duplicate request — and predict the result before you run it. If the prediction is wrong, debug in order: symptom, hypothesis, evidence, fix. Do not change code until the evidence identifies the layer that failed.</p><p><strong>Final project (capstone):</strong> build one small end-to-end slice using systemd, Shell, Security. Acceptance checks: the happy path passes, one failure path is handled with a clear message, inputs are validated at the boundary, and a short revision checklist records the trade-off you chose and the alternative you rejected. Finish with two interview answers: one conceptual explanation and one scenario where your design would need to change.</p></section></main>
+<section id="depth-closure"><h2>Common mistakes, worked example and final project</h2><p><strong>Common mistake:</strong> treating Linux Administration as a list of commands or APIs to memorise. In production the failure is usually a broken invariant: state changes in the wrong order, an error path is untested, or a limit is assumed instead of measured. Name the invariant first, write the smallest example that can break it, and only then add the production safeguard.</p><p><strong>Worked example:</strong> take one topic from this course (systemd, shell, security). State the input, the expected result and one failure case before running anything. Run the linked exercise, compare the observed result with the expected result, and record what the run did not prove. That boundary matters: a passing local exercise is evidence for the bounded case, not for hosted, multi-user or production-scale behaviour.</p><p><strong>Practice:</strong> repeat the example with one changed constraint — a larger input, a missing permission, a timeout, or a duplicate request — and predict the result before you run it. If the prediction is wrong, debug in order: symptom, hypothesis, evidence, fix. Do not change code until the evidence identifies the layer that failed.</p><p><strong>Final project (capstone):</strong> build one small end-to-end slice using systemd, shell, and security. Acceptance checks: the happy path passes, one failure path is handled with a clear message, inputs are validated at the boundary, and a short revision checklist records the trade-off you chose and the alternative you rejected. Finish with two interview answers: one conceptual explanation and one scenario where your design would need to change.</p></section></main>
 
 <script>
   document.querySelectorAll(".code .copy").forEach(btn => {

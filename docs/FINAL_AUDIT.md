@@ -226,3 +226,32 @@ standardized the Tech Learning Library title format and US spelling, and
 recorded the remaining manual gates explicitly. It was a wording and
 consistency pass, not an independent technical fact-check of every lesson
 sentence; that limit remains recorded above.
+
+## Lesson-body wording pass — 20 December 2026
+
+Visible lesson-body prose in all 34 course pages was extracted and read line
+by line: headings, paragraphs, lists, tables, details/summary, figcaptions,
+callouts, and diagram labels (about 20,900 extracted records and 264,000
+words in total). Script/style and navigation boilerplate were excluded;
+code blocks were checked only for broken visible comments and labels, not
+audited as code. Defects found were fixed in place in every course file:
+typos, grammar and article errors, duplicated words, broken or fragmentary
+sentences, placeholder and internal-process wording, inconsistent
+terminology and spelling, overstated claims, and obvious factual wording
+errors (for example AWS subnet usable-IP counts and permission-boundary
+terminology, Kafka committed-offset meaning, Node.js single-thread wording,
+RFC 9457 replacing RFC 7807 references, and Core Web Vitals thresholds
+stated consistently as ≤ values including in the diagram).
+
+Verification after the pass: validator PASS (34 catalog routes, 34 listed,
+2,105 revised-guide links); copy scan PASS (40 pages, 0 findings);
+accessibility/page-weight budget PASS (40 pages); depth audit PASS;
+Python suite 224 tests OK (skipped=2).
+
+Limits, stated plainly: this was a wording and obvious-factual-error pass,
+not a live re-verification of every version-specific, pricing, quota, or
+vendor-status claim against current primary sources, and not an audit of
+code inside examples. Deliberate telegraphic syllabus/checklist fragments
+that read as intentional shorthand were retained. Spelling is US-dominant
+but a small number of courses retain British forms, and AWS capitalisation
+of common nouns remains inconsistent; neither affects meaning.

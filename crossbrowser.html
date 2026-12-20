@@ -304,7 +304,7 @@
         <tr><td>Babel</td><td>Transpile syntax; <code>@babel/preset-env</code> by target</td></tr>
         <tr><td>core-js</td><td>Polyfill built-ins (Promise, Array methods)</td></tr>
         <tr><td>Browserslist</td><td>Declare supported browsers → drives Babel/Autoprefixer</td></tr>
-        <tr><td>Self-hosted polyfill bundle</td><td>Ship only the polyfills your targets need, pinned in your lockfile and served from your own origin; do not load runtime polyfills from a third-party service — that script executes with full page privileges</td></tr>
+        <tr><td>Self-hosted polyfill bundle</td><td>Ship only the polyfills your targets need, pinned in your lockfile and served from your own origin; do not load runtime polyfills from a third-party service — that script executes with full page privileges.</td></tr>
       </table></div>
       <div class="code"><div class="code-head"><span>.browserslistrc</span><button class="copy">Copy</button></div><pre>&gt; 0.5%
 last 2 versions
@@ -387,7 +387,7 @@ input, button { font: inherit; }</pre></div>
         <li><b>Mobile-first</b> — <code class="inline">min-width</code> media queries; start small.</li>
         <li>Fluid type/space with <code class="inline">clamp()</code>; responsive images with <code class="inline">srcset</code>/<code class="inline">sizes</code>.</li>
         <li>Container queries for component-level responsiveness (check support).</li>
-        <li>Touch targets, hover-not-guaranteed (<code class="inline">@media (hover: hover)</code>).</li>
+        <li>Size touch targets adequately; hover is not guaranteed (<code class="inline">@media (hover: hover)</code>).</li>
       </ul>
     </section>
 
@@ -411,7 +411,7 @@ input, button { font: inherit; }</pre></div>
         <tr><th>Quirk</th><th>Fix</th></tr>
         <tr><td>Touch vs mouse vs pointer</td><td>Use Pointer Events; <code>touch-action</code></td></tr>
         <tr><td>Passive scroll listeners</td><td><code>{ passive: true }</code> for perf</td></tr>
-        <tr><td>Date parsing differences</td><td>Use ISO 8601; a date lib</td></tr>
+        <tr><td>Date parsing differences</td><td>Use ISO 8601, or a date library</td></tr>
         <tr><td>100vh mobile jump</td><td><code>dvh</code>/<code>svh</code></td></tr>
         <tr><td>Smooth scroll support</td><td>Feature-detect; polyfill</td></tr>
         <tr><td>Autoplay policies</td><td>Muted + user gesture</td></tr>
@@ -504,7 +504,7 @@ node --test examples/component-container-query.browser.cjs</pre></div>
       </div></div>
       <div class="problem"><div class="p-head">Scenario 2 — Layout breaks on old browsers <span class="tag">CSS</span></div><div class="p-body">
         <p class="prompt"><b>Q:</b> CSS Grid layout collapses on an older browser.</p>
-        <details class="solution"><summary>Show approach</summary><p>Wrap grid in <code class="inline">@supports (display:grid)</code> with a fla fallback (flex/float) in the base rule. Progressive enhancement ensures a usable layout everywhere.</p></details>
+        <details class="solution"><summary>Show approach</summary><p>Wrap grid in <code class="inline">@supports (display:grid)</code> with a fallback (flex/float) in the base rule. Progressive enhancement ensures a usable layout everywhere.</p></details>
       </div></div>
       <div class="problem"><div class="p-head">Scenario 3 — JS error only on one browser <span class="tag">JS</span></div><div class="p-body">
         <p class="prompt"><b>Q:</b> A newer JS method throws on an older browser.</p>
@@ -515,12 +515,12 @@ node --test examples/component-container-query.browser.cjs</pre></div>
     <!-- INTERVIEW -->
     <section id="complete-syllabus">
 <h2>Complete syllabus check (verified 17 December 2026)</h2>
-<p>Cross-verified against Udemy/Coursera public syllabi (compatibility embedded in QA/frontend courses), W3Schools fragments, MDN cross-browser testing, Web Platform Baseline, Can I Use, and YouTube outlines. Tpoint material is dated QA framing. Coverage references only; content original. Feature support is a moving target — re-check live before shipping decisions.</p>
-<figure><svg viewBox="0 0 720 160" role="img" aria-labelledby="cb-title cb-desc" style="width:100%;height:auto"><title id="cb-title">Three engines</title><desc id="cb-desc">Blink, Gecko and WebKit engines with Baseline decision rule.</desc><g font-family="system-ui" font-size="15" text-anchor="middle"><rect x="10" y="40" width="220" height="80" rx="10" fill="#e7f2ff" stroke="#0855a0"/><text x="120" y="72">Blink</text><text x="120" y="95" font-size="13">Chrome Edge Opera Samsung</text><rect x="250" y="40" width="220" height="80" rx="10" fill="#e6f7ef" stroke="#08776f"/><text x="360" y="72">Gecko</text><text x="360" y="95" font-size="13">Firefox</text><rect x="490" y="40" width="220" height="80" rx="10" fill="#fff4e0" stroke="#b36b00"/><text x="600" y="72">WebKit</text><text x="600" y="95" font-size="13">Safari, iOS browsers</text></g></svg><figcaption>Test engines, not brand names. Identical experience is not required; core task must work everywhere supported.</figcaption></figure>
+<p>Cross-verified against Udemy/Coursera public syllabi (compatibility embedded in QA/frontend courses), W3Schools fragments, MDN cross-browser testing, Web Platform Baseline, Can I Use, and YouTube outlines. Tpoint material uses dated QA framing. Coverage references only; content original. Feature support is a moving target — re-check live before shipping decisions.</p>
+<figure><svg viewBox="0 0 720 160" role="img" aria-labelledby="cb-title cb-desc" style="width:100%;height:auto"><title id="cb-title">Three engines</title><desc id="cb-desc">Blink, Gecko and WebKit engines with Baseline decision rule.</desc><g font-family="system-ui" font-size="15" text-anchor="middle"><rect x="10" y="40" width="220" height="80" rx="10" fill="#e7f2ff" stroke="#0855a0"/><text x="120" y="72">Blink</text><text x="120" y="95" font-size="13">Chrome Edge Opera Samsung</text><rect x="250" y="40" width="220" height="80" rx="10" fill="#e6f7ef" stroke="#08776f"/><text x="360" y="72">Gecko</text><text x="360" y="95" font-size="13">Firefox</text><rect x="490" y="40" width="220" height="80" rx="10" fill="#fff4e0" stroke="#b36b00"/><text x="600" y="72">WebKit</text><text x="600" y="95" font-size="13">Safari, iOS browsers</text></g></svg><figcaption>Test engines, not brand names. Identical experience is not required; the core task must work everywhere it is supported.</figcaption></figure>
 <h3>1. Engines and support policy</h3>
 <p><strong>What:</strong> Blink/Gecko/WebKit, evergreen vs ESR vs frozen, analytics-driven graded support A/B/C, dropping legacy deliberately. <strong>Mistake:</strong> supporting browsers nobody in your audience uses while ignoring iOS Safari.</p>
 <h3>2. Checking support: Baseline, Can I Use, Browserslist</h3>
-<p><strong>What:</strong> Widely available use freely, Newly with fallback, Limited feature-detect/polyfill/avoid; Browserslist as single source for Babel/Autoprefixer/PostCSS/ESLint. <strong>Mistake:</strong> each tool configured with different targets.</p>
+<p><strong>What:</strong> Widely available — use freely; Newly available — use with a fallback; Limited — feature-detect, polyfill, or avoid; Browserslist as single source for Babel/Autoprefixer/PostCSS/ESLint. <strong>Mistake:</strong> each tool configured with different targets.</p>
 <h3>3. Writing compatible code</h3>
 <p><strong>What:</strong> feature detection never UA sniffing, @supports/CSS.supports, progressive enhancement, CSS cascade fallbacks, transpilation for syntax vs polyfills for APIs, bundle cost. <strong>Mistake:</strong> polyfilling everything for everyone.</p>
 <h3>4. Common quirks</h3>
@@ -533,27 +533,27 @@ node --test examples/component-container-query.browser.cjs</pre></div>
 <section id="cb-debugging">
 <h2>Debugging playbook</h2>
 <ol>
-<li><strong>Works Chrome, dead Safari.</strong> Console first: unsupported API/syntax, date parsing, storage blocked.</li>
-<li><strong>Layout shifts one engine.</strong> Viewport units, scrollbar width, font metrics, sticky/overflow differences.</li>
-<li><strong>Form broken mobile.</strong> Input types, zoom, autocomplete, file/clipboard permissions.</li>
+<li><strong>Works in Chrome, dead in Safari.</strong> Console first: unsupported API/syntax, date parsing, storage blocked.</li>
+<li><strong>Layout shifts in one engine.</strong> Viewport units, scrollbar width, font metrics, sticky/overflow differences.</li>
+<li><strong>Form broken on mobile.</strong> Input types, zoom, autocomplete, file/clipboard permissions.</li>
 <li><strong>Only in-app browser fails.</strong> WebView version, cookie/storage partitioning, external-link handling.</li>
 </ol>
 </section>
 <section id="cb-capstone">
 <h2>Capstone project: Baseline decision engine</h2>
-<p>Run <a href="./examples/cross-browser-capstone/features.mjs">examples/cross-browser-capstone/features.mjs</a> — verified by <code>node --test examples/cross-browser-capstone.test.mjs</code>. Extend with real Browserslist + Playwright three-engine matrix.</p>
+<p>Run <a href="./examples/cross-browser-capstone/features.mjs">examples/cross-browser-capstone/features.mjs</a> — verified by <code>node --test examples/cross-browser-capstone.test.mjs</code>. Extend it with a real Browserslist configuration and a Playwright three-engine matrix.</p>
 </section>
 <section id="cb-interview-qa">
 <h2>Interview Q&amp;A</h2>
 <details><summary>Feature detection vs UA sniffing?</summary><p>Test capability directly; UA strings lie, freeze, and break with new versions.</p></details>
-<details><summary>Transpile vs polyfill?</summary><p>Transpiler rewrites syntax; polyfill adds missing APIs at runtime cost.</p></details>
+<details><summary>Transpile vs polyfill?</summary><p>A transpiler rewrites syntax; a polyfill adds missing APIs at runtime cost.</p></details>
 <details><summary>Baseline widely available?</summary><p>Interoperable across core browsers for 30 months; use freely.</p></details>
-<details><summary>Drop a browser decision?</summary><p>Audience share, revenue/task impact, support cost, stakeholder agreement, graceful message.</p></details>
+<details><summary>How do you decide to drop a browser?</summary><p>Audience share, revenue/task impact, support cost, stakeholder agreement, graceful message.</p></details>
 </section>
 <section id="cb-revision">
 <h2>Revision checklist and sources</h2>
 <ul>
-<li>Can set support policy from analytics + Baseline.</li>
+<li>Can set a support policy from analytics + Baseline.</li>
 <li>Can write fallbacks and run three-engine + real-device testing.</li>
 <li>Capstone tests pass.</li>
 </ul>
@@ -567,7 +567,7 @@ node --test examples/component-container-query.browser.cjs</pre></div>
       <details class="qa"><summary>What are vendor prefixes and how do you manage them?</summary><div class="ans"><p>Engine-specific property prefixes (<code class="inline">-webkit-</code>, <code class="inline">-moz-</code>). Manage automatically with Autoprefixer driven by Browserslist.</p></div></details>
       <details class="qa"><summary>Which engines do major browsers use?</summary><div class="ans"><p>Desktop examples: Blink (Chrome/Edge/Opera), WebKit (Safari), and Gecko (Firefox). On mobile, verify the engine for the actual app build and region; the brand alone is not enough.</p></div></details>
       <details class="qa"><summary>Why must you test Safari specifically?</summary><div class="ans"><p>Safari’s engine, browser UI, and device input can behave differently from desktop Chrome. An automated WebKit pass is useful, but still test supported native Safari for touch, zoom, focus and navigation; separately verify any other supported app and engine.</p></div></details>
-      <details class="qa"><summary>Progressive enhancement vs graceful degradation?</summary><div class="ans"><p>PE builds a working baseline then layers enhancements; GD builds for modern then ensures it still degrades acceptably. PE is generally preferred.</p></div></details>
+      <details class="qa"><summary>Progressive enhancement vs graceful degradation?</summary><div class="ans"><p>Progressive enhancement builds a working baseline, then layers enhancements; graceful degradation builds for modern browsers, then ensures the result still degrades acceptably. Progressive enhancement is generally preferred.</p></div></details>
       <details class="qa"><summary>How do you handle the mobile 100vh issue?</summary><div class="ans"><p>Mobile browsers change viewport height with the address bar; use <code class="inline">dvh</code>/<code class="inline">svh</code>/<code class="inline">lvh</code> units (with a <code class="inline">vh</code> fallback).</p></div></details>
       <details class="qa"><summary>What is Browserslist?</summary><div class="ans"><p>A shared config declaring target browsers; Babel, Autoprefixer, and other tools read it to decide what to transpile/prefix/polyfill.</p></div></details>
       <details class="qa"><summary>Normalize vs reset CSS?</summary><div class="ans"><p>Reset strips all default styles; Normalize keeps useful defaults and fixes cross-browser bugs. Both create a consistent baseline.</p></div></details>
@@ -602,7 +602,7 @@ node --test examples/component-container-query.browser.cjs</pre></div>
     <p>🌐 <b>Cross-Browser Compatibility — The Hands-On Guide</b> · Part of the Tech Learning Library. Engines, feature detection, polyfills, responsive design, testing, and interview questions.</p>
     <p style="margin-top:6px;"><a href="./index.html">← Back to Library</a></p>
   </footer>
-<section id="depth-closure"><h2>Common mistakes, worked example and final project</h2><p><strong>Common mistake:</strong> treating Cross-Browser as a list of commands or APIs to memorise. In production the failure is usually a broken invariant: state changes in the wrong order, an error path is untested, or a limit is assumed instead of measured. Name the invariant first, write the smallest example that can break it, and only then add the production safeguard.</p><p><strong>Worked example:</strong> take one topic from this course (Polyfills, Testing). State the input, the expected result and one failure case before running anything. Run the linked exercise, compare the observed result with the expected result, and record what the run did not prove. That boundary matters: a passing local exercise is evidence for the bounded case, not for hosted, multi-user or production-scale behaviour.</p><p><strong>Practice:</strong> repeat the example with one changed constraint — a larger input, a missing permission, a timeout, or a duplicate request — and predict the result before you run it. If the prediction is wrong, debug in order: symptom, hypothesis, evidence, fix. Do not change code until the evidence identifies the layer that failed.</p><p><strong>Final project (capstone):</strong> build one small end-to-end slice using Polyfills, Testing. Acceptance checks: the happy path passes, one failure path is handled with a clear message, inputs are validated at the boundary, and a short revision checklist records the trade-off you chose and the alternative you rejected. Finish with two interview answers: one conceptual explanation and one scenario where your design would need to change.</p></section></main>
+<section id="depth-closure"><h2>Common mistakes, worked example and final project</h2><p><strong>Common mistake:</strong> treating cross-browser compatibility as a list of commands or APIs to memorise. In production the failure is usually a broken invariant: state changes in the wrong order, an error path is untested, or a limit is assumed instead of measured. Name the invariant first, write the smallest example that can break it, and only then add the production safeguard.</p><p><strong>Worked example:</strong> take one topic from this course (polyfills or testing). State the input, the expected result and one failure case before running anything. Run the linked exercise, compare the observed result with the expected result, and record what the run did not prove. That boundary matters: a passing local exercise is evidence for the bounded case, not for hosted, multi-user or production-scale behaviour.</p><p><strong>Practice:</strong> repeat the example with one changed constraint — a larger input, a missing permission, a timeout, or a duplicate request — and predict the result before you run it. If the prediction is wrong, debug in order: symptom, hypothesis, evidence, fix. Do not change code until the evidence identifies the layer that failed.</p><p><strong>Final project (capstone):</strong> build one small end-to-end slice using polyfills and testing. Acceptance checks: the happy path passes, one failure path is handled with a clear message, inputs are validated at the boundary, and a short revision checklist records the trade-off you chose and the alternative you rejected. Finish with two interview answers: one conceptual explanation and one scenario where your design would need to change.</p></section></main>
 
 <script>
   document.querySelectorAll(".code .copy").forEach(btn => {

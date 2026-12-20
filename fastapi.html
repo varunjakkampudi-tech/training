@@ -210,19 +210,19 @@
       <h2><span class="num"></span> Overview</h2>
       <p class="lead">FastAPI is a modern, high-performance Python web framework built on Starlette (ASGI) and Pydantic. It gives you type-hint-driven validation, automatic OpenAPI docs, and async support.</p>
       <ul>
-        <li><b>Fast</b> — on par with Node/Go thanks to ASGI + Starlette + Uvicorn.</li>
-        <li><b>Type-safe</b> — Python type hints drive validation &amp; serialization.</li>
-        <li><b>Auto docs</b> — Swagger UI (<code class="inline">/docs</code>) &amp; ReDoc (<code class="inline">/redoc</code>) for free.</li>
+        <li><b>Fast</b> — ASGI, Starlette, and Uvicorn give strong async performance.</li>
+        <li><b>Typed</b> — Python type hints drive validation &amp; serialization.</li>
+        <li><b>Auto docs</b> — Swagger UI (<code class="inline">/docs</code>) &amp; ReDoc (<code class="inline">/redoc</code>) generated automatically.</li>
         <li><b>DI system</b> — clean, testable dependency injection.</li>
       </ul>
       <h3>In plain English (start here if you're new)</h3>
-      <p>An <b>API</b> is the way one program talks to another over HTTP — for example, your React front-end asking a server for a list of users. FastAPI is a Python toolkit for building that server: you write normal Python functions, decorate them with the URL they answer, and FastAPI handles receiving the request, checking the data, and sending back JSON. Its superpower is that ordinary Python <b>type hints</b> automatically become input validation <em>and</em> live interactive documentation.</p>
+      <p>An <b>API</b> is the way one program talks to another over HTTP — for example, your React front-end asking a server for a list of users. FastAPI is a Python toolkit for building that server: you write normal Python functions, decorate them with the route they handle, and FastAPI handles receiving the request, checking the data, and sending back JSON. Its superpower is that ordinary Python <b>type hints</b> automatically become input validation <em>and</em> live interactive documentation.</p>
       <div class="code"><div class="code-head"><span>Type hints do the validation for you</span><button class="copy">Copy</button></div><pre><span class="tok-op">@app.get</span>(<span class="tok-str">"/add"</span>)
 <span class="tok-key">async def</span> <span class="tok-fn">add</span>(a: int, b: int):   <span class="tok-com"># the ': int' hints ARE the validation</span>
     <span class="tok-key">return</span> {<span class="tok-str">"sum"</span>: a + b}
 <span class="tok-com"># GET /add?a=2&amp;b=3      -&gt; {"sum": 5}</span>
 <span class="tok-com"># GET /add?a=2&amp;b=hello  -&gt; 422 error, automatically, with a helpful message</span></pre></div>
-      <div class="callout"><b>Why people pick FastAPI:</b> less boilerplate than Flask/Django for APIs, automatic <code class="inline">/docs</code> you can click and test, real <code class="inline">async</code> support for speed, and editor autocomplete because everything is typed.</div>
+      <div class="callout"><b>Why people pick FastAPI:</b> less boilerplate than Flask/Django for APIs, automatic <code class="inline">/docs</code> you can click and test, native <code class="inline">async</code> support, and editor autocomplete because routes and models are typed.</div>
       <div class="callout tip"><b>Interview importance:</b> Pydantic validation, dependency injection, async vs sync, and OAuth2/JWT security are the most-asked FastAPI topics.</div>
     </section>
 
@@ -250,10 +250,10 @@ app = <span class="tok-fn">FastAPI</span>(title=<span class="tok-str">"Shop API"
 async def get_item(
     item_id: int = Path(ge=1),                    # path param, &gt;= 1
     q: str | None = Query(None, max_length=50),   # optional query
-    limit: int = Query(10, ge=1, le=100)          # bound both ends
+    limit: int = Query(10, ge=1, le=100)          # bounded at both ends
 ):
     return {&quot;item_id&quot;: item_id, &quot;q&quot;: q, &quot;limit&quot;: limit}</pre></div>
-      <div class="callout tip"><b>Type hints = validation.</b> FastAPI parses, validates, and coerces params from the type annotation, returning a clear 422 on bad input.</div>
+      <div class="callout tip"><b>Type hints = validation.</b> FastAPI parses, validates, and coerces parameters from the type annotation, returning a clear 422 on bad input.</div>
     </section>
 
     <!-- PYDANTIC -->
@@ -270,7 +270,7 @@ async def get_item(
     id: int
     name: str
     email: EmailStr
-    model_config = {<span class="tok-str">"from_attributes"</span>: <span class="tok-key">True</span>}  <span class="tok-com"># ORM mode</span>
+    model_config = {<span class="tok-str">"from_attributes"</span>: <span class="tok-key">True</span>}  <span class="tok-com"># read attributes from ORM objects (v1: orm_mode)</span>
 
 <span class="tok-op">@app.post</span>(<span class="tok-str">"/users"</span>, response_model=UserOut, status_code=<span class="tok-num">201</span>)
 <span class="tok-key">async def</span> <span class="tok-fn">create</span>(user: UserCreate):
@@ -282,7 +282,7 @@ async def get_item(
         <tr><td><code>response_model</code></td><td>Shape &amp; filter the response (hide secrets)</td></tr>
         <tr><td><code>from_attributes</code></td><td>Build from ORM objects (v1: <code>orm_mode</code>)</td></tr>
       </table></div>
-      <div class="callout"><b>What is a Pydantic model?</b> It's a <b>blueprint for a piece of data</b>. You declare the fields and their types once as a class; FastAPI then uses it to (1) reject requests that don't match, (2) convert the incoming JSON into a real Python object with autocomplete, and (3) shape what you send back. Think of <code class="inline">UserCreate</code> as “the exact form a new user must fill in” and <code class="inline">UserOut</code> as “exactly which fields we're allowed to return” (so a password hash never leaks).</div>
+      <div class="callout"><b>What is a Pydantic model?</b> It's a <b>blueprint for a data object</b>. You declare the fields and their types once as a class; FastAPI then uses it to (1) reject requests that don't match, (2) convert the incoming JSON into a real Python object with autocomplete, and (3) shape what you send back. Think of <code class="inline">UserCreate</code> as “the exact form a new user must fill in” and <code class="inline">UserOut</code> as “exactly which fields we're allowed to return” (so a password hash never leaks).</div>
     </section>
 
     <!-- VALIDATION -->
@@ -309,7 +309,7 @@ class Signup(BaseModel):
             raise ValueError(&quot;mismatch&quot;)
         return self
 # Store only an Argon2id/bcrypt hash of the password, never the value.</pre></div>
-      <div class="callout"><b>Automatic 422:</b> Validation failures return a structured 422 with field-level error details — no manual checking.</div>
+      <div class="callout"><b>Automatic 422:</b> Validation failures return a structured 422 with field-level error details — no manual validation code needed.</div>
     </section>
 
     <!-- DI -->
@@ -335,7 +335,7 @@ async def list_users(db=Depends(get_db), page=Depends(pagination),
       <ul>
         <li><b>Sub-dependencies</b> — dependencies can depend on other dependencies.</li>
         <li><b>Caching</b> — the same dependency is resolved once per request.</li>
-        <li><b>Overrides</b> — <code class="inline">app.dependency_overrides</code> makes testing trivial.</li>
+        <li><b>Overrides</b> — <code class="inline">app.dependency_overrides</code> makes testing easier.</li>
         <li><b>Class dependencies</b> — a callable class works as a dependency too.</li>
         <li><b>Cleanup timing</b> — the diagram shows the default request scope. See <a href="#stream-cleanup-scope">resource ownership in a streaming response</a> for function scope.</li>
       </ul>
@@ -366,11 +366,11 @@ async def list_users(db=Depends(get_db), page=Depends(pagination),
 <span class="tok-op">@app.get</span>(<span class="tok-str">"/b"</span>)
 <span class="tok-key">def</span> <span class="tok-fn">b</span>():
     <span class="tok-key">return</span> blocking_lib.<span class="tok-fn">call</span>()  <span class="tok-com"># runs in a threadpool automatically</span></pre></div>
-      <div class="callout warn"><b>Golden rule:</b> Never call a blocking function inside <code class="inline">async def</code> — it blocks the whole event loop. Use an async library, or a regular <code class="inline">def</code> (FastAPI runs sync routes in a thread pool), or <code class="inline">run_in_executor</code>.</div>
+      <div class="callout warn"><b>Golden rule:</b> Never call a blocking function inside <code class="inline">async def</code> — it blocks the whole event loop. Use an async library, or a regular <code class="inline">def</code> (FastAPI runs sync routes in a threadpool), or <code class="inline">run_in_executor</code>.</div>
       <div class="lesson-table-scroll" tabindex="0" role="group" aria-label="Scrollable table 2"><table>
         <tr><th>Handler</th><th>Runs</th></tr>
         <tr><td><code>async def</code></td><td>On the event loop — use only non-blocking awaits</td></tr>
-        <tr><td><code>def</code></td><td>In an external threadpool — safe for blocking I/O</td></tr>
+        <tr><td><code>def</code></td><td>In a threadpool — safe for blocking I/O</td></tr>
       </table></div>
     </section>
 
@@ -467,7 +467,7 @@ async def get_db():
     async with Session() as s:
         yield s
 
-# Ownership/tenant check in the query itself: fetching by id alone
+# Ownership/tenant check in the query itself: fetching by ID alone
 # is an IDOR. Missing or not-owned both return 404.
 @app.get(&quot;/users/{id}&quot;, response_model=UserOut)
 async def get_user(id: int, db=Depends(get_db),
@@ -488,7 +488,7 @@ oauth2 = OAuth2PasswordBearer(tokenUrl=&quot;token&quot;)
 
 async def current_user(token: str = Depends(oauth2)):
     # OAuth2PasswordBearer only extracts the bearer token; it does
-    # not validate it. Pin algorithm, issuer and audience.
+    # not validate it. Pin the algorithm, issuer and audience.
     try:
         payload = jwt.decode(token, SECRET, algorithms=[&quot;HS256&quot;],
                              issuer=JWT_ISSUER, audience=JWT_AUDIENCE)
@@ -544,7 +544,7 @@ async def signup(user: UserCreate, tasks: BackgroundTasks):
       <h2><span class="num"></span> Caching</h2>
       <div class="code"><div class="code-head"><span>Redis cache-aside</span><button class="copy">Copy</button></div><pre>async def get_product(id: int, tenant_id: int):
     # Scope the key to the tenant/visibility of the data and check
-    # authorization before serving a hit; a bare product id in a
+    # authorization before serving a hit; a bare product ID in a
     # shared cache leaks across tenants. Invalidate on update.
     key = f&quot;t:{tenant_id}:p:{id}&quot;
     if (c := await redis.get(key)):
@@ -590,7 +590,7 @@ Instrumentator().instrument(app).expose(app, include_in_schema=False)
 
 @app.get(&quot;/healthz&quot;)
 async def health(): return {&quot;status&quot;: &quot;ok&quot;}</pre></div>
-      <div class="callout tip"><b>Liveness vs readiness:</b> <code class="inline">/healthz</code> (liveness) says “the process is up”; <code class="inline">/readyz</code> (readiness) also checks dependencies (DB, cache) are reachable before the load balancer sends traffic.</div>
+      <div class="callout tip"><b>Liveness vs readiness:</b> <code class="inline">/healthz</code> (liveness) says “the process is up”; <code class="inline">/readyz</code> (readiness) also checks that dependencies (DB, cache) are reachable before the load balancer sends traffic.</div>
     </section>
 
     <!-- TESTING -->
@@ -619,7 +619,7 @@ client = <span class="tok-fn">TestClient</span>(app)
     <span class="tok-key">async with</span> <span class="tok-fn">AsyncClient</span>(transport=transport, base_url=<span class="tok-str">"http://test"</span>) <span class="tok-key">as</span> ac:
         r = <span class="tok-key">await</span> ac.<span class="tok-fn">get</span>(<span class="tok-str">"/healthz"</span>)
     <span class="tok-key">assert</span> r.<span class="tok-fn">json</span>() == {<span class="tok-str">"status"</span>: <span class="tok-str">"ok"</span>}</pre></div>
-      <div class="callout tip"><b>Test the pyramid:</b> many fast <b>unit</b> tests (pure functions, validators), fewer <b>integration</b> tests (route + real DB in a test container), and a few <b>end-to-end</b> tests. Use a throwaway test database, not production.</div>
+      <div class="callout tip"><b>Test the pyramid:</b> many fast <b>unit</b> tests (pure functions, validators), fewer <b>integration</b> tests (route + real DB in a test container), and a few <b>end-to-end</b> tests. Use a disposable test database, not production.</div>
     </section>
 
     <!-- DEPLOY -->
@@ -638,8 +638,8 @@ HTTPX ASGITransport alone: no startup → GET /catalog 503</code></pre>
       <h2>FastAPI foundation lab: route validation and dependencies</h2>
       <p>In a disposable environment, install <code>fastapi==0.139.2 pydantic==2.13.4 httpx==0.28.1</code> and run the <a href="./examples/fastapi-validation-boundaries.py">route boundary verifier</a>:</p>
       <pre tabindex="0"><code>python -B examples/fastapi-validation-boundaries.py</code></pre>
-      <p>Send a synthetic reservation with a known workspace header and a strict quantity from 1 to 5. A valid request reaches the handler and returns 201. Holding the header valid, strings, booleans and out-of-range numbers produce a body-field 422 without calling the handler. Holding the body valid, a missing workspace returns 403. Replacing the dependency with an in-process test override lets the same valid body through; cleanup removes the override.</p>
-      <p><strong>Limits:</strong> This is a pinned ASGI fixture with no network service, credentials or database. The allowlisted header demonstrates dependency injection, not authentication or tenant isolation. Error precedence for combined invalid inputs and other versions are not verified.</p>
+      <p>Send a synthetic reservation with a known workspace header and a strict quantity field (1 to 5). A valid request reaches the handler and returns 201. With a valid header, strings, booleans and out-of-range numbers produce a body-field 422 without calling the handler. With a valid body, a missing workspace header returns 403. Replacing the dependency with an in-process test override lets the same valid body through; cleanup then removes the override.</p>
+      <p><strong>Limits:</strong> This is a pinned ASGI fixture with no network service, credentials or database. The allowlisted header demonstrates dependency injection, not authentication or tenant isolation. Error precedence for combined invalid inputs and behavior on other versions are not verified.</p>
     </section>
     <section id="stream-cleanup-scope">
       <h2>FastAPI streaming lab: release resources at the right boundary</h2>
@@ -655,8 +655,8 @@ Request:  borrow → return live iterator    → headers → chunks → end   �
 python -B examples/fastapi-stream-cleanup-scope.py</code></pre>
       <p><strong>Expected:</strong> two tests pass. Both paths return HTTP 200 and the same two CSV chunks. At the first chunk, a deliberately paused ASGI send records that the snapshot lease is already closed but the streaming lease is still held. The latter closes after the final body event. This checks message order without inferring it from response time or client buffering.</p>
       <p><strong>Production debugging:</strong> A successful status does not prove a complete body. If reports start occupying the pool for much longer than their handlers run, compare session acquisition and release with response duration and incomplete-stream errors. For small results, prefetch with a hard size limit. For large results, weigh request scope and a bounded streaming concurrency budget against pagination or an offline export. Once response headers are sent, a later iterator failure cannot reliably turn that response into a fresh JSON error.</p>
-      <details class="qa"><summary>Interview: would you switch every report to function scope to reduce pool usage?</summary><div class="ans"><p>No. It is safe when all output data is detached before return and can fit in a bounded snapshot. For a streamed cursor, early cleanup breaks iteration. Keep lifetimes aligned, then weigh memory cost, how long a connection stays borrowed, and whether a background export better matches the expected volume.</p></div></details>
-      <p><strong>Limits:</strong> Real FastAPI dispatch and ASGI message order, synthetic lease and sink. No live database, socket, proxy, disconnect behaviour or cross-version claim. The application reaching the final ASGI body event is not proof that a client finished receiving it.</p>
+      <details class="qa"><summary>Interview: Would you switch every report to function scope to reduce pool usage?</summary><div class="ans"><p>No. It is safe when all output data is detached before return and can fit in a bounded snapshot. For a streamed cursor, early cleanup breaks iteration. Keep lifetimes aligned, then weigh memory cost, how long a connection stays borrowed, and whether a background export better matches the expected volume.</p></div></details>
+      <p><strong>Limits:</strong> Real FastAPI dispatch and ASGI message order, synthetic lease and sink. No live database, socket, proxy, disconnect behavior or cross-version claim. The application reaching the final ASGI body event is not proof that a client finished receiving it.</p>
       <p>Sources: <a href="https://fastapi.tiangolo.com/tutorial/dependencies/dependencies-with-yield/">FastAPI dependencies with yield</a> and <a href="https://asgi.readthedocs.io/en/stable/specs/www.html#response-body-send-event">ASGI response body events</a>.</p>
     </section>
     <section id="openapi-rollback-lab">
@@ -690,7 +690,7 @@ RUN pip install --no-cache-dir -r requirements.txt \
 COPY --chown=appuser:appuser . .
 USER appuser
 CMD [&quot;gunicorn&quot;, &quot;main:app&quot;, &quot;-k&quot;, &quot;uvicorn.workers.UvicornWorker&quot;, &quot;-w&quot;, &quot;4&quot;, &quot;-b&quot;, &quot;0.0.0.0:8000&quot;]</pre></div>
-      <div class="callout tip"><b>Behind a proxy:</b> put nginx/traefik in front for TLS, static files, and load balancing; set <code class="inline">--proxy-headers</code>.</div>
+      <div class="callout tip"><b>Behind a proxy:</b> put nginx/Traefik in front for TLS, static files, and load balancing; set <code class="inline">--proxy-headers</code>.</div>
     </section>
 
     <!-- SCENARIO -->
@@ -726,53 +726,53 @@ CMD [&quot;gunicorn&quot;, &quot;main:app&quot;, &quot;-k&quot;, &quot;uvicorn.w
     <!-- INTERVIEW -->
     <section id="complete-syllabus">
 <h2>Complete syllabus check (verified 17 December 2026)</h2>
-<p>Cross-verified against Udemy/Coursera public FastAPI syllabi, official fastapi.tiangolo.com tutorial/advanced/deployment docs, and YouTube outlines. W3Schools and JavaTpoint/Tpoint Tech have no FastAPI tutorial index — noted honestly. Coverage references only; content original. Verify Pydantic v2 and FastAPI version-gated features against installed versions.</p>
+<p>Cross-verified against Udemy/Coursera public FastAPI syllabi, official fastapi.tiangolo.com tutorial/advanced/deployment docs, and YouTube outlines. W3Schools and JavaTpoint/Tpoint Tech have no FastAPI tutorial index . Coverage references only; content original. Verify Pydantic v2 and FastAPI version-gated features against installed versions.</p>
 <figure><svg viewBox="0 0 720 160" role="img" aria-labelledby="fa-title fa-desc" style="width:100%;height:auto"><title id="fa-title">FastAPI request flow</title><desc id="fa-desc">Request validated by Pydantic, dependencies resolve database and current user, handler runs, response model filters output.</desc><defs><marker id="faarr" markerWidth="8" markerHeight="8" refX="7" refY="3" orient="auto"><path d="M0 0L7 3L0 6z" fill="#0855a0"/></marker></defs><g font-family="system-ui" font-size="15" text-anchor="middle"><rect x="10" y="50" width="140" height="60" rx="10" fill="#e7f2ff" stroke="#0855a0"/><text x="80" y="85">Request</text><rect x="195" y="50" width="150" height="60" rx="10" fill="#e6f7ef" stroke="#08776f"/><text x="270" y="77">Pydantic</text><text x="270" y="97" font-size="13">validate input</text><rect x="390" y="50" width="150" height="60" rx="10" fill="#fff4e0" stroke="#b36b00"/><text x="465" y="77">Depends</text><text x="465" y="97" font-size="13">db, user, settings</text><rect x="580" y="50" width="130" height="60" rx="10" fill="#f3e8ff" stroke="#6b21a8"/><text x="645" y="77">Response model</text><text x="645" y="97" font-size="13">filter output</text><path d="M150 80h40M345 80h40M540 80h35" stroke="#0855a0" stroke-width="2" marker-end="url(#faarr)"/></g></svg><figcaption>Validate in, inject dependencies, filter out. Type hints drive docs, validation, and editor support.</figcaption></figure>
 <h3>1. What FastAPI is</h3>
-<p><strong>What:</strong> Starlette (web) + Pydantic (data) + Python type hints, ASGI async. <strong>Why:</strong> fast APIs with automatic OpenAPI docs. <strong>Example:</strong> typed path operation gives /docs for free. <strong>Mistake:</strong> treating it like Django — no ORM/admin/auth built in; you compose libraries.</p>
+<p><strong>What:</strong> Starlette (web) + Pydantic (data) + Python type hints, ASGI async. <strong>Why:</strong> fast APIs with automatic OpenAPI docs. <strong>Example:</strong> a typed path operation gives you /docs for free. <strong>Mistake:</strong> treating it like Django — no ORM/admin/auth built in; you compose libraries.</p>
 <h3>2. Parameters and Pydantic models</h3>
-<p><strong>What:</strong> path/query/header/cookie params with Annotated constraints, nested BaseModels, Field, separate input/output schemas, response model filtering. <strong>Why:</strong> invalid data rejected before handler logic. <strong>Example:</strong> price Field(ge=0). <strong>Mistake:</strong> one model for input and output leaking password hash; use response model.</p>
+<p><strong>What:</strong> path/query/header/cookie params with Annotated constraints, nested BaseModels, Field, separate input/output schemas, response model filtering. <strong>Why:</strong> invalid data is rejected before handler logic. <strong>Example:</strong> price Field(ge=0). <strong>Mistake:</strong> using one model for input and output, leaking the password hash; use a separate response model.</p>
 <h3>3. Errors and status codes</h3>
 <p><strong>What:</strong> HTTPException, 422 validation shape, custom handlers, consistent error envelope. <strong>Why:</strong> clients need predictable failures. <strong>Example:</strong> 401 unauthenticated, 403 forbidden, 404 missing, 422 invalid. <strong>Mistake:</strong> 200 with error body.</p>
 <h3>4. Dependency injection</h3>
-<p><strong>What:</strong> Depends functions/classes, sub-dependencies, yield dependencies for DB session cleanup, global/decorator dependencies, overrides in tests. <strong>Why:</strong> reusable auth/session/settings without globals. <strong>Example:</strong> get_current_user dependency on protected routers. <strong>Mistake:</strong> creating DB engine per request instead of lifespan-managed pool.</p>
+<p><strong>What:</strong> Depends functions/classes, sub-dependencies, yield dependencies for DB session cleanup, global/decorator dependencies, overrides in tests. <strong>Why:</strong> reusable auth/session/settings without globals. <strong>Example:</strong> get_current_user dependency on protected routers. <strong>Mistake:</strong> creating a DB engine per request instead of a lifespan-managed pool.</p>
 <h3>5. Async done right</h3>
-<p><strong>What:</strong> async def for async I/O, def runs in threadpool, blocking calls freeze event loop. <strong>Why:</strong> concurrency model correctness. <strong>Example:</strong> httpx AsyncClient shared via lifespan with timeouts. <strong>Mistake:</strong> time.sleep/requests/sync DB inside async endpoint.</p>
+<p><strong>What:</strong> async def for async I/O, def runs in threadpool, blocking calls freeze the event loop. <strong>Why:</strong> concurrency model correctness. <strong>Example:</strong> httpx AsyncClient shared via lifespan with timeouts. <strong>Mistake:</strong> time.sleep/requests/sync DB inside async endpoint.</p>
 <h3>6. Database and migrations</h3>
-<p><strong>What:</strong> SQLAlchemy/SQLModel, sessions via DI, relationships, pagination/filtering, Alembic expand/contract migrations, transaction boundaries. <strong>Why:</strong> data integrity in production. <strong>Example:</strong> PATCH with exclude_unset. <strong>Mistake:</strong> N+1 queries; autogenerate migration without review.</p>
+<p><strong>What:</strong> SQLAlchemy/SQLModel, sessions via DI, relationships, pagination/filtering, Alembic expand/contract migrations, transaction boundaries. <strong>Why:</strong> data integrity in production. <strong>Example:</strong> PATCH with exclude_unset. <strong>Mistake:</strong> N+1 queries; autogenerating a migration without reviewing it.</p>
 <h3>7. Security</h3>
-<p><strong>What:</strong> OAuth2 password flow, JWT access/refresh, hashing, scopes/RBAC, object-level authorization, CORS, secrets via env/settings. <strong>Why:</strong> IDOR and token misuse are common breaches. <strong>Example:</strong> check ownership in service, not only login. <strong>Mistake:</strong> long-lived access tokens, secrets in code.</p>
+<p><strong>What:</strong> OAuth2 password flow, JWT access/refresh, hashing, scopes/RBAC, object-level authorization, CORS, secrets via env/settings. <strong>Why:</strong> IDOR and token misuse are common breaches. <strong>Example:</strong> check ownership in the service layer, not only at login. <strong>Mistake:</strong> long-lived access tokens, secrets in code.</p>
 <h3>8. Background, streaming, websockets</h3>
-<p><strong>What:</strong> BackgroundTasks for small post-response work, Celery/Arq queues for durable jobs, SSE/streaming, WebSockets with auth. <strong>Why:</strong> right tool per reliability need. <strong>Example:</strong> email via queue with retry. <strong>Mistake:</strong> BackgroundTasks for payments — lost on restart.</p>
+<p><strong>What:</strong> BackgroundTasks for small post-response work, Celery/Arq queues for durable jobs, SSE/streaming, WebSockets with auth. <strong>Why:</strong> the right tool for each reliability need. <strong>Example:</strong> email via queue with retry. <strong>Mistake:</strong> BackgroundTasks for payments — lost on restart.</p>
 <h3>9. Testing and production</h3>
-<p><strong>What:</strong> TestClient/httpx, pytest fixtures, dependency overrides, test DB isolation, structured logging, health checks, Uvicorn workers/replicas, Docker, reverse proxy. <strong>Why:</strong> safe deploys. <strong>Example:</strong> override get_db with test session. <strong>Mistake:</strong> tests against production DB; no timeouts on external calls.</p>
+<p><strong>What:</strong> TestClient/httpx, pytest fixtures, dependency overrides, test DB isolation, structured logging, health checks, Uvicorn workers/replicas, Docker, reverse proxy. <strong>Why:</strong> safe deployments. <strong>Example:</strong> override get_db with a test session. <strong>Mistake:</strong> tests against production DB; no timeouts on external calls.</p>
 </section>
 <section id="fastapi-debugging">
 <h2>Debugging playbook</h2>
 <ol>
 <li><strong>422 everywhere.</strong> Read validation detail: field, type, constraint; check JSON vs form encoding.</li>
 <li><strong>Event loop frozen.</strong> Blocking call in async endpoint; move to def/threadpool or async library.</li>
-<li><strong>DB pool exhausted.</strong> Sessions not closed (yield dependency), pool size vs workers math.</li>
-<li><strong>401 vs 403 confusion.</strong> Authentication first, authorization second; check token expiry/clock.</li>
-<li><strong>Slow endpoint.</strong> N+1, missing index, unbounded pagination, external call without timeout.</li>
+<li><strong>DB pool exhausted.</strong> Sessions not closed (use a yield dependency); check pool-size-versus-worker math.</li>
+<li><strong>401 vs 403 confusion.</strong> Authentication first, authorization second; check token expiry and clock skew.</li>
+<li><strong>Slow endpoint.</strong> N+1, missing index, unbounded pagination, an external call without a timeout.</li>
 </ol>
 </section>
 <section id="fastapi-capstone">
 <h2>Capstone project: validation, dependency, error core</h2>
-<p>Run <a href="./examples/fastapi-capstone/app_core.py">examples/fastapi-capstone/app_core.py</a> tests: <code>python3 -m unittest discover -s examples/fastapi-capstone</code>. Build the API on top: routers, Pydantic schemas, SQLAlchemy + Alembic, JWT auth, pytest with dependency overrides, Docker deploy.</p>
+<p>Run <a href="./examples/fastapi-capstone/app_core.py">examples/fastapi-capstone/app_core.py</a> tests: <code>python3 -m unittest discover -s examples/fastapi-capstone</code>. Build the API on top: routers, Pydantic schemas, SQLAlchemy + Alembic, JWT auth, pytest with dependency overrides, Docker deployment.</p>
 </section>
 <section id="fastapi-interview-qa">
 <h2>Interview Q&amp;A</h2>
-<details><summary>async def vs def endpoint?</summary><p>async def runs on event loop — only async I/O inside. def runs in threadpool — safe for blocking libraries.</p></details>
-<details><summary>Why response model?</summary><p>Filters output fields, documents schema, prevents internal data leaks.</p></details>
+<details><summary>async def vs def endpoint?</summary><p>async def runs on the event loop — only async I/O inside. def runs in a threadpool — safe for blocking libraries.</p></details>
+<details><summary>Why use a response model?</summary><p>Filters output fields, documents schema, prevents internal data leaks.</p></details>
 <details><summary>Dependency injection benefits?</summary><p>Reuse, testability via overrides, lifecycle cleanup with yield, declarative security.</p></details>
-<details><summary>BackgroundTasks vs Celery?</summary><p>In-process, no durability/retry vs distributed queue with persistence and scaling.</p></details>
+<details><summary>BackgroundTasks vs Celery?</summary><p>In-process with no durability or retries, vs. a distributed queue with persistence and scaling.</p></details>
 </section>
 <section id="fastapi-revision">
 <h2>Revision checklist and sources</h2>
 <ul>
 <li>Can build authenticated CRUD with migrations, tests, and Docker.</li>
-<li>Can explain async pitfalls, DI lifecycle, and security model.</li>
+<li>Can explain async pitfalls, the DI lifecycle, and the security model.</li>
 <li>Capstone tests pass.</li>
 </ul>
 <p>Primary reference: <a href="https://fastapi.tiangolo.com/">FastAPI docs</a>. Coverage compared against Udemy/Coursera and YouTube outlines on 17 December 2026; W3Schools/Tpoint have no FastAPI index. Paywalled/in-video detail not verified or claimed.</p>
@@ -785,11 +785,11 @@ CMD [&quot;gunicorn&quot;, &quot;main:app&quot;, &quot;-k&quot;, &quot;uvicorn.w
       <details class="qa"><summary>What is Pydantic's role?</summary><div class="ans"><p>It validates and serializes data from type hints — request bodies, query/path params, and response models — returning structured 422 errors automatically.</p></div></details>
       <details class="qa"><summary>What is response_model for?</summary><div class="ans"><p>It defines and filters the output schema — hiding internal/sensitive fields and generating accurate OpenAPI docs.</p></div></details>
       <details class="qa"><summary>What is ASGI vs WSGI?</summary><div class="ans"><p>WSGI is synchronous (Flask/Django classic); ASGI is asynchronous, supporting async views, WebSockets, and long-lived connections — FastAPI is ASGI.</p></div></details>
-      <details class="qa"><summary>How do you secure a FastAPI app?</summary><div class="ans"><p>OAuth2 password flow + JWT via <code class="inline">OAuth2PasswordBearer</code>, scopes for authorization, HTTPS, CORS allow-list, input validation, secrets in env.</p></div></details>
+      <details class="qa"><summary>How do you secure a FastAPI app?</summary><div class="ans"><p>OAuth2 password flow + JWT via <code class="inline">OAuth2PasswordBearer</code>, scopes for authorization, HTTPS, CORS allow-list, input validation, secrets in environment variables.</p></div></details>
       <details class="qa"><summary>BackgroundTasks vs Celery?</summary><div class="ans"><p>BackgroundTasks run in-process after the response (quick, non-durable). Celery/ARQ + Redis provide durable, retryable, distributed job processing.</p></div></details>
       <details class="qa"><summary>How do you handle DB sessions?</summary><div class="ans"><p>A default request-scoped dependency with <code class="inline">yield</code> opens a session and closes it after the response — one session per request, cleaned up reliably.</p></div></details>
       <details class="qa"><summary>Pydantic v1 vs v2 differences?</summary><div class="ans"><p>v2 is much faster (Rust core), uses <code class="inline">model_config</code>/<code class="inline">from_attributes</code>, <code class="inline">field_validator</code>/<code class="inline">model_validator</code>, and <code class="inline">model_dump()</code> instead of <code class="inline">.dict()</code>.</p></div></details>
-      <details class="qa"><summary>How do you run FastAPI in production?</summary><div class="ans"><p>Gunicorn with Uvicorn workers (multiple processes for cores) behind nginx/traefik for TLS and load balancing, in Docker/Kubernetes with health probes.</p></div></details>
+      <details class="qa"><summary>How do you run FastAPI in production?</summary><div class="ans"><p>Gunicorn with Uvicorn workers (multiple processes to use multiple cores) behind nginx/Traefik for TLS and load balancing, in Docker/Kubernetes with health probes.</p></div></details>
       <details class="qa"><summary>What is a lifespan event?</summary><div class="ans"><p>An async context manager that runs startup (open DB pool) and shutdown (close resources) logic around the app's lifetime.</p></div></details>
       <details class="qa"><summary>How do you test FastAPI?</summary><div class="ans"><p><code class="inline">TestClient</code> (httpx) for requests + <code class="inline">dependency_overrides</code> to swap real DB/auth with fakes; pytest for the suite.</p></div></details>
       <details class="qa"><summary>How do you validate nested/complex bodies?</summary><div class="ans"><p>Compose Pydantic models (models within models, lists of models); FastAPI validates the whole structure and documents it in OpenAPI.</p></div></details>
@@ -805,12 +805,12 @@ CMD [&quot;gunicorn&quot;, &quot;main:app&quot;, &quot;-k&quot;, &quot;uvicorn.w
         <tr><td>Request body</td><td>Pydantic <code>BaseModel</code></td></tr>
         <tr><td>Validation</td><td>type hints + <code>Field</code></td></tr>
         <tr><td>Shared logic</td><td><code>Depends()</code></td></tr>
-        <tr><td>DB session</td><td>dependency w/ <code>yield</code></td></tr>
+        <tr><td>DB session</td><td>dependency with <code>yield</code></td></tr>
         <tr><td>Response shape</td><td><code>response_model</code></td></tr>
         <tr><td>Auth</td><td><code>OAuth2PasswordBearer</code> + JWT</td></tr>
         <tr><td>Async blocking work</td><td>plain <code>def</code> / executor</td></tr>
         <tr><td>Docs</td><td><code>/docs</code>, <code>/redoc</code></td></tr>
-        <tr><td>Run</td><td>uvicorn / gunicorn+uvicorn workers</td></tr>
+        <tr><td>Run</td><td>Uvicorn / Gunicorn + Uvicorn workers</td></tr>
       </table></div>
     </section>
 
@@ -821,7 +821,7 @@ CMD [&quot;gunicorn&quot;, &quot;main:app&quot;, &quot;-k&quot;, &quot;uvicorn.w
     <p style="margin-top:6px;"><a href="./index.html">← Back to Library</a></p>
   </footer>
     <section id="bounded-db-pool-lab"><h2>FastAPI pool lab: bound checkout and return a clean connection</h2>
-      <p><strong>Scenario:</strong> A packing-slot reservation API has one preconnected PostgreSQL slot. A request should wait briefly when the slot is busy, then fail as unavailable instead of adding work to the database. A failed write must not leave the next request inside a broken transaction.</p>
+      <p><strong>Scenario:</strong> A packing-slot reservation API has one pre-connected PostgreSQL slot. A request should wait briefly when the slot is busy, then fail as unavailable instead of adding work to the database. A failed write must not leave the next request inside a broken transaction.</p>
       <figure><pre tabindex="0"><code>Request -&gt; timed checkout -&gt; no slot -&gt; 503; no reservation
                     |
                     +-- slot -&gt; PostgreSQL transaction
@@ -829,29 +829,29 @@ CMD [&quot;gunicorn&quot;, &quot;main:app&quot;, &quot;-k&quot;, &quot;uvicorn.w
 Next request -&gt; borrow same backend -&gt; start a fresh transaction</code></pre><figcaption>Waiting for a pool slot, running a statement and closing the request are separate deadlines and failure boundaries.</figcaption></figure>
       <p>After the pinned setup above, run the <a href="./examples/fastapi-pool-lab.py">pool verifier</a> in the same directory layout as the <a href="./examples/fastapi-openapi-rollback.py">PostgreSQL fixture</a>:</p>
       <pre tabindex="0"><code>python -B examples/fastapi-pool-lab.py</code></pre>
-      <p>The test starts two overlapping ASGI requests. The first holds the sole slot; the second returns 503 while the first is still in flight. Releasing the first request then lets it commit. A duplicate receipt fails the second insert and rolls back the first. The same PostgreSQL backend returns transaction-idle, a clean retry commits, and only two audit rows exist. The app executes synchronous blocking database work in FastAPI's synchronous route, not an async event-loop callback.</p>
-      <p><strong>Interview:</strong> How would you set process worker count, total pool capacity and checkout timeout against database limits? Explain why a checkout timeout does not cancel an executing statement, why you should avoid holding a connection during unrelated I/O, and how to measure saturation separately from database query time.</p>
-      <p><strong>Limits:</strong> The synchronous one-slot teaching wrapper is not a production pool policy. This uses in-process ASGI requests against disposable real PostgreSQL. It does not verify ingress, async driver cancellation, connection invalidation, session-state reset beyond transaction-idle, multiple worker processes, or production pool sizing. See <a href="https://www.psycopg.org/docs/pool.html">Psycopg connection pooling</a> and <a href="https://fastapi.tiangolo.com/async/#path-operation-functions">FastAPI synchronous route execution</a>.</p>
+      <p>The test starts two overlapping ASGI requests. The first holds the sole slot; the second returns 503 while the first is still in flight. Releasing the first request then lets it commit. A duplicate receipt fails the second insert and rolls back the first. The same PostgreSQL backend returns to the transaction-idle state, a clean retry commits, and only two audit rows exist. The app executes synchronous blocking database work in FastAPI's synchronous route, not an async event-loop callback.</p>
+      <p><strong>Interview:</strong> How would you size the worker count, total pool capacity, and checkout timeout against database limits? Explain why a checkout timeout does not cancel an executing statement, why you should avoid holding a connection during unrelated I/O, and how to measure saturation separately from database query time.</p>
+      <p><strong>Limits:</strong> The synchronous one-slot teaching wrapper is not a production pool policy. This uses in-process ASGI requests against a real, disposable PostgreSQL instance. It does not verify ingress, async driver cancellation, connection invalidation, session-state reset beyond returning to transaction-idle, multiple worker processes, or production pool sizing. See <a href="https://www.psycopg.org/docs/pool.html">Psycopg connection pooling</a> and <a href="https://fastapi.tiangolo.com/async/#path-operation-functions">FastAPI synchronous route execution</a>.</p>
       <h3 id="mixed-schema-rollout">Mixed FastAPI versions: expand, backfill, then contract</h3>
       <p>A warehouse shelf API must rename its stored <code>label</code> to <code>display_name</code> without changing the public <code>{ "name": "…" }</code> response. Replacing the column immediately would break older workers. Instead, let them coexist while the old column still owns writes. In this exercise, observe actual reads and writes through three FastAPI apps sharing one temporary PostgreSQL 17 database.</p>
       <figure><pre tabindex="0"><code>Expand: keep label, add nullable display_name and a write mirror
 Backfill: fill NULLs; replay touches zero rows
 Coexist: old and bridge apps write label; the trigger mirrors it
 Before contract: retire all label users, pause writes, verify no drift
-Contract: drop label and trigger in one transaction; final app owns writes</code></pre><figcaption>The bridge reads the new value with fallback to the old one. The short write pause is intentional: the final write path cannot insert while the legacy column is still required.</figcaption></figure>
-      <p>Run the <a href="./examples/fastapi-mixed-schema.py">mixed-schema verifier</a> as a non-root user on Linux. Use the absolute bin directory of a trusted local PostgreSQL 17 distribution (<code>postgres</code>, <code>initdb</code> and <code>pg_ctl</code>), not a running database URL. The verifier creates its own password, temp data and random loopback port. Python 3.12.16, FastAPI 0.141.1, HTTPX 0.28.1 and psycopg2-binary 2.9.11 were used for this run.</p>
+Contract: drop label and trigger in one transaction; final app owns writes</code></pre><figcaption>The bridge reads the new value, falling back to the old one. The short write pause is intentional: the final write path cannot insert while the legacy column is still required.</figcaption></figure>
+      <p>Run the <a href="./examples/fastapi-mixed-schema.py">mixed-schema verifier</a> as a non-root user on Linux. Use the absolute bin directory of a trusted local PostgreSQL 17 distribution (<code>postgres</code>, <code>initdb</code> and <code>pg_ctl</code>), not a running database URL. The verifier creates its own password, temporary data and a randomly assigned loopback port. Python 3.12.16, FastAPI 0.141.1, HTTPX 0.28.1 and psycopg2-binary 2.9.11 were used for this run.</p>
       <pre tabindex="0"><code>python -m venv .venv
 . .venv/bin/activate
 python -m pip install fastapi==0.141.1 httpx==0.28.1 psycopg2-binary==2.9.11
 TRAINING_PG_BIN=/absolute/pg17/bin python -B examples/fastapi-mixed-schema.py</code></pre>
       <ul>
         <li><strong>Before expand:</strong> the old endpoint reads normally; bridge requests fail the fixture's schema-compatibility check.</li>
-        <li><strong>During expand:</strong> alternate old and bridge requests, including a new shelf and later change. A replayed backfill fills no rows. An independent data check rejects missing or mismatched values before contraction.</li>
-        <li><strong>Before contract:</strong> the fixture rejects either legacy-column users or an unpaused write window. Rolling back expansion leaves old writes intact; reapplying the migration restores the mirror.</li>
-        <li><strong>At contract:</strong> inject a failure after the DDL. Old and bridge paths still work, including mirroring a subsequent old write. A clean replay commits; the final route writes successfully and the old and bridge endpoints now fail, so do not “roll back” to either old binary.</li>
+        <li><strong>During expand:</strong> alternate old and bridge requests, including a new shelf and a later change. A replayed backfill updates no rows. An independent data check rejects missing or mismatched values before contraction.</li>
+        <li><strong>Before contract:</strong> the fixture rejects either remaining users of the legacy column or an unpaused write window. Rolling back expansion leaves old writes intact; reapplying the migration restores the mirror.</li>
+        <li><strong>At contract:</strong> inject a failure after the DDL. Old and bridge paths still work, including mirroring a subsequent old write. A clean replay commits; the final route writes successfully and the old and bridge endpoints now fail, so do not “roll back” to either old version.</li>
       </ul>
-      <details class="solution"><summary>Interview: Does a green DDL run mean a rollback is still possible?</summary><p>No. Before contraction the legacy application and column still agree. After dropping that column, plan a separately reviewed forward repair or compatible recovery. Track client-version inventory, a real drain signal, data parity and bounded lock waits separately. A database transaction does not stop old workers from receiving requests.</p></details>
-      <p><strong>Limits:</strong> HTTPX invokes ASGI in-process. Requests alternate but do not demonstrate overlapping transactions, socket ingress, orchestration, a deployment-time inventory or a guaranteed write pause. The inventory and pause are assertion inputs to the lab. The backfill covers three synthetic rows, not large production updates or their lock duration, replication lag, operational recovery objectives, or zero downtime. Role separation is not evaluated; all access is limited to the scratch database. Sources: <a href="https://www.postgresql.org/docs/17/sql-altertable.html">PostgreSQL ALTER TABLE</a>, <a href="https://www.postgresql.org/docs/17/plpgsql-trigger.html">trigger functions</a> and <a href="https://www.python-httpx.org/advanced/transports/#asgi-transport">HTTPX ASGI transport</a>.</p>
+      <details class="solution"><summary>Interview: Does a successful DDL run mean a rollback is still possible?</summary><p>No. Before contraction the legacy application and column still agree. After dropping that column, plan a separately reviewed forward repair or compatible recovery. Track client-version inventory, a real drain signal, data parity and bounded lock waits separately. A database transaction does not stop old workers from receiving requests.</p></details>
+      <p><strong>Limits:</strong> HTTPX invokes ASGI in-process. Requests alternate but do not demonstrate overlapping transactions, socket ingress, orchestration, a deployment-time inventory or a guaranteed write pause. The inventory and write pause are asserted inputs to the lab, not demonstrated behavior. The backfill covers three synthetic rows, not large production updates or their lock duration, replication lag, operational recovery objectives, or zero downtime. Role separation is not evaluated; all access is limited to the scratch database. Sources: <a href="https://www.postgresql.org/docs/17/sql-altertable.html">PostgreSQL ALTER TABLE</a>, <a href="https://www.postgresql.org/docs/17/plpgsql-trigger.html">trigger functions</a> and <a href="https://www.python-httpx.org/advanced/transports/#asgi-transport">HTTPX ASGI transport</a>.</p>
     </section>
 </main>
 

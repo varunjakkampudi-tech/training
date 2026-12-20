@@ -214,7 +214,7 @@
       <ul>
         <li><b>Middleware pipeline</b> — the core concept; requests flow through ordered functions.</li>
         <li><b>Routing</b> — map HTTP method + path to handlers.</li>
-        <li><b>Unopinionated</b> — you choose structure, DB, auth, etc.</li>
+        <li><b>Unopinionated</b> — you choose the structure, database, authentication, etc.</li>
         <li><b>Huge ecosystem</b> — helmet, cors, morgan, multer, passport.</li>
       </ul>
       <h3>In plain English (start here if you're new)</h3>
@@ -266,7 +266,7 @@ app.<span class="tok-fn">route</span>(<span class="tok-str">"/items"</span>).<sp
     <!-- MIDDLEWARE -->
     <section id="middleware">
       <h2><span class="num"></span> Middleware</h2>
-      <p class="lead">Middleware are functions <code class="inline">(req, res, next)</code> that run in order. They can modify req/res, end the response, or call <code class="inline">next()</code> to pass control.</p>
+      <p class="lead">Middleware functions take <code class="inline">(req, res, next)</code> and run in order. They can modify req/res, end the response, or call <code class="inline">next()</code> to pass control.</p>
       <figure class="fig">
         <svg viewBox="0 0 680 230" role="img" aria-label="An Express request passing through the middleware chain to the route handler">
           <defs><marker id="amEx" markerWidth="9" markerHeight="9" refX="7" refY="3" orient="auto"><path class="arh" d="M0,0 L7,3 L0,6 Z"/></marker></defs>
@@ -304,7 +304,7 @@ app.get(&quot;/secure&quot;, requireAuth, handler);</pre></div>
         <tr><td>Router</td><td><code>router.use(fn)</code></td></tr>
         <tr><td>Route</td><td><code>app.get(path, mw, handler)</code></td></tr>
         <tr><td>Built-in</td><td><code>express.json()</code>, <code>express.static()</code></td></tr>
-        <tr><td>Error</td><td><code>(err, req, res, next)</code> — 4 args</td></tr>
+        <tr><td>Error</td><td><code>(err, req, res, next)</code> — four arguments</td></tr>
       </table></div>
       <div class="callout warn"><b>Order is everything:</b> body parsers must come before routes; error handlers must be registered <em>last</em>; a middleware that forgets <code class="inline">next()</code> hangs the request.</div>
       <h3>The request's journey (airport security analogy)</h3>
@@ -357,10 +357,10 @@ GET /preview/receipts/demo-1 → 200 { id: "demo-1" }</code></pre><figcaption>Th
   routes/        <span class="tok-com">// map path -> controller</span>
   controllers/   <span class="tok-com">// parse req, call service, send res</span>
   services/      <span class="tok-com">// business logic</span>
-  models/        <span class="tok-com">// DB schema/queries</span>
-  middleware/    <span class="tok-com">// auth, validation, errors</span>
+  models/        <span class="tok-com">// Database schema/queries</span>
+  middleware/    <span class="tok-com">// authentication, validation, errors</span>
   utils/  config/</pre></div>
-      <div class="code"><div class="code-head"><span>Controller → Service split</span><button class="copy">Copy</button></div><pre>// controller: req.body here is the validated, allowlisted DTO
+      <div class="code"><div class="code-head"><span>Controller → Service split</span><button class="copy">Copy</button></div><pre>// controller: req.body here is the validated, allow-listed DTO
 // (see validation middleware), never the raw request body, and the
 // route is authenticated/authorized before this runs. Passing raw
 // req.body to create() enables mass assignment (e.g. role:&quot;admin&quot;).
@@ -396,7 +396,7 @@ exports.create = async (req, res, next) =&gt; {
   <span class="tok-key">if</span> (!r.success) <span class="tok-key">return</span> res.<span class="tok-fn">status</span>(<span class="tok-num">400</span>).<span class="tok-fn">json</span>(r.error.issues);
   req.body = r.data; <span class="tok-fn">next</span>();
 };</pre></div>
-      <div class="callout warn"><b>Never trust input.</b> Validate &amp; sanitize at the boundary (zod/joi/express-validator) to prevent injection and bad data.</div>
+      <div class="callout warn"><b>Never trust input.</b> Validate &amp; sanitize at the boundary (Zod/Joi/express-validator) to prevent injection and bad data.</div>
     </section>
 
     <!-- ERRORS -->
@@ -410,7 +410,7 @@ const ah = fn =&gt; (req, res, next) =&gt; Promise.resolve(fn(req, res, next)).c
 // 404 handler (after routes)
 app.use((req, res) =&gt; res.status(404).json({ error: &quot;Not found&quot; }));
 
-// Central error handler (LAST, 4 args)
+// Central error handler (LAST, four arguments)
 app.use((err, req, res, next) =&gt; {
   if (res.headersSent) return next(err); // cannot send a second response
   const status = Number.isInteger(err.status) &amp;&amp; err.status &gt;= 400 &amp;&amp; err.status &lt; 600
@@ -472,11 +472,11 @@ app.<span class="tok-fn">use</span>(express.<span class="tok-fn">json</span>({ l
 app.<span class="tok-fn">disable</span>(<span class="tok-str">"x-powered-by"</span>);                <span class="tok-com">// hide framework</span></pre></div>
       <div class="lesson-table-scroll" tabindex="0" role="group" aria-label="Scrollable table 3"><table>
         <tr><th>Threat</th><th>Mitigation</th></tr>
-        <tr><td>XSS</td><td>Context-appropriate output encoding, CSP via helmet; sanitize only rich HTML you intentionally render</td></tr>
-        <tr><td>CSRF</td><td>For cookie auth: SameSite cookies + CSRF tokens; bearer-header APIs are not ambient-authority CSRF targets</td></tr>
+        <tr><td>XSS</td><td>Context-appropriate output encoding, CSP via helmet; sanitize only rich HTML you intentionally render.</td></tr>
+        <tr><td>CSRF</td><td>For cookie auth: SameSite cookies + CSRF tokens; bearer-header APIs are not ambient-authority CSRF targets.</td></tr>
         <tr><td>Injection</td><td>Parameterized queries, validation</td></tr>
         <tr><td>DoS</td><td>Rate limiting, body size limits</td></tr>
-        <tr><td>Secrets</td><td>Env vars, never in code/git</td></tr>
+        <tr><td>Secrets</td><td>Environment variables, never in code or Git</td></tr>
       </table></div>
     </section>
 
@@ -512,7 +512,7 @@ app.post(&quot;/avatar&quot;, authenticate, upload.single(&quot;file&quot;), asy
     <section id="logging">
       <h2><span class="num"></span> Logging</h2>
       <p class="lead">Two kinds of logs matter: <b>access logs</b> (every HTTP request) and <b>application logs</b> (what your code did). In production use structured JSON so tools can search/aggregate them.</p>
-      <div class="code"><div class="code-head"><span>Morgan (access) vs pino-http (structured + request IDs)</span><button class="copy">Copy</button></div><pre>app.use(morgan(&quot;combined&quot;));  // human-readable HTTP access logs (dev/simple)
+      <div class="code"><div class="code-head"><span>Morgan (access) vs pino-http (structured + request IDs)</span><button class="copy">Copy</button></div><pre>app.use(morgan(&quot;combined&quot;));  // human-readable HTTP access logs (development/simple)
 
 // Production: structured JSON + a correlation ID per request
 const pinoHttp = require(&quot;pino-http&quot;);
@@ -524,7 +524,7 @@ app.use(pinoHttp({
   redact: [&quot;req.headers.authorization&quot;, &quot;req.headers.cookie&quot;] // never log secrets
 }));
 app.get(&quot;/x&quot;, (req, res) =&gt; { req.log.info({ userId: req.user?.id }, &quot;served&quot;); res.end(); });</pre></div>
-      <div class="callout tip"><b>Correlation IDs</b> let you trace one request across services: read <code class="inline">x-request-id</code> if present (from an upstream/gateway), otherwise generate one, attach it to every log line, and pass it downstream. In your central error handler, log <code class="inline">err</code> with the request ID so a user's error report maps to exact logs.</div>
+      <div class="callout tip"><b>Correlation IDs</b> let you trace one request across services: accept a validated <code class="inline">x-request-id</code> only from a trusted upstream/gateway, otherwise generate one, attach it to every log line, and pass it downstream. In your central error handler, log <code class="inline">err</code> with the request ID so a user's error report maps to exact logs.</div>
     </section>
 
     <!-- TESTING -->
@@ -574,13 +574,13 @@ node examples/express-middleware-proxy.mjs</pre></div>
       <h2><span class="num"></span> Performance &amp; Production</h2>
       <div class="lesson-table-scroll" tabindex="0" role="group" aria-label="Scrollable table 4"><table>
         <tr><th>Technique</th><th>Benefit</th></tr>
-        <tr><td>compression()</td><td>gzip responses</td></tr>
+        <tr><td>compression()</td><td>Compress responses with gzip</td></tr>
         <tr><td>Application cache (e.g. Redis)</td><td>Can avoid recomputing cached data</td></tr>
         <tr><td>Conditional GET with ETag</td><td>Can skip transferring an unchanged response body</td></tr>
         <tr><td>Cluster / PM2</td><td>Use all cores</td></tr>
-        <tr><td>Async everywhere</td><td>Never block the loop</td></tr>
-        <tr><td>Connection pooling</td><td>Reuse DB connections</td></tr>
-        <tr><td>Reverse proxy (nginx)</td><td>TLS, static, load balancing</td></tr>
+        <tr><td>Async everywhere</td><td>Never block the event loop</td></tr>
+        <tr><td>Connection pooling</td><td>Reuse database connections</td></tr>
+        <tr><td>Reverse proxy (nginx)</td><td>TLS termination, static files, load balancing</td></tr>
       </table></div>
       <h3 id="conditional-public-read">Lab: revalidate public JSON without sending the same body again</h3>
       <p>A public stock counter must be checked before reuse. The first GET returns JSON and an <code>ETag</code>. A client copies that tag into <code>If-None-Match</code>. An unchanged representation gets <code>304 Not Modified</code> with no body; the client uses its saved body. After stock changes, the old validator no longer matches and the server returns <code>200</code>, a new body and a new tag.</p>
@@ -602,7 +602,7 @@ node examples/express-middleware-proxy.mjs</pre></div>
       <div class="code"><div class="code-head"><span>next() behavior</span><button class="copy">Copy</button></div><pre>app.<span class="tok-fn">use</span>((req, res, next) =&gt; { <span class="tok-fn">next</span>(); });          <span class="tok-com">// continue</span>
 app.<span class="tok-fn">use</span>((req, res, next) =&gt; { <span class="tok-fn">next</span>(<span class="tok-key">new</span> <span class="tok-fn">Error</span>(<span class="tok-str">"x"</span>)); }); <span class="tok-com">// -> error handler</span>
 app.<span class="tok-fn">get</span>(<span class="tok-str">"/a"</span>, (req, res, next) =&gt; <span class="tok-fn">next</span>(<span class="tok-str">"route"</span>), h2);   <span class="tok-com">// skip h2, next matching route</span></pre></div>
-      <div class="callout warn"><b>Sync vs async:</b> Express 4 auto-catches <em>synchronous</em> throws but not async rejections — wrap async handlers. Express 5 awaits handlers and forwards rejections automatically.</div>
+      <div class="callout warn"><b>Sync vs async:</b> Express 4 auto-catches <em>synchronous</em> throws but not async rejections — wrap async handlers. Express 5 forwards rejected promises from async handlers automatically.</div>
       <p><b>Router internals:</b> <code class="inline">express.Router()</code> is a mini middleware stack with its own routing table; mounting it (<code class="inline">app.use(path, router)</code>) strips the prefix and delegates matching.</p>
     </section>
 
@@ -621,7 +621,7 @@ const chain = (...mws) =&gt; (req, res, next) =&gt;
   mws.reduceRight((n, mw) =&gt; () =&gt; mw(req, res, n), next)();
 
 // Dependency injection: pass services into route factories.
-// Listing users still needs auth, authorization and pagination.
+// Listing users still needs authentication, authorization and pagination.
 module.exports = (userService) =&gt; {
   const r = express.Router();
   r.get(&quot;/&quot;, authenticate, authorize(&quot;admin&quot;), async (req, res) =&gt; {
@@ -644,7 +644,7 @@ module.exports = (userService) =&gt; {
   <span class="tok-key">const</span> id = <span class="tok-fn">setInterval</span>(() =&gt; res.<span class="tok-fn">write</span>(<span class="tok-str">`data: ${Date.now()}\n\n`</span>), <span class="tok-num">1000</span>);
   req.<span class="tok-fn">on</span>(<span class="tok-str">"close"</span>, () =&gt; <span class="tok-fn">clearInterval</span>(id)); <span class="tok-com">// cleanup on disconnect</span>
 });</pre></div>
-      <div class="callout"><b>When to use:</b> SSE for one-way server→client live updates (notifications, progress); WebSockets for bidirectional (chat). Stream large files with <code class="inline">pipe</code> to keep memory flat.</div>
+      <div class="callout"><b>When to use:</b> SSE for one-way server→client live updates (notifications, progress); WebSockets for bidirectional (chat). Stream large files with piping to keep memory flat.</div>
     </section>
 
     <section id="resilience">
@@ -659,8 +659,8 @@ process.<span class="tok-fn">on</span>(<span class="tok-str">"SIGTERM"</span>, (
 });</pre></div>
       <div class="lesson-table-scroll" tabindex="0" role="group" aria-label="Scrollable table 5"><table>
         <tr><th>Concern</th><th>Practice</th></tr>
-        <tr><td>Behind a proxy</td><td><code>app.set("trust proxy", 1)</code> for correct IP/HTTPS</td></tr>
-        <tr><td>Sticky sessions</td><td>For stateful WS/SSE behind a load balancer</td></tr>
+        <tr><td>Behind a proxy</td><td><code>app.set("trust proxy", 1)</code> so req.ip and req.protocol are correct behind one trusted proxy</td></tr>
+        <tr><td>Sticky sessions</td><td>For stateful WebSocket/SSE connections behind a load balancer</td></tr>
         <tr><td>Health / readiness</td><td><code>/healthz</code> &amp; <code>/readyz</code> for orchestrators</td></tr>
         <tr><td>Timeouts</td><td>Server + upstream request timeouts</td></tr>
       </table></div>
@@ -671,7 +671,7 @@ process.<span class="tok-fn">on</span>(<span class="tok-str">"SIGTERM"</span>, (
       <h2><span class="num"></span> Scenario-Based Questions</h2>
       <div class="problem"><div class="p-head">Scenario 1 — Requests hang forever <span class="tag">Middleware</span></div><div class="p-body">
         <p class="prompt"><b>Q:</b> Some routes never respond. What's likely wrong?</p>
-        <details class="solution"><summary>Show approach</summary><p>A middleware forgot to call <code class="inline">next()</code> or send a response. Check the pipeline order and ensure each middleware either responds or calls <code class="inline">next()</code>.</p></details>
+        <details class="solution"><summary>Show approach</summary><p>A middleware function forgot to call <code class="inline">next()</code> or send a response. Check the pipeline order and ensure each middleware either responds or calls <code class="inline">next()</code>.</p></details>
       </div></div>
       <div class="problem"><div class="p-head">Scenario 2 — Async errors return 200 with empty body <span class="tag">Errors</span></div><div class="p-body">
         <p class="prompt"><b>Q:</b> Thrown errors in async handlers aren't caught.</p>
@@ -679,7 +679,7 @@ process.<span class="tok-fn">on</span>(<span class="tok-str">"SIGTERM"</span>, (
       </div></div>
       <div class="problem"><div class="p-head">Scenario 3 — CORS errors in the browser <span class="tag">Security</span></div><div class="p-body">
         <p class="prompt"><b>Q:</b> Frontend calls fail with a CORS error.</p>
-        <details class="solution"><summary>Show approach</summary><p>Configure the <code class="inline">cors</code> middleware with the correct origin allow-list, allowed methods/headers, and <code class="inline">credentials: true</code> if using cookies. Handle preflight (OPTIONS) automatically.</p></details>
+        <details class="solution"><summary>Show approach</summary><p>Configure the <code class="inline">cors</code> middleware with the correct origin allow-list, allowed methods/headers, and <code class="inline">credentials: true</code> if using cookies. Let the middleware handle preflight (OPTIONS) requests.</p></details>
       </div></div>
     </section>
 
@@ -688,7 +688,7 @@ process.<span class="tok-fn">on</span>(<span class="tok-str">"SIGTERM"</span>, (
       <h2><span class="num"></span> Production Issues</h2>
       <div class="problem"><div class="p-head">"Cannot set headers after they are sent" <span class="tag">Bug</span></div><div class="p-body">
         <p class="prompt"><b>Report:</b> Server logs this error intermittently.</p>
-        <details class="solution"><summary>Show fix</summary><p><b>Cause:</b> Sending a response twice (e.g. missing <code class="inline">return</code> before <code class="inline">res.json</code>, then continuing). <b>Fix:</b> <code class="inline">return</code> after sending, and don't call <code class="inline">next()</code> after responding.</p></details>
+        <details class="solution"><summary>Show fix</summary><p><b>Cause:</b> Sending a response twice (e.g. missing <code class="inline">return</code> before <code class="inline">res.json()</code>, then continuing). <b>Fix:</b> <code class="inline">return</code> after sending, and don't call <code class="inline">next()</code> after responding.</p></details>
       </div></div>
       <div class="problem"><div class="p-head">Body is undefined on POST <span class="tag">Bug</span></div><div class="p-body">
         <p class="prompt"><b>Report:</b> <code class="inline">req.body</code> is <code class="inline">undefined</code>.</p>
@@ -699,14 +699,14 @@ process.<span class="tok-fn">on</span>(<span class="tok-str">"SIGTERM"</span>, (
     <!-- INTERVIEW -->
     <section id="complete-syllabus">
 <h2>Complete syllabus check (verified 17 December 2026)</h2>
-<p>Cross-verified against Udemy/Coursera public Express syllabi, W3Schools Node/Express pages, JavaTpoint/Tpoint Tech Express index, official expressjs.com guides/API (v4/v5), and YouTube outlines. Coverage references only; content original. Teach Express 5 as current, v4 differences explicit; verify installed major.</p>
+<p>Cross-verified against Udemy/Coursera public Express syllabi, W3Schools Node/Express pages, JavaTpoint/Tpoint Tech Express index, official expressjs.com guides/API (v4/v5), and YouTube outlines. Coverage references only; content original. Express 5 is taught as current, with v4 differences made explicit; verify the installed major version.</p>
 <figure><svg viewBox="0 0 720 160" role="img" aria-labelledby="ex-title ex-desc" style="width:100%;height:auto"><title id="ex-title">Express middleware chain</title><desc id="ex-desc">Request passes ordered middleware, route handler responds, errors skip to four-argument error handler.</desc><defs><marker id="exarr" markerWidth="8" markerHeight="8" refX="7" refY="3" orient="auto"><path d="M0 0L7 3L0 6z" fill="#0855a0"/></marker></defs><g font-family="system-ui" font-size="15" text-anchor="middle"><rect x="10" y="50" width="130" height="60" rx="10" fill="#e7f2ff" stroke="#0855a0"/><text x="75" y="85">Request</text><rect x="185" y="50" width="160" height="60" rx="10" fill="#e6f7ef" stroke="#08776f"/><text x="265" y="77">Middleware</text><text x="265" y="97" font-size="13">auth, parse, log</text><rect x="390" y="50" width="130" height="60" rx="10" fill="#fff4e0" stroke="#b36b00"/><text x="455" y="85">Route handler</text><rect x="565" y="50" width="145" height="60" rx="10" fill="#f3e8ff" stroke="#6b21a8"/><text x="637" y="77">Error handler</text><text x="637" y="97" font-size="13">4 arguments</text><path d="M140 80h40M345 80h40M520 80h40" stroke="#0855a0" stroke-width="2" marker-end="url(#exarr)"/></g></svg><figcaption>Ordered middleware → handler → response; next(err) skips straight to the error handler.</figcaption></figure>
 <h3>1. What Express is</h3>
-<p><strong>What:</strong> minimal routing + middleware framework on Node http. <strong>Why:</strong> structure without hiding HTTP. <strong>Example:</strong> app factory separate from <code>listen()</code> so tests import the app. <strong>Mistake:</strong> business logic inside route handlers — use routes → controllers → services → repositories.</p>
+<p><strong>What:</strong> minimal routing + middleware framework on Node's http module. <strong>Why:</strong> structure without hiding HTTP. <strong>Example:</strong> keep the app factory separate from <code>listen()</code> so tests can import the app. <strong>Mistake:</strong> business logic inside route handlers — use routes → controllers → services → repositories.</p>
 <h3>2. Routing</h3>
-<p><strong>What:</strong> verbs, params, query, route chaining, modular Routers with mounting and mergeParams, API versioning. <strong>Why:</strong> predictable resource URLs. <strong>Example:</strong> <code>router.route("/users/:id").get(...).patch(...)</code>. <strong>Mistake:</strong> Express 4 wildcard syntax in v5 — named wildcards and optional segments changed; verify version.</p>
+<p><strong>What:</strong> verbs, params, query, route chaining, modular Routers with mounting and mergeParams, API versioning. <strong>Why:</strong> predictable resource URLs. <strong>Example:</strong> <code>router.route("/users/:id").get(...).patch(...)</code>. <strong>Mistake:</strong> Express 4 wildcard syntax in v5 — named wildcards and optional segments changed; verify the version.</p>
 <h3>3. Middleware</h3>
-<p><strong>What:</strong> ordered <code>(req,res,next)</code> stack: application, router, built-in (json/urlencoded/static with limits), third-party (helmet, cors, compression, rate-limit), custom. <strong>Why:</strong> cross-cutting concerns once. <strong>Example:</strong> request-id + structured log middleware first. <strong>Mistake:</strong> forgetting next() or responding twice — request hangs or headers-sent error.</p>
+<p><strong>What:</strong> ordered <code>(req,res,next)</code> stack: application, router, built-in (json/urlencoded/static with limits), third-party (helmet, cors, compression, rate-limit), custom. <strong>Why:</strong> cross-cutting concerns are handled once. <strong>Example:</strong> request-ID and structured-log middleware first. <strong>Mistake:</strong> forgetting next() or responding twice — the request hangs or a "headers already sent" error occurs.</p>
 <h3>4. Request/response discipline</h3>
 <p><strong>What:</strong> params/query/body/headers, content negotiation, status codes, ETag/caching, respond-once rule. <strong>Why:</strong> correct HTTP semantics clients depend on. <strong>Example:</strong> 201 with Location on create, 204 on delete. <strong>Mistake:</strong> 200 for every outcome including errors.</p>
 <h3>5. Error handling</h3>
@@ -714,37 +714,37 @@ process.<span class="tok-fn">on</span>(<span class="tok-str">"SIGTERM"</span>, (
 <h3>6. Validation, data, uploads</h3>
 <p><strong>What:</strong> boundary validation (Zod/express-validator), parameterized queries, pool once at startup, multer uploads with size/type limits. <strong>Why:</strong> untrusted input is the attack surface. <strong>Example:</strong> validate body, query, and params with one schema per route. <strong>Mistake:</strong> trusting client-supplied IDs/roles; storing uploads without type checks.</p>
 <h3>7. Auth and security</h3>
-<p><strong>What:</strong> sessions+cookies vs JWT, password hashing, refresh rotation, RBAC/ownership middleware, CSRF for cookie flows, CORS allowlist, helmet, rate limiting, trust proxy correctness. <strong>Why:</strong> most breaches are auth/config. <strong>Example:</strong> authorize ownership in service layer, not only route guard. <strong>Mistake:</strong> wildcard CORS with credentials; trusting X-Forwarded-For without proxy config.</p>
+<p><strong>What:</strong> sessions+cookies vs JWT, password hashing, refresh rotation, RBAC/ownership middleware, CSRF for cookie flows, CORS allowlist, helmet, rate limiting, trust proxy correctness. <strong>Why:</strong> most breaches involve authentication or configuration mistakes. <strong>Example:</strong> authorize ownership in the service layer, not only in a route guard. <strong>Mistake:</strong> wildcard CORS with credentials; trusting X-Forwarded-For without proxy config.</p>
 <h3>8. Views, realtime, GraphQL awareness</h3>
-<p><strong>What:</strong> template engines for SSR pages, Socket.IO for realtime, GraphQL alongside REST when clients need flexible queries. <strong>Why:</strong> choose per product need. <strong>Example:</strong> REST for CRUD, websockets for notifications. <strong>Mistake:</strong> adding realtime/GraphQL complexity without a use case.</p>
+<p><strong>What:</strong> template engines for SSR pages, Socket.IO for realtime, GraphQL alongside REST when clients need flexible queries. <strong>Why:</strong> choose per product need. <strong>Example:</strong> REST for CRUD, WebSockets for notifications. <strong>Mistake:</strong> adding realtime/GraphQL complexity without a use case.</p>
 <h3>9. Testing and production</h3>
-<p><strong>What:</strong> Supertest/node:test integration tests, contract/OpenAPI validation, health/readiness, graceful shutdown, structured logging/tracing, compression, clustering/containers, env validation. <strong>Why:</strong> deployable, observable service. <strong>Example:</strong> test auth and error paths, not only happy path. <strong>Mistake:</strong> sync blocking work in handlers; no shutdown drain.</p>
+<p><strong>What:</strong> Supertest/node:test integration tests, contract/OpenAPI validation, health/readiness, graceful shutdown, structured logging/tracing, compression, clustering/containers, env validation. <strong>Why:</strong> deployable, observable service. <strong>Example:</strong> test auth and error paths, not only the happy path. <strong>Mistake:</strong> synchronous blocking work in handlers; no shutdown drain.</p>
 </section>
 <section id="express-debugging">
 <h2>Debugging playbook</h2>
 <ol>
-<li><strong>Request hangs.</strong> Middleware neither responded nor called next; async handler never resolved.</li>
-<li><strong>Body undefined.</strong> Parser missing, wrong content-type, or parser mounted after routes.</li>
-<li><strong>404 on valid route.</strong> Mount prefix, method mismatch, v5 path syntax, trailing-slash strictness.</li>
-<li><strong>CORS errors.</strong> Origin allowlist, credentials mode, preflight handling order.</li>
-<li><strong>Headers already sent.</strong> Double response: next() after send, error handler after partial stream.</li>
+<li><strong>Request hangs.</strong> A middleware function neither responded nor called next(); an async handler never resolved.</li>
+<li><strong>req.body is undefined.</strong> The parser is missing, the content type is wrong, or the parser is mounted after the routes.</li>
+<li><strong>404 on a valid route.</strong> Check the mount prefix, method mismatch, v5 path syntax and trailing-slash strictness.</li>
+<li><strong>CORS errors.</strong> Check the origin allowlist, credentials mode and preflight handling order.</li>
+<li><strong>Headers already sent.</strong> A double response: next() called after sending, or an error handler running after a partial stream.</li>
 </ol>
 </section>
 <section id="express-capstone">
 <h2>Capstone project: middleware and error-handling core</h2>
-<p>Run <a href="./examples/expressjs-capstone/middleware.mjs">examples/expressjs-capstone/middleware.mjs</a>: ordered chain, next(err) skipping, 4-arg error handler hiding internals, 404 — verified by <code>node --test examples/expressjs-capstone.test.mjs</code>. Build the API on top: versioned routers, validation, auth/RBAC, OpenAPI, Supertest suite, graceful shutdown.</p>
+<p>Run <a href="./examples/expressjs-capstone/middleware.mjs">examples/expressjs-capstone/middleware.mjs</a>: ordered chain, next(err) skipping, 4-arg error handler hiding internals, 404 — verified by <code>node --test examples/expressjs-capstone.test.mjs</code>. Build the API on top: versioned routers, validation, auth/RBAC, OpenAPI, a Supertest suite, graceful shutdown.</p>
 </section>
 <section id="express-interview-qa">
 <h2>Interview Q&amp;A</h2>
-<details><summary>Middleware order why?</summary><p>Stack executes in registration order; parsing/auth/logging must precede handlers, error handler last.</p></details>
-<details><summary>Express 5 key changes?</summary><p>Async errors auto-forwarded, new path-to-regexp syntax, removed deprecated APIs, req.query read-only. Verify installed major.</p></details>
-<details><summary>Session vs JWT?</summary><p>Sessions: server state, easy revocation, CSRF care. JWT: stateless, harder revocation, short expiry + refresh rotation.</p></details>
-<details><summary>trust proxy danger?</summary><p>Wrong setting lets clients spoof X-Forwarded-For, breaking IP rate limits and audit logs.</p></details>
+<details><summary>Why does middleware order matter?</summary><p>The stack executes in registration order; parsing, authentication and logging must precede handlers, and the error handler must come last.</p></details>
+<details><summary>What are the key changes in Express 5?</summary><p>Async errors auto-forwarded, new path-to-regexp syntax, removed deprecated APIs, req.query read-only. Verify the installed major version.</p></details>
+<details><summary>Session vs JWT?</summary><p>Sessions: server state, easy revocation, needs CSRF protection. JWT: stateless, harder revocation, short expiry + refresh rotation.</p></details>
+<details><summary>Why is trust proxy dangerous if misconfigured?</summary><p>Wrong setting lets clients spoof X-Forwarded-For, breaking IP rate limits and audit logs.</p></details>
 </section>
 <section id="express-revision">
 <h2>Revision checklist and sources</h2>
 <ul>
-<li>Can build versioned, validated, authenticated API with central errors and tests.</li>
+<li>Can build a versioned, validated, authenticated API with central errors and tests.</li>
 <li>Can explain middleware order, v4/v5 differences, and security configuration.</li>
 <li>Capstone tests pass.</li>
 </ul>
@@ -752,31 +752,31 @@ process.<span class="tok-fn">on</span>(<span class="tok-str">"SIGTERM"</span>, (
 </section>
 <section id="interview">
       <h2><span class="num"></span> Top Interview Questions</h2>
-      <details class="qa"><summary>What is middleware in Express?</summary><div class="ans"><p>Functions <code class="inline">(req, res, next)</code> that run in order in the request pipeline; they can modify req/res, end the response, or call <code class="inline">next()</code> to continue.</p></div></details>
-      <details class="qa"><summary>How does error-handling middleware differ?</summary><div class="ans"><p>It takes <b>four</b> args <code class="inline">(err, req, res, next)</code> and must be registered last. Express routes errors (from <code class="inline">next(err)</code> or sync throws) to it.</p></div></details>
-      <details class="qa"><summary>app.use vs app.get?</summary><div class="ans"><p><code class="inline">app.use</code> mounts middleware for all methods/paths (prefix match); <code class="inline">app.get</code> matches a specific method + exact path.</p></div></details>
-      <details class="qa"><summary>How do you handle async errors?</summary><div class="ans"><p>Wrap handlers to catch promise rejections and forward via <code class="inline">next(err)</code> (Express 4), or use Express 5 which awaits handlers. Add a central error middleware.</p></div></details>
-      <details class="qa"><summary>Why does middleware order matter?</summary><div class="ans"><p>Middleware runs top-to-bottom: parsers before routes, auth before protected routes, error handler last. Wrong order breaks parsing/auth/errors.</p></div></details>
+      <details class="qa"><summary>What is middleware in Express?</summary><div class="ans"><p>They are functions <code class="inline">(req, res, next)</code> that run in order in the request pipeline; they can modify req/res, end the response, or call <code class="inline">next()</code> to continue.</p></div></details>
+      <details class="qa"><summary>How does error-handling middleware differ?</summary><div class="ans"><p>It takes <b>four</b> arguments <code class="inline">(err, req, res, next)</code> and must be registered last. Express routes errors (from <code class="inline">next(err)</code> or sync throws) to it.</p></div></details>
+      <details class="qa"><summary>app.use vs app.get?</summary><div class="ans"><p><code class="inline">app.use</code> mounts middleware for all methods/paths (prefix match); <code class="inline">app.get</code> matches a specific method and path pattern.</p></div></details>
+      <details class="qa"><summary>How do you handle async errors?</summary><div class="ans"><p>Wrap handlers to catch promise rejections and forward via <code class="inline">next(err)</code> (Express 4), or use Express 5, which forwards async rejections automatically. Add a central error middleware.</p></div></details>
+      <details class="qa"><summary>Why does middleware order matter?</summary><div class="ans"><p>Middleware runs top-to-bottom: parsers before routes, auth before protected routes, error handler last. Wrong order breaks parsing, authentication, or error handling.</p></div></details>
       <details class="qa"><summary>401 vs 403?</summary><div class="ans"><p>401 = unauthenticated (missing/invalid credentials); 403 = authenticated but not permitted.</p></div></details>
-      <details class="qa"><summary>How do you structure a large Express app?</summary><div class="ans"><p>Layered/MVC: routes → controllers → services → models, plus middleware/config/utils. Modular routers per resource with API versioning.</p></div></details>
-      <details class="qa"><summary>How do you secure an Express API?</summary><div class="ans"><p>helmet, CORS allow-list, input validation, JWT/bcrypt, rate limiting, body size limits, HTTPS, secrets in env, disable x-powered-by, <code class="inline">npm audit</code>.</p></div></details>
+      <details class="qa"><summary>How do you structure a large Express app?</summary><div class="ans"><p>Layered/MVC: routes → controllers → services → models, plus middleware/config/utils. Use modular routers per resource, with API versioning.</p></div></details>
+      <details class="qa"><summary>How do you secure an Express API?</summary><div class="ans"><p>Helmet, a CORS allow-list, input validation, JWT with bcrypt password hashing, rate limiting, body size limits, HTTPS, secrets in environment variables, disable the x-powered-by header, and run <code class="inline">npm audit</code>.</p></div></details>
       <details class="qa"><summary>express.json vs body-parser?</summary><div class="ans"><p>body-parser was separate; its functionality is now built into Express as <code class="inline">express.json()</code>/<code class="inline">express.urlencoded()</code>.</p></div></details>
-      <details class="qa"><summary>What is a Router?</summary><div class="ans"><p>A mini, mountable app for grouping routes/middleware by resource — <code class="inline">express.Router()</code> mounted at a base path.</p></div></details>
-      <details class="qa"><summary>How do route params and query differ?</summary><div class="ans"><p><code class="inline">req.params</code> come from the path (<code class="inline">/users/:id</code>); <code class="inline">req.query</code> from the query string (<code class="inline">?page=2</code>).</p></div></details>
+      <details class="qa"><summary>What is a Router?</summary><div class="ans"><p>A mountable mini-router for grouping routes and middleware by resource — <code class="inline">express.Router()</code> mounted at a base path.</p></div></details>
+      <details class="qa"><summary>How do route params and query differ?</summary><div class="ans"><p><code class="inline">req.params</code> come from the path (<code class="inline">/users/:id</code>); <code class="inline">req.query</code> comes from the query string (<code class="inline">?page=2</code>).</p></div></details>
       <details class="qa"><summary>How do you serve static files?</summary><div class="ans"><p><code class="inline">app.use(express.static("public"))</code>; put a reverse proxy/CDN in front in production.</p></div></details>
-      <details class="qa"><summary>How do you implement rate limiting?</summary><div class="ans"><p><code class="inline">express-rate-limit</code> per IP/user; back it with Redis for multi-instance deployments.</p></div></details>
+      <details class="qa"><summary>How do you implement rate limiting?</summary><div class="ans"><p>Use <code class="inline">express-rate-limit</code>, keyed per IP or user; back it with Redis for multi-instance deployments.</p></div></details>
       <details class="qa"><summary>What causes "headers already sent"?</summary><div class="ans"><p>Responding more than once. Always <code class="inline">return</code> after sending and don't continue the pipeline afterward.</p></div></details>
-      <details class="qa"><summary>How do you do graceful shutdown?</summary><div class="ans"><p>On SIGTERM: <code class="inline">server.close()</code> to stop new connections, drain in-flight requests, close DB, then exit.</p></div></details>
-      <details class="qa"><summary>Explain the request lifecycle in Express.</summary><div class="ans"><p>Match method+path → run matching middleware/handlers in order, each calling <code class="inline">next()</code> or responding → error middleware on <code class="inline">next(err)</code> → response sent, pipeline stops.</p></div></details>
+      <details class="qa"><summary>How do you do graceful shutdown?</summary><div class="ans"><p>On SIGTERM: <code class="inline">server.close()</code> to stop new connections, drain in-flight requests, close database connections, then exit.</p></div></details>
+      <details class="qa"><summary>Explain the request lifecycle in Express.</summary><div class="ans"><p>Match method+path → run matching middleware/handlers in order, each calling <code class="inline">next()</code> or responding → error middleware on <code class="inline">next(err)</code> → response sent, and the pipeline stops.</p></div></details>
       <details class="qa"><summary>What does next("route") do?</summary><div class="ans"><p>Skips remaining handlers of the current route and passes control to the next matching route — useful for conditional routing.</p></div></details>
-      <details class="qa"><summary>Sync vs async middleware error handling?</summary><div class="ans"><p>Express 4 catches synchronous throws but not async rejections — wrap async handlers to call <code class="inline">next(err)</code>. Express 5 awaits handlers and forwards rejections automatically.</p></div></details>
-      <details class="qa"><summary>What is AsyncLocalStorage used for?</summary><div class="ans"><p>Request-scoped context (correlation IDs, tenant, user) accessible deep in the call chain without passing <code class="inline">req</code> everywhere — great for logging/tracing.</p></div></details>
-      <details class="qa"><summary>How do you implement Server-Sent Events?</summary><div class="ans"><p>Set <code class="inline">Content-Type: text/event-stream</code>, keep the connection open, <code class="inline">res.write("data: ...\n\n")</code> to push, and clean up on <code class="inline">req.on("close")</code>. One-way server→client.</p></div></details>
-      <details class="qa"><summary>SSE vs WebSockets?</summary><div class="ans"><p>SSE is one-way (server→client) over HTTP, auto-reconnecting, simple. WebSockets are bidirectional, better for chat/gaming. Choose by direction and complexity.</p></div></details>
+      <details class="qa"><summary>Sync vs async middleware error handling?</summary><div class="ans"><p>Express 4 catches synchronous throws but not async rejections — wrap async handlers to call <code class="inline">next(err)</code>. Express 5 forwards rejected promises from async handlers automatically.</p></div></details>
+      <details class="qa"><summary>What is AsyncLocalStorage used for?</summary><div class="ans"><p>Request-scoped context (correlation IDs, tenant, user) accessible deep in the call chain without passing <code class="inline">req</code> everywhere — useful for logging and tracing.</p></div></details>
+      <details class="qa"><summary>How do you implement Server-Sent Events?</summary><div class="ans"><p>Set <code class="inline">Content-Type: text/event-stream</code>, keep the connection open, <code class="inline">res.write("data: ...\n\n")</code> to push, and clean up on <code class="inline">req.on("close")</code>. It is one-way, from server to client.</p></div></details>
+      <details class="qa"><summary>SSE vs WebSockets?</summary><div class="ans"><p>SSE is one-way (server→client) over HTTP, auto-reconnecting, and simple. WebSockets are bidirectional, better for chat/gaming. Choose by direction and complexity.</p></div></details>
       <details class="qa"><summary>Why set "trust proxy"?</summary><div class="ans"><p>Behind a reverse proxy/load balancer, it makes Express read <code class="inline">X-Forwarded-*</code> headers so <code class="inline">req.ip</code> and <code class="inline">req.protocol</code> reflect the real client, which matters for rate limiting and secure cookies.</p></div></details>
-      <details class="qa"><summary>How do you stream a large file?</summary><div class="ans"><p><code class="inline">fs.createReadStream(path).pipe(res)</code> — backpressure-aware, constant memory, instead of reading the whole file into a buffer.</p></div></details>
+      <details class="qa"><summary>How do you stream a large file?</summary><div class="ans"><p><code class="inline">fs.createReadStream(path).pipe(res)</code> — backpressure-aware and uses roughly constant memory, instead of reading the whole file into a buffer.</p></div></details>
       <details class="qa"><summary>How do you compose reusable middleware?</summary><div class="ans"><p>Group related middleware into an array or a composer function and mount them together; use route factories for dependency injection of services.</p></div></details>
-      <details class="qa"><summary>What is req vs res lifecycle for keep-alive?</summary><div class="ans"><p>With HTTP keep-alive the TCP connection is reused across requests; each request still gets fresh <code class="inline">req</code>/<code class="inline">res</code> objects. Clean up per-request resources on <code class="inline">res.on("finish")</code>/<code class="inline">req.on("close")</code>.</p></div></details>
+      <details class="qa"><summary>How do req and res behave with keep-alive?</summary><div class="ans"><p>With HTTP keep-alive the TCP connection is reused across requests; each request still gets fresh <code class="inline">req</code>/<code class="inline">res</code> objects. Clean up per-request resources on <code class="inline">res.on("finish")</code>/<code class="inline">req.on("close")</code>.</p></div></details>
       <details class="qa"><summary>How do you handle file downloads/uploads without buffering?</summary><div class="ans"><p>Pipe streams end-to-end (<code class="inline">req</code>→storage, storage→<code class="inline">res</code>); for uploads use busboy/multer streaming to S3 rather than memory storage.</p></div></details>
     </section>
 
@@ -792,7 +792,7 @@ process.<span class="tok-fn">on</span>(<span class="tok-str">"SIGTERM"</span>, (
         <tr><td>Auth guard</td><td>middleware + <code>next()</code></td></tr>
         <tr><td>Errors</td><td><code>(err,req,res,next)</code> last</td></tr>
         <tr><td>Security</td><td>helmet + cors + rate-limit</td></tr>
-        <tr><td>Validation</td><td>zod / joi middleware</td></tr>
+        <tr><td>Validation</td><td>Zod / Joi middleware</td></tr>
         <tr><td>Upload</td><td>multer</td></tr>
         <tr><td>Static</td><td><code>express.static()</code></td></tr>
       </table></div>
@@ -835,7 +835,7 @@ Interrupted: 200 headers → body prefix  → close before finish</code></pre><f
       <p><strong>Interview:</strong> Should a close event roll back a completed purchase? No. Cancel work that is still request-scoped and safe to stop; do not undo a committed transaction because a connection ended. Diagnose using proxy and app records correlated by request ID. If clients can retry an uncertain write, use an idempotency key and expose the stored outcome.</p>
       <p>Reference: <a href="https://nodejs.org/api/http.html#class-httpserverresponse">Node.js HTTP response event semantics</a>.</p>
     </section>
-<section id="depth-closure"><h2>Common mistakes, worked example and final project</h2><p><strong>Common mistake:</strong> treating Express.js as a list of commands or APIs to memorise. In production the failure is usually a broken invariant: state changes in the wrong order, an error path is untested, or a limit is assumed instead of measured. Name the invariant first, write the smallest example that can break it, and only then add the production safeguard.</p><p><strong>Worked example:</strong> take one topic from this course (Middleware, JWT). State the input, the expected result and one failure case before running anything. Run the linked exercise, compare the observed result with the expected result, and record what the run did not prove. That boundary matters: a passing local exercise is evidence for the bounded case, not for hosted, multi-user or production-scale behaviour.</p><p><strong>Practice:</strong> repeat the example with one changed constraint — a larger input, a missing permission, a timeout, or a duplicate request — and predict the result before you run it. If the prediction is wrong, debug in order: symptom, hypothesis, evidence, fix. Do not change code until the evidence identifies the layer that failed.</p><p><strong>Final project (capstone):</strong> build one small end-to-end slice using Middleware, JWT. Acceptance checks: the happy path passes, one failure path is handled with a clear message, inputs are validated at the boundary, and a short revision checklist records the trade-off you chose and the alternative you rejected. Finish with two interview answers: one conceptual explanation and one scenario where your design would need to change.</p></section></main>
+<section id="depth-closure"><h2>Common mistakes, worked example and final project</h2><p><strong>Common mistake:</strong> treating Express.js as a list of commands or APIs to memorise. In production the failure is usually a broken invariant: state changes in the wrong order, an error path is untested, or a limit is assumed instead of measured. Name the invariant first, write the smallest example that can break it, and only then add the production safeguard.</p><p><strong>Worked example:</strong> take one topic from this course (middleware or JWT authentication). State the input, the expected result and one failure case before running anything. Run the linked exercise, compare the observed result with the expected result, and record what the run did not prove. That boundary matters: a passing local exercise is evidence for the bounded case, not for hosted, multi-user or production-scale behaviour.</p><p><strong>Practice:</strong> repeat the example with one changed constraint — a larger input, a missing permission, a timeout, or a duplicate request — and predict the result before you run it. If the prediction is wrong, debug in order: symptom, hypothesis, evidence, fix. Do not change code until the evidence identifies the layer that failed.</p><p><strong>Final project (capstone):</strong> build one small end-to-end slice using middleware and JWT authentication. Acceptance checks: the happy path passes, one failure path is handled with a clear message, inputs are validated at the boundary, and a short revision checklist records the trade-off you chose and the alternative you rejected. Finish with two interview answers: one conceptual explanation and one scenario where your design would need to change.</p></section></main>
 
 <script>
   document.querySelectorAll(".code .copy").forEach(btn => {

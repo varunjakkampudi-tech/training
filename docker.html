@@ -264,9 +264,9 @@
     <section id="dockerfile">
       <h2><span class="num"></span> Dockerfile</h2>
       <div class="code"><div class="code-head"><span>Anatomy</span><button class="copy">Copy</button></div><pre><span class="tok-key">FROM</span> node:20-alpine        <span class="tok-com"># base image</span>
-<span class="tok-key">WORKDIR</span> /app               <span class="tok-com"># working dir inside container</span>
-<span class="tok-key">COPY</span> package*.json ./       <span class="tok-com"># copy deps manifest first (cache!)</span>
-<span class="tok-key">RUN</span> npm ci --omit=dev       <span class="tok-com"># production deps only</span>
+<span class="tok-key">WORKDIR</span> /app               <span class="tok-com"># working directory inside the container</span>
+<span class="tok-key">COPY</span> package*.json ./       <span class="tok-com"># copy the dependency manifest first (cache!)</span>
+<span class="tok-key">RUN</span> npm ci --omit=dev       <span class="tok-com"># production dependencies only</span>
 <span class="tok-key">COPY</span> . .                    <span class="tok-com"># copy source</span>
 <span class="tok-key">EXPOSE</span> 3000                 <span class="tok-com"># document port</span>
 <span class="tok-key">ENV</span> NODE_ENV=production
@@ -276,19 +276,19 @@
         <tr><th>Instruction</th><th>Purpose</th></tr>
         <tr><td><code>FROM</code></td><td>Base image</td></tr>
         <tr><td><code>WORKDIR</code></td><td>Set working directory</td></tr>
-        <tr><td><code>COPY</code> / <code>ADD</code></td><td>Add files. Prefer <code>COPY</code>; <code>ADD</code> also fetches URLs and auto-extracts archives, which needs a trusted, checksummed source</td></tr>
+        <tr><td><code>COPY</code> / <code>ADD</code></td><td>Add files. Prefer <code>COPY</code>; <code>ADD</code> also fetches URLs and auto-extracts archives, which needs a trusted, checksummed source.</td></tr>
         <tr><td><code>RUN</code></td><td>Execute at build time (new layer)</td></tr>
         <tr><td><code>CMD</code> vs <code>ENTRYPOINT</code></td><td>Default command vs fixed executable</td></tr>
         <tr><td><code>EXPOSE</code></td><td>Document a port (doesn't publish)</td></tr>
         <tr><td><code>ENV</code> / <code>ARG</code></td><td>Runtime env / build-time arg</td></tr>
       </table></div>
-      <div class="callout tip"><b>CMD vs ENTRYPOINT:</b> <code class="inline">ENTRYPOINT</code> sets the executable, <code class="inline">CMD</code> provides default args. Use both: <code class="inline">ENTRYPOINT ["node"]</code> + <code class="inline">CMD ["server.js"]</code>.</div>
+      <div class="callout tip"><b>CMD vs ENTRYPOINT:</b> <code class="inline">ENTRYPOINT</code> sets the executable, <code class="inline">CMD</code> provides default arguments. Use both: <code class="inline">ENTRYPOINT ["node"]</code> + <code class="inline">CMD ["server.js"]</code>.</div>
     </section>
 
     <!-- LAYERS -->
     <section id="layers">
       <h2><span class="num"></span> Layers &amp; Build Caching</h2>
-      <p class="lead">Each instruction creates a cached layer. If a layer's inputs don't change, Docker reuses the cache — so <b>order matters</b>.</p>
+      <p class="lead">Instructions such as RUN and COPY create cached layers. If a layer's inputs don't change, Docker reuses the cache — so <b>order matters</b>.</p>
       <figure class="fig">
         <svg viewBox="0 0 680 250" role="img" aria-label="A Docker image built from stacked read-only layers with a writable container layer on top">
           <defs><marker id="amDk" markerWidth="9" markerHeight="9" refX="7" refY="3" orient="auto"><path class="arh" d="M0,0 L7,3 L0,6 Z"/></marker></defs>
@@ -310,14 +310,14 @@
           <text x="645" y="178" class="s-sub" font-size="8.5" transform="rotate(90 645 178)">read-only layers</text>
           <path d="M222,132 L326,150" class="arl" marker-end="url(#amDk)"/>
         </svg>
-        <figcaption>Each Dockerfile instruction adds one read-only layer; Docker caches them and reuses any whose inputs didn't change. Putting <code>COPY package.json + npm ci</code> before <code>COPY . .</code> means code edits don't bust the deps layer. The running container adds a thin writable layer on top.</figcaption>
+        <figcaption>Each layer-creating Dockerfile instruction adds one read-only layer; Docker caches them and reuses any whose inputs didn't change. Putting <code>COPY package.json + npm ci</code> before <code>COPY . .</code> means code edits don't bust the dependency layer. The running container adds a thin writable layer on top.</figcaption>
       </figure>
-      <div class="code"><div class="code-head"><span>Cache-friendly ordering</span><button class="copy">Copy</button></div><pre><span class="tok-com"># ✅ deps copied &amp; installed BEFORE source</span>
+      <div class="code"><div class="code-head"><span>Cache-friendly ordering</span><button class="copy">Copy</button></div><pre><span class="tok-com"># ✅ dependencies copied &amp; installed BEFORE source</span>
 <span class="tok-key">COPY</span> package*.json ./
-<span class="tok-key">RUN</span> npm ci            <span class="tok-com"># cached unless deps change</span>
-<span class="tok-key">COPY</span> . .              <span class="tok-com"># source changes don't bust the deps layer</span>
+<span class="tok-key">RUN</span> npm ci            <span class="tok-com"># cached unless dependencies change</span>
+<span class="tok-key">COPY</span> . .              <span class="tok-com"># source changes don't bust the dependency layer</span>
 
-<span class="tok-com"># ❌ copying everything first re-installs deps on every code change</span></pre></div>
+<span class="tok-com"># ❌ copying everything first reinstalls dependencies on every code change</span></pre></div>
       <div class="callout warn"><b>Use a <code class="inline">.dockerignore</code></b> (node_modules, .git, .env, .env.*, private keys, dist) to keep the build context small and avoid leaking secrets. Anything copied into a layer stays recoverable from the image even if a later layer deletes it.</div>
     </section>
 
@@ -345,10 +345,10 @@
           <div class="code"><div class="code-head"><span>volume</span><button class="copy">Copy</button></div><pre><span class="tok-cmd">docker</span> run -d --name db --env-file .env \
   -v pgdata:/var/lib/postgresql/data postgres:16
 <span class="tok-com"># .env (untracked, mode 600) supplies POSTGRES_PASSWORD;
-# the postgres image refuses to initialise without one.
+# the PostgreSQL image refuses to initialise without one.
 # No port is published, so the database is not reachable from the host.</span></pre></div>
         </div>
-        <div class="vs-card b"><h3>Bind Mount</h3><p>Maps a host path into the container (live code in dev).</p>
+        <div class="vs-card b"><h3>Bind Mount</h3><p>Maps a host path into the container (live code in development).</p>
           <div class="code"><div class="code-head"><span>bind</span><button class="copy">Copy</button></div><pre><span class="tok-cmd">docker</span> run --rm -v "$PWD:/app:ro" -w /app \
   --user node node:20-alpine node server.js
 <span class="tok-com"># Read-only bind mount of this project only. Drop :ro only if the
@@ -356,7 +356,7 @@
 # the Docker socket into an application container.</span></pre></div>
         </div>
       </div>
-      <div class="callout"><b>Container filesystems are ephemeral</b> — data written inside a container is lost on removal. Persist databases/uploads with named volumes.</div>
+      <div class="callout"><b>Container filesystems are ephemeral</b> — data written inside a container is lost when the container is removed. Persist databases/uploads with named volumes.</div>
     </section>
 
     <!-- NETWORK -->
@@ -368,7 +368,7 @@
         <li>Edit the host sentinel from the host and start the same container again. All three new values should be visible.</li>
         <li>Remove that container, then start a replacement from the same image with the same volume and bind mount. The layer marker is gone, the volume marker remains, and the current host sentinel is visible. The image identity has not changed.</li>
       </ol>
-      <p>Use Python 3 and a local Linux Docker engine (Docker Desktop Linux containers works). Preload the pinned image if it is not present; the script itself never pulls and publishes no ports:</p>
+      <p>Use Python 3 and a local Linux Docker engine (Docker Desktop with Linux containers works). Preload the pinned image if it is not present; the script itself never pulls and publishes no ports:</p>
       <pre><code>docker pull node@sha256:ebfe2f90462722a7a4de65e91990e97fe0d401c70e0e762c5b53302f905ec1c1
 python -B examples/docker-filesystem-boundaries.py</code></pre>
       <p><a href="./examples/docker-filesystem-boundaries.py">Download the local lab</a>. It mounts only a fresh synthetic temporary directory and uses random labeled Docker resources, then removes its own containers and volume. This is not a backup, a disk-loss test, or a guarantee about other storage drivers. See <a href="https://docs.docker.com/engine/storage/">Docker storage</a> and <a href="https://docs.docker.com/engine/storage/bind-mounts/">bind mounts</a>.</p>
@@ -411,10 +411,10 @@ Bad alternative: independently timed relation reads = 80 + 50 (reject)</code></p
       <h2><span class="num"></span> Networking</h2>
       <div class="lesson-table-scroll" tabindex="0" role="group" aria-label="Scrollable table 4"><table>
         <tr><th>Driver</th><th>Use</th></tr>
-        <tr><td><b>bridge</b></td><td>Default; containers on the same bridge talk by name</td></tr>
+        <tr><td><b>bridge</b></td><td>Default network; containers on a user-defined bridge talk by name</td></tr>
         <tr><td><b>host</b></td><td>Share the host network (no isolation)</td></tr>
         <tr><td><b>none</b></td><td>No networking</td></tr>
-        <tr><td><b>overlay</b></td><td>Multi-host (Swarm/K8s)</td></tr>
+        <tr><td><b>overlay</b></td><td>Multi-host (Swarm)</td></tr>
       </table></div>
       <div class="code"><div class="code-head"><span>Service discovery by name</span><button class="copy">Copy</button></div><pre><span class="tok-cmd">docker</span> network create app-net
 <span class="tok-cmd">docker</span> run -d --network app-net --name db --env-file .env postgres:16
@@ -438,7 +438,7 @@ Bad alternative: independently timed relation reads = 80 + 50 (reject)</code></p
 <span class="tok-key">RUN</span> --mount=type=secret,id=npmtoken \
     NPM_TOKEN=$(cat /run/secrets/npmtoken) npm ci
 
-<span class="tok-com"># build, passing the secret from a file or env</span>
+<span class="tok-com"># build, passing the secret from a file or an environment variable</span>
 <span class="tok-cmd">docker</span> build --secret id=npmtoken,src=./.npmtoken -t app .
 
 <span class="tok-com"># Runtime secrets in Compose (mounted at /run/secrets/db_password)</span>
@@ -448,8 +448,8 @@ Bad alternative: independently timed relation reads = 80 + 50 (reject)</code></p
         <tr><th>Where</th><th>Use</th></tr>
         <tr><td><code>ARG</code></td><td>Build-time only, visible in image history — <b>not for secrets</b></td></tr>
         <tr><td><code>ENV</code></td><td>Runtime config, baked into the image — not for secrets</td></tr>
-        <tr><td><code>--env-file</code> / <code>-e</code></td><td>Runtime config injected at <code>run</code> time. Environment values are visible to anyone who can inspect the container and are inherited by child processes, so prefer a mounted secret file or secrets manager for real credentials</td></tr>
-        <tr><td>BuildKit <code>--mount=type=secret</code></td><td>Build-time only: the mount itself is not persisted in layers/history, but the build command can still leak what it reads — trusted commands only, and not a runtime secret</td></tr>
+        <tr><td><code>--env-file</code> / <code>-e</code></td><td>Runtime config injected at <code>run</code> time. Environment values are visible to anyone who can inspect the container and are inherited by child processes, so prefer a mounted secret file or secrets manager for real credentials.</td></tr>
+        <tr><td>BuildKit <code>--mount=type=secret</code></td><td>Build-time only: the mount itself is not persisted in layers/history, but the build command can still leak what it reads — trusted commands only, and not a runtime secret.</td></tr>
         <tr><td>Secrets manager (Vault, AWS SM)</td><td>Best for production runtime secrets</td></tr>
       </table></div>
       <div class="callout warn"><b>Never bake secrets into images</b> (they persist in layers/history). Use Docker/BuildKit secrets or a secrets manager; if you use an env file, keep it untracked, mode 600, and out of the image. Add <code class="inline">.env</code> and <code class="inline">.env.*</code> to <code class="inline">.dockerignore</code> and <code class="inline">.gitignore</code>. To inspect a leaked layer: <code class="inline">docker history --no-trunc image</code>.</div>
@@ -485,7 +485,7 @@ volumes:
 
     <section id="compose-readiness-boundary">
       <h2>Compose lab: startup order is not recovery</h2>
-      <p>A created container with a running process can still be initializing. Short <code class="inline">depends_on</code> orders startup; it does not wait for PostgreSQL to accept connections. Gate first startup on <code class="inline">condition: service_healthy</code> and a probe that tests the readiness signal the app actually needs. A job such as a migration can instead use <code class="inline">service_completed_successfully</code> if the dependent must wait for a successful exit.</p>
+      <p>A created container with a running process can still be initializing. The short form of <code class="inline">depends_on</code> orders startup; it does not wait for PostgreSQL to accept connections. Gate first startup on <code class="inline">condition: service_healthy</code> and a probe that tests the readiness signal the app actually needs. A job such as a migration can instead use <code class="inline">service_completed_successfully</code> if the dependent must wait for a successful exit.</p>
       <figure class="fig">
         <pre tabindex="0"><code>Initial start    DB running → DB health passes → Compose starts API
 Later outage     DB unavailable → API fails fast or retries within a budget
@@ -558,7 +558,7 @@ Recovery         DB ready again → API opens a fresh connection and resumes</co
 <span class="tok-key">CMD</span> [<span class="tok-str">"gunicorn"</span>, <span class="tok-str">"main:app"</span>, <span class="tok-str">"-k"</span>, <span class="tok-str">"uvicorn.workers.UvicornWorker"</span>, <span class="tok-str">"-w"</span>, <span class="tok-str">"4"</span>, <span class="tok-str">"-b"</span>, <span class="tok-str">"0.0.0.0:8000"</span>]</pre></div>
       <div class="code"><div class="code-head"><span>Build &amp; run</span><button class="copy">Copy</button></div><pre><span class="tok-cmd">docker</span> build -t fastapi-app .
 <span class="tok-cmd">docker</span> run -p 127.0.0.1:8000:8000 --env-file .env fastapi-app
-<span class="tok-com"># docs at http://localhost:8000/docs</span></pre></div>
+<span class="tok-com"># API docs at http://localhost:8000/docs</span></pre></div>
       <div class="callout tip"><b>Slim + no-cache:</b> use <code class="inline">python:3.12-slim</code>, <code class="inline">--no-cache-dir</code>, pinned (ideally hash-locked) requirements, and a non-root user. Binding <code class="inline">0.0.0.0</code> inside the container is normal; control exposure with the published port. For dev, mount code and run <code class="inline">uvicorn main:app --reload</code>, publishing on loopback only, and disable the interactive docs in production if they should not be public.</div>
     </section>
 
@@ -568,7 +568,7 @@ Recovery         DB ready again → API opens a fresh connection and resumes</co
       <div class="code"><div class="code-head"><span>express-app/Dockerfile</span><button class="copy">Copy</button></div><pre><span class="tok-key">FROM</span> node:20-alpine <span class="tok-key">AS</span> deps
 <span class="tok-key">WORKDIR</span> /app
 <span class="tok-key">COPY</span> package*.json ./
-<span class="tok-key">RUN</span> npm ci --omit=dev          <span class="tok-com"># production deps only</span>
+<span class="tok-key">RUN</span> npm ci --omit=dev          <span class="tok-com"># production dependencies only</span>
 
 <span class="tok-key">FROM</span> node:20-alpine
 <span class="tok-key">WORKDIR</span> /app
@@ -595,7 +595,7 @@ Dockerfile
     <!-- FULLSTACK -->
     <section id="fullstack">
       <h2><span class="num"></span> Real-World: Full-Stack with Compose</h2>
-      <p class="lead">React (Nginx) + Express/FastAPI API + Postgres + Redis, wired together and started with one command.</p>
+      <p class="lead">React (Nginx) + Express/FastAPI API + PostgreSQL + Redis, wired together and started with one command.</p>
       <div class="code"><div class="code-head"><span>compose.yaml (full stack)</span><button class="copy">Copy</button></div><pre>services:
   web:
     build: ./react-app          <span class="tok-com"># Nginx-served React</span>
@@ -631,7 +631,7 @@ Dockerfile
     command: ["redis-server", "--requirepass", "${REDIS_PASSWORD:?set REDIS_PASSWORD in an untracked .env}"]
 volumes:
   pgdata:</pre></div>
-      <div class="realworld"><h3>🌍 One command up</h3><p><code class="inline">docker compose up -d --build</code> builds the React &amp; API images, waits for the Postgres health check but only for Redis startup before starting the API, wires service discovery by name (<code class="inline">db</code>, <code class="inline">cache</code>), and serves the SPA on loopback :8080 talking to the API on loopback :3000 — a complete reproducible local environment. Secrets come from an untracked, mode-600 <code class="inline">.env</code> file that Compose reads for interpolation; never commit real passwords in <code class="inline">compose.yaml</code>, and remove the loopback binding only behind a TLS-terminating proxy.</p></div>
+      <div class="realworld"><h3>🌍 One command to bring it up</h3><p><code class="inline">docker compose up -d --build</code> builds the React &amp; API images, waits for the PostgreSQL health check, but only for Redis to start, before starting the API, wires service discovery by name (<code class="inline">db</code>, <code class="inline">cache</code>), and serves the SPA on loopback :8080 talking to the API on loopback :3000 — a complete reproducible local environment. Secrets come from an untracked, mode-600 <code class="inline">.env</code> file that Compose reads for interpolation; never commit real passwords in <code class="inline">compose.yaml</code>, and remove the loopback binding only behind a TLS-terminating proxy.</p></div>
     </section>
 
     <!-- SECURITY -->
@@ -639,7 +639,7 @@ volumes:
       <h2><span class="num"></span> Security &amp; Best Practices</h2>
       <div class="lesson-table-scroll" tabindex="0" role="group" aria-label="Scrollable table 6"><table>
         <tr><th>Do</th><th>Why</th></tr>
-        <tr><td>Small base (<code>alpine</code>/<code>slim</code>/<code>distroless</code>)</td><td>Smaller attack surface + faster</td></tr>
+        <tr><td>Small base (<code>alpine</code>/<code>slim</code>/<code>distroless</code>)</td><td>Smaller attack surface and faster pulls</td></tr>
         <tr><td>Multi-stage builds</td><td>No build tools in production</td></tr>
         <tr><td>Non-root <code>USER</code></td><td>Limit blast radius</td></tr>
         <tr><td>Pin versions (no <code>:latest</code>)</td><td>Reproducible builds</td></tr>
@@ -657,7 +657,7 @@ volumes:
 <span class="tok-cmd">docker</span> login ghcr.io   <span class="tok-com"># paste a scoped token at the prompt, or use --password-stdin from a secret store; never put it in argv</span>
 <span class="tok-cmd">docker</span> push ghcr.io/user/myapp:1.0
 <span class="tok-cmd">docker</span> pull ghcr.io/user/myapp:1.0</pre></div>
-      <div class="callout tip"><b>CI/CD:</b> build + scan + push on each commit (GitHub Actions), tag with the git SHA + <code class="inline">latest</code>, and deploy the immutable image. Use <b>BuildKit</b> caching to speed builds.</div>
+      <div class="callout tip"><b>CI/CD:</b> build + scan + push on each commit (GitHub Actions), tag with the git SHA (<code class="inline">latest</code> only as a convenience pointer), and deploy the immutable image by digest. Use <b>BuildKit</b> caching to speed builds.</div>
     </section>
 
     <!-- ORCHESTRATION -->
@@ -680,7 +680,7 @@ volumes:
       <h2><span class="num"></span> Scenario-Based Questions</h2>
       <div class="problem"><div class="p-head">Scenario 1 — Image is huge (1.5GB) <span class="tag">Optimization</span></div><div class="p-body">
         <p class="prompt"><b>Q:</b> Your Node/React image is enormous and slow to deploy.</p>
-        <details class="solution"><summary>Show approach</summary><p>Use a <b>multi-stage build</b> (build with Node, serve static with Nginx), an <b>alpine/slim</b> base, a <b>.dockerignore</b> (exclude node_modules/.git), install prod-only deps (<code class="inline">npm ci --omit=dev</code>), and combine RUN layers. Result: 10× smaller.</p></details>
+        <details class="solution"><summary>Show approach</summary><p>Use a <b>multi-stage build</b> (build with Node, serve static with Nginx), an <b>alpine/slim</b> base, a <b>.dockerignore</b> (exclude node_modules/.git), install production-only dependencies (<code class="inline">npm ci --omit=dev</code>), and combine RUN layers. Result: 10× smaller.</p></details>
       </div></div>
       <div class="problem"><div class="p-head">Scenario 2 — Data lost on restart <span class="tag">Volumes</span></div><div class="p-body">
         <p class="prompt"><b>Q:</b> Your database loses all data when the container restarts.</p>
@@ -688,7 +688,7 @@ volumes:
       </div></div>
       <div class="problem"><div class="p-head">Scenario 3 — Rebuild reinstalls deps every time <span class="tag">Caching</span></div><div class="p-body">
         <p class="prompt"><b>Q:</b> Every code change triggers a full <code class="inline">npm install</code>.</p>
-        <details class="solution"><summary>Show approach</summary><p>Copy <code class="inline">package*.json</code> and run install <b>before</b> copying the source, so the deps layer is cached and only busts when dependencies change.</p></details>
+        <details class="solution"><summary>Show approach</summary><p>Copy <code class="inline">package*.json</code> and run install <b>before</b> copying the source, so the dependency layer is cached and only busts when dependencies change.</p></details>
       </div></div>
       <div class="problem"><div class="p-head">Scenario 4 — Containers can't talk to each other <span class="tag">Networking</span></div><div class="p-body">
         <p class="prompt"><b>Q:</b> The API can't reach the database container.</p>
@@ -699,45 +699,45 @@ volumes:
     <!-- INTERVIEW -->
     <section id="complete-syllabus">
 <h2>Complete syllabus check (verified 17 December 2026)</h2>
-<p>Cross-verified against Udemy/Coursera public Docker syllabi, Tpoint Docker index, official Docker docs, and YouTube outlines. W3Schools has no Docker index; legacy material (Docker Machine, Compose v1/links, Swarm-first) flagged outdated. Coverage references only; content original. Verify version claims against installed Docker.</p>
-<figure><svg viewBox="0 0 720 160" role="img" aria-labelledby="dk-title dk-desc" style="width:100%;height:auto"><title id="dk-title">Image to container</title><desc id="dk-desc">Dockerfile builds layered image, registry stores it, containers run it isolated by namespaces and cgroups.</desc><defs><marker id="dkarr" markerWidth="8" markerHeight="8" refX="7" refY="3" orient="auto"><path d="M0 0L7 3L0 6z" fill="#0855a0"/></marker></defs><g font-family="system-ui" font-size="15" text-anchor="middle"><rect x="10" y="50" width="150" height="60" rx="10" fill="#e7f2ff" stroke="#0855a0"/><text x="85" y="85">Dockerfile</text><rect x="210" y="50" width="150" height="60" rx="10" fill="#e6f7ef" stroke="#08776f"/><text x="285" y="77">Image layers</text><text x="285" y="97" font-size="13">immutable, digest</text><rect x="410" y="50" width="150" height="60" rx="10" fill="#fff4e0" stroke="#b36b00"/><text x="485" y="85">Registry</text><rect x="600" y="50" width="110" height="60" rx="10" fill="#f3e8ff" stroke="#6b21a8"/><text x="655" y="85">Container</text><path d="M160 80h45M360 80h45M560 80h35" stroke="#0855a0" stroke-width="2" marker-end="url(#dkarr)"/></g></svg><figcaption>Containers share host kernel; isolation is namespaces + cgroups, not a VM.</figcaption></figure>
+<p>Cross-verified against Udemy/Coursera public Docker syllabi, Tpoint Docker index, official Docker docs, and YouTube outlines. W3Schools has no Docker index; legacy material (Docker Machine, Compose v1/links, Swarm-first) is flagged as outdated. Coverage references only; content original. Verify version claims against installed Docker.</p>
+<figure><svg viewBox="0 0 720 160" role="img" aria-labelledby="dk-title dk-desc" style="width:100%;height:auto"><title id="dk-title">Image to container</title><desc id="dk-desc">Dockerfile builds layered image, registry stores it, containers run it isolated by namespaces and cgroups.</desc><defs><marker id="dkarr" markerWidth="8" markerHeight="8" refX="7" refY="3" orient="auto"><path d="M0 0L7 3L0 6z" fill="#0855a0"/></marker></defs><g font-family="system-ui" font-size="15" text-anchor="middle"><rect x="10" y="50" width="150" height="60" rx="10" fill="#e7f2ff" stroke="#0855a0"/><text x="85" y="85">Dockerfile</text><rect x="210" y="50" width="150" height="60" rx="10" fill="#e6f7ef" stroke="#08776f"/><text x="285" y="77">Image layers</text><text x="285" y="97" font-size="13">immutable, digest</text><rect x="410" y="50" width="150" height="60" rx="10" fill="#fff4e0" stroke="#b36b00"/><text x="485" y="85">Registry</text><rect x="600" y="50" width="110" height="60" rx="10" fill="#f3e8ff" stroke="#6b21a8"/><text x="655" y="85">Container</text><path d="M160 80h45M360 80h45M560 80h35" stroke="#0855a0" stroke-width="2" marker-end="url(#dkarr)"/></g></svg><figcaption>Containers share the host kernel; isolation is namespaces + cgroups, not a VM.</figcaption></figure>
 <h3>1. Foundations</h3>
-<p><strong>What:</strong> containers vs VMs, image/container/registry, Engine/CLI/daemon/containerd/runc, OCI. <strong>Mistake:</strong> treating container as lightweight VM with own kernel.</p>
+<p><strong>What:</strong> containers vs VMs, image/container/registry, Engine/CLI/daemon/containerd/runc, OCI. <strong>Mistake:</strong> treating a container as a lightweight VM with its own kernel.</p>
 <h3>2. Running containers</h3>
 <p><strong>What:</strong> lifecycle, ports, env, logs/exec/inspect/stats, restart policies, healthchecks, resource limits, PID 1 signals/graceful shutdown. <strong>Mistake:</strong> shell-form CMD swallowing SIGTERM.</p>
 <h3>3. Images and Dockerfile</h3>
-<p><strong>What:</strong> instructions, CMD vs ENTRYPOINT, layers/cache ordering, .dockerignore, pinned minimal bases, multi-stage, non-root, tags vs digests. <strong>Mistake:</strong> COPY . . before dependencies; latest tag in production.</p>
+<p><strong>What:</strong> instructions, CMD vs ENTRYPOINT, layers/cache ordering, .dockerignore, pinned minimal bases, multi-stage, non-root, tags vs digests. <strong>Mistake:</strong> COPY . . before dependencies; using the latest tag in production.</p>
 <h3>4. Data and networking</h3>
-<p><strong>What:</strong> volumes vs bind mounts vs tmpfs, persistence/backup, bridge/host/overlay, service-name DNS, localhost trap. <strong>Mistake:</strong> database data in container writable layer.</p>
+<p><strong>What:</strong> volumes vs bind mounts vs tmpfs, persistence/backup, bridge/host/overlay, service-name DNS, localhost trap. <strong>Mistake:</strong> database data in the container's writable layer.</p>
 <h3>5. Compose</h3>
-<p><strong>What:</strong> services/networks/volumes, health-gated depends_on, env files, profiles/overrides, Watch dev sync. <strong>Mistake:</strong> depends_on without health condition = race on startup.</p>
+<p><strong>What:</strong> services/networks/volumes, health-gated depends_on, env files, profiles/overrides, Watch dev sync. <strong>Mistake:</strong> depends_on without a health condition is a race on startup.</p>
 <h3>6. Registries and CI/CD</h3>
-<p><strong>What:</strong> Hub/private registries, promotion by digest, build-test-scan-push-deploy, CI cache, Docker socket risk. <strong>Mistake:</strong> rebuilding per environment instead of promoting same image.</p>
+<p><strong>What:</strong> Hub/private registries, promotion by digest, build-test-scan-push-deploy, CI cache, Docker socket risk. <strong>Mistake:</strong> rebuilding per environment instead of promoting the same image.</p>
 <h3>7. Security and production</h3>
-<p><strong>What:</strong> rootless, capabilities, read-only FS, secrets never in image, scanning, SBOM/provenance/signing, logging rotation, pruning, rebuild cadence. <strong>Mistake:</strong> secret in ENV/ARG — visible in image history.</p>
+<p><strong>What:</strong> rootless, capabilities, read-only FS, secrets never in image, scanning, SBOM/provenance/signing, logging rotation, pruning, rebuild cadence. <strong>Mistake:</strong> a secret in ENV/ARG — visible in image history.</p>
 <h3>8. Senior: BuildKit and orchestration awareness</h3>
 <p><strong>What:</strong> cache/secret/SSH mounts, Bake, multi-platform amd64/arm64, Swarm awareness, where Kubernetes takes over. <strong>Mistake:</strong> single-arch image deployed to ARM hosts.</p>
 </section>
 <section id="docker-debugging">
 <h2>Debugging playbook</h2>
 <ol>
-<li><strong>Container exits immediately.</strong> logs, exit code, CMD foreground process, PID 1.</li>
-<li><strong>Cannot connect service.</strong> Same network? Service name not localhost, port published vs exposed.</li>
+<li><strong>Container exits immediately.</strong> Check the logs, exit code, CMD foreground process and PID 1.</li>
+<li><strong>Cannot connect to a service.</strong> Same network? Service name not localhost, port published vs exposed.</li>
 <li><strong>Build slow every time.</strong> Layer order, .dockerignore, cache mounts.</li>
-<li><strong>Disk full.</strong> docker system df, prune images/volumes/logs rotation.</li>
-<li><strong>Permission denied volume.</strong> UID/GID mismatch non-root user vs host files.</li>
+<li><strong>Disk full.</strong> docker system df, prune images and volumes; rotate logs.</li>
+<li><strong>Permission denied on a volume.</strong> Check for a UID/GID mismatch between the non-root user and host files.</li>
 </ol>
 </section>
 <section id="docker-capstone">
 <h2>Capstone project: Dockerfile production lint</h2>
-<p>Run <a href="./examples/docker-capstone/lint.mjs">examples/docker-capstone/lint.mjs</a> — verified by <code>node --test examples/docker-capstone.test.mjs</code>. Extend: multi-stage app + Compose web/DB/cache with healthchecks, scan, push by digest.</p>
+<p>Run <a href="./examples/docker-capstone/lint.mjs">examples/docker-capstone/lint.mjs</a> — verified by <code>node --test examples/docker-capstone.test.mjs</code>. Extend it with a multi-stage app and a Compose web/database/cache stack with healthchecks; scan the image and push it by digest.</p>
 </section>
 <section id="docker-interview-qa">
 <h2>Interview Q&amp;A</h2>
-<details><summary>Image vs container?</summary><p>Image immutable layered template; container running instance with writable layer.</p></details>
-<details><summary>CMD vs ENTRYPOINT?</summary><p>ENTRYPOINT fixed executable; CMD default args, overridable.</p></details>
-<details><summary>Volume vs bind mount?</summary><p>Volume Docker-managed persistence; bind mount host path, dev-friendly, host-coupled.</p></details>
-<details><summary>Tag vs digest?</summary><p>Tag mutable pointer; digest immutable content address — deploy by digest.</p></details>
+<details><summary>Image vs container?</summary><p>An image is an immutable layered template; a container is a running instance with a writable layer.</p></details>
+<details><summary>CMD vs ENTRYPOINT?</summary><p>ENTRYPOINT sets the fixed executable; CMD gives default arguments, which can be overridden.</p></details>
+<details><summary>Volume vs bind mount?</summary><p>A volume is Docker-managed persistence; a bind mount maps a host path and is development-friendly but host-coupled.</p></details>
+<details><summary>Tag vs digest?</summary><p>A tag is a mutable pointer; a digest is an immutable content address — deploy by digest.</p></details>
 </section>
 <section id="docker-revision">
 <h2>Revision checklist and sources</h2>
@@ -752,15 +752,15 @@ volumes:
       <h2><span class="num"></span> Top Interview Questions</h2>
       <details class="qa"><summary>Image vs container?</summary><div class="ans"><p>An image is a read-only template (layers); a container is a running instance of an image with a writable top layer.</p></div></details>
       <details class="qa"><summary>Container vs VM?</summary><div class="ans"><p>Containers share the host kernel (lightweight, fast, MBs); VMs run a full guest OS (heavy, slower, GBs). Containers isolate at the process level.</p></div></details>
-      <details class="qa"><summary>What is a multi-stage build?</summary><div class="ans"><p>Using multiple <code class="inline">FROM</code> stages to build in one and copy only artifacts into a small final image — no build tools shipped to production.</p></div></details>
-      <details class="qa"><summary>How does layer caching work?</summary><div class="ans"><p>Each instruction is a cached layer; if its inputs are unchanged, Docker reuses it. Order instructions from least- to most-frequently-changing (deps before source).</p></div></details>
+      <details class="qa"><summary>What is a multi-stage build?</summary><div class="ans"><p>It uses multiple <code class="inline">FROM</code> stages: build in one and copy only the artifacts into a small final image — no build tools shipped to production.</p></div></details>
+      <details class="qa"><summary>How does layer caching work?</summary><div class="ans"><p>Each layer-creating instruction produces a cached layer; if its inputs are unchanged, Docker reuses it. Order instructions from least- to most-frequently-changing (dependencies before source).</p></div></details>
       <details class="qa"><summary>CMD vs ENTRYPOINT?</summary><div class="ans"><p><code class="inline">ENTRYPOINT</code> sets the executable; <code class="inline">CMD</code> gives default arguments (overridable at run). Combine them for a fixed command with defaults.</p></div></details>
-      <details class="qa"><summary>Volume vs bind mount?</summary><div class="ans"><p>A named volume is Docker-managed persistent storage (best for DB data); a bind mount maps a host path (best for live code in dev).</p></div></details>
-      <details class="qa"><summary>How do containers communicate?</summary><div class="ans"><p>On a user-defined network they resolve each other by service/container name via Docker's built-in DNS; publish ports to reach the host.</p></div></details>
-      <details class="qa"><summary>How do you reduce image size?</summary><div class="ans"><p>Multi-stage builds, alpine/slim/distroless bases, .dockerignore, prod-only deps, fewer/combined layers, and cleaning caches in the same RUN.</p></div></details>
-      <details class="qa"><summary>What is docker-compose for?</summary><div class="ans"><p>Defining and running multi-container apps from one YAML file (services, networks, volumes, healthchecks) with <code class="inline">docker compose up</code>.</p></div></details>
+      <details class="qa"><summary>Volume vs bind mount?</summary><div class="ans"><p>A named volume is Docker-managed persistent storage (best for DB data); a bind mount maps a host path (best for live code in development).</p></div></details>
+      <details class="qa"><summary>How do containers communicate?</summary><div class="ans"><p>On a user-defined network they resolve each other by service/container name via Docker's built-in DNS; publish a port to reach a container from the host.</p></div></details>
+      <details class="qa"><summary>How do you reduce image size?</summary><div class="ans"><p>Multi-stage builds, alpine/slim/distroless bases, .dockerignore, production-only dependencies, fewer/combined layers, and cleaning caches in the same RUN.</p></div></details>
+      <details class="qa"><summary>What is Docker Compose for?</summary><div class="ans"><p>It defines and runs multi-container apps from one YAML file (services, networks, volumes, healthchecks) with <code class="inline">docker compose up</code>.</p></div></details>
       <details class="qa"><summary>Why run as non-root?</summary><div class="ans"><p>To limit damage if the container is compromised — a root process could more easily escalate. Use a dedicated <code class="inline">USER</code>.</p></div></details>
-      <details class="qa"><summary>How do you handle secrets?</summary><div class="ans"><p>Never bake into images (layers are inspectable). For a build-time secret, a BuildKit secret mount keeps the mount itself out of the layer and history, but the build command can still read and leak it, so only run trusted commands with it — and it is gone when the container runs. Runtime secrets need Compose/orchestrator secrets or a secrets manager; keep <code class="inline">.env</code> in <code class="inline">.dockerignore</code>.</p></div></details>
+      <details class="qa"><summary>How do you handle secrets?</summary><div class="ans"><p>Never bake secrets into images (layers are inspectable). For a build-time secret, a BuildKit secret mount keeps the mount itself out of the layer and history, but the build command can still read and leak it, so only run trusted commands with it — and it is gone when the container runs. Runtime secrets need Compose/orchestrator secrets or a secrets manager; keep <code class="inline">.env</code> in <code class="inline">.dockerignore</code>.</p></div></details>
       <details class="qa"><summary>What is a healthcheck?</summary><div class="ans"><p>A command Docker runs to report container health. Compose can use it to gate initial startup; an unhealthy result alone does not trigger an Engine restart policy.</p></div></details>
       <details class="qa"><summary>EXPOSE vs -p?</summary><div class="ans"><p><code class="inline">EXPOSE</code> only documents a port; <code class="inline">-p host:container</code> actually publishes it to the host.</p></div></details>
       <details class="qa"><summary>What is .dockerignore?</summary><div class="ans"><p>Like .gitignore for the build context — excludes files (node_modules, .git, .env) to speed builds and avoid leaking secrets into layers.</p></div></details>
@@ -795,7 +795,7 @@ volumes:
     </section>
     <section id="volume-restore-lab">
       <h2><span class="num"></span> Workshop: Prove a Docker volume backup can be restored</h2>
-      <p>A separate container surviving a restart proves persistence, not recovery. Assume a release changes inventory files and the team has to recover the last known-good snapshot. Verify the data, not just the extractor's exit code.</p>
+      <p>Data surviving container replacement proves persistence, not recovery. Assume a release changes inventory files and the team has to recover the last known-good snapshot. Verify the data, not just the extractor's exit code.</p>
       <p>Prerequisites: Python 3.10+ and a local Linux Docker engine (Docker Desktop in Linux mode on Windows works). The lab uses a pinned image, no published ports, no host directories, and only disposable volumes. <a href="./examples/docker-volume-restore.py" download>Download the verifier</a> or run it from the repository root:</p>
       <pre tabindex="0"><code>docker pull node@sha256:ebfe2f90462722a7a4de65e91990e97fe0d401c70e0e762c5b53302f905ec1c1
 python -B examples/docker-volume-restore.py</code></pre>
@@ -820,7 +820,7 @@ python -B examples/docker-volume-restore.py</code></pre>
     <p>🐳 <b>Docker — The Hands-On Guide</b> · Part of the Tech Learning Library. Images, Dockerfiles, multi-stage, Compose, real-world React/FastAPI/Express, and interview questions.</p>
     <p style="margin-top:6px;"><a href="./index.html">← Back to Library</a></p>
   </footer>
-<section id="depth-closure"><h2>Common mistakes, worked example and final project</h2><p><strong>Common mistake:</strong> treating Docker as a list of commands or APIs to memorise. In production the failure is usually a broken invariant: state changes in the wrong order, an error path is untested, or a limit is assumed instead of measured. Name the invariant first, write the smallest example that can break it, and only then add the production safeguard.</p><p><strong>Worked example:</strong> take one topic from this course (Multi-Stage, Compose, Real-World). State the input, the expected result and one failure case before running anything. Run the linked exercise, compare the observed result with the expected result, and record what the run did not prove. That boundary matters: a passing local exercise is evidence for the bounded case, not for hosted, multi-user or production-scale behaviour.</p><p><strong>Practice:</strong> repeat the example with one changed constraint — a larger input, a missing permission, a timeout, or a duplicate request — and predict the result before you run it. If the prediction is wrong, debug in order: symptom, hypothesis, evidence, fix. Do not change code until the evidence identifies the layer that failed.</p><p><strong>Final project (capstone):</strong> build one small end-to-end slice using Multi-Stage, Compose, Real-World. Acceptance checks: the happy path passes, one failure path is handled with a clear message, inputs are validated at the boundary, and a short revision checklist records the trade-off you chose and the alternative you rejected. Finish with two interview answers: one conceptual explanation and one scenario where your design would need to change.</p></section></main>
+<section id="depth-closure"><h2>Common mistakes, worked example and final project</h2><p><strong>Common mistake:</strong> treating Docker as a list of commands or APIs to memorise. In production the failure is usually a broken invariant: state changes in the wrong order, an error path is untested, or a limit is assumed instead of measured. Name the invariant first, write the smallest example that can break it, and only then add the production safeguard.</p><p><strong>Worked example:</strong> take one topic from this course (multi-stage builds, Compose, or a real-world app). State the input, the expected result and one failure case before running anything. Run the linked exercise, compare the observed result with the expected result, and record what the run did not prove. That boundary matters: a passing local exercise is evidence for the bounded case, not for hosted, multi-user or production-scale behaviour.</p><p><strong>Practice:</strong> repeat the example with one changed constraint — a larger input, a missing permission, a timeout, or a duplicate request — and predict the result before you run it. If the prediction is wrong, debug in order: symptom, hypothesis, evidence, fix. Do not change code until the evidence identifies the layer that failed.</p><p><strong>Final project (capstone):</strong> build one small end-to-end slice using multi-stage builds and Compose. Acceptance checks: the happy path passes, one failure path is handled with a clear message, inputs are validated at the boundary, and a short revision checklist records the trade-off you chose and the alternative you rejected. Finish with two interview answers: one conceptual explanation and one scenario where your design would need to change.</p></section></main>
 
 <script>
   document.querySelectorAll(".code .copy").forEach(btn => {
