@@ -5,9 +5,12 @@ counted per course against the definition below — never by page size, heading
 count, or build status alone.
 
 **Current state (20 Dec 2026): 34 of 34 listed courses have an individual
-syllabus/reference review and are live on `main` at deployed commit
-`dfb7d3e`. Pages deployment #419 succeeded and CI run #368 passed all five
-jobs (Ubuntu, Windows, Chromium, Firefox, WebKit) for that commit.
+syllabus/reference review and are live on `main`. Verified release snapshot:
+`main` `4a87212` with CI run #374 and Pages deployment #422 successful, and
+`develop` `d064565` with CI run #373 successful (all five jobs: Ubuntu,
+Windows, Chromium, Firefox, WebKit). Later documentation-only commits
+supersede those SHAs; read the branch heads and Actions page for the
+current exact-head status.
 Automated depth-audit evidence passes for all 34 courses and 200 recorded
 checkpoint outcomes (docs/DEPTH_AUDIT_EVIDENCE.md,
 examples/check_depth_audit.py); that structural pass does not prove every
@@ -15,8 +18,8 @@ explanation, example, or answer is correct. Manual physical-device,
 screen-reader speech, and actual 200% browser-zoom checks remain open and
 are not claimed here.**
 
-**Branch/asset decision:** `develop` (`3b1a618` at review time) and deployed `main`
-(`dfb7d3e`) have identical course/app files. Their only tree differences are
+**Branch/asset decision:** `develop` and deployed `main` have identical
+course/app files. Their only tree differences are
 seven reference/QA images — four `designs/*-desktop-mobile.webp` screens and
 three `docs/visual-qa/contact-*.jpg` sheets. These are intentionally
 `develop`-only design-reference and QA evidence assets, not deployed app
@@ -132,10 +135,11 @@ and `docs/PERFORMANCE.md` for the latest evidence.
 
 ## Release evidence — 20 Dec 2026
 
-- Deployed commit: `main` `dfb7d3e`; Pages deployment #419 succeeded.
-- CI run #368 for `dfb7d3e` passed all five jobs: Ubuntu, Windows,
-  Chromium, Firefox, and WebKit.
-- `develop` (`3b1a618` at review time) differs from deployed `main` only by the seven
+- Verified release snapshot: `main` `4a87212`; Pages deployment #422
+  succeeded.
+- CI run #374 for `main` `4a87212` and run #373 for `develop` `d064565`
+  passed all five jobs: Ubuntu, Windows, Chromium, Firefox, and WebKit.
+- `develop` differs from deployed `main` only by the seven
   develop-only reference/QA images documented above; course/app files match.
 - Screenshot, Lighthouse, depth-audit, and copy-scan evidence is recorded in
   `docs/VISUAL_QA.md`, `docs/PERFORMANCE.md`,

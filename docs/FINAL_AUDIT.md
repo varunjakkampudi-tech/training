@@ -175,10 +175,11 @@ Read-only live check of the repository:
 ## Current develop snapshot — 20 December 2026
 
 This note supersedes older browser and performance status above where
-dates or scope differ. The latest code and visual verification recorded here
-is [run #356](https://github.com/varunjakkampudi-tech/training/actions/runs/50535846941)
-on `1503a64`, and all five jobs passed. Read the live `develop` branch and
-Actions pages for the current documentation commit and its CI status.
+dates or scope differ. Verified release snapshot: `develop` `d064565` with
+CI run #373 successful and `main` `4a87212` with CI run #374 and Pages
+deployment #422 successful; all five CI jobs passed on each branch. Later
+documentation-only commits supersede those SHAs. Read the live branch heads
+and Actions page for the current exact-head CI status.
 
 - 34 listed courses received an individual syllabus/reference review and are
   present on the deployed `main` site. This is not a per-outcome mastery
@@ -196,8 +197,9 @@ Actions pages for the current documentation commit and its CI status.
 - Still open: actual 200% browser zoom, physical iOS/Android review,
   screen-reader speech/usability, live PageSpeed, and outcome-by-outcome
   content depth verification.
-- Current changes are on `develop`; they are not promoted to `main` or
-  deployed to GitHub Pages.
+- The course/app files in that snapshot are promoted to `main` and deployed
+  to GitHub Pages. `develop` additionally holds seven reference/QA images
+  that are intentionally not deployed (see `docs/VISUAL_QA.md`).
 
 The percentages reported in chat are a practical readiness estimate, not a
 formal release certification. Automated passing gates do not close the
