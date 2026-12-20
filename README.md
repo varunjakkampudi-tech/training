@@ -172,7 +172,7 @@ node --test examples/dsa-pattern-bridges.test.mjs examples/kruskal-forest.test.m
 ```
 
 The validator checks the catalog, generated indexes, and guide links
-(currently **34 course routes, 34 listed courses, 2,105 checked links**).
+(currently **34 course routes, 34 listed courses, 2,106 checked links**).
 CI runs on pushes to `develop` and `main` and on pull requests, on Linux
 and Windows, plus Chromium, Firefox, and WebKit browser checks; optional browser/Docker/cloud labs are separate
 and documented in each guide. No paid cloud resources are created by tests.
