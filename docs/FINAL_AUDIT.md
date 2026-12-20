@@ -202,3 +202,15 @@ Actions pages for the current documentation commit and its CI status.
 The percentages reported in chat are a practical readiness estimate, not a
 formal release certification. Automated passing gates do not close the
 manual, external, or learning-outcome evidence above.
+
+
+### Wording scan — 20 December 2026
+
+A temporary, pinned Codespell 2.4.3 pass covered the current HTML and
+Markdown. It reported one learner-copy spelling choice, now changed from
+“browseable” to “browsable” in `LEARNER-EVIDENCE.md`. The other hits were
+technical terms/identifiers or HTML-tag fragments (for example, CSS class
+`ans`, AWS CAF, MongoDB `$nin`, PostgreSQL BRIN, and words split by
+inline emphasis tags). This is a spelling scan, not a grammar, clarity,
+technical-accuracy or every-sentence editorial sign-off. The full course-copy
+review remains open and must not be counted complete from this result.
