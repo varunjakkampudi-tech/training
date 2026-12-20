@@ -1,6 +1,16 @@
-# Visual QA — develop
+# Visual QA
 
-Verified commit: e1da78637ca7b4726e9e10bd4790908dc9acdadd (19 Dec 2026). CI run [#286](https://github.com/varunjakkampudi-tech/training/actions/runs/50515262857) passed all jobs.
+**Deployed state (20 Dec 2026):** `main` commit `dfb7d3e` is live.
+Pages deployment #419 succeeded and CI run #368 passed all five jobs
+(Ubuntu, Windows, Chromium, Firefox, WebKit) for that commit. The evidence
+below describes the automated checks behind that release; older commit
+references are historical and are labelled as such where kept.
+
+**Asset decision:** the four `designs/*-desktop-mobile.webp` reference
+screens and three `docs/visual-qa/contact-*.jpg` contact sheets exist only
+on `develop` (`3b1a618` at review time). They are design-reference/QA evidence, not
+deployed app assets, and are intentionally not promoted to `main`/Pages.
+Course/app files on `develop` and deployed `main` are otherwise identical.
 
 ## Automated browser coverage
 
@@ -18,9 +28,9 @@ The static CI jobs passed on Ubuntu 24.04 and Windows 2025, including the 34-rou
 
 Automated geometry, interaction, keyboard and accessibility-basics checks passed, but automated checks do not substitute for hands-on assistive-technology or device testing. The doubled default-font test (68 cases) is not equivalent to using browser zoom at 200%. No physical iOS/Android devices or screen-reader speech were tested. The screenshot matrix is not a pixel-diff baseline.
 
-## Current screenshot and Lighthouse evidence — 20 Dec 2026
+## Screenshot and Lighthouse evidence — 20 Dec 2026
 
-Run [#356](https://github.com/varunjakkampudi-tech/training/actions/runs/50535846941) passed on `develop` commit `1503a64be1aee7e86f81bd3a4f38afcca90e1fec`.
+Historical evidence run [#356](https://github.com/varunjakkampudi-tech/training/actions/runs/50535846941) passed on `develop` commit `1503a64be1aee7e86f81bd3a4f38afcca90e1fec`; the deployed release is `main` `dfb7d3e` (Pages #419, CI #368, above).
 
 - Chromium captured **160 screenshots**: all 40 top-level HTML routes at 1440x900 desktop, 768x1024 tablet, 390x844 mobile, and 320x720 small mobile.
 - The capture manifest reports **zero horizontal overflow and zero console/page errors** across those screenshots.

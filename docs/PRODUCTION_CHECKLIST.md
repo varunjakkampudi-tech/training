@@ -5,8 +5,23 @@ counted per course against the definition below — never by page size, heading
 count, or build status alone.
 
 **Current state (20 Dec 2026): 34 of 34 listed courses have an individual
-syllabus/reference review and are live on `main`. Automated depth-audit evidence passes for all 34 courses and 200 recorded checkpoint outcomes (docs/DEPTH_AUDIT_EVIDENCE.md, examples/check_depth_audit.py); manual device, screen-reader and actual-zoom checks remain open.
-The latest `develop` build is not yet promoted to `main`.**
+syllabus/reference review and are live on `main` at deployed commit
+`dfb7d3e`. Pages deployment #419 succeeded and CI run #368 passed all five
+jobs (Ubuntu, Windows, Chromium, Firefox, WebKit) for that commit.
+Automated depth-audit evidence passes for all 34 courses and 200 recorded
+checkpoint outcomes (docs/DEPTH_AUDIT_EVIDENCE.md,
+examples/check_depth_audit.py); that structural pass does not prove every
+explanation, example, or answer is correct. Manual physical-device,
+screen-reader speech, and actual 200% browser-zoom checks remain open and
+are not claimed here.**
+
+**Branch/asset decision:** `develop` (`3b1a618` at review time) and deployed `main`
+(`dfb7d3e`) have identical course/app files. Their only tree differences are
+seven reference/QA images — four `designs/*-desktop-mobile.webp` screens and
+three `docs/visual-qa/contact-*.jpg` sheets. These are intentionally
+`develop`-only design-reference and QA evidence assets, not deployed app
+assets, so they are not promoted to `main`/Pages. Promote them only if the
+release policy changes to ship reference material with the site.
 
 ## Definition of 100% for one course
 
@@ -114,23 +129,19 @@ and `docs/PERFORMANCE.md` for the latest evidence.
   maintainer's subscribed-platform screenshots instead of guessing.
 
 
-## Develop verification — 19 Dec 2026
 
-The responsive review is complete on develop at e78278ddc442fce962348d1567709a090655b997; CI run #284 passed. The browser matrix and remaining manual gates are in docs/VISUAL_QA.md. These changes are not yet deployed: no promotion to main was performed in this task. Full production sign-off remains pending Lighthouse, actual 200% browser zoom, screen-reader speech, physical device checks, and cross-browser confirmation.
+## Release evidence — 20 Dec 2026
 
-
-## Develop verification — 19 Dec 2026
-
-The responsive review is verified on develop at e1da78637ca7b4726e9e10bd4790908dc9acdadd; CI run #286 passed on Ubuntu, Windows, Chromium, Firefox, and WebKit. Exact browser coverage and remaining manual launch gates are in docs/VISUAL_QA.md. These changes have not been promoted to main, so the deployed Pages site still serves the previous main version. Full production sign-off remains pending pixel-diff visual review, Lighthouse, actual 200% browser zoom, screen-reader speech, and physical-device checks.
-
-## Evidence update — 19 Dec 2026 (evening)
-
-Pixel screenshot review (120 captures, 40 routes x desktop/tablet/mobile)
-and local Lighthouse reports are recorded in `docs/VISUAL_QA.md`,
-`docs/PERFORMANCE.md` and `docs/visual-qa/`. Fixes from that evidence:
-site favicon on every route, sidebar section titles no longer href-less
-anchors, accessible names matching visible control text, darker pager
-Next button, reserved catalog space and cacheable catalog fetch on the
-home page. Remaining gates are manual/external only: physical iOS/Android,
-screen-reader speech, actual 200% browser zoom, live PageSpeed on
-unthrottled hardware, and promotion of this batch to `main`.
+- Deployed commit: `main` `dfb7d3e`; Pages deployment #419 succeeded.
+- CI run #368 for `dfb7d3e` passed all five jobs: Ubuntu, Windows,
+  Chromium, Firefox, and WebKit.
+- `develop` (`3b1a618` at review time) differs from deployed `main` only by the seven
+  develop-only reference/QA images documented above; course/app files match.
+- Screenshot, Lighthouse, depth-audit, and copy-scan evidence is recorded in
+  `docs/VISUAL_QA.md`, `docs/PERFORMANCE.md`,
+  `docs/DEPTH_AUDIT_EVIDENCE.md`, and `docs/visual-qa/manifest.json`.
+  Automated evidence is representative/structural, not a human pixel review
+  of every screenshot or independent fact-check of every lesson.
+- Remaining gates are manual only: physical iOS/Android, screen-reader
+  speech/usability, and actual 200% browser zoom. Live PageSpeed field data
+  is also not captured.
