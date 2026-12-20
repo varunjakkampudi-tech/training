@@ -30,3 +30,29 @@ Lighthouse coverage is currently limited to five hub routes on mobile and the ho
 - Run live PageSpeed Insights against the deployed `main` site.
 - Compare with device emulation and varied network conditions before treating
   these synthetic results as a user-facing performance guarantee.
+
+## Lighthouse re-run — 20 December 2026 (local, CPU-throttled sandbox)
+
+Lighthouse 13.9.1 against the local static build. This sandbox is limited
+to about 1.5 shared CPUs, so performance scores are depressed versus CI
+and are recorded only as a regression signal; accessibility, best
+practices and SEO are unaffected by CPU load. Live PageSpeed Insights
+could not be run: the public API quota was exhausted (HTTP 429) and the
+sandbox browser cannot reach the deployed site (interstitial), although
+the live URL itself returned HTTP 200.
+
+| Page / form factor | Perf | A11y | Best practices | SEO | LCP | TBT | CLS |
+|---|---:|---:|---:|---:|---:|---:|---:|
+| Home, mobile | 78 | 100 | 100 | 100 | 1.8 s | 930 ms | 0 |
+| Learning path, mobile | 72 | 100 | 100 | 100 | 1.6 s | 1,660 ms | 0 |
+| Practice, mobile | 74 | 100 | 100 | 100 | 1.3 s | 1,410 ms | 0 |
+| Interview practice, mobile | 82 | 100 | 100 | 100 | 1.4 s | 750 ms | 0 |
+| Syllabus audit, mobile | 70 | 100 | 100 | 100 | 1.8 s | 2,030 ms | 0 |
+| JavaScript course, mobile | 36 | 96 | 100 | 100 | 6.8 s | 9,310 ms | 0 |
+| Home, desktop | 96 | 100 | 100 | 100 | 0.3 s | 160 ms | 0 |
+
+The JavaScript course accessibility deduction was one color-contrast
+failure on the reader Next pager, fixed after this run by darkening the
+pager background to #06554f. Its performance score reflects the very
+large single-page course under severe CPU throttling; CI Lighthouse on
+the hub routes (table above) remains the comparable performance evidence.

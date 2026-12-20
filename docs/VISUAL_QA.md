@@ -53,3 +53,29 @@ The screenshots show the actual static learning library. Reference-only user pro
 
 Still open: hands-on 200% browser zoom, exact-size device emulation, and
 screen-reader speech/usability. Live PageSpeed field data is also not captured. Browser coverage details above describe the automated cases and their limits.
+
+## DevTools emulation, 200% zoom and console pass — 20 December 2026
+
+Chromium device emulation (Playwright contexts, the DevTools-equivalent
+profiles agreed instead of physical devices) over all 40 routes:
+
+| Profile | Routes | Console/page/request errors | Page overflow | Genuine clipping |
+|---|---:|---:|---:|---:|
+| iPhone 390×844, DSF 3, touch, Safari UA | 40 | 0 | 0 | 0 |
+| Android 412×915, DSF 2.625, touch, Chrome UA | 40 | 0 | 0 | 0 |
+| 200% zoom equivalent 720×450 CSS px (1440×900 @200%) | 40 | 0 | 0 | 0 |
+| 200% zoom equivalent 640×400 CSS px (1280×800 @200%) | 40 | 0 | 0 | 0 |
+
+Intentional scrollable code/table content was classified separately and is
+not clipping. Interaction checks on the iPhone profile passed: catalog
+search filters to "2 of 34 courses", reader More menu opens and Escape
+closes it with focus returned to More, A+ measures 44×44, and the code
+Wrap toggle sets `aria-pressed`. Screenshots of home, JavaScript reader
+and practice were captured for each profile during the run.
+
+Defects found and fixed in this pass: back links and Copy buttons below
+44px tap height; five course pages (application security, CI/CD,
+Kubernetes, observability, web platform) missing the shared UI
+stylesheet; reader Next pager contrast (now #06554f on white text).
+Remaining sub-24px items are inline text links and the skip link, which
+is hidden until focused.
