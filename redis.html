@@ -188,7 +188,7 @@
     <a href="#leaderboard">29 · Leaderboards</a>
     <a href="#queue">30 · Job Queues</a>
     <a href="#cache-fallback-lab">Lab: Cache fallback under eviction and outage</a>
-    <a href="#redis-promotion-lab">Lab: replica acknowledgement and promotion</a>
+    <a href="#redis-promotion-lab">Lab: replica acknowledgment and promotion</a>
       <a href="#cache-singleflight-lab">Lab: Coalesce concurrent cache refills</a>
     <a href="#realtime">31 · Real-Time Systems</a>
     <span class="section-title">Production</span>
@@ -227,7 +227,7 @@
     <section id="intro">
       <h2><span class="num"></span> What is Redis &amp; Why It Exists</h2>
       <p class="lead"><b>Redis</b> (REmote DIctionary Server) is an open-source, in-memory data structure store used as a database, cache, message broker, and streaming engine. It keeps data in RAM for microsecond access and offers rich data types far beyond a plain key-value store.</p>
-      <p><b>The problem it solves:</b> traditional disk-based databases (Postgres, MySQL) are durable but slow for hot, high-frequency access — every read may hit disk, parse SQL, and lock rows. Many workloads need answers in <em>under a millisecond</em>: session lookups, feature flags, counters, rate limits, leaderboards, real-time feeds. Redis puts that hot data in memory with purpose-built structures so those operations are effectively free.</p>
+      <p><b>The problem it solves:</b> traditional disk-based databases (Postgres, MySQL) are durable but slow for hot, high-frequency access — every read may hit disk, parse SQL, and lock rows. Many workloads need answers in <em>under a millisecond</em>: session lookups, feature flags, counters, rate limits, leaderboards, real-time feeds. Redis puts that hot data in memory with purpose-built structures so those operations are very cheap.</p>
       <div class="lesson-table-scroll" tabindex="0" role="group" aria-label="Scrollable table 1"><table>
         <tr><th>Redis is great as…</th><th>Because…</th></tr>
         <tr><td>A cache in front of a database</td><td>Sub-millisecond reads offload the primary DB and cut latency 10–100×</td></tr>
@@ -353,7 +353,7 @@
     <!-- 7 -->
     <section id="lists">
       <h2><span class="num"></span> Lists — queues &amp; stacks</h2>
-      <p class="lead">A list is an ordered sequence of strings, implemented as a linked list. Push/pop at either end is O(1) — ideal for queues, stacks, and recent-activity feeds.</p>
+      <p class="lead">A list is an ordered sequence of strings, implemented as a quicklist of listpack nodes. Push/pop at either end is O(1) — ideal for queues, stacks, and recent-activity feeds.</p>
       <div class="lesson-table-scroll" tabindex="0" role="group" aria-label="Scrollable table 4"><table>
         <tr><th>Command</th><th>Use</th></tr>
         <tr><td><code>LPUSH / RPUSH</code></td><td>Add to head / tail</td></tr>
@@ -367,7 +367,7 @@
 <span class="tok-cmd">LPUSH</span> jobs <span class="tok-str">"send-email:42"</span>
 <span class="tok-com"># Worker blocks until a job arrives, then processes it</span>
 <span class="tok-cmd">BRPOP</span> jobs 0            <span class="tok-com"># 0 = wait forever; FIFO, but NOT reliable (see below)</span></pre></div>
-      <div class="callout tip"><b>Reliable queues:</b> plain <code class="inline">BRPOP</code> loses a job if the worker crashes mid-process. Use <code class="inline">LMOVE</code>/<code class="inline">BLMOVE</code> to atomically move the job to a "processing" list, then remove it on success — or better, use <b>Streams</b> (§12) with consumer groups and acks.</div>
+      <div class="callout tip"><b>Reliable queues:</b> plain <code class="inline">BRPOP</code> loses a job if the worker crashes mid-process. Use <code class="inline">LMOVE</code>/<code class="inline">BLMOVE</code> to atomically move the job to a "processing" list, then remove it on success — or better, use <b>Streams</b> (§12) with consumer groups and acknowledgments.</div>
     </section>
 
     <!-- 8 -->
@@ -420,7 +420,7 @@
     <!-- 11 -->
     <section id="hyperloglog">
       <h2><span class="num"></span> HyperLogLog — count uniques with tiny memory</h2>
-      <p class="lead">HyperLogLog (HLL) estimates the number of <b>unique</b> items in a stream using a fixed ~12 KB — regardless of whether you count thousands or billions, with ~0.81% error.</p>
+      <p class="lead">HyperLogLog (HLL) estimates the number of <b>unique</b> items in a stream using a fixed ~12 KB of memory — regardless of whether you count thousands or billions, with ~0.81% error.</p>
       <div class="code"><div class="code-head"><span>redis-cli — unique visitors, cheaply</span><button class="copy">Copy</button></div><pre><span class="tok-cmd">PFADD</span> visitors:home user:1 user:2 user:3
 <span class="tok-cmd">PFCOUNT</span> visitors:home              <span class="tok-com"># → ~3 (approximate)</span>
 <span class="tok-com"># Merge multiple pages' uniques</span>
@@ -434,7 +434,7 @@
     <!-- 12 -->
     <section id="streams">
       <h2><span class="num"></span> Streams — logs, events &amp; queues done right</h2>
-      <p class="lead">A Stream is an append-only log of entries (like a mini Kafka inside Redis), with <b>consumer groups</b>, acknowledgements, and replay. It's the modern, reliable way to build queues and event pipelines on Redis.</p>
+      <p class="lead">A Stream is an append-only log of entries (like a mini Kafka inside Redis), with <b>consumer groups</b>, acknowledgments, and replay. It's the modern, reliable way to build queues and event pipelines on Redis.</p>
       <div class="code"><div class="code-head"><span>redis-cli — produce &amp; consume</span><button class="copy">Copy</button></div><pre><span class="tok-com"># Producer appends events (auto ID with *)</span>
 <span class="tok-cmd">XADD</span> orders * user 42 total 99.90
 <span class="tok-com"># Create a consumer group starting at the beginning</span>
@@ -447,12 +447,12 @@
         <tr><th>Concept</th><th>Meaning</th></tr>
         <tr><td>Entry ID</td><td><code>&lt;ms&gt;-&lt;seq&gt;</code>, monotonically increasing, sortable</td></tr>
         <tr><td>Consumer group</td><td>A set of workers that split the stream; each entry goes to one member</td></tr>
-        <tr><td>PEL (pending list)</td><td>Delivered-but-not-acked entries — enables retries after a crash</td></tr>
+        <tr><td>PEL (pending list)</td><td>Delivered-but-unacknowledged entries — enables retries after a crash</td></tr>
         <tr><td><code>XCLAIM</code> / <code>XAUTOCLAIM</code></td><td>Reassign stuck entries from a dead worker to a live one</td></tr>
       </table></div>
       <div class="vs-grid">
-        <div class="vs-card a"><b>Streams ✅</b><ul><li>At-least-once delivery with acks &amp; retries.</li><li>Multiple independent consumer groups replay history.</li><li>Persisted, ordered, bounded via <code>MAXLEN</code>.</li></ul></div>
-        <div class="vs-card b"><b>Pub/Sub ⚠️</b><ul><li>Fire-and-forget — offline subscribers miss messages.</li><li>No history, no acks, no groups.</li><li>Fine for live-only fan-out (presence, live dashboards).</li></ul></div>
+        <div class="vs-card a"><b>Streams ✅</b><ul><li>At-least-once delivery with acknowledgments and retries.</li><li>Multiple independent consumer groups replay history.</li><li>Persisted, ordered, bounded via <code>MAXLEN</code>.</li></ul></div>
+        <div class="vs-card b"><b>Pub/Sub ⚠️</b><ul><li>Fire-and-forget — offline subscribers miss messages.</li><li>No history, no acknowledgments, no groups.</li><li>Fine for live-only fan-out (presence, live dashboards).</li></ul></div>
       </div>
       <h3 id="stream-pending-recovery">Recover a pending stream job without a duplicate effect</h3>
       <p class="lead">A warehouse worker applies a stock adjustment, then stops before sending <code>XACK</code>. The database is right, but Redis still lists the job as pending. Recovery must tolerate another delivery of an already-applied event.</p>
@@ -496,7 +496,7 @@ Worker B → claim idle entry → DB recognizes same event ID → no second adju
 <span class="tok-cmd">PUBLISH</span> chat:room:1 <span class="tok-str">"hello everyone"</span>   <span class="tok-com"># delivered to all live subscribers</span>
 <span class="tok-com"># Pattern subscribe (all rooms)</span>
 <span class="tok-cmd">PSUBSCRIBE</span> chat:room:*</pre></div>
-      <div class="callout warn"><b>No durability:</b> Pub/Sub does not store messages. A subscriber that's disconnected when a message is published never sees it. For guaranteed delivery, retries, or replay, use <b>Streams</b> (§12). Redis 7 also adds <b>sharded pub/sub</b> (<code class="inline">SPUBLISH</code>) that scales in Cluster.</p></div>
+      <div class="callout warn"><b>No durability:</b> Pub/Sub does not store messages. A subscriber that's disconnected when a message is published never sees it. For at-least-once delivery, retries, or replay, use <b>Streams</b> (§12). Redis 7 also adds <b>sharded pub/sub</b> (<code class="inline">SPUBLISH</code>) that scales in Cluster.</div>
     </section>
 
     <!-- 15 -->
@@ -588,7 +588,7 @@ With pipeline:     cmd1,cmd2,cmd3 → ... ← reply1,reply2,reply3   (1 × RTT)<
   Missing after expiry      → read authoritative price → write with a TTL
 Separate scopes are separate keys; checkout does not trust the cached price.</pre></div>
       <ol>
-        <li>Download <a href="examples/verify-redis-expiry.py">the verifier</a> and run <code class="inline">python -B examples/verify-redis-expiry.py</code> from the repository. It needs Python 3, local Linux-container Docker, and the lab's exact Redis image digest already available locally. It cannot pull. Use <code class="inline">python -B verify-redis-expiry.py</code> when the file is downloaded on its own.</li>
+        <li>Download <a href="examples/verify-redis-expiry.py">the verifier</a> and run <code class="inline">python -B examples/verify-redis-expiry.py</code> from the repository. It needs Python 3, local Linux-container Docker, and the lab's exact Redis image digest already available locally. It cannot pull the image. Use <code class="inline">python -B verify-redis-expiry.py</code> when the file is downloaded on its own.</li>
         <li>Interpret <code class="inline">PTTL</code>: <code class="inline">-2</code> is absent, <code class="inline">-1</code> exists without expiry, and a nonnegative interval is milliseconds remaining. The verifier uses <code class="inline">PEXPIRETIME</code> to check that <code class="inline">SET … KEEPTTL</code> preserves the same deadline, while plain <code class="inline">SET</code> removes it.</li>
         <li>The synthetic source advances the USD price while the cache holds the prior version. Wait by polling for Redis to say the key is absent, not by assuming a sleep is precise. The INR entry and persistent sentinel stay; the USD miss is refilled from the new source version with a fresh lifetime. Redis counters distinguish expiry from memory eviction here.</li>
         <li>In a disposable copy, remove <code class="inline">KEEPTTL</code> from the preserved update. The absolute-deadline assertion should fail. Keep explicit ownership of expiration on every replacement path.</li>
@@ -701,7 +701,7 @@ Separate scopes are separate keys; checkout does not trust the cached price.</pr
     <!-- 23 -->
     <section id="cluster">
       <h2><span class="num"></span> Redis Cluster — horizontal scaling</h2>
-      <p class="lead">A single Redis instance is limited by one machine's RAM and one core's throughput. <b>Redis Cluster</b> shards data across many primaries (each with replicas) so you scale memory and ops linearly.</p>
+      <p class="lead">A single Redis instance is limited by one machine's RAM and one core's throughput. <b>Redis Cluster</b> shards data across many primaries (each with replicas) so memory and throughput can scale across nodes.</p>
       <h3>Hash slots — how keys map to nodes</h3>
       <p>Cluster splits the keyspace into <b>16384 hash slots</b>. Each key's slot is <code class="inline">CRC16(key) mod 16384</code>; slots are distributed across primaries. Resharding just moves whole slots — minimal, predictable data movement.</p>
       <figure class="fig">
@@ -795,7 +795,7 @@ Client is redirected (MOVED/ASK) to the owning node.</div>
       <div class="lesson-table-scroll" tabindex="0" role="group" aria-label="Scrollable table 9"><table>
         <tr><th>Pattern</th><th>How it works</th><th>Trade-off</th></tr>
         <tr><td><b>Cache-aside (lazy)</b></td><td>App checks cache; on miss, reads DB and populates cache</td><td>Most common; first request is slow; needs TTL/invalidation</td></tr>
-        <tr><td><b>Read-through</b></td><td>Cache library loads from DB on miss transparently</td><td>Cleaner app code; needs cache that supports it</td></tr>
+        <tr><td><b>Read-through</b></td><td>Cache library loads from DB on miss transparently</td><td>Cleaner app code; needs a cache that supports it</td></tr>
         <tr><td><b>Write-through</b></td><td>Write to cache and DB synchronously</td><td>Cache always fresh; slower writes</td></tr>
         <tr><td><b>Write-behind</b></td><td>Write to cache, flush to DB async</td><td>Fast writes; risk of loss before flush</td></tr>
       </table></div>
@@ -817,7 +817,7 @@ Client is redirected (MOVED/ASK) to the owning node.</div>
         <tr><th>Problem</th><th>What happens</th><th>Fix</th></tr>
         <tr><td><b>Stampede / thundering herd</b></td><td>A hot key expires; thousands of requests miss at once and all hit the DB</td><td>Lock/singleflight so one request rebuilds; add jitter to TTLs; early recompute</td></tr>
         <tr><td><b>Penetration</b></td><td>Requests for keys that don't exist bypass the cache and hammer the DB</td><td>Cache the "not found" (short TTL); Bloom filter to reject unknown keys</td></tr>
-        <tr><td><b>Avalanche</b></td><td>Many keys expire at the same instant → DB spike</td><td>Randomize/stagger TTLs; layered caches; keep DB circuit-breakered</td></tr>
+        <tr><td><b>Avalanche</b></td><td>Many keys expire at the same instant → DB spike</td><td>Randomize/stagger TTLs; layered caches; keep the DB protected by a circuit breaker</td></tr>
         <tr><td><b>Hot key</b></td><td>One key gets so much traffic it overloads its node</td><td>Local (in-process) cache in front; replicate the key; shard it</td></tr>
       </table></div>
       <div class="code"><div class="code-head"><span>pattern — anti-stampede lock</span><button class="copy">Copy</button></div><pre><span class="tok-com"># Only ONE request rebuilds the value; others wait or serve stale</span>
@@ -900,10 +900,10 @@ Client is redirected (MOVED/ASK) to the owning node.</div>
       <h2><span class="num"></span> Job Queues (Lists &amp; Streams)</h2>
       <p class="lead">Redis is a popular backbone for background jobs (emails, thumbnails, webhooks). You can build queues on lists (simple) or streams (reliable) — most production systems use a library on top.</p>
       <div class="vs-grid">
-        <div class="vs-card a"><b>List-based queue</b><ul><li><code>LPUSH</code> + <code>BRPOP</code> = simple FIFO.</li><li>Use <code>LMOVE</code> to a processing list for reliability.</li><li>No built-in acks/retries — you build them.</li></ul></div>
-        <div class="vs-card b"><b>Stream-based queue</b><ul><li>Consumer groups, acks (<code>XACK</code>), pending list, retries.</li><li><code>XAUTOCLAIM</code> recovers jobs from dead workers.</li><li>The right choice for at-least-once delivery.</li></ul></div>
+        <div class="vs-card a"><b>List-based queue</b><ul><li><code>LPUSH</code> + <code>BRPOP</code> = simple FIFO.</li><li>Use <code>LMOVE</code> to a processing list for reliability.</li><li>No built-in acknowledgments/retries — you build them.</li></ul></div>
+        <div class="vs-card b"><b>Stream-based queue</b><ul><li>Consumer groups, acknowledgments (<code>XACK</code>), pending list, retries.</li><li><code>XAUTOCLAIM</code> recovers jobs from dead workers.</li><li>The right choice for at-least-once delivery.</li></ul></div>
       </div>
-      <div class="realworld"><h3>🌍 Libraries do the heavy lifting</h3><p>BullMQ (Node), Sidekiq (Ruby), Celery (Python), RQ — all use Redis for queues, delayed jobs, retries, and dead-letter handling. You rarely hand-roll a production queue; you use these on top of Redis.</p></div>
+      <div class="realworld"><h3>🌍 Libraries do the heavy lifting</h3><p>BullMQ (Node), Sidekiq (Ruby), and RQ use Redis for queues, delayed jobs, retries, and dead-letter handling; Celery (Python) can use Redis as its broker. You rarely hand-roll a production queue; you use these on top of Redis.</p></div>
     </section>
 
     <!-- 31 -->
@@ -919,7 +919,7 @@ python -B examples/redis-cache-fallback.py</pre></div>
         <li>Stop Redis with <code class="inline">SHUTDOWN NOSAVE</code> while leaving the disposable container alive so its client can attempt the Unix socket. Confirm the client reports a connection failure and the origin still returns the same stock. The expected final counts are two hits, two misses, one unavailable read, and three origin reads.</li>
       </ol>
       <div class="callout warn"><b>Boundaries:</b> the Linux container has a 32 MiB memory cap, no network, no published ports, no persistent storage and only synthetic data. Redis <code class="inline">maxmemory</code> is an eviction threshold, not the container's memory cap. The script removes its own uniquely labeled container. This is a single-reader correctness check, not a latency, failover, production driver, or stampede test.</div>
-      <p>Production follow-through: set a short cache operation deadline, monitor unavailable separately from ordinary misses, and protect the origin with bounded concurrency or single-flight loading when a hot key disappears. Test both stale-value policy and origin failure before declaring the service resilient.</p>
+      <p>Production follow-through: set a short cache operation deadline, monitor unavailability separately from ordinary misses, and protect the origin with bounded concurrency or single-flight loading when a hot key disappears. Test both stale-value policy and origin failure before declaring the service resilient.</p>
       <p>Sources: <a href="https://redis.io/docs/latest/develop/reference/eviction/">Redis key eviction</a>, <a href="https://redis.io/docs/latest/develop/use-cases/cache-aside/nodejs/">Redis cache-aside guide</a>, and <a href="https://docs.docker.com/engine/network/drivers/none/">Docker none networking</a>.</p>
     </section>
 
@@ -960,13 +960,13 @@ Owner stalls → follower times out → lease expires → new owner can fill</co
     </section>
 
     <section id="redis-promotion-lab">
-      <h2><span class="num"></span> Lab: distinguish a primary write from replica acknowledgement</h2>
+      <h2><span class="num"></span> Lab: distinguish a primary write from replica acknowledgment</h2>
       <p>Use two real Redis processes inside a temporary, network-disabled Docker container. No host port is opened; the two processes talk over the container’s own loopback. The fixture uses synthetic keys, no persistence, and the same preinstalled image digest as the preceding Redis lease lab.</p>
       <figure><pre tabindex="0" aria-label="Redis replication drill flow"><code>Healthy replica:      SET first marker → WAIT 1 → replica observes it
 Replica redirects:    SET second marker → WAIT 0 → old primary still sees it
 Old primary stopped:  promote replica → first marker present, second absent</code></pre><figcaption>Each SET and its WAIT are issued on the same connection, checked by comparing its client ID before and after. The number shown after WAIT is the reply: how many replicas acknowledged, not a guarantee of durability.</figcaption></figure>
       <p>Download the <a href="./examples/verify-redis-promotion.py" download>Redis promotion verifier</a> and run <code>python -B examples/verify-redis-promotion.py</code> from the repository root. It checks the healthy link and reads the marker directly on the replica. Then it redirects the replica to a local port with no Redis response, verifies the original primary has zero connected replicas, checks the second write is present only on the old primary, stops the old primary, and promotes the still-running replica. Read both keys and write another key to confirm the promoted process is writable.</p>
-      <p><b>Production lesson:</b> a successful SET is not evidence that a replica has the value. <code>WAIT</code> reports acknowledgement for preceding writes from that client, but a successful acknowledgement does not turn Redis into a strongly consistent store or prove it was flushed to disk. A zero reply does not undo the old primary’s write. Use an authoritative source and an explicit cache-rebuild plan for data that cannot be lost.</p>
+      <p><b>Production lesson:</b> a successful SET is not evidence that a replica has the value. <code>WAIT</code> reports acknowledgment for preceding writes from that client, but a successful acknowledgment does not turn Redis into a strongly consistent store or prove it was flushed to disk. A zero reply does not undo the old primary’s write. Use an authoritative source and an explicit cache-rebuild plan for data that cannot be lost.</p>
       <p><b>Interview:</b> What should clients do when <code>WAIT</code> reports zero and the previous <code>SET</code> returned OK? Discuss ambiguous outcomes, why the lab stops the old primary before promotion, how to avoid double writer authority, and what to measure during automated failover.</p>
       <p>This is one intentional local disconnection and manual promotion; it does not test Sentinel or Cluster elections, client reconnection, fences, disk recovery, cross-host timing, or a production recovery objective. See official <a href="https://redis.io/docs/latest/commands/wait/">WAIT semantics</a> and <a href="https://redis.io/docs/latest/commands/replicaof/">manual replica reconfiguration</a>.</p>
     </section>
@@ -983,7 +983,7 @@ Stop the old primary process: cached address fails
       <p>Use a non-root Linux user with Python 3.10+ and trusted Redis 8 server and client binaries. Run the <a href="./examples/verify-redis-sentinel.py" download>optional verifier</a> from the repository root. It uses five temporary loopback ports and no external target, disables disk persistence, and stops the processes it starts.</p>
       <pre tabindex="0"><code>TRAINING_REDIS_BIN=/absolute/redis8/bin python -B examples/verify-redis-sentinel.py</code></pre>
       <p><strong>Expected:</strong> a real Redis 8.0.2 run observed the old port become unavailable, confirmed the automatically promoted replica before the 12-second fixture deadline, and verified both the earlier replicated value and an explicit new write. The two matching discovery replies and role check are a teaching condition, not a fencing token or a guarantee against a reachable stale primary. For production use a maintained Sentinel-aware client and explicitly design timeouts, connection replacement and retry policy.</p>
-      <details class="qa"><summary>Interview: should the client replay every ambiguous write?</summary><div class="ans"><p>No. A lost response does not show whether a write happened. Reconcile the result or repeat only when the operation has an idempotency contract. Report election and connection recovery separately from durability. <code>WAIT</code> can provide acknowledgement evidence, not a promise that every acknowledged write survives failover.</p></div></details>
+      <details class="qa"><summary>Interview: should the client replay every ambiguous write?</summary><div class="ans"><p>No. A lost response does not show whether a write happened. Reconcile the result or repeat only when the operation has an idempotency contract. Report election and connection recovery separately from durability. <code>WAIT</code> can provide acknowledgment evidence, not a promise that every acknowledged write survives failover.</p></div></details>
       <p><strong>Limits:</strong> This is one intentional primary-process stop, not a network partition, a majority-node outage, a disk recovery test, Redis Cluster, managed Redis or a failover SLO. See Redis's <a href="https://redis.io/docs/latest/operate/oss_and_stack/management/sentinel/">Sentinel guide</a>, <a href="https://redis.io/docs/latest/develop/reference/sentinel-clients/">client discovery specification</a>, and <a href="https://redis.io/docs/latest/commands/wait/">WAIT documentation</a>.</p>
     </section>
 
@@ -1072,7 +1072,7 @@ Stop the old primary process: cached address fails
         <tr><td>Managed vs self-hosted</td><td>Managed (ElastiCache, MemoryStore, Redis Cloud) handles failover/patching/backup — default for most teams</td></tr>
         <tr><td>Sizing</td><td>Provision RAM for dataset + overhead + replication buffers + fork headroom (~2× peak for RDB)</td></tr>
         <tr><td>Topology</td><td>Cache-only: single + replica. Critical/HA: Sentinel. Big + HA: Cluster</td></tr>
-        <tr><td>maxmemory</td><td>Always set it + an eviction policy so Redis never OOM-kills the host</td></tr>
+        <tr><td>maxmemory</td><td>Always set it plus an eviction policy to bound memory use, with headroom so the process is not OOM-killed</td></tr>
         <tr><td>Persistence</td><td>RDB + AOF(everysec) for datastores; off for pure caches</td></tr>
         <tr><td>Backups</td><td>Snapshot RDB to object storage; test restores</td></tr>
       </table></div>
@@ -1190,7 +1190,7 @@ Why: durable, at-least-once delivery with retries — via BullMQ/Sidekiq/Celery<
         <tr><td>No <code>maxmemory</code> / eviction policy</td><td>Set an appropriate policy and allow memory headroom for buffers, persistence and the operating system; maxmemory is not a process RSS cap</td></tr>
         <tr><td>Big keys (giant list/hash/set)</td><td>Split them; find with <code>--bigkeys</code></td></tr>
         <tr><td>Caching without invalidation or TTL</td><td>Delete/update on write + always set a TTL</td></tr>
-        <tr><td>Using Pub/Sub for jobs</td><td>Use Streams (acks, retries, replay)</td></tr>
+        <tr><td>Using Pub/Sub for jobs</td><td>Use Streams (acknowledgments, retries, replay)</td></tr>
         <tr><td>Expecting SQL-style rollback from MULTI or Lua</td><td>Separate isolation from rollback; validate before writes and handle errors explicitly</td></tr>
         <tr><td>Reading from replicas expecting fresh data</td><td>Replication is async → read primary for read-your-writes</td></tr>
         <tr><td>Exposed, passwordless Redis</td><td>Bind private + <code>requirepass</code>/ACL + firewall</td></tr>
@@ -1241,7 +1241,7 @@ Why: durable, at-least-once delivery with retries — via BullMQ/Sidekiq/Celery<
 <details><summary>Cache stampede defense?</summary><p>Single-flight load, TTL jitter, stale-while-revalidate, negative caching.</p></details>
 <details><summary>Sentinel vs Cluster?</summary><p>Sentinel HA failover for one dataset; Cluster sharding for scale plus HA.</p></details>
 <details><summary>RDB vs AOF?</summary><p>Snapshot compact/fast restart vs append log lower data loss, fsync policy trade-off.</p></details>
-<details><summary>Pub/Sub vs Streams?</summary><p>Fire-and-forget fan-out vs durable log with consumer groups/ack/reclaim.</p></details>
+<details><summary>Pub/Sub vs Streams?</summary><p>Fire-and-forget fan-out vs durable log with consumer groups, acknowledgment, and reclaim.</p></details>
 </section>
 <section id="redis-revision">
 <h2>Revision checklist and sources</h2>
@@ -1262,12 +1262,12 @@ Why: durable, at-least-once delivery with retries — via BullMQ/Sidekiq/Celery<
       <details class="qa"><summary>How would you design a leaderboard?</summary><div class="ans"><p>A sorted set: <code>ZADD</code>/<code>ZINCRBY</code> to update scores, <code>ZRANGE 0 9 REV</code> for the top 10, <code>ZRANK ... REV</code> for a player's rank — all O(log N), scaling to millions. Time-box boards by keying on the period with a TTL.</p></div></details>
       <details class="qa"><summary>Design a distributed rate limiter.</summary><div class="ans"><p>Keep counters in Redis so all instances share state. Fixed window: <code>INCR</code> a window-keyed counter with <code>EXPIRE</code>. Sliding window: a sorted set of request timestamps — remove old, add now, count. Wrap the check-and-increment in a Lua script for atomicity; return 429 + Retry-After.</p></div></details>
       <details class="qa"><summary>String vs Hash for storing an object — which and why?</summary><div class="ans"><p>Hash if you update individual fields (field-level atomic ops, less memory via listpack encoding for small objects). A JSON string if you always read/write the whole object at once. Hashes avoid the get-parse-modify-set cycle.</p></div></details>
-      <details class="qa"><summary>Set vs HyperLogLog for counting uniques?</summary><div class="ans"><p>Set gives an exact count and the members but grows with cardinality — costly for billions. HyperLogLog gives an approximate count (~0.81% error) in a fixed ~12 KB and can't list members. Use HLL when you only need "how many unique" at massive scale.</p></div></details>
+      <details class="qa"><summary>Set vs HyperLogLog for counting uniques?</summary><div class="ans"><p>Set gives an exact count and the members but grows with cardinality — costly for billions. HyperLogLog gives an approximate count (~0.81% error) in a fixed ~12 KB of memory and can't list members. Use HLL when you only need "how many unique" at massive scale.</p></div></details>
       <h3>🔵 Reliability &amp; Scaling</h3>
       <details class="qa"><summary>RDB vs AOF — how do you choose?</summary><div class="ans"><p>RDB = periodic snapshots: compact, fast restore, but can lose minutes on crash. AOF = logs every write: far more durable (<code>everysec</code> loses ≤1s) but larger/slower. Best practice: enable both — RDB for fast restore/backups, AOF for durability. Pure caches can disable persistence.</p></div></details>
       <details class="qa"><summary>Sentinel vs Cluster?</summary><div class="ans"><p>Sentinel adds automatic failover to a single primary+replicas set (HA, but no sharding — limited to one machine's RAM). Cluster shards data across many primaries via 16384 hash slots (HA + horizontal scale) but adds multi-key/same-slot constraints and needs a cluster-aware client.</p></div></details>
       <details class="qa"><summary>How do you prevent a cache stampede?</summary><div class="ans"><p>When a hot key expires, use a rebuild lock (<code>SET lock NX EX</code>) so only one request recomputes while others wait or serve stale; add jitter to TTLs; optionally recompute early before expiry. Also guard against penetration (cache negatives) and avalanche (stagger TTLs).</p></div></details>
-      <details class="qa"><summary>How do Redis distributed locks work, and what are the pitfalls?</summary><div class="ans"><p><code>SET key token NX PX ttl</code> to acquire (NX = only if absent, PX = auto-release on crash); release with a Lua script that deletes only if the token matches, so you don't delete someone else's lock. Pitfalls: single-node locks can be lost during failover — Redlock uses a majority of nodes, and for strict correctness a fencing token + consistent store is safer.</p></div></details>
+      <details class="qa"><summary>How do Redis distributed locks work, and what are the pitfalls?</summary><div class="ans"><p><code>SET key token NX PX ttl</code> to acquire (NX = only if absent, PX = expiry if the holder crashes or stalls); release with a Lua script that deletes only if the token matches, so you don't delete someone else's lock. Pitfalls: single-node locks can be lost during failover — Redlock uses a majority of nodes, and for strict correctness a fencing token + consistent store is safer.</p></div></details>
     </section>
 
     <!-- 42 -->
@@ -1293,7 +1293,7 @@ Why: durable, at-least-once delivery with retries — via BullMQ/Sidekiq/Celery<
     <p>🔴 <b>Redis — The Deep-Dive Guide</b> · Part of the Tech Learning Library. In-memory model, all data types, persistence, replication, Sentinel, Cluster, caching &amp; patterns, performance, security, case studies, and interview prep.</p>
     <p style="margin-top:6px;"><a href="./index.html">← Back to Library</a></p>
   </footer>
-<section id="depth-closure"><h2>Common mistakes, worked example and final project</h2><p><strong>Common mistake:</strong> treating Redis as a list of commands or APIs to memorise. In production the failure is usually a broken invariant: state changes in the wrong order, an error path is untested, or a limit is assumed instead of measured. Name the invariant first, write the smallest example that can break it, and only then add the production safeguard.</p><p><strong>Worked example:</strong> take one topic from this course (Cache, Data Types, Cluster, Patterns). State the input, the expected result and one failure case before running anything. Run the linked exercise, compare the observed result with the expected result, and record what the run did not prove. That boundary matters: a passing local exercise is evidence for the bounded case, not for hosted, multi-user or production-scale behaviour.</p><p><strong>Practice:</strong> repeat the example with one changed constraint — a larger input, a missing permission, a timeout, or a duplicate request — and predict the result before you run it. If the prediction is wrong, debug in order: symptom, hypothesis, evidence, fix. Do not change code until the evidence identifies the layer that failed.</p><p><strong>Final project (capstone):</strong> build one small end-to-end slice using Cache, Data Types, Cluster, Patterns. Acceptance checks: the happy path passes, one failure path is handled with a clear message, inputs are validated at the boundary, and a short revision checklist records the trade-off you chose and the alternative you rejected. Finish with two interview answers: one conceptual explanation and one scenario where your design would need to change.</p></section></main>
+<section id="depth-closure"><h2>Common mistakes, worked example and final project</h2><p><strong>Common mistake:</strong> treating Redis as a list of commands or APIs to memorize. In production the failure is usually a broken invariant: state changes in the wrong order, an error path is untested, or a limit is assumed instead of measured. Name the invariant first, write the smallest example that can break it, and only then add the production safeguard.</p><p><strong>Worked example:</strong> take one topic from this course (Cache, Data Types, Cluster, Patterns). State the input, the expected result and one failure case before running anything. Run the linked exercise, compare the observed result with the expected result, and record what the run did not prove. That boundary matters: a passing local exercise is evidence for the bounded case, not for hosted, multi-user or production-scale behavior.</p><p><strong>Practice:</strong> repeat the example with one changed constraint — a larger input, a missing permission, a timeout, or a duplicate request — and predict the result before you run it. If the prediction is wrong, debug in order: symptom, hypothesis, evidence, fix. Do not change code until the evidence identifies the layer that failed.</p><p><strong>Final project (capstone):</strong> build one small end-to-end slice using Cache, Data Types, Cluster, Patterns. Acceptance checks: the happy path passes, one failure path is handled with a clear message, inputs are validated at the boundary, and a short revision checklist records the trade-off you chose and the alternative you rejected. Finish with two interview answers: one conceptual explanation and one scenario where your design would need to change.</p></section></main>
 
 <script>
   document.querySelectorAll(".code .copy").forEach(btn => {

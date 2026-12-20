@@ -170,7 +170,7 @@
     <a href="#versioning">Versioning</a>
     <a href="#pagination">Pagination / Filter / Sort</a>
     <a href="#hateoas">HATEOAS &amp; Negotiation</a>
-    <a href="#errors">Error Handling (RFC 7807)</a>
+    <a href="#errors">Error Handling (RFC 9457)</a>
     <span class="section-title">Cross-Cutting</span>
     <a href="#auth">Authentication</a>
     <a href="#caching">Caching</a>
@@ -200,7 +200,7 @@
       <span class="badge">HTTP</span>
       <span class="badge">Status Codes</span>
       <span class="badge">Idempotency</span>
-      <span class="badge">Auth / OAuth2</span>
+      <span class="badge">Auth / OAuth 2.0</span>
       <span class="badge">Caching</span>
       <span class="badge">Interview Ready</span>
     </div>
@@ -269,7 +269,7 @@ Content-Type: application/json
  <ol>
  <li><code>POST /tickets</code> creates a ticket and responds <code>201</code> with a relative <code>Location</code>. Follow the location with <code>GET</code>; it returns the same representation. Send the same POST again and compare the two distinct resource identities.</li>
  <li>Read the ticket with <code>HEAD</code>: verify the success status and representation type match <code>GET</code>, but there is no response body. Reading the ticket does not change its state in this fixture.</li>
- <li>Repeat the same full replacement with <code>PUT</code>; the collection still has one ticket in the requested state. Delete it twice: the first response is <code>204</code> with no content, the second <code>404</code>, and the ticket remains absent. Idempotence is about the intended effect, not identical status codes.</li>
+ <li>Repeat the same full replacement with <code>PUT</code>; the collection still has one ticket in the requested state. Delete it twice: the first response is <code>204</code> with no content, the second <code>404</code>, and the ticket remains absent. Idempotency is about the intended effect, not identical status codes.</li>
  <li>Compare <code>405</code> and its <code>Allow</code> header on the collection with <code>404</code> for an unknown path. A URL identifies the target; the method determines the operation.</li>
  </ol>
  <p>This synthetic fixture accepts only one fixed replacement and does not persist records. It does not establish exactly-once behavior, safe replay after an ambiguous failure, or the behavior of a deployed API. See <a href="https://www.rfc-editor.org/rfc/rfc9110.html#section-9.2">RFC 9110 §9.2</a>.</p>
@@ -303,7 +303,7 @@ Content-Type: application/json
         <tr><td>DELETE</td><td>Remove</td><td>❌</td><td>✅</td></tr>
         <tr><td>HEAD / OPTIONS</td><td>Metadata / preflight</td><td>✅</td><td>✅</td></tr>
       </table></div>
-      <div class="callout"><b>PUT vs PATCH vs POST:</b> PUT replaces the whole resource (idempotent); PATCH applies a partial change; POST creates or triggers non-idempotent actions.</div>
+      <div class="callout"><b>PUT vs PATCH vs POST:</b> PUT replaces the whole resource (idempotent); PATCH applies a partial change; POST creates or triggers non-idempotent actions. *PATCH is not guaranteed idempotent, though a particular patch operation may be.</div>
     </section>
 
     <!-- STATUS -->
@@ -312,9 +312,9 @@ Content-Type: application/json
       <div class="lesson-table-scroll" tabindex="0" role="group" aria-label="Scrollable table 4"><table>
         <tr><th>Class</th><th>Common codes</th></tr>
         <tr><td><b>2xx Success</b></td><td>200 OK, 201 Created, 202 Accepted, 204 No Content</td></tr>
-        <tr><td><b>3xx Redirect</b></td><td>301 Moved, 304 Not Modified</td></tr>
-        <tr><td><b>4xx Client</b></td><td>400 Bad Request, 401 Unauthorized, 403 Forbidden, 404 Not Found, 409 Conflict, 422 Unprocessable, 429 Too Many Requests</td></tr>
-        <tr><td><b>5xx Server</b></td><td>500 Internal, 502 Bad Gateway, 503 Unavailable, 504 Timeout</td></tr>
+        <tr><td><b>3xx Redirect</b></td><td>301 Moved Permanently, 304 Not Modified</td></tr>
+        <tr><td><b>4xx Client</b></td><td>400 Bad Request, 401 Unauthorized, 403 Forbidden, 404 Not Found, 409 Conflict, 422 Unprocessable Content, 429 Too Many Requests</td></tr>
+        <tr><td><b>5xx Server</b></td><td>500 Internal Server Error, 502 Bad Gateway, 503 Service Unavailable, 504 Gateway Timeout</td></tr>
       </table></div>
       <div class="callout warn"><b>Use the right code:</b> 201 + <code class="inline">Location</code> header on create; 204 for deletes with no body; 401 (who are you?) vs 403 (not allowed); 409 for conflicts; 422 for validation.</div>
     </section>
@@ -391,7 +391,7 @@ GET /products?cursor=eyJpZCI6MTIzfQ&amp;limit=20    # cursor; validate/sign opaq
 
     <!-- ERRORS -->
     <section id="errors">
-      <h2><span class="num"></span> Error Handling (RFC 7807)</h2>
+      <h2><span class="num"></span> Error Handling (RFC 9457, formerly RFC 7807)</h2>
       <div class="code"><div class="code-head"><span>Problem Details format</span><button class="copy">Copy</button></div><pre>HTTP/1.1 <span class="tok-num">422</span> Unprocessable Entity
 Content-Type: application/problem+json
 {
@@ -412,7 +412,7 @@ Content-Type: application/problem+json
         <tr><td><b>API keys</b></td><td>Simple server-to-server identification</td></tr>
         <tr><td><b>JWT (Bearer)</b></td><td>Stateless auth; signed claims</td></tr>
         <tr><td><b>OAuth 2.0</b></td><td>Delegated access, third-party (authorization code, client credentials)</td></tr>
-        <tr><td><b>OIDC</b></td><td>Authentication layer on OAuth2 (login)</td></tr>
+        <tr><td><b>OIDC</b></td><td>Authentication layer on OAuth 2.0 (login)</td></tr>
         <tr><td><b>mTLS</b></td><td>Mutual certs for high-security service-to-service</td></tr>
       </table></div>
       <div class="callout warn"><b>Best practice:</b> Short-lived access tokens + refresh tokens, HTTPS only, scopes/roles for authorization, and rotate secrets. Never put tokens in URLs (logged).</div>
@@ -493,7 +493,7 @@ GET /products/42
         <tr><th></th><th>REST</th><th>GraphQL</th><th>gRPC</th></tr>
         <tr><td>Transport</td><td>HTTP/JSON</td><td>HTTP/JSON</td><td>HTTP/2 + Protobuf</td></tr>
         <tr><td>Shape</td><td>Fixed per endpoint</td><td>Client-specified</td><td>Contract (proto)</td></tr>
-        <tr><td>Over/under-fetch</td><td>Possible</td><td>Solved</td><td>Efficient binary</td></tr>
+        <tr><td>Over/under-fetch</td><td>Possible</td><td>Helps avoid it</td><td>Efficient binary</td></tr>
         <tr><td>Caching</td><td>Native (HTTP)</td><td>Harder</td><td>Custom</td></tr>
         <tr><td>Best for</td><td>Public/CRUD APIs</td><td>Flexible clients</td><td>Internal microservices</td></tr>
       </table></div>
@@ -505,7 +505,7 @@ GET /products/42
       <ul>
         <li>Nouns + plural collections; correct HTTP methods &amp; status codes.</li>
         <li>Version the API; never break existing clients.</li>
-        <li>Consistent error format (RFC 7807); validate all input.</li>
+        <li>Consistent error format (RFC 9457); validate all input.</li>
         <li>Paginate list endpoints; support filtering/sorting.</li>
         <li>Idempotency keys for unsafe retries.</li>
         <li>Cache with ETag/Cache-Control; rate-limit.</li>
@@ -569,7 +569,7 @@ If-Match: "v3"       <span class="tok-com"># only update if still version 3</spa
         <li>Send the same date with an old tag. The tag mismatch requires 200 and the new body. A date-first implementation would wrongly preserve revision 1.</li>
         <li>Send a weak match to the current tag with an older date. This time the correct answer is 304 with no body. Weak comparison is valid for cache revalidation, not for <code>If-Match</code> write protection.</li>
       </ol>
-      <p><strong>Interview check:</strong> Is a 304 an empty new resource? No. It carries metadata that lets a cache validate or update its existing stored response; it doesn't replace that response body with empty bytes. <code>no-cache</code> permits storage but requires successful validation before reuse.</p>
+      <p><strong>Interview check:</strong> Is a 304 an empty new resource? No. It carries metadata that lets a cache validate or update its existing stored response; it doesn't replace that response body with empty bytes. The <code>no-cache</code> directive permits storage but requires successful validation before reuse.</p>
       <p><strong>Scope:</strong> The fixture models one JSON representation, a single quoted tag, and canonical IMF-fixdate input. Real middleware must handle HTTP-date alternatives, lists and wildcards, negotiated variants, and the full precondition order. No browser cache, shared proxy, or CDN is exercised. Read <a href="https://www.rfc-editor.org/rfc/rfc9110.html#section-13.2.2">RFC 9110 precondition precedence</a> and <a href="https://www.rfc-editor.org/rfc/rfc9111.html#section-4.3.4">RFC 9111 cache metadata updates</a>.</p>
       </div>
       <div class="callout tip" id="durable-conditional-replay-lab">
@@ -644,7 +644,7 @@ Wait, then try again using the same idempotency key when applicable.</pre></div>
              +-- cancellation/deadline stops the active stage; no later attempt</code></pre><figcaption>Retry policy chooses whether to wait. One composed abort signal enforces that choice through transport, body consumption and backoff.</figcaption></figure>
       <p>With Node 22+, run from a clean checkout:</p>
       <pre tabindex="0"><code>node --test examples/http-budget-client.test.mjs examples/http-retry-policy.test.mjs</code></pre>
-      <p>Read the <a href="./examples/http-budget-client.mjs">bounded client</a> and <a href="./examples/http-budget-client.test.mjs">real HTTP verifier</a>. Separate tests prove a retry success, prompt caller cancellation during <code>Retry-After</code>, a body deadline that closes the socket, a delay too large for the remaining budget, an already-aborted request, and rejection of redirects and responses over 2 KiB. Boilerplate uses no packages or remote endpoints.</p>
+      <p>Read the <a href="./examples/http-budget-client.mjs">bounded client</a> and <a href="./examples/http-budget-client.test.mjs">real HTTP verifier</a>. Separate tests prove a retry success, prompt caller cancellation during <code>Retry-After</code>, a body deadline that closes the socket, a delay too large for the remaining budget, an already-aborted request, and rejection of redirects and responses over 2 KiB. The fixture uses no packages or remote endpoints.</p>
       <p><strong>Practice:</strong> In a temporary copy, remove the abort signal from the retry sleep; the cancellation test should fail promptly rather than sleeping until the next attempt. Then restore it and remove the signal from <code>fetch</code>; a response that begins but never finishes is no longer cancelled by the deadline. <strong>Interview:</strong> Why is <code>Promise.race()</code> with a timeout insufficient when it leaves a socket or wait running, and why does an abort not tell you whether a server already committed a write?</p>
       <p><strong>Limits:</strong> This fixture sends GET only to an explicit, high loopback port, uses no shared connection metrics, and does not retry ambiguous transport errors. It is not a generic client, structured concurrency framework, or proof of distributed write rollback. The first abort reason wins when caller cancellation and the deadline race. The deadline relies on Node fetch and promise timers honoring AbortSignal and an event loop that can run; it does not preempt CPU work or a non-cooperative transport. Production designs also need authenticated endpoint policy, jitter across callers, full HTTP date support and durable idempotency for retried writes. See <a href="https://nodejs.org/api/globals.html#static-method-abortsignalanysignals">Node abort signal composition</a>, <a href="https://nodejs.org/api/timers.html#timers-promises-api">Node promise timers</a> and <a href="https://www.rfc-editor.org/rfc/rfc9110.html#section-10.2.3">HTTP Retry-After</a>.</p>
     </section>
@@ -700,7 +700,7 @@ Processor  queued -&gt; processed (one local transaction)</pre></div>
       </div></div>
       <div class="problem"><div class="p-head">Scenario 2 — Users can read others' data <span class="tag">Security</span></div><div class="p-body">
         <p class="prompt"><b>Q:</b> <code class="inline">GET /orders/{id}</code> returns any order regardless of owner.</p>
-        <details class="solution"><summary>Show approach</summary><p>Broken Object-Level Authorization (BOLA). Always verify the authenticated user owns/*may access* the resource, not just that they're logged in.</p></details>
+        <details class="solution"><summary>Show approach</summary><p>Broken Object-Level Authorization (BOLA). Always verify the authenticated user owns or may access the resource, not just that they're logged in.</p></details>
       </div></div>
       <div class="problem"><div class="p-head">Scenario 3 — A list endpoint times out <span class="tag">Performance</span></div><div class="p-body">
         <p class="prompt"><b>Q:</b> <code class="inline">GET /events</code> returns millions of rows.</p>
@@ -728,7 +728,7 @@ Processor  queued -&gt; processed (one local transaction)</pre></div>
 <h3>7. Versioning and evolution</h3>
 <p><strong>What:</strong> URI/header/media-type versioning, additive vs breaking changes, deprecation/sunset, tolerant readers, contract tests. <strong>Mistake:</strong> renaming fields in place breaking mobile clients.</p>
 <h3>8. Auth, security, limits</h3>
-<p><strong>What:</strong> API keys, JWT/OAuth2, OWASP API Top 10: BOLA/IDOR, mass assignment, SSRF, resource consumption. Ownership checks in data layer, rate limits, payload limits, webhook signing. <strong>Mistake:</strong> checking login but not ownership.</p>
+<p><strong>What:</strong> API keys, JWT/OAuth 2.0, OWASP API Top 10: BOLA/IDOR, mass assignment, SSRF, resource consumption. Ownership checks in data layer, rate limits, payload limits, webhook signing. <strong>Mistake:</strong> checking login but not ownership.</p>
 <h3>9. OpenAPI contract-first</h3>
 <p><strong>What:</strong> paths/operations/schemas/security in OpenAPI 3.1, design-first vs code-first, generated clients, mock servers, breaking-change detection in CI. <strong>Mistake:</strong> docs drifting from implementation.</p>
 <h3>10. Production</h3>
@@ -750,10 +750,10 @@ Processor  queued -&gt; processed (one local transaction)</pre></div>
 </section>
 <section id="rest-interview-qa">
 <h2>Interview Q&amp;A</h2>
-<details><summary>PUT vs PATCH?</summary><p>PUT replaces whole resource idempotently; PATCH applies partial changes, idempotency depends on format.</p></details>
-<details><summary>Safe vs idempotent?</summary><p>Safe: no state change (GET). Idempotent: repeat has same effect (PUT/DELETE). POST is neither without a key.</p></details>
+<details><summary>PUT vs PATCH?</summary><p>PUT replaces the whole resource idempotently; PATCH applies partial changes, and its idempotency depends on the patch format.</p></details>
+<details><summary>Safe vs idempotent?</summary><p>Safe: no state change (GET). Idempotent: repeat has same effect (PUT/DELETE). POST is neither by default; an idempotency key can make a specific POST operation safe to retry.</p></details>
 <details><summary>Offset vs cursor pagination?</summary><p>Cursor/keyset is stable under inserts and fast at depth; offset is simple but scans and shifts.</p></details>
-<details><summary>401 vs 403?</summary><p>401 unauthenticated; 403 authenticated but not allowed.</p></details>
+<details><summary>401 vs 403?</summary><p>401 unauthenticated; 403 the server refuses the request (often authenticated but not allowed).</p></details>
 </section>
 <section id="rest-revision">
 <h2>Revision checklist and sources</h2>
@@ -768,20 +768,20 @@ Processor  queued -&gt; processed (one local transaction)</pre></div>
       <h2><span class="num"></span> Top Interview Questions</h2>
       <details class="qa"><summary>What is REST?</summary><div class="ans"><p>An architectural style using HTTP where resources have URLs and are manipulated with standard methods; stateless, cacheable, uniform interface.</p></div></details>
       <details class="qa"><summary>PUT vs PATCH vs POST?</summary><div class="ans"><p>PUT replaces the full resource (idempotent); PATCH partially updates; POST creates or performs non-idempotent actions.</p></div></details>
-      <details class="qa"><summary>What does idempotent mean?</summary><div class="ans"><p>Repeating the request has the same effect as doing it once — GET, PUT, DELETE. Enables safe retries; POST needs an idempotency key.</p></div></details>
-      <details class="qa"><summary>Safe vs idempotent methods?</summary><div class="ans"><p>Safe = no side effects (GET, HEAD). Idempotent = repeatable without extra effect (GET, PUT, DELETE). POST is neither.</p></div></details>
+      <details class="qa"><summary>What does idempotent mean?</summary><div class="ans"><p>Repeating the request has the same effect as doing it once — GET, PUT, DELETE. This enables safe retries; a POST operation needs an idempotency key for the same protection.</p></div></details>
+      <details class="qa"><summary>Safe vs idempotent methods?</summary><div class="ans"><p>Safe = no intended state change (GET, HEAD). Idempotent = repeatable without extra effect (GET, PUT, DELETE). POST is neither.</p></div></details>
       <details class="qa"><summary>201 vs 200 vs 204?</summary><div class="ans"><p>201 Created (with <code class="inline">Location</code>) for successful creation; 200 OK for general success with a body; 204 No Content for success without a body (e.g. DELETE).</p></div></details>
-      <details class="qa"><summary>401 vs 403?</summary><div class="ans"><p>401 = not authenticated; 403 = authenticated but not authorized.</p></div></details>
+      <details class="qa"><summary>401 vs 403?</summary><div class="ans"><p>401 = not authenticated; 403 = the server refuses the request (often authenticated but not authorized).</p></div></details>
       <details class="qa"><summary>How do you version an API?</summary><div class="ans"><p>URI path (<code class="inline">/v1</code>), header, or query param. Add non-breaking changes freely; version for breaking changes and deprecate with a timeline.</p></div></details>
       <details class="qa"><summary>What is HATEOAS?</summary><div class="ans"><p>Hypermedia As The Engine Of Application State — responses include links to related actions, so clients navigate the API dynamically (REST maturity Level 3).</p></div></details>
       <details class="qa"><summary>Offset vs cursor pagination?</summary><div class="ans"><p>Offset (page/limit) is simple but slow/unstable on large or changing data. Cursor (keyset) uses the last item's key — stable and fast.</p></div></details>
       <details class="qa"><summary>How do you cache REST responses?</summary><div class="ans"><p><code class="inline">Cache-Control</code> for freshness and <code class="inline">ETag</code> + <code class="inline">If-None-Match</code> for revalidation (304). CDNs cache <code class="inline">public</code> responses.</p></div></details>
-      <details class="qa"><summary>How do you secure a REST API?</summary><div class="ans"><p>HTTPS, token auth (JWT/OAuth2) with scopes, object-level authorization (avoid BOLA), input validation, rate limiting, CORS allow-list, OWASP mitigations.</p></div></details>
-      <details class="qa"><summary>REST vs GraphQL?</summary><div class="ans"><p>REST has fixed endpoints and native HTTP caching; GraphQL lets clients request exactly the fields they need (no over/under-fetching) but caching is harder.</p></div></details>
+      <details class="qa"><summary>How do you secure a REST API?</summary><div class="ans"><p>HTTPS, token auth (JWT/OAuth 2.0) with scopes, object-level authorization (avoid BOLA), input validation, rate limiting, CORS allow-list, OWASP mitigations.</p></div></details>
+      <details class="qa"><summary>REST vs GraphQL?</summary><div class="ans"><p>REST has fixed endpoints and native HTTP caching; GraphQL lets clients request exactly the fields they need (helping avoid over-/under-fetching) but caching is harder.</p></div></details>
       <details class="qa"><summary>What is content negotiation?</summary><div class="ans"><p>The client's <code class="inline">Accept</code> header tells the server which representation/version/format to return for the same resource.</p></div></details>
       <details class="qa"><summary>Why is statelessness important?</summary><div class="ans"><p>Each request is self-contained, so any server instance can handle it — enabling horizontal scaling and simpler load balancing.</p></div></details>
       <details class="qa"><summary>How do you handle partial failures / retries?</summary><div class="ans"><p>Idempotent design + idempotency keys, exponential backoff on the client, and clear 4xx/5xx codes with <code class="inline">Retry-After</code> where relevant.</p></div></details>
-      <details class="qa"><summary>HTTP/1.1 vs HTTP/2 vs HTTP/3?</summary><div class="ans"><p>1.1 added Keep-Alive; HTTP/2 multiplexes many streams over one connection with header compression; HTTP/3 runs over QUIC/UDP, removing TCP head-of-line blocking and speeding setup.</p></div></details>
+      <details class="qa"><summary>HTTP/1.1 vs HTTP/2 vs HTTP/3?</summary><div class="ans"><p>HTTP/1.1 made persistent connections the default; HTTP/2 multiplexes many streams over one connection with header compression; HTTP/3 runs over QUIC/UDP, removing TCP head-of-line blocking and speeding setup.</p></div></details>
       <details class="qa"><summary>What is Keep-Alive?</summary><div class="ans"><p>Reusing a single TCP connection for multiple requests to avoid repeated handshakes — default in HTTP/1.1.</p></div></details>
       <details class="qa"><summary>What is chunked transfer encoding?</summary><div class="ans"><p><code class="inline">Transfer-Encoding: chunked</code> streams a response in pieces without a known total length — used for streaming/generated content.</p></div></details>
       <details class="qa"><summary>How do you prevent lost updates?</summary><div class="ans"><p>Optimistic concurrency with ETags + <code class="inline">If-Match</code>: a stale write fails with 412 Precondition Failed instead of silently overwriting.</p></div></details>
@@ -790,7 +790,7 @@ Processor  queued -&gt; processed (one local transaction)</pre></div>
       <details class="qa"><summary>Why add jitter to backoff?</summary><div class="ans"><p>Randomized delays prevent many clients from retrying in lockstep (thundering herd) and overwhelming a recovering service.</p></div></details>
       <details class="qa"><summary>Webhooks vs polling?</summary><div class="ans"><p>Webhooks push events to your URL in real time (efficient, needs a public endpoint + signature verification); polling repeatedly asks for updates (simple but wasteful/delayed).</p></div></details>
       <details class="qa"><summary>How do you secure webhooks?</summary><div class="ans"><p>Verify an HMAC signature over the raw body with a shared secret (timing-safe compare), respond 2xx fast, process async, and dedupe by event ID (idempotent).</p></div></details>
-      <details class="qa"><summary>How do you design a long-running operation?</summary><div class="ans"><p>Return <code class="inline">202 Accepted</code> with a status URL; the client polls the status endpoint, which returns progress and finally 303/200 with the result.</p></div></details>
+      <details class="qa"><summary>How do you design a long-running operation?</summary><div class="ans"><p>Return <code class="inline">202 Accepted</code> with a status URL; the client polls the status endpoint, which returns progress and finally the result (200) or a redirect to it (303).</p></div></details>
       <details class="qa"><summary>How do you dedupe duplicate requests?</summary><div class="ans"><p>Use an idempotency key or event ID; store processed keys and short-circuit repeats, returning the original result.</p></div></details>
       <details class="qa"><summary>Which errors are safe to retry?</summary><div class="ans"><p>Retry only a transient outcome covered by the endpoint policy and a request safe to replay. Respect valid <code class="inline">Retry-After</code> on 429 or 503 within the overall deadline. Most 4xx responses are not blindly retryable; for 401, follow the documented authentication flow.</p></div></details>
     </section>
@@ -817,7 +817,7 @@ Processor  queued -&gt; processed (one local transaction)</pre></div>
     <p>🔌 <b>REST API — The Hands-On Guide</b> · Part of the Tech Learning Library. Principles, HTTP, versioning, auth, caching, security, and interview questions.</p>
     <p style="margin-top:6px;"><a href="./index.html">← Back to Library</a></p>
   </footer>
-<section id="depth-closure"><h2>Common mistakes, worked example and final project</h2><p><strong>Common mistake:</strong> treating REST API as a list of commands or APIs to memorise. In production the failure is usually a broken invariant: state changes in the wrong order, an error path is untested, or a limit is assumed instead of measured. Name the invariant first, write the smallest example that can break it, and only then add the production safeguard.</p><p><strong>Worked example:</strong> take one topic from this course (HTTP, OAuth). State the input, the expected result and one failure case before running anything. Run the linked exercise, compare the observed result with the expected result, and record what the run did not prove. That boundary matters: a passing local exercise is evidence for the bounded case, not for hosted, multi-user or production-scale behaviour.</p><p><strong>Practice:</strong> repeat the example with one changed constraint — a larger input, a missing permission, a timeout, or a duplicate request — and predict the result before you run it. If the prediction is wrong, debug in order: symptom, hypothesis, evidence, fix. Do not change code until the evidence identifies the layer that failed.</p><p><strong>Final project (capstone):</strong> build one small end-to-end slice using HTTP, OAuth. Acceptance checks: the happy path passes, one failure path is handled with a clear message, inputs are validated at the boundary, and a short revision checklist records the trade-off you chose and the alternative you rejected. Finish with two interview answers: one conceptual explanation and one scenario where your design would need to change.</p></section></main>
+<section id="depth-closure"><h2>Common mistakes, worked example and final project</h2><p><strong>Common mistake:</strong> treating REST API as a list of commands or APIs to memorize. In production the failure is usually a broken invariant: state changes in the wrong order, an error path is untested, or a limit is assumed instead of measured. Name the invariant first, write the smallest example that can break it, and only then add the production safeguard.</p><p><strong>Worked example:</strong> take one topic from this course (HTTP, OAuth). State the input, the expected result and one failure case before running anything. Run the linked exercise, compare the observed result with the expected result, and record what the run did not prove. That boundary matters: a passing local exercise is evidence for the bounded case, not for hosted, multi-user or production-scale behavior.</p><p><strong>Practice:</strong> repeat the example with one changed constraint — a larger input, a missing permission, a timeout, or a duplicate request — and predict the result before you run it. If the prediction is wrong, debug in order: symptom, hypothesis, evidence, fix. Do not change code until the evidence identifies the layer that failed.</p><p><strong>Final project (capstone):</strong> build one small end-to-end slice using HTTP, OAuth. Acceptance checks: the happy path passes, one failure path is handled with a clear message, inputs are validated at the boundary, and a short revision checklist records the trade-off you chose and the alternative you rejected. Finish with two interview answers: one conceptual explanation and one scenario where your design would need to change.</p></section></main>
 
 <script>
   document.querySelectorAll(".code .copy").forEach(btn => {

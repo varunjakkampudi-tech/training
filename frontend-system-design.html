@@ -227,7 +227,7 @@
 
     <!-- 1 -->
     <section id="intro">
-      <h2><span class="num"></span> What is Frontend System Design</h2>
+      <h2><span class="num"></span> What is Frontend System Design?</h2>
       <p class="lead">Frontend system design is the practice of making <b>architecture-level decisions</b> for a web UI so it stays fast, scalable, reliable, accessible, and maintainable as features, data, and team size grow. It's coding zoomed out: not "how do I write this component" but "how do all the pieces fit, and where are the trade-offs?"</p>
       <h3>What / Why / the problem it solves</h3>
       <ul>
@@ -266,7 +266,7 @@
       <div class="diagram">Prompt: "Design a news feed"
    ↓ Requirements   (infinite scroll? real-time? images? offline? #users?)
    ↓ Architecture   (Feed → FeedList → FeedItem; virtualized; data layer)
-   ↓ Data model     (posts normalized by id; cursor for pagination)
+   ↓ Data model     (posts normalized by ID; cursor for pagination)
    ↓ Interface      (GET /feed?cursor=..&limit=20; WS for new posts)
    ↓ Optimizations  (virtualization, image lazy-load, optimistic likes, prefetch)</div>
       <div class="callout tip"><b>First 2 minutes matter most:</b> spend them clarifying requirements. Jumping to components without pinning scope (real-time? scale? devices?) is the #1 reason candidates fail.</div>
@@ -316,7 +316,7 @@ Load      — deliver interactive content fast (&lt; 5s on mid-tier mobile)</div
       <p class="lead">You can't design a fast frontend without knowing what the browser actually does. A browser is several coordinated engines.</p>
       <div class="lesson-table-scroll" tabindex="0" role="group" aria-label="Scrollable table 5"><table>
         <tr><th>Component</th><th>Job</th></tr>
-        <tr><td>Networking</td><td>DNS, TCP/TLS, HTTP/2-3; fetch resources</td></tr>
+        <tr><td>Networking</td><td>DNS, TCP/TLS, HTTP/2 and HTTP/3; fetch resources</td></tr>
         <tr><td>HTML parser</td><td>Tokens → DOM tree</td></tr>
         <tr><td>CSS engine</td><td>Parse CSS → CSSOM; compute styles</td></tr>
         <tr><td>JS engine (V8, etc.)</td><td>Parse/compile/run JS (the main thread)</td></tr>
@@ -430,7 +430,7 @@ GET /client
  └─ FeedList (organism, virtualized)
      └─ FeedItem (molecule)
          ├─ Avatar (atom)  ├─ Text (atom)  └─ LikeButton (client leaf, interactive)</div>
-      <div class="callout tip"><b>Design decision:</b> lift interactivity to the smallest leaf. A feed of 1000 items should have 1000 tiny interactive <code class="inline">LikeButton</code>s, not 1000 fully-interactive item components — smaller re-render surface, smaller bundle.</div>
+      <div class="callout tip"><b>Design decision:</b> lift interactivity to the smallest leaf. A feed of 1000 items should have 1000 tiny interactive <code class="inline">LikeButton</code>s, not 1000 fully interactive item components — smaller re-render surface, smaller bundle.</div>
       <div class="callout warn"><b>Common mistake:</b> prop drilling data through many layers. Colocate state with where it's used, or use context/a store for truly global state — but don't put everything in one global store (see State Architecture).</div>
     </section>
 
@@ -474,7 +474,7 @@ GET /client
       </table></div>
       <div class="callout warn"><b>#1 anti-pattern:</b> putting <em>server</em> state in Redux and hand-writing loading/error/refetch. Use a server-cache library (React Query) — it handles caching, dedupe, background refetch, and stale-while-revalidate for you.</div>
       <h3>Normalization &amp; selectors</h3>
-      <p>For relational data, <b>normalize</b> (store entities by id, reference by id) to avoid duplication and keep updates O(1). Use <b>memoized selectors</b> (reselect) so components only re-render when their slice changes.</p>
+      <p>For relational data, <b>normalize</b> (store entities by ID and reference them by ID) to avoid duplication and keep updates O(1). Use <b>memoized selectors</b> (reselect) so components only re-render when their slice changes.</p>
       <div class="code"><div class="code-head"><span>Normalized store</span><button class="copy">Copy</button></div><pre>{
   posts: { byId: { 1: {id:1, author: 10}, 2: {...} }, allIds: [1,2] },
   users: { byId: { 10: {id:10, name: <span class="tok-str">"Aria"</span>} } }
@@ -512,7 +512,7 @@ Store updates → components re-render   (one direction, no surprises)</div>
   },
   onError: (_e, id, ctx) =&gt; qc.<span class="tok-fn">setQueryData</span>([<span class="tok-str">"post"</span>, id], ctx.prev), <span class="tok-com">// rollback</span>
 });</pre></div>
-      <div class="callout tip"><b>Interview point:</b> optimistic UI trades correctness-latency for perceived speed. Always design the rollback path and reconcile with the server's real response.</div>
+      <div class="callout tip"><b>Interview point:</b> optimistic UI trades confirmed correctness for perceived speed. Always design the rollback path and reconcile with the server's real response.</div>
       <h3 id="optimistic-intent-queue">Keep a newer optimistic edit visible when an earlier write fails</h3>
       <p>Suppose a user renames the same record twice before receiving a response. A snapshot rollback from the first write can erase the newer name on screen. Keep the last acknowledged server value separate from pending user intents. Display the latest pending name, or the acknowledged name when none remains. Serialize writes for this record; on a definitive rejection, remove only that intent. On success, adopt the canonical value returned by the server.</p>
       <p><strong>Run locally:</strong> <code>node --test examples/optimistic-intent-queue.test.mjs</code>. <a href="./examples/optimistic-intent-queue.test.mjs" download>Download the optimistic edit lab</a>. Reject the first write while the second remains pending: Draft B stays visible. Then accept it and observe Canonical B. The second case reverses the outcomes: if B is rejected, the view settles on Canonical A. Try removing the pending overlay from the displayed getter; both tests should fail.</p>
@@ -535,7 +535,7 @@ CDN edge cache
 Origin server → Database</div>
       <div class="lesson-table-scroll" tabindex="0" role="group" aria-label="Scrollable table 10"><table>
         <tr><th>Layer</th><th>Controlled by</th><th>Use</th></tr>
-        <tr><td>App/data cache</td><td>React Query/SWR (staleTime, cacheTime)</td><td>Dedupe, background refetch, SWR</td></tr>
+        <tr><td>App/data cache</td><td>React Query/SWR (staleTime, gcTime)</td><td>Dedupe, background refetch, SWR</td></tr>
         <tr><td>Service Worker</td><td>Cache API + strategies</td><td>Offline, instant repeat visits</td></tr>
         <tr><td>HTTP cache</td><td><code>Cache-Control</code>, <code>ETag</code></td><td>Static assets, API GETs</td></tr>
         <tr><td>CDN</td><td>Cache headers + purge</td><td>Global, near-user delivery</td></tr>
@@ -559,7 +559,7 @@ Origin server → Database</div>
         <tr><td>Over-fetching</td><td>Ask for only needed fields (GraphQL) or design task-specific REST endpoints (BFF)</td></tr>
         <tr><td>Waterfalls</td><td>Parallelize independent requests; prefetch on hover/route</td></tr>
         <tr><td>Errors</td><td>Consistent shape (code + message); handle loading/empty/error states in the UI</td></tr>
-        <tr><td>Real-time</td><td>WebSocket (bi-directional), SSE (server→client), polling (simple)</td></tr>
+        <tr><td>Real-time</td><td>WebSocket (bidirectional), SSE (server→client), polling (simple)</td></tr>
       </table></div>
       <div class="callout tip"><b>BFF pattern (Backend-for-Frontend):</b> a thin API tailored to the UI that aggregates/reshapes microservice data — kills client-side waterfalls and over-fetching. Common in large frontends.</div>
       <details class="qa"><summary>WebSocket vs SSE vs polling — how do you choose?</summary><div class="ans"><p>Polling: simplest, fine for low-frequency updates; wastes requests. SSE: one-way server→client stream over HTTP, auto-reconnect — great for feeds/notifications. WebSocket: full-duplex, low latency — needed for chat, collaboration, live cursors. Choose the least powerful option that meets the latency/direction needs.</p></div></details>
@@ -600,7 +600,7 @@ python -m http.server 8000 --bind 127.0.0.1</code></pre>
       <div class="callout tip"><strong>Run it locally:</strong> use Node.js 22 or newer from the repository root. No installation, database or account is needed. Read the <a href="./examples/stable-activity-cursor.mjs">loopback server</a> and <a href="./examples/stable-activity-cursor.test.mjs">HTTP tests</a>.</div>
       <pre tabindex="0"><code>node --test examples/stable-activity-cursor.test.mjs</code></pre>
       <p><strong>Expected:</strong> four passing HTTP tests. With changing page sizes, tied times still visit IDs <code>11, 10 | 5 | 2, 8</code> exactly once. The next generation inserts a row, moves another, and removes rows, but the active traversal does not change. A wrong filter or modified token gives <code>400</code>; a valid cursor for an evicted snapshot gives <code>410</code>. Empty and final pages have a null continuation. If the server cannot bind locally, check loopback permissions rather than changing the listener to a public address.</p>
-      <p><strong>Production tradeoff:</strong> this fixture copies and retains two generations in process memory and uses a per-process signing key. Process restart invalidates existing cursors. A production design needs authorized queries, a retention/expiry budget and durable or consistently shared versions/keys; a plain timestamp cutoff cannot freeze later updates or deletions. An append-only immutable feed might be able to use a high-water mark instead. For a SQL implementation with non-null keys and both sort directions descending, start with <code>(timestamp, id) &lt; ($time, $id)</code> in the chosen version, then validate a matching index with query plans. See PostgreSQL's <a href="https://www.postgresql.org/docs/current/functions-comparisons.html#ROW-WISE-COMPARISON">row comparison</a> and <a href="https://www.postgresql.org/docs/current/indexes-ordering.html">index ordering</a>. The lab does not run PostgreSQL, implement the frontend restart control, or benchmark hosted or database traffic.</p>
+      <p><strong>Production trade-off:</strong> this fixture copies and retains two generations in process memory and uses a per-process signing key. Process restart invalidates existing cursors. A production design needs authorized queries, a retention/expiry budget and durable or consistently shared versions/keys; a plain timestamp cutoff cannot freeze later updates or deletions. An append-only immutable feed might be able to use a high-water mark instead. For a SQL implementation with non-null keys and both sort directions descending, start with <code>(timestamp, id) &lt; ($time, $id)</code> in the chosen version, then validate a matching index with query plans. See PostgreSQL's <a href="https://www.postgresql.org/docs/current/functions-comparisons.html#ROW-WISE-COMPARISON">row comparison</a> and <a href="https://www.postgresql.org/docs/current/indexes-ordering.html">index ordering</a>. The lab does not run PostgreSQL, implement the frontend restart control, or benchmark hosted or database traffic.</p>
           <h3 id="durable-activity-cursor-lab">Durable cursor lab: restart the server without restarting the feed</h3>
       <p><strong>Scenario:</strong> A support agent is halfway through a filtered activity feed when the service restarts. A new feed generation was published in the meantime. The next page should use the same retained ordering and filter, not the new generation.</p>
       <figure><pre tabindex="0"><code>First page -&gt; latest generation + filter + (timestamp, id) boundary
@@ -648,7 +648,7 @@ Retention evicts that generation -&gt; 410 + explicit restart signal</code></pre
         <li><b>a11y:</b> <code class="inline">role="combobox"</code>, <code class="inline">aria-activedescendant</code>, arrow-key navigation, announce result counts.</li>
         <li><b>Backend:</b> prefix index / trie / search engine (Elasticsearch); return ranked, minimal fields.</li>
       </ul>
-      <div class="callout warn"><b>The classic race bug:</b> "reactjs" results arrive after "react" results and overwrite them. Fix by cancelling stale requests <em>or</em> ignoring responses whose query no longer matches the current input.</div>
+      <div class="callout warn"><b>The classic race bug:</b> "reactjs" results arrive after "react" results and overwrite them. Fix by canceling stale requests <em>or</em> ignoring responses whose query no longer matches the current input.</div>
     </section>
 
     <!-- 17 -->
@@ -787,7 +787,7 @@ initial load ships only the current route's JS; rest loads on navigation</div>
         <tr><td>JS/CSS</td><td>Minify, compress (Brotli/gzip), code-split, remove dead CSS (PurgeCSS)</td></tr>
         <tr><td>Fonts</td><td>Self-host, subset, <code>font-display: swap</code>, preload, WOFF2, variable fonts</td></tr>
         <tr><td>Loading order</td><td><code>preload</code> critical, <code>prefetch</code> next, <code>preconnect</code> to origins, <code>defer</code> JS</td></tr>
-        <tr><td>Transfer</td><td>HTTP/2-3 multiplexing; long cache + content hashing for immutables</td></tr>
+        <tr><td>Transfer</td><td>HTTP/2 and HTTP/3 multiplexing; long cache lifetimes plus content hashing for immutable assets</td></tr>
       </table></div>
       <div class="callout tip"><b>Resource hints cheat sheet:</b> <code class="inline">preconnect</code> (warm a connection to an origin), <code class="inline">preload</code> (fetch a critical resource now), <code class="inline">prefetch</code> (fetch a likely-next resource at low priority), <code class="inline">dns-prefetch</code> (resolve DNS early).</div>
     </section>
@@ -801,11 +801,11 @@ initial load ships only the current route's JS; rest loads on navigation</div>
    ↓ modern format (AVIF/WebP by Accept header)
    ↓ compress (quality ~75)
    ↓ lazy-load below the fold; priority-load the LCP image
-   ↓ set width/height (no CLS) → serve from CDN</div>
+   ↓ set width/height (prevents image-caused CLS) → serve from CDN</div>
       <ul>
         <li><b>Responsive:</b> <code class="inline">srcset</code>/<code class="inline">sizes</code> serve the right resolution per device (don't ship a 2000px image to a phone).</li>
         <li><b>Format:</b> AVIF/WebP over JPEG/PNG; SVG for icons.</li>
-        <li><b>No CLS:</b> always set <code class="inline">width</code>/<code class="inline">height</code> (or <code class="inline">aspect-ratio</code>); use a blur/LQIP placeholder.</li>
+        <li><b>Prevent CLS:</b> always set <code class="inline">width</code>/<code class="inline">height</code> (or <code class="inline">aspect-ratio</code>); use a blur/LQIP placeholder.</li>
         <li><b>LCP:</b> preload/priority the hero image; lazy-load the rest.</li>
       </ul>
       <div class="callout tip"><b>Framework help:</b> <code class="inline">next/image</code> and image CDNs (Cloudinary, imgix) automate resize + format + CDN. Roll-your-own = an image proxy + CDN.</div>
@@ -874,7 +874,7 @@ initial load ships only the current route's JS; rest loads on navigation</div>
         <tr><td><b>Token theft</b></td><td>Store tokens in <code>httpOnly</code>, <code>Secure</code>, <code>SameSite</code> cookies, not <code>localStorage</code> (XSS-readable). <code>httpOnly</code> prevents token <em>reading</em>; XSS could still act as the user, so XSS prevention and CSRF protection remain necessary</td></tr>
         <tr><td><b>Clickjacking</b></td><td><code>X-Frame-Options</code> / CSP <code>frame-ancestors</code></td></tr>
         <tr><td><b>Supply chain</b></td><td>Lockfiles, SRI on external scripts, audit deps, pin versions</td></tr>
-        <tr><td><b>Sensitive data</b></td><td>Never trust the client; enforce authZ on the server; don't ship secrets to the bundle</td></tr>
+        <tr><td><b>Sensitive data</b></td><td>Never trust the client; enforce authorization on the server; don't ship secrets to the bundle</td></tr>
       </table></div>
       <div class="callout warn"><b>Golden rule:</b> the frontend can improve UX security but <b>can never be the security boundary</b> — any client check is bypassable. Validate and authorize on the server.</div>
     </section>
@@ -882,7 +882,7 @@ initial load ships only the current route's JS; rest loads on navigation</div>
     <!-- 25 -->
     <section id="accessibility">
       <h2><span class="num"></span> Accessibility (a11y)</h2>
-      <p class="lead">An accessible design decision, not an afterthought. Bake in semantics, keyboard support, and ARIA where native HTML falls short.</p>
+      <p class="lead">Accessibility is a design decision, not an afterthought. Bake in semantics, keyboard support, and ARIA where native HTML falls short.</p>
       <ul>
         <li><b>Semantic HTML first</b> — <code class="inline">button</code>/<code class="inline">nav</code>/<code class="inline">main</code> give roles + keyboard behavior free.</li>
         <li><b>Keyboard</b> — everything operable via Tab/Enter/Space/Arrows; visible focus; no traps (except modals).</li>
@@ -943,11 +943,11 @@ initial load ships only the current route's JS; rest loads on navigation</div>
     <!-- 29 -->
     <section id="micro-frontends">
       <h2><span class="num"></span> Micro-Frontends</h2>
-      <p class="lead">Split a large app into independently-built, independently-deployed pieces owned by different teams — the frontend analog of microservices.</p>
+      <p class="lead">Split a large app into independently built, independently deployed pieces owned by different teams — the frontend analog of microservices.</p>
       <div class="lesson-table-scroll" tabindex="0" role="group" aria-label="Scrollable table 16"><table>
         <tr><th>Approach</th><th>How</th></tr>
         <tr><td>Build-time</td><td>Packages composed at build (simple, but coupled deploys)</td></tr>
-        <tr><td>Run-time (Module Federation)</td><td>Webpack MF loads remote bundles at runtime — independent deploys</td></tr>
+        <tr><td>Runtime (Module Federation)</td><td>Webpack MF loads remote bundles at runtime — independent deploys</td></tr>
         <tr><td>Iframe / Web Components</td><td>Strong isolation; integration/UX cost</td></tr>
         <tr><td>Route-based (shell)</td><td>A shell app routes to team-owned sub-apps</td></tr>
       </table></div>
@@ -975,7 +975,7 @@ initial load ships only the current route's JS; rest loads on navigation</div>
         <li><b>Design tokens</b> — colors/spacing/typography as named values; one source of truth, themeable.</li>
         <li><b>Primitives</b> — accessible Button, Input, Modal, Menu (often headless + styled).</li>
         <li><b>Docs</b> — Storybook: browse, test, and document components in isolation.</li>
-        <li><b>Versioning</b> — semver the package; a change ripples to every consumer, so test thoroughly.</li>
+        <li><b>Versioning</b> — version the package with semver; a change ripples to every consumer, so test thoroughly.</li>
         <li><b>Semantic tokens</b> — name by intent (<code class="inline">color.text.danger</code>), not value; enables theming &amp; dark mode.</li>
         <li><b>Regression testing</b> — visual regression (Chromatic), accessibility regression (axe in CI), and Storybook interaction tests catch breakage before it ships.</li>
         <li><b>Token pipeline</b> — design → code sync (Figma → Style Dictionary → CSS vars/TS) keeps design and code in lockstep.</li>
@@ -1043,7 +1043,7 @@ Concerns:   reconnection/backoff, ordering, dedupe, optimistic + reconcile,
         <tr><td><b>ISR</b></td><td>Build + revalidate</td><td>Strong</td><td>After hydration</td><td>Yes (with TTL)</td><td>Low</td><td>Catalogs, semi-dynamic</td></tr>
         <tr><td><b>Streaming SSR</b></td><td>Per request, chunked</td><td>Strong</td><td>Progressive</td><td>Partial</td><td>High</td><td>Slow-data pages (fast TTFB)</td></tr>
         <tr><td><b>Islands</b></td><td>Static + interactive islands</td><td>Strong</td><td>Only islands hydrate</td><td>Mostly</td><td>Low</td><td>Content sites w/ few widgets</td></tr>
-        <tr><td><b>Partial/Progressive hydration</b></td><td>SSR + selective hydrate</td><td>Strong</td><td>Prioritized/lazy</td><td>Partial</td><td>Medium</td><td>Big pages, limit JS cost</td></tr>
+        <tr><td><b>Partial/Progressive hydration</b></td><td>SSR + selective hydration</td><td>Strong</td><td>Prioritized/lazy</td><td>Partial</td><td>Medium</td><td>Big pages, limit JS cost</td></tr>
       </table></div>
       <div class="callout tip"><b>Hydration is the hidden cost:</b> SSR/SSG paint fast but the page isn't interactive until JS hydrates. Islands / partial / progressive hydration reduce that cost by hydrating only what's interactive, when it matters.</div>
     </section>
@@ -1074,7 +1074,7 @@ Concerns:   reconnection/backoff, ordering, dedupe, optimistic + reconcile,
         <tr><th>Leak source</th><th>Fix</th></tr>
         <tr><td>Detached DOM held by JS</td><td>Null references; remove nodes and their handlers together</td></tr>
         <tr><td>Uncleared timers/intervals/observers</td><td>Clean up in effect teardown</td></tr>
-        <tr><td>Un-removed event listeners</td><td><code>removeEventListener</code>; use <code>AbortController</code> signals</td></tr>
+        <tr><td>Event listeners that are not removed</td><td><code>removeEventListener</code>; use <code>AbortController</code> signals</td></tr>
         <tr><td>Retained closures / large caches</td><td>Bound cache size (LRU); release when done; <code>WeakMap</code></td></tr>
         <tr><td>Image memory (huge decoded bitmaps)</td><td>Right-size images; virtualization unmounts off-screen ones</td></tr>
       </table></div>
@@ -1159,7 +1159,7 @@ Work-completion measurement ends only after all eight slices.</code></pre><figca
       <h2><span class="num"></span> Network Optimization</h2>
       <p class="lead">Beyond caching: how to move bytes faster and start earlier.</p>
       <ul>
-        <li><b>HTTP/2 multiplexing:</b> many requests over one connection (no head-of-line blocking of HTTP/1).</li>
+        <li><b>HTTP/2 multiplexing:</b> many requests over one connection, removing HTTP/1.1 request-level head-of-line blocking (TCP-level blocking can remain).</li>
         <li><b>HTTP/3 (QUIC):</b> UDP-based, faster connection setup, resilient to packet loss / network switches.</li>
         <li><b>Priority Hints (<code class="inline">fetchpriority</code>):</b> tell the browser which resources matter (hero image high, below-fold low).</li>
         <li><b>Early Hints (103):</b> server hints the browser to preconnect/preload before the full response.</li>
@@ -1181,7 +1181,7 @@ Work-completion measurement ends only after all eight slices.</code></pre><figca
         <li>When the viewer leaves, use the request's <code class="inline">AbortController</code> to interrupt a pending read. An early loop exit cancels the reader and releases its lock; simply breaking cannot interrupt an already outstanding read.</li>
       </ol>
       <p><strong>Run the exercise:</strong> <code>node --test examples/dispatch-stream-decoder.test.mjs</code>. Open the <a href="./examples/dispatch-stream-decoder.mjs">record decoder</a> and <a href="./examples/dispatch-stream-decoder.test.mjs">test fixture</a>. Every split position in the same fixture must yield the same two records, including in the middle of a Telugu character. Remove the streaming decode flag to see the split-byte case fail. The fixture uses native Web Streams in Node, not a real proxy or hosted connection.</p>
-      <details class="qa"><summary>The page shows two events and then a connection reset. Should it retry from the start?</summary><div class="ans"><p>Keep confirmed events visible. Reconnect from an opaque, server-issued cursor when supported and make application idempotent by event ID. If replay is unavailable, request a fresh authoritative snapshot; silently appending a restart can double-count earlier events. Track failures by stage and release, not by logging customer payloads.</p></div></details>
+      <details class="qa"><summary>The page shows two events and then a connection reset. Should it retry from the start?</summary><div class="ans"><p>Keep confirmed events visible. Reconnect from an opaque, server-issued cursor when supported and make the application idempotent by event ID. If replay is unavailable, request a fresh authoritative snapshot; silently appending a restart can double-count earlier events. Track failures by stage and release, not by logging customer payloads.</p></div></details>
       <p>References: <a href="https://encoding.spec.whatwg.org/#interface-textdecoder">WHATWG Encoding: TextDecoder</a> and <a href="https://streams.spec.whatwg.org/#default-reader-class">WHATWG Streams: default reader</a>.</p>
     </section>
 
@@ -1293,9 +1293,9 @@ node --test examples/frontend-system-stock-cache.test.mjs</code></pre>
       <p class="lead">Apply the framework to canonical prompts. For each: requirements → architecture → data → optimizations.</p>
 
       <h3>📰 Design a News Feed (Twitter / Facebook)</h3>
-      <div class="diagram">Requirements: infinite feed, real-time new posts, images, likes, offline-ish
+      <div class="diagram">Requirements: infinite feed, real-time new posts, images, likes, offline support
 Architecture:  FeedPage → VirtualizedList → FeedItem(LikeButton leaf)
-Data:          posts normalized by id; cursor pagination; WS for new posts
+Data:          posts normalized by ID; cursor pagination; WS for new posts
 Optimizations: virtualization + cursor infinite scroll, image lazy-load + LCP priority,
                optimistic likes, prefetch next page, skeletons, SWR cache</div>
 
@@ -1306,7 +1306,7 @@ Backend: trie/prefix index or search engine; return top-N minimal fields</div>
 
       <h3>🖼️ Design an Image Gallery / Pinterest grid</h3>
       <div class="diagram">Masonry/virtualized grid → responsive srcset + AVIF/WebP → lazy-load + LQIP blur →
-CDN delivery → infinite scroll (cursor) → set dimensions (no CLS) → priority the LCP tile</div>
+CDN delivery → infinite scroll (cursor) → set dimensions (prevents image-caused CLS) → prioritize the LCP tile</div>
 
       <h3>📝 Design a Collaborative Editor (Google Docs)</h3>
       <div class="diagram">WebSocket transport → CRDT/OT for concurrent edits → presence + remote cursors →
@@ -1315,10 +1315,10 @@ optimistic local apply + server reconcile → offline queue + sync → autosave 
       <div class="diagram">News Feed:   Browser → CDN(assets) → Edge(auth) → BFF/API → Cache → DB
                                         └→ WebSocket(new posts) → RUM/Monitoring
 E-commerce:  Browser → CDN → Edge → API → Cache → DB
-             ISR product pages · client cart · Server-Action checkout · payment svc
+             ISR product pages · client cart · Server-Action checkout · payment service
 Dashboard:   Browser(CSR) → BFF(aggregates microservices) → Cache → DBs
              virtualized tables · web workers for heavy compute · URL state
-Chat:        Browser ⇄ WebSocket gateway → message svc → DB/queue
+Chat:        Browser ⇄ WebSocket gateway → message service → DB/queue
              presence · optimistic send + reconcile · offline queue → Monitoring
 Video:       Browser → CDN(HLS/DASH segments) → adaptive bitrate
              preload next segment · poster LCP · analytics beacons</div>
@@ -1409,7 +1409,7 @@ Video:       Browser → CDN(HLS/DASH segments) → adaptive bitrate
 <details><summary>Design autocomplete?</summary><p>Debounce, abort stale, cache, combobox a11y, highlight, empty/error states, analytics.</p></details>
 <details><summary>SSR vs CSR?</summary><p>SEO/first paint/personalization vs interactivity cost; choose per route.</p></details>
 <details><summary>State taxonomy?</summary><p>Local, shared client, server cache, URL, form — place each deliberately.</p></details>
-<details><summary>Micro-frontends when?</summary><p>Multiple teams needing independent deploy; otherwise monolith with boundaries.</p></details>
+<details><summary>When should you use micro-frontends?</summary><p>Multiple teams needing independent deploy; otherwise monolith with boundaries.</p></details>
 </section>
 <section id="fsd-revision">
 <h2>Revision checklist and sources</h2>
@@ -1425,7 +1425,7 @@ Video:       Browser → CDN(HLS/DASH segments) → adaptive bitrate
       <h3>🟢 Fundamentals</h3>
       <details class="qa"><summary>How does the browser render a page (pixel pipeline)?</summary><div class="ans"><p>Parse HTML→DOM and CSS→CSSOM, combine into the render tree, run Layout (geometry), Paint (pixels), then Composite (GPU layers). Layout is most expensive; compositing (transform/opacity) is cheapest.</p></div></details>
       <details class="qa"><summary>What is the Critical Rendering Path and how do you optimize it?</summary><div class="ans"><p>The minimum steps to first paint. Optimize by minimizing/inlining critical CSS, deferring non-critical JS (defer/async), preloading the LCP image/font, and server-rendering the initial HTML.</p></div></details>
-      <details class="qa"><summary>reflow vs repaint vs composite?</summary><div class="ans"><p>Reflow/layout recomputes geometry (expensive); repaint fills pixels (medium); composite moves existing GPU layers (cheap). Animate transform/opacity to stay composite-only.</p></div></details>
+      <details class="qa"><summary>Reflow vs repaint vs composite?</summary><div class="ans"><p>Reflow/layout recomputes geometry (expensive); repaint fills pixels (medium); composite moves existing GPU layers (cheap). Animate transform/opacity to stay composite-only.</p></div></details>
       <h3>🟡 Patterns</h3>
       <details class="qa"><summary>How do you render a list of 100,000 items?</summary><div class="ans"><p>Virtualization/windowing — only render the ~20 rows in/near the viewport with a tall spacer for scroll height, recycling rows as you scroll. Pair with cursor pagination + infinite scroll for the data.</p></div></details>
       <details class="qa"><summary>Offset vs cursor pagination?</summary><div class="ans"><p>Offset (page/limit) is simple and allows page jumps but is slow deep in large tables and shifts items when data changes. Cursor (keyset) is stable and fast for feeds/real-time but can't jump to arbitrary pages. Use cursor for feeds, offset for admin tables.</p></div></details>
@@ -1437,7 +1437,7 @@ Video:       Browser → CDN(HLS/DASH segments) → adaptive bitrate
       <details class="qa"><summary>How do you make navigation feel instant?</summary><div class="ans"><p>Route-based code splitting + prefetch the next chunk/data on hover/idle, cache with SWR, optimistic updates for mutations, and skeletons/streaming so the shell paints immediately.</p></div></details>
       <h3>🟣 Performance &amp; Production</h3>
       <details class="qa"><summary>Your app feels janky (poor INP) — how do you debug?</summary><div class="ans"><p>Long main-thread tasks block input. Profile with Chrome Performance to find long tasks; break them up (yield, <code class="inline">scheduler</code>), move heavy work to a Web Worker, debounce/throttle handlers, virtualize lists, and ship less JS (code-split). Animate transform/opacity only.</p></div></details>
-      <details class="qa"><summary>How do you improve LCP?</summary><div class="ans"><p>Fast TTFB (CDN/SSR), preload + priority the hero image, optimize its size/format (AVIF/WebP + srcset), self-host + preload the LCP font, and remove render-blocking CSS/JS. Set dimensions to avoid CLS.</p></div></details>
+      <details class="qa"><summary>How do you improve LCP?</summary><div class="ans"><p>Fast TTFB (CDN/SSR), preload and prioritize the hero image, optimize its size/format (AVIF/WebP + srcset), self-host + preload the LCP font, and remove render-blocking CSS/JS. Set dimensions to avoid CLS.</p></div></details>
       <details class="qa"><summary>How do you make a frontend observable?</summary><div class="ans"><p>RUM with the <code class="inline">web-vitals</code> library (field LCP/INP/CLS), error tracking (Sentry + source maps + error boundaries), breadcrumbs/tracing with correlation IDs to the API, and alerts on regressions.</p></div></details>
       <details class="qa"><summary>When would you NOT use micro-frontends?</summary><div class="ans"><p>For a single small/medium team — the org-scaling benefit doesn't justify the cost of duplicated deps, version skew, and integration complexity. Prefer a modular monolith with feature folders + a design system.</p></div></details>
     </section>

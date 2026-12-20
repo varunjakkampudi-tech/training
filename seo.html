@@ -210,8 +210,8 @@
       <h3>In plain English (start here if you're new)</h3>
       <p>When someone types a query into Google, it shows a list of results. <b>SEO</b> is everything you do to help your page appear <em>higher</em> in that list — because higher results get far more clicks. It's called <b>organic</b> traffic because you don't pay per click (unlike ads); you earn the ranking by being fast, relevant, trustworthy, and easy for search engines to read.</p>
       <ul>
-        <li><b>Organic</b> — free clicks earned through ranking. This is what SEO targets.</li>
-        <li><b>Paid (SEM/ads)</b> — you pay to appear at the top; stops when the budget stops.</li>
+        <li><b>Organic</b> — unpaid clicks earned through ranking. This is what SEO targets.</li>
+        <li><b>Paid (ads)</b> — you pay to appear at the top; stops when the budget stops.</li>
       </ul>
       <div class="callout"><b>The goal in one line:</b> make it effortless for a search engine to (1) <em>find</em> your pages, (2) <em>understand</em> what they're about, and (3) <em>trust</em> them enough to rank them for the right searches. The three pillars below map exactly to those steps.</div>
       <div class="lesson-table-scroll" tabindex="0" role="group" aria-label="Scrollable table 1"><table>
@@ -328,7 +328,7 @@ Sitemap: https://site.com/sitemap.xml
         <li><b>Semantic HTML</b> (<code class="inline">article</code>, <code class="inline">nav</code>, <code class="inline">main</code>) aids understanding.</li>
         <li><b>Descriptive alt text</b> on images (also accessibility).</li>
         <li><b>Search intent</b> — match informational/navigational/transactional intent; write for humans first.</li>
-        <li><b>E-E-A-T</b> — Experience, Expertise, Authoritativeness, Trust.</li>
+        <li><b>E-E-A-T</b> — Experience, Expertise, Authoritativeness, Trustworthiness.</li>
       </ul>
       <h3>Keyword research &amp; search intent</h3>
       <p>Before writing, find the words real users type and <em>why</em> they type them. Intent determines the page you should build.</p>
@@ -357,7 +357,7 @@ Sitemap: https://site.com/sitemap.xml
     <!-- STRUCTURED -->
     <section id="structured">
       <h2><span class="num"></span> Structured Data (Schema.org)</h2>
-      <p class="lead">JSON-LD markup helps engines understand content and unlocks rich results (stars, FAQs, breadcrumbs).</p>
+      <p class="lead">JSON-LD markup helps engines understand content and can make it eligible for rich results (such as stars and breadcrumbs; eligibility varies by type).</p>
       <div class="code"><div class="code-head"><span>Product JSON-LD</span><button class="copy">Copy</button></div><pre><span class="tok-tag">&lt;script</span> type=<span class="tok-str">"application/ld+json"</span><span class="tok-tag">&gt;</span>
 {
   <span class="tok-str">"@context"</span>: <span class="tok-str">"https://schema.org"</span>,
@@ -383,9 +383,9 @@ Sitemap: https://site.com/sitemap.xml
       <h2><span class="num"></span> Core Web Vitals</h2>
       <div class="lesson-table-scroll" tabindex="0" role="group" aria-label="Scrollable table 5"><table>
         <tr><th>Metric</th><th>Measures</th><th>Good</th></tr>
-        <tr><td><b>LCP</b> (Largest Contentful Paint)</td><td>Loading</td><td>&lt; 2.5s</td></tr>
-        <tr><td><b>INP</b> (Interaction to Next Paint)</td><td>Responsiveness</td><td>&lt; 200ms</td></tr>
-        <tr><td><b>CLS</b> (Cumulative Layout Shift)</td><td>Visual stability</td><td>&lt; 0.1</td></tr>
+        <tr><td><b>LCP</b> (Largest Contentful Paint)</td><td>Loading</td><td>≤ 2.5s</td></tr>
+        <tr><td><b>INP</b> (Interaction to Next Paint)</td><td>Responsiveness</td><td>≤ 200ms</td></tr>
+        <tr><td><b>CLS</b> (Cumulative Layout Shift)</td><td>Visual stability</td><td>≤ 0.1</td></tr>
       </table></div>
       <h3>How to improve each</h3>
       <ul>
@@ -397,11 +397,11 @@ Sitemap: https://site.com/sitemap.xml
         <svg viewBox="0 0 660 150" role="img" aria-label="Timeline of a page load showing when LCP, INP, and CLS are measured">
           <line x1="30" y1="90" x2="620" y2="90" stroke="#e0a800" stroke-width="2"/>
           <circle cx="30" cy="90" r="4" class="bxf"/><text x="30" y="112" text-anchor="middle" class="s-sub" font-size="9">0s: navigation start</text>
-          <circle cx="240" cy="90" r="6" class="bxg"/><text x="240" y="60" text-anchor="middle" class="s-lbl" font-size="10.5" fill="#166534">LCP</text><text x="240" y="112" text-anchor="middle" class="s-sub" font-size="9">largest element painted (&lt; 2.5s)</text>
-          <circle cx="400" cy="90" r="6" class="bx"/><text x="400" y="60" text-anchor="middle" class="s-lbl" font-size="10.5">INP</text><text x="400" y="112" text-anchor="middle" class="s-sub" font-size="9">slowest interaction (&lt; 200ms each)</text>
-          <circle cx="560" cy="90" r="6" class="bxr"/><text x="560" y="60" text-anchor="middle" class="s-lbl" font-size="10.5" fill="#b91c1c">CLS</text><text x="560" y="112" text-anchor="middle" class="s-sub" font-size="9">unexpected layout shifts (accumulated, &lt; 0.1)</text>
+          <circle cx="240" cy="90" r="6" class="bxg"/><text x="240" y="60" text-anchor="middle" class="s-lbl" font-size="10.5" fill="#166534">LCP</text><text x="240" y="112" text-anchor="middle" class="s-sub" font-size="9">largest element painted (≤ 2.5s)</text>
+          <circle cx="400" cy="90" r="6" class="bx"/><text x="400" y="60" text-anchor="middle" class="s-lbl" font-size="10.5">INP</text><text x="400" y="112" text-anchor="middle" class="s-sub" font-size="9">near-worst interaction (≤ 200ms)</text>
+          <circle cx="560" cy="90" r="6" class="bxr"/><text x="560" y="60" text-anchor="middle" class="s-lbl" font-size="10.5" fill="#b91c1c">CLS</text><text x="560" y="112" text-anchor="middle" class="s-sub" font-size="9">unexpected layout shifts (accumulated, ≤ 0.1)</text>
         </svg>
-        <figcaption>LCP is a single point-in-time measurement (when the biggest above-the-fold element finishes painting); INP samples every user interaction across the page's whole lifetime and reports the worst; CLS accumulates every unexpected shift, so it's measured across the entire session, not one moment.</figcaption>
+        <figcaption>LCP is a single point-in-time measurement (when the biggest above-the-fold element finishes painting); INP samples user interactions across the page's whole lifetime and reports a near-worst (high-percentile) value; CLS accumulates every unexpected shift, so it's measured across the entire session, not one moment.</figcaption>
       </figure>
       <div class="callout"><b>Field vs lab:</b> CrUX/Search Console = real-user field data (what ranks); Lighthouse/PageSpeed = lab data (for debugging).</div>
     </section>
@@ -417,8 +417,8 @@ Sitemap: https://site.com/sitemap.xml
         <tr><td><b>SSG</b> (static)</td><td>Strongest + fastest</td><td>Blogs, docs, marketing</td></tr>
         <tr><td><b>ISR</b> (incremental)</td><td>Strong — static + periodic revalidation</td><td>E-commerce catalogs</td></tr>
       </table></div>
-      <div class="callout warn"><b>CSR pitfalls:</b> content behind JS may be delayed/missed; use SSR/SSG (Next.js/Nuxt) or dynamic rendering/prerendering for bots. Ensure links are real <code class="inline">&lt;a href&gt;</code> (not JS-only onClick).</div>
-      <div class="realworld"><h3>🌍 React/Next SEO</h3><p>Use Next.js with <code class="inline">generateMetadata</code>/<code class="inline">next/head</code> for per-page titles/canonicals, SSR/SSG for content pages, <code class="inline">next/image</code> for LCP/CLS, and route-level sitemaps.</p></div>
+      <div class="callout warn"><b>CSR pitfalls:</b> content behind JS may be delayed/missed; use SSR/SSG (Next.js/Nuxt) or prerendering; treat dynamic rendering as a temporary workaround, not a long-term substitute. Ensure links are real <code class="inline">&lt;a href&gt;</code> (not JS-only onClick).</div>
+      <div class="realworld"><h3>🌍 React/Next SEO</h3><p>Use Next.js with <code class="inline">generateMetadata</code> (App Router) or <code class="inline">next/head</code> (Pages Router) for per-page titles/canonicals, SSR/SSG for content pages, <code class="inline">next/image</code> for LCP/CLS, and route-level sitemaps.</p></div>
     </section>
 
     <section id="discovery-render-index">
@@ -543,7 +543,7 @@ python examples/seo-migration-test.py</code></pre>
       <h2><span class="num"></span> Best Practices</h2>
       <ul>
         <li>Unique title + description per page; one <code class="inline">h1</code>; semantic structure.</li>
-        <li>Fast, mobile-first, HTTPS; pass Core Web Vitals.</li>
+        <li>Fast, mobile-first, HTTPS; meet Core Web Vitals thresholds.</li>
         <li>Canonical URLs; clean, descriptive URLs; fix duplicates.</li>
         <li>XML sitemap + robots.txt; submit to Search Console.</li>
         <li>Structured data for eligible content.</li>
@@ -612,7 +612,7 @@ python examples/seo-migration-test.py</code></pre>
 <details><summary>robots.txt vs noindex?</summary><p>robots.txt blocks crawling; noindex blocks indexing but requires crawl to be seen. Never combine for deindexing.</p></details>
 <details><summary>Canonical purpose?</summary><p>Declares preferred URL among duplicates; align all signals to it.</p></details>
 <details><summary>Field vs lab CWV?</summary><p>Field is real users (CrUX, ranking-relevant); lab is diagnosis under controlled conditions.</p></details>
-<details><summary>Meta keywords?</summary><p>Dead signal for Google; remove.</p></details>
+<details><summary>Meta keywords?</summary><p>Ignored by Google; do not rely on it.</p></details>
 </section>
 <section id="seo-revision">
 <h2>Revision checklist and sources</h2>
@@ -629,14 +629,14 @@ python examples/seo-migration-test.py</code></pre>
       <details class="qa"><summary>Crawling vs indexing vs ranking?</summary><div class="ans"><p>Crawling discovers URLs; indexing stores/understands content; ranking orders results for a query by relevance and authority signals.</p></div></details>
       <details class="qa"><summary>robots.txt vs noindex?</summary><div class="ans"><p><code class="inline">robots.txt</code> blocks crawling (page can still be indexed if linked); <code class="inline">noindex</code> keeps it out of the index but the page must be crawlable to see the tag.</p></div></details>
       <details class="qa"><summary>What is a canonical tag?</summary><div class="ans"><p>It signals the preferred URL among duplicates; the search engine may choose another canonical.</p></div></details>
-      <details class="qa"><summary>What are Core Web Vitals?</summary><div class="ans"><p>LCP (loading, &lt;2.5s), INP (responsiveness, &lt;200ms), CLS (visual stability, &lt;0.1) — real-user UX metrics that affect ranking.</p></div></details>
+      <details class="qa"><summary>What are Core Web Vitals?</summary><div class="ans"><p>LCP (loading, ≤2.5s), INP (responsiveness, ≤200ms), CLS (visual stability, ≤0.1) — real-user UX metrics that affect ranking.</p></div></details>
       <details class="qa"><summary>How do you improve LCP / CLS / INP?</summary><div class="ans"><p>LCP: optimize/preload hero, CDN, cut render-blocking. CLS: size media, reserve space, font-display. INP: break long tasks, defer JS, use workers.</p></div></details>
-      <details class="qa"><summary>CSR vs SSR vs SSG for SEO?</summary><div class="ans"><p>SSG is best (static HTML, fastest), SSR strong (HTML per request), CSR weakest (content needs JS). Use SSR/SSG for pages that must rank.</p></div></details>
+      <details class="qa"><summary>CSR vs SSR vs SSG for SEO?</summary><div class="ans"><p>SSG is usually strongest for static content (static HTML, fastest), SSR strong (HTML per request), CSR weakest (content needs JS). Use SSR/SSG for pages that must rank.</p></div></details>
       <details class="qa"><summary>How does Google handle JavaScript?</summary><div class="ans"><p>It crawls, queues for rendering (headless Chromium), then indexes the rendered HTML — slower and imperfect, so critical content shouldn't rely solely on client JS.</p></div></details>
-      <details class="qa"><summary>What is structured data?</summary><div class="ans"><p>Schema.org markup (JSON-LD) describing content to enable rich results (ratings, FAQs, breadcrumbs).</p></div></details>
+      <details class="qa"><summary>What is structured data?</summary><div class="ans"><p>Schema.org markup (JSON-LD) describing content so it can be eligible for rich results (such as ratings and breadcrumbs).</p></div></details>
       <details class="qa"><summary>What is mobile-first indexing?</summary><div class="ans"><p>Google predominantly uses the mobile version of a page for indexing/ranking — content and metadata must match desktop.</p></div></details>
-      <details class="qa"><summary>What is hreflang?</summary><div class="ans"><p>A tag telling Google which language/region version to serve, preventing duplicate-content issues across localized pages.</p></div></details>
-      <details class="qa"><summary>What is E-E-A-T?</summary><div class="ans"><p>Experience, Expertise, Authoritativeness, Trust — quality signals Google uses, especially for YMYL (your money/your life) topics.</p></div></details>
+      <details class="qa"><summary>What is hreflang?</summary><div class="ans"><p>A tag telling Google which language/region version to serve for localized pages; it does not by itself resolve duplicate-content signals.</p></div></details>
+      <details class="qa"><summary>What is E-E-A-T?</summary><div class="ans"><p>Experience, Expertise, Authoritativeness, Trustworthiness — quality concepts Google uses, especially for YMYL (your money/your life) topics.</p></div></details>
       <details class="qa"><summary>301 vs 302 redirect for SEO?</summary><div class="ans"><p>301 (permanent) passes ranking signals to the new URL; 302 (temporary) keeps signals on the original — use 301 for permanent moves.</p></div></details>
       <details class="qa"><summary>What causes duplicate content and how to fix?</summary><div class="ans"><p>URL params, http/https, www, trailing slashes, printer pages. Fix with canonicals, 301s, consistent internal linking, and parameter handling.</p></div></details>
       <details class="qa"><summary>How do you diagnose an indexing problem?</summary><div class="ans"><p>Use Search Console URL Inspection (crawled/rendered/indexed state), check robots/noindex, canonicals, sitemaps, and server responses.</p></div></details>
@@ -650,8 +650,8 @@ python examples/seo-migration-test.py</code></pre>
         <tr><td>Be indexable</td><td>No stray <code>noindex</code>; crawlable</td></tr>
         <tr><td>Avoid duplicates</td><td>Canonical + 301</td></tr>
         <tr><td>Rank JS content</td><td>SSR / SSG</td></tr>
-        <tr><td>Fast loading</td><td>LCP &lt; 2.5s, CDN, preload</td></tr>
-        <tr><td>Stable layout</td><td>CLS &lt; 0.1, size media</td></tr>
+        <tr><td>Fast loading</td><td>LCP ≤ 2.5s, CDN, preload</td></tr>
+        <tr><td>Stable layout</td><td>CLS ≤ 0.1, size media</td></tr>
         <tr><td>Rich results</td><td>JSON-LD schema</td></tr>
         <tr><td>Multi-region</td><td>hreflang</td></tr>
         <tr><td>Discover URLs</td><td>Sitemap + internal links</td></tr>
