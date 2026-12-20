@@ -178,8 +178,11 @@ This note supersedes older browser and performance status above where
 dates or scope differ. Verified release snapshot: `develop` `d064565` with
 CI run #373 successful and `main` `4a87212` with CI run #374 and Pages
 deployment #422 successful; all five CI jobs passed on each branch. Later
-documentation-only commits supersede those SHAs. Read the live branch heads
-and Actions page for the current exact-head CI status.
+commits supersede those SHAs: documentation refreshes plus the ledger
+timeout fix (`a010f5b`, SQLite connect timeout 1.0s to 5.0s in
+`examples/python_incident_ledger.py` so overlapping ledger workers can
+serialise), since promoted to `main`. Read the live branch heads and
+Actions page for the current exact-head CI status.
 
 - 34 listed courses received an individual syllabus/reference review and are
   present on the deployed `main` site. This is not a per-outcome mastery

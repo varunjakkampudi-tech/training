@@ -8,8 +8,10 @@ count, or build status alone.
 syllabus/reference review and are live on `main`. Verified release snapshot:
 `main` `4a87212` with CI run #374 and Pages deployment #422 successful, and
 `develop` `d064565` with CI run #373 successful (all five jobs: Ubuntu,
-Windows, Chromium, Firefox, WebKit). Later documentation-only commits
-supersede those SHAs; read the branch heads and Actions page for the
+Windows, Chromium, Firefox, WebKit). Later commits supersede those SHAs —
+documentation refreshes plus the ledger timeout fix (`a010f5b`, SQLite connect timeout 1.0s to 5.0s in
+`examples/python_incident_ledger.py` so overlapping ledger workers can
+serialise), since promoted to `main`; read the branch heads and Actions page for the
 current exact-head status.
 Automated depth-audit evidence passes for all 34 courses and 200 recorded
 checkpoint outcomes (docs/DEPTH_AUDIT_EVIDENCE.md,

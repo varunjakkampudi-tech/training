@@ -4,8 +4,10 @@
 Verified release snapshot: `main` `4a87212` with CI run #374 and Pages
 deployment #422 successful, and `develop` `d064565` with CI run #373
 successful (all five jobs: Ubuntu, Windows, Chromium, Firefox, WebKit).
-Later documentation-only commits supersede those SHAs. The evidence below
-describes the automated checks behind that release; older commit
+Later commits supersede those SHAs: documentation refreshes plus the ledger
+timeout fix (`a010f5b`, SQLite connect timeout 1.0s to 5.0s in
+`examples/python_incident_ledger.py` so overlapping ledger workers can
+serialise), since promoted to `main`. The evidence below describes the automated checks behind that release; older commit
 references are historical and are labelled as such where kept.
 
 **Asset decision:** the four `designs/*-desktop-mobile.webp` reference
@@ -37,7 +39,14 @@ Historical evidence run [#356](https://github.com/varunjakkampudi-tech/training/
 - Chromium captured **160 screenshots**: all 40 top-level HTML routes at 1440x900 desktop, 768x1024 tablet, 390x844 mobile, and 320x720 small mobile.
 - The capture manifest reports **zero horizontal overflow and zero console/page errors** across those screenshots.
 - Overflow-offender classification (rerun 20 Dec 2026, `examples/capture_visual_qa.mjs`): elements wider than the viewport are classified by ancestor chain — intentional only when a scrollable container (code block or table region) fits the viewport and contains them; anything else is genuine clipping and fails the run. Result across 160 captures: **164 intentional-scrollable offenders** (60 code-token spans inside scrollable `pre` blocks; 104 table internals inside scrollable `table`/`.lesson-table-scroll` regions), **0 genuine-clipping offenders**, 0 page overflow, 0 console/page errors. The earlier manifest's 100 offenders were the same population capped at 8 per capture, now recorded uncapped with per-offender classification and container in `docs/visual-qa/manifest.json`.
-- I visually reviewed the current home and course-reader screenshots at desktop/mobile sizes against the supplied navy/teal reference. This confirms representative visual alignment, not an individual human review of every screenshot or a pixel-perfect comparison.
+- **Visual sign-off bar:** either (a) the automated 160-capture matrix
+  above (0 page overflow, 0 genuine clipping, 0 console/page errors) plus
+  representative human review of home and course-reader screenshots at
+  desktop/mobile sizes against the supplied navy/teal reference, or
+  (b) human review of the `docs/visual-qa/contact-*.jpg` contact sheets
+  covering all 40 routes. Bar (a) is met and is the current sign-off
+  basis; bar (b) has not been claimed. Neither bar is a pixel-perfect
+  comparison against the reference.
 - The downloadable [training-visual-qa artifact](https://github.com/varunjakkampudi-tech/training/actions/runs/50535846941/artifacts/17328768465) contains screenshots, manifest and Lighthouse reports; GitHub expires it after seven days.
 - Lighthouse 13.9.1 runs in CI for five hub pages on mobile and the home page on desktop. Scores and limits are in [PERFORMANCE.md](./PERFORMANCE.md).
 
