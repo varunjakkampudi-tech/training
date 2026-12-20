@@ -50,7 +50,7 @@
   home.innerHTML = '<svg class="reader-logo" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2 4h6a4 4 0 0 1 4 4v12a3 3 0 0 0-3-3H2z"/><path d="M22 4h-6a4 4 0 0 0-4 4v12a3 3 0 0 1 3-3h7z"/></svg><span>Tech Learning Library</span>';
   home.href = './index.html';
   const outlineButton = element('button', 'Lessons');
-  const size = element('button', 'A+');
+  const size = element('button', 'A+', 'reader-size-button');
   size.setAttribute('aria-label', 'A+ larger text');
   const focus = element('button', 'Focus');
   courseHeading.classList.add('reader-course');
@@ -65,15 +65,18 @@
   libraryLink.href = './index.html';
   menu.append(mode, libraryLink);
   header.append(home, courseHeading, outlineButton, size, focus, menuButton, menu);
+  const closeMenu = (restoreFocus = false) => {
+    if (menu.hidden) return;
+    menu.hidden = true;
+    menuButton.setAttribute('aria-expanded', 'false');
+    if (restoreFocus) menuButton.focus();
+  };
   menuButton.onclick = () => {
     menu.hidden = !menu.hidden;
     menuButton.setAttribute('aria-expanded', String(!menu.hidden));
   };
   document.addEventListener('click', e => {
-    if (!menu.hidden && !menu.contains(e.target) && e.target !== menuButton) {
-      menu.hidden = true;
-      menuButton.setAttribute('aria-expanded', 'false');
-    }
+    if (!menu.contains(e.target) && e.target !== menuButton) closeMenu();
   });
   const outline = element('nav', '', 'reader-outline');
   outline.id = 'lesson-outline';
@@ -127,7 +130,9 @@
     if (event.target.closest('a') && outline.classList.contains('reader-open')) outlineButton.click();
   });
   document.addEventListener('keydown', event => {
-    if (event.key === 'Escape' && outline.classList.contains('reader-open')) {
+    if (event.key !== 'Escape') return;
+    if (!menu.hidden) closeMenu(true);
+    else if (outline.classList.contains('reader-open')) {
       outlineButton.click();
       outlineButton.focus();
     }
@@ -146,8 +151,15 @@
       Math.ceil(header.getBoundingClientRect().height) + 'px');
   };
   syncHeaderHeight();
-  if ('ResizeObserver' in window) new ResizeObserver(syncHeaderHeight).observe(header);
-  else addEventListener('resize', syncHeaderHeight, { passive: true });
+  const syncBarHeight = () => {
+    document.documentElement.style.setProperty('--reader-bar-height',
+      Math.ceil(bar.getBoundingClientRect().height) + 'px');
+  };
+  syncBarHeight();
+  if ('ResizeObserver' in window) {
+    new ResizeObserver(syncHeaderHeight).observe(header);
+    new ResizeObserver(syncBarHeight).observe(bar);
+  } else addEventListener('resize', () => { syncHeaderHeight(); syncBarHeight(); }, { passive: true });
   const first = lessons[0];
   first.before(bar);
   let all = false;
@@ -254,6 +266,30 @@
       code.append(span, document.createTextNode('\n'));
     });
     code.classList.add('reader-numbered');
+  }
+  for (const code of main.querySelectorAll('pre')) {
+    const toolbar = element('div', '', 'reader-code-tools');
+    const hint = element('span', 'Scroll sideways for long lines', 'reader-code-hint');
+    const wrap = element('button', 'Wrap code', 'reader-code-wrap-button');
+    wrap.type = 'button';
+    wrap.setAttribute('aria-pressed', 'false');
+    wrap.onclick = () => {
+      const wrapped = code.classList.toggle('reader-code-wrapped');
+      wrap.setAttribute('aria-pressed', String(wrapped));
+      wrap.textContent = wrapped ? 'Unwrap code' : 'Wrap code';
+      hint.hidden = wrapped;
+    };
+    toolbar.append(hint, wrap);
+    code.before(toolbar);
+    requestAnimationFrame(() => {
+      const scrollable = code.scrollWidth > code.clientWidth + 1;
+      code.classList.toggle('reader-code-scrollable', scrollable);
+      hint.hidden = !scrollable || code.classList.contains('reader-code-wrapped');
+      if (scrollable) {
+        code.tabIndex = 0;
+        code.setAttribute('aria-label', 'Code block. Scroll sideways for long lines, or use the Wrap code button.');
+      }
+    });
   }
   document.body.classList.add('reading-course');
   const target = getTarget();

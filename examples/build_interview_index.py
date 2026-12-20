@@ -88,7 +88,7 @@ footer { padding-block:1rem } .skip { position:absolute; left:1rem; top:0; trans
 .skip:focus { transform:none }
 </style>
 <link rel="stylesheet" href="./theme-a.css">
-<link rel="stylesheet" href="./ui-standard.css?v=8" /></head>
+<link rel="stylesheet" href="./ui-standard.css?v=9" /></head>
 <body><a class="skip" href="#content">Skip to interview practice</a>
 <header><p><a href="./index.html">All guides</a> · <a href="./practice.html">Practice index</a></p>
 <h1>From fundamentals to interview practice</h1>

@@ -137,7 +137,7 @@ HEADER = """<!doctype html>
     footer {{ margin-top: 2rem; }}
   </style>
 <link rel="stylesheet" href="./theme-a.css">
-<link rel="stylesheet" href="./ui-standard.css?v=8" />
+<link rel="stylesheet" href="./ui-standard.css?v=9" />
 </head>
 <body>
   <header>
