@@ -255,3 +255,25 @@ code inside examples. Deliberate telegraphic syllabus/checklist fragments
 that read as intentional shorthand were retained. Spelling is US-dominant
 but a small number of courses retain British forms, and AWS capitalisation
 of common nouns remains inconsistent; neither affects meaning.
+
+## Foundation-depth batch — 20 December 2026 (evening)
+
+An outcome-level audit of the three thinnest courses (application security,
+observability/SRE, Kubernetes) found advanced labs sitting on named-but-not-
+taught foundations, plus two factual errors. Fixed in this batch: the STRIDE
+line now states six categories and the four threat-modelling questions
+separately; burn-rate alerting now uses the SRE Workbook multi-window scheme
+(14.4x and 6x page, 1x tickets) instead of ticketing a 5%-in-6-hours burn;
+the Kubernetes course gained a foundational "Deploy and expose a real app
+from scratch" lesson (annotated Deployment/Service/ConfigMap YAML, kubectl
+apply/get/describe/logs/port-forward walkthrough, and three deliberate
+break-and-debug exercises), its rollout diagram now distinguishes ReplicaSets
+from Pods, and its memory-limit advice states the OOMKill trade-off. A
+leftover "(Hands-on workshop)" placeholder phrase was removed from five
+course pages.
+
+Still open from that audit, not claimed as done: application security does
+not yet teach the OWASP Top 10 categories it cites, and observability has
+no OpenTelemetry instrumentation code or worked PromQL set. Both are queued
+as the next foundation batches. Manual gates (device, screen reader, 200%
+zoom, live PageSpeed) and Varun's UI review remain open as recorded above.

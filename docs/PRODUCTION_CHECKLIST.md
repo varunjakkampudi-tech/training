@@ -65,7 +65,7 @@ and `docs/PERFORMANCE.md` for the latest evidence.
 - [x] MIT LICENSE, CONTRIBUTING, SECURITY, CODE_OF_CONDUCT, CHANGELOG
 - [x] Unwanted/unsafe files removed (public admin page with a printed
       default password and token-paste flow; unreferenced raw notes file)
-- [x] Catalog validator green: 34 routes, 34 listed, 2,105 guide links
+- [x] Catalog validator green: 34 routes, 34 listed, 2,106 guide links
       (re-verified 18 Dec 2026)
 - [x] CI on `develop`/`main` pushes as well as pull requests (enabled via
       GitHub web UI 17 Dec 2026; see `docs/FINAL_AUDIT.md`)
