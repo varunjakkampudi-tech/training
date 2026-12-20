@@ -1,14 +1,16 @@
 # Visual QA
 
-**Deployed state (20 Dec 2026):** `main` commit `dfb7d3e` is live.
-Pages deployment #419 succeeded and CI run #368 passed all five jobs
-(Ubuntu, Windows, Chromium, Firefox, WebKit) for that commit. The evidence
-below describes the automated checks behind that release; older commit
+**Deployed state (20 Dec 2026):** the course/app files are live on `main`.
+Verified release snapshot: `main` `4a87212` with CI run #374 and Pages
+deployment #422 successful, and `develop` `d064565` with CI run #373
+successful (all five jobs: Ubuntu, Windows, Chromium, Firefox, WebKit).
+Later documentation-only commits supersede those SHAs. The evidence below
+describes the automated checks behind that release; older commit
 references are historical and are labelled as such where kept.
 
 **Asset decision:** the four `designs/*-desktop-mobile.webp` reference
 screens and three `docs/visual-qa/contact-*.jpg` contact sheets exist only
-on `develop` (`3b1a618` at review time). They are design-reference/QA evidence, not
+on `develop`. They are design-reference/QA evidence, not
 deployed app assets, and are intentionally not promoted to `main`/Pages.
 Course/app files on `develop` and deployed `main` are otherwise identical.
 
@@ -30,7 +32,7 @@ Automated geometry, interaction, keyboard and accessibility-basics checks passed
 
 ## Screenshot and Lighthouse evidence — 20 Dec 2026
 
-Historical evidence run [#356](https://github.com/varunjakkampudi-tech/training/actions/runs/50535846941) passed on `develop` commit `1503a64be1aee7e86f81bd3a4f38afcca90e1fec`; the deployed release is `main` `dfb7d3e` (Pages #419, CI #368, above).
+Historical evidence run [#356](https://github.com/varunjakkampudi-tech/training/actions/runs/50535846941) passed on `develop` commit `1503a64be1aee7e86f81bd3a4f38afcca90e1fec`; the verified deployed snapshot is `main` `4a87212` (Pages #422, CI #374, above).
 
 - Chromium captured **160 screenshots**: all 40 top-level HTML routes at 1440x900 desktop, 768x1024 tablet, 390x844 mobile, and 320x720 small mobile.
 - The capture manifest reports **zero horizontal overflow and zero console/page errors** across those screenshots.
