@@ -51,6 +51,66 @@ Correct order: per-series increases → sum = 234</code></pre>
 </section>
 <section id="lesson-4"><h2>4. Incident response and learning</h2><p>Assign one incident lead, record the timeline, protect evidence, and prefer reversible mitigations. After restoring service, verify sustained recovery at the user boundary. Capture preventive actions with owners and deadlines in a blameless review.</p><p><strong>Check your understanding:</strong> Choose mitigation when p95 rises after a release and queue depth rises while error rate stays low. Set an observation window and a criterion for reverting.</p></section>
 <section id="lesson-5"><h2>5. Operational tradeoffs</h2><p>SLOs are internal reliability targets, not automatically contracts. Handle low traffic, asynchronous operations and missing telemetry explicitly. Audit the impact of normalization and cardinality on cost and usefulness.</p><p><strong>Check your understanding:</strong> Write a synthetic on-call handoff with impact, timeline, hypothesis, action, and remaining risk.</p></section></div>
+<section id="otel-promql-foundations"><h2>Instrument with OpenTelemetry, then query with PromQL</h2>
+<p>The drills in this course assume two foundations: code that emits telemetry, and queries that read it back. This lesson builds both. OpenTelemetry (OTel) is the vendor-neutral standard for producing traces, metrics and logs: your code calls the OTel API, an SDK batches and exports the data (usually to a Collector, which can filter, sample and forward), and a backend stores it. Prometheus is one such backend for metrics, and PromQL is its query language. The split matters: instrumentation decides what questions you <em>can</em> ask later; no query recovers a dimension you never recorded.</p>
+<h3>Manual instrumentation: one span, one counter, one histogram</h3>
+<p>Auto-instrumentation covers frameworks and HTTP clients; manual spans cover your business operations. Keep span names stable and low-cardinality (<code>checkout.place_order</code>, never the order ID), put identifiers in attributes only when they are safe to store, and never record credentials or customer content.</p>
+<pre tabindex="0"><code>from opentelemetry import trace, metrics
+from opentelemetry.trace import Status, StatusCode
+
+tracer = trace.get_tracer("checkout")
+meter = metrics.get_meter("checkout")
+orders = meter.create_counter(
+    "orders_total", description="Orders by outcome")
+duration = meter.create_histogram(
+    "order_duration_seconds", unit="s",
+    description="Time to place an order")
+
+def place_order(cart, clock):
+    started = clock()
+    with tracer.start_as_current_span("checkout.place_order") as span:
+        span.set_attribute("cart.item_count", len(cart.items))
+        try:
+            order = save_order(cart)          # child spans nest here
+        except PaymentDeclined:
+            span.set_status(Status(StatusCode.ERROR, "payment declined"))
+            orders.add(1, {"outcome": "declined"})
+            raise
+        orders.add(1, {"outcome": "placed"})
+        duration.record(clock() - started, {"outcome": "placed"})
+        return order</code></pre>
+<p>Three rules are doing the work. First, the metric labels (<code>outcome</code>) have a tiny fixed set of values — a user ID as a label would create a new time series per user and explode cardinality, which is the most common way teams make Prometheus slow and expensive. Second, the histogram records raw durations into buckets; percentiles are calculated at query time, so they can be aggregated across replicas later, unlike a pre-computed average. Third, the error is recorded on the span <em>and</em> counted in the metric: traces explain one failure, metrics tell you how many.</p>
+<h3>A worked PromQL set</h3>
+<p>Assume the metrics above are scraped or exported to Prometheus as <code>orders_total</code> and <code>order_duration_seconds_bucket</code> with a <code>job="checkout"</code> label. Each query answers one operational question; read the order of operations, because in PromQL it is where correctness lives.</p>
+<pre tabindex="0"><code># 1. Throughput: orders per second, by outcome.
+#    rate() first (per series, so counter resets are handled),
+#    then sum.
+sum by (outcome) (rate(orders_total{job="checkout"}[5m]))
+
+# 2. Error ratio: declined share of all orders.
+#    Numerator and denominator must cover the same series set.
+sum(rate(orders_total{job="checkout", outcome="declined"}[5m]))
+/
+sum(rate(orders_total{job="checkout"}[5m]))
+
+# 3. p95 latency across all replicas.
+#    Aggregate buckets keeping le, then take the quantile.
+#    Averaging per-replica p95s would be wrong.
+histogram_quantile(0.95,
+  sum by (le) (rate(order_duration_seconds_bucket{job="checkout"}[5m])))
+
+# 4. Is anything being scraped at all? 0 means the target is down,
+#    which is different from "zero orders".
+min(up{job="checkout"})
+
+# 5. Which route is slowest right now (top 5 by p95)?
+topk(5,
+  histogram_quantile(0.95,
+    sum by (le, route) (rate(http_request_duration_seconds_bucket[5m]))))</code></pre>
+<p>Two habits prevent most PromQL mistakes. Always apply <code>rate()</code> to each counter series <em>before</em> summing: summing raw counters first hides a replica restart inside the total, as the counter-reset drill in this course demonstrates. And keep the <code>le</code> label when aggregating classic histogram buckets, because <code>histogram_quantile</code> needs the bucket boundaries; dropping it silently produces nonsense or no result. Remember the result is an estimate interpolated inside a bucket, so place a bucket boundary at your SLO threshold (for example 0.3 seconds) if that threshold is what you alert on.</p>
+<p><strong>Common mistakes:</strong> high-cardinality labels (user ID, order ID, full URL with query string); span names containing IDs; logging secrets as span attributes; <code>rate(sum(...))</code> instead of <code>sum(rate(...))</code>; alerting on a ratio with almost no traffic, where one failure reads as 100%; and treating <code>up == 0</code> (nothing scraped) as zero traffic. <strong>Exercise:</strong> instrument one function with a span, a counter and a histogram as above, export to a console exporter, then write the five queries against the metric names you chose and predict each result before running it against any Prometheus you have. <strong>Interview:</strong> p95 latency doubled after a deploy but the average barely moved — which query proves it, why does the average hide it, and what label would you add to find the responsible route without exploding cardinality?</p>
+<p>Primary references: <a href="https://opentelemetry.io/docs/concepts/">OpenTelemetry concepts</a>, <a href="https://prometheus.io/docs/practices/histograms/">Prometheus histogram practices</a> and <a href="https://prometheus.io/docs/prometheus/latest/querying/functions/#rate">the rate function</a>.</p>
+</section>
 <section id="lab"><h2>Run the lab</h2><p><a href="./examples/operations_check.py">Open the exercise</a>. Run python -m unittest discover -s examples -p test_operations_check.py. Inspect the 99.8% / 2x fixture and the zero-traffic behavior. Then extend the test with a second synthetic traffic window. The exercise calculates simple burn ratios; it does not deploy an OpenTelemetry collector or implement a production paging policy.</p><p><strong>Evidence to keep:</strong> Runtime/tool versions, input, expected result, observed result and any limitation. Use synthetic data only.</p></section>
 <section id="prometheus-alert-lab"><h2>Live Prometheus drill: recognize and clear an error-budget burn alert</h2>
 <p>Follow a request through a local synthetic checkout, a real Prometheus scrape and rule evaluation, and the

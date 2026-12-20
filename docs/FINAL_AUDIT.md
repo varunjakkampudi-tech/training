@@ -272,8 +272,27 @@ from Pods, and its memory-limit advice states the OOMKill trade-off. A
 leftover "(Hands-on workshop)" placeholder phrase was removed from five
 course pages.
 
-Still open from that audit, not claimed as done: application security does
-not yet teach the OWASP Top 10 categories it cites, and observability has
-no OpenTelemetry instrumentation code or worked PromQL set. Both are queued
-as the next foundation batches. Manual gates (device, screen reader, 200%
-zoom, live PageSpeed) and Varun's UI review remain open as recorded above.
+## Foundation-depth batch 2 — 20 December 2026 (evening)
+
+The two queued gaps from the batch above are now closed. Application
+security gained "The OWASP Top 10:2025, taught category by category": all
+ten categories (A01 Broken Access Control including SSRF through A10
+Mishandling of Exceptional Conditions) with an example, control and
+regression test per category, plus a worked handler showing A01 and A05
+together and the identical-response detail that prevents ID enumeration.
+Observability gained "Instrument with OpenTelemetry, then query with
+PromQL": manual Python instrumentation (span, counter, histogram with
+cardinality and sensitive-data rules) and a five-query worked PromQL set
+(throughput, error ratio, p95 via histogram_quantile keeping le, scrape
+health via up, topk slowest routes), with the rate-before-sum rule stated
+explicitly.
+
+Verification after this batch: validator PASS (34 catalog routes, 34
+listed, 2,106 revised-guide links); copy scan PASS (40 pages, 0 findings);
+accessibility/page-weight budget PASS (40 pages); depth audit PASS
+(34 courses, 200 checkpoint outcomes); Python suite 224 tests OK
+(skipped=2).
+
+Manual gates (device emulation, screen reader, 200% zoom, live PageSpeed)
+and Varun's UI review remain open as recorded above; automated gates do
+not close them.
