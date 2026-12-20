@@ -1,6 +1,8 @@
-# Requested Git and Linux command coverage
+# Git and Linux command coverage
 
-Each item links to the local rule, one syntax example and a failure or safety check. New anchors supplement the original course, not replace its existing labs or prove hosted access.
+Each item links to the local rule, one syntax example, and a failure or
+safety check. These anchors supplement the original courses; they do not
+replace the existing labs or prove hosted access.
 
 ## Git
 

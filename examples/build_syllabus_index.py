@@ -125,19 +125,19 @@ def document(catalog, text, checkpoints):
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <script>document.documentElement.classList.add('app-shell')</script>
-<meta name="description" content="Course syllabi, checkpoints and remaining gaps across the Tech Learning Library.">
-<title>Course syllabi and next gaps</title>
+<meta name="description" content="Course syllabi, checkpoints, and evidence limits across the Tech Learning Library.">
+<title>Course syllabi | Tech Learning Library</title>
 <link rel="icon" type="image/svg+xml" href="./favicon.svg">
 <link rel="canonical" href="https://varunjakkampudi-tech.github.io/training/syllabus-audit.html" />
 <meta property="og:type" content="website" />
 <meta property="og:site_name" content="Tech Learning Library" />
-<meta property="og:title" content="Course syllabi and next gaps" />
-<meta property="og:description" content="Course syllabi, checkpoints and remaining gaps across the Tech Learning Library." />
+<meta property="og:title" content="Course syllabi | Tech Learning Library" />
+<meta property="og:description" content="Course syllabi, checkpoints, and evidence limits across the Tech Learning Library." />
 <meta property="og:url" content="https://varunjakkampudi-tech.github.io/training/syllabus-audit.html" />
 <meta property="og:image" content="https://varunjakkampudi-tech.github.io/training/social-preview.svg" />
 <meta name="twitter:card" content="summary_large_image" />
-<meta name="twitter:title" content="Course syllabi and next gaps" />
-<meta name="twitter:description" content="Course syllabi, checkpoints and remaining gaps across the Tech Learning Library." />
+<meta name="twitter:title" content="Course syllabi | Tech Learning Library" />
+<meta name="twitter:description" content="Course syllabi, checkpoints, and evidence limits across the Tech Learning Library." />
 <meta name="twitter:image" content="https://varunjakkampudi-tech.github.io/training/social-preview.svg" />
 <style>
 body{{box-sizing:border-box;width:100%;max-width:none;margin:0;padding:1rem;font:1rem/1.6 system-ui,sans-serif;color:#162a3a;background:#f4f8fb;overflow-wrap:anywhere}}
@@ -169,7 +169,7 @@ details h3{{margin:.6rem 0 .25rem;font-size:1rem}}details ul{{padding-inline-sta
 {body}
 </ol>
 </main>
-<script defer src="./ui-standard.js?v=8"></script>
+<script defer src="./ui-standard.js?v=9"></script>
 </body>
 </html>
 """

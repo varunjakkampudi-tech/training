@@ -4,19 +4,19 @@
 <meta charset="UTF-8" />
 <meta name="viewport" content="width=device-width, initial-scale=1.0" />
 <script>document.documentElement.classList.add('app-shell')</script>
-<meta name="description" content="Tech Learning Library — complete hands-on guides for JavaScript, React, Node.js, Express, MongoDB, FastAPI, REST API, SEO, Accessibility, and more. Interview handbooks and focused practice labs." />
-<title>Tech Learning Library — Complete Interview & Reference Guides</title>
+<meta name="description" content="Tech Learning Library — hands-on guides for JavaScript, React, Node.js, Express, MongoDB, FastAPI, REST API, SEO, Accessibility, and more. Interview practice and focused practice labs." />
+<title>Tech Learning Library | Interview and Reference Guides</title>
 <link rel="icon" type="image/svg+xml" href="./favicon.svg">
 <link rel="canonical" href="https://varunjakkampudi-tech.github.io/training/" />
 <meta property="og:type" content="website" />
 <meta property="og:site_name" content="Tech Learning Library" />
-<meta property="og:title" content="Tech Learning Library — Complete Interview & Reference Guides" />
-<meta property="og:description" content="Complete hands-on guides for JavaScript, React, Node.js, Express, MongoDB, FastAPI, REST API, SEO, Accessibility, and more. Interview handbooks and focused practice labs." />
+<meta property="og:title" content="Tech Learning Library | Interview and Reference Guides" />
+<meta property="og:description" content="Complete hands-on guides for JavaScript, React, Node.js, Express, MongoDB, FastAPI, REST API, SEO, Accessibility, and more. Interview practice and focused practice labs." />
 <meta property="og:url" content="https://varunjakkampudi-tech.github.io/training/" />
 <meta property="og:image" content="https://varunjakkampudi-tech.github.io/training/social-preview.svg" />
 <meta name="twitter:card" content="summary_large_image" />
 <meta name="twitter:image" content="https://varunjakkampudi-tech.github.io/training/social-preview.svg" />
-<meta name="twitter:title" content="Tech Learning Library — Complete Interview & Reference Guides" />
+<meta name="twitter:title" content="Tech Learning Library | Interview and Reference Guides" />
 <meta name="twitter:description" content="Complete hands-on guides, interview handbooks and focused practice labs across frontend, backend, cloud, DevOps and AI engineering." />
 <script type="application/ld+json">
 {"@context":"https://schema.org","@type":"WebSite","name":"Tech Learning Library","url":"https://varunjakkampudi-tech.github.io/training/","description":"Complete hands-on guides, interview handbooks and focused practice labs across frontend, backend, cloud, DevOps and AI engineering.","inLanguage":"en"}
@@ -83,7 +83,7 @@ h2.section{margin-top:1.35rem}
   </div></header>
   <main class="wrap">
     <div class="filters" role="search">
-      <label>Find a course<input type="search" id="query" placeholder="Search by name or topic" autocomplete="off"></label>
+      <label>Find a course<input type="search" id="query" placeholder="Search courses" autocomplete="off"></label>
       <label>Subject<select id="subject"><option value="">All subjects</option></select></label>
       <button id="clear" type="button">Reset</button>
     </div>
@@ -95,9 +95,9 @@ h2.section{margin-top:1.35rem}
     </section>
     <div id="matches" role="status"></div>
     <div id="sections"></div>
-    <div id="loading" class="empty" hidden>Loading guides…</div>
+    <div id="loading" class="empty" hidden>Loading courses…</div>
     <noscript><p class="empty">The live catalog needs JavaScript. The <a href="./learning-path.html"><u>full-stack learning path</u></a> and <a href="./practice.html"><u>practice index</u></a> work without it.</p></noscript>
-    <div id="empty" class="empty" hidden>No guides are live right now — check back soon.</div>
+    <div id="empty" class="empty" hidden>No courses are available — check back soon.</div>
   </main>
 
   <footer>
@@ -140,7 +140,7 @@ h2.section{margin-top:1.35rem}
           "href": "./nextjs.html",
           "status": "done",
           "live": true,
-          "desc": "App Router, Server & Client Components, SSR/SSG/ISR/PPR, caching, Server Actions, streaming, middleware, auth, deployment.",
+          "desc": "App Router, Server & Client Components, SSR/SSG/ISR/PPR, caching, Server Actions, streaming, Proxy, auth, deployment.",
           "tags": [
             "App Router",
             "RSC",
@@ -319,7 +319,7 @@ h2.section{margin-top:1.35rem}
           "href": "./seo.html",
           "status": "done",
           "live": true,
-          "desc": "Technical SEO, meta tags, sitemaps, structured data, Core Web Vitals, React/Next SEO.",
+          "desc": "Technical SEO, meta tags, sitemaps, structured data, Core Web Vitals, SEO for React and Next.js.",
           "tags": [
             "Core Web Vitals"
           ],
@@ -334,7 +334,7 @@ h2.section{margin-top:1.35rem}
           "href": "./accessibility.html",
           "status": "done",
           "live": true,
-          "desc": "ARIA, screen readers, keyboard nav, semantic HTML, WCAG, focus management.",
+          "desc": "ARIA, screen readers, keyboard navigation, semantic HTML, WCAG, focus management.",
           "tags": [
             "ARIA",
             "WCAG"
@@ -406,7 +406,7 @@ h2.section{margin-top:1.35rem}
           "href": "./docker.html",
           "status": "done",
           "live": true,
-          "desc": "Images, Dockerfile, multi-stage, volumes, networks, Compose, real-world React/FastAPI/Express.",
+          "desc": "Images, Dockerfile, multi-stage, volumes, networks, Compose, example Dockerfiles for React, FastAPI, and Express.",
           "tags": [
             "Multi-Stage",
             "Compose",
@@ -447,7 +447,7 @@ h2.section{margin-top:1.35rem}
           "href": "./backend-system-design.html",
           "status": "done",
           "live": true,
-          "desc": "Architecture styles, REST/GraphQL/gRPC/queues, caching, SQL/NoSQL, CAP, replication, sharding, load balancing, API gateway, K8s, HA/DR, case studies.",
+          "desc": "Architecture styles, REST/GraphQL/gRPC/queues, caching, SQL/NoSQL, CAP, replication, sharding, load balancing, API gateway, Kubernetes, HA/DR, case studies.",
           "tags": [
             "Scaling",
             "Databases",
@@ -465,7 +465,7 @@ h2.section{margin-top:1.35rem}
           "href": "./redis.html",
           "status": "done",
           "live": true,
-          "desc": "In-memory model, all data types, persistence (RDB/AOF), replication, Sentinel, Cluster, caching patterns, locks, rate limiting, leaderboards, queues, case studies.",
+          "desc": "In-memory model, core data types, persistence (RDB/AOF), replication, Sentinel, Cluster, caching patterns, locks, rate limiting, leaderboards, queues, case studies.",
           "tags": [
             "Cache",
             "Data Types",
@@ -483,7 +483,7 @@ h2.section{margin-top:1.35rem}
           "href": "./kafka.html",
           "status": "done",
           "live": true,
-          "desc": "The commit log, partitions & replication, producers & consumer groups, delivery guarantees, exactly-once, Schema Registry, Connect, Streams, patterns, case studies.",
+          "desc": "The commit log, partitions & replication, producers & consumer groups, delivery guarantees, exactly-once semantics and limits, Schema Registry, Connect, Streams, patterns, case studies.",
           "tags": [
             "Streaming",
             "Partitions",
@@ -515,12 +515,12 @@ h2.section{margin-top:1.35rem}
     },
     {
       "id": "workshops",
-      "title": "Hands-on Workshops and Cloud Operations",
+      "title": "Hands-on Workshops",
       "courses": [
         {
           "id": "web-platform-foundations",
           "title": "Web Platform Foundations (HTML & CSS)",
-          "desc": "Complete HTML and CSS from scratch to senior: semantics, forms, cascade, Flexbox, Grid, responsive and modern CSS, debugging, capstone project and interview Q&A.",
+          "desc": "HTML and CSS from foundations to advanced practice: semantics, forms, cascade, Flexbox, Grid, responsive and modern CSS, debugging, capstone project and interview Q&A.",
           "icon": "",
           "href": "./web-platform-foundations.html",
           "status": "done",
@@ -616,7 +616,7 @@ h2.section{margin-top:1.35rem}
         {
           "id": "git-team-workflows",
           "title": "Git and Collaborative Engineering",
-          "desc": "Resolve a conflict, verify a reviewed release SHA, and revert a regression safely.",
+          "desc": "Resolve a conflict, verify a release commit SHA, and revert a regression safely.",
           "icon": "",
           "href": "./git-team-workflows.html",
           "status": "done",
@@ -854,6 +854,6 @@ h2.section{margin-top:1.35rem}
       });
   })();
   </script>
-<script defer src="./ui-standard.js?v=8"></script>
+<script defer src="./ui-standard.js?v=9"></script>
 </body>
 </html>

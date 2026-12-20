@@ -34,7 +34,7 @@
           "href": "./nextjs.html",
           "status": "done",
           "live": true,
-          "desc": "App Router, Server & Client Components, SSR/SSG/ISR/PPR, caching, Server Actions, streaming, middleware, auth, deployment.",
+          "desc": "App Router, Server & Client Components, SSR/SSG/ISR/PPR, caching, Server Actions, streaming, Proxy, auth, deployment.",
           "tags": [
             "App Router",
             "RSC",
@@ -213,7 +213,7 @@
           "href": "./seo.html",
           "status": "done",
           "live": true,
-          "desc": "Technical SEO, meta tags, sitemaps, structured data, Core Web Vitals, React/Next SEO.",
+          "desc": "Technical SEO, meta tags, sitemaps, structured data, Core Web Vitals, SEO for React and Next.js.",
           "tags": [
             "Core Web Vitals"
           ],
@@ -228,7 +228,7 @@
           "href": "./accessibility.html",
           "status": "done",
           "live": true,
-          "desc": "ARIA, screen readers, keyboard nav, semantic HTML, WCAG, focus management.",
+          "desc": "ARIA, screen readers, keyboard navigation, semantic HTML, WCAG, focus management.",
           "tags": [
             "ARIA",
             "WCAG"
@@ -300,7 +300,7 @@
           "href": "./docker.html",
           "status": "done",
           "live": true,
-          "desc": "Images, Dockerfile, multi-stage, volumes, networks, Compose, real-world React/FastAPI/Express.",
+          "desc": "Images, Dockerfile, multi-stage, volumes, networks, Compose, example Dockerfiles for React, FastAPI, and Express.",
           "tags": [
             "Multi-Stage",
             "Compose",
@@ -341,7 +341,7 @@
           "href": "./backend-system-design.html",
           "status": "done",
           "live": true,
-          "desc": "Architecture styles, REST/GraphQL/gRPC/queues, caching, SQL/NoSQL, CAP, replication, sharding, load balancing, API gateway, K8s, HA/DR, case studies.",
+          "desc": "Architecture styles, REST/GraphQL/gRPC/queues, caching, SQL/NoSQL, CAP, replication, sharding, load balancing, API gateway, Kubernetes, HA/DR, case studies.",
           "tags": [
             "Scaling",
             "Databases",
@@ -359,7 +359,7 @@
           "href": "./redis.html",
           "status": "done",
           "live": true,
-          "desc": "In-memory model, all data types, persistence (RDB/AOF), replication, Sentinel, Cluster, caching patterns, locks, rate limiting, leaderboards, queues, case studies.",
+          "desc": "In-memory model, core data types, persistence (RDB/AOF), replication, Sentinel, Cluster, caching patterns, locks, rate limiting, leaderboards, queues, case studies.",
           "tags": [
             "Cache",
             "Data Types",
@@ -377,7 +377,7 @@
           "href": "./kafka.html",
           "status": "done",
           "live": true,
-          "desc": "The commit log, partitions & replication, producers & consumer groups, delivery guarantees, exactly-once, Schema Registry, Connect, Streams, patterns, case studies.",
+          "desc": "The commit log, partitions & replication, producers & consumer groups, delivery guarantees, exactly-once semantics and limits, Schema Registry, Connect, Streams, patterns, case studies.",
           "tags": [
             "Streaming",
             "Partitions",
@@ -409,12 +409,12 @@
     },
     {
       "id": "workshops",
-      "title": "Hands-on Workshops and Cloud Operations",
+      "title": "Hands-on Workshops",
       "courses": [
         {
           "id": "web-platform-foundations",
           "title": "Web Platform Foundations (HTML & CSS)",
-          "desc": "Complete HTML and CSS from scratch to senior: semantics, forms, cascade, Flexbox, Grid, responsive and modern CSS, debugging, capstone project and interview Q&A.",
+          "desc": "HTML and CSS from foundations to advanced practice: semantics, forms, cascade, Flexbox, Grid, responsive and modern CSS, debugging, capstone project and interview Q&A.",
           "icon": "",
           "href": "./web-platform-foundations.html",
           "status": "done",
@@ -510,7 +510,7 @@
         {
           "id": "git-team-workflows",
           "title": "Git and Collaborative Engineering",
-          "desc": "Resolve a conflict, verify a reviewed release SHA, and revert a regression safely.",
+          "desc": "Resolve a conflict, verify a release commit SHA, and revert a regression safely.",
           "icon": "",
           "href": "./git-team-workflows.html",
           "status": "done",

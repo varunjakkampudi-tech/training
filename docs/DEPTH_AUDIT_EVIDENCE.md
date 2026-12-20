@@ -1,14 +1,15 @@
 # Depth audit evidence
 
-Generated from the shipped guides by `python3 -B examples/check_depth_audit.py`.
+Generated 20 Dec 2026 from the shipped guides by `python3 -B examples/check_depth_audit.py`.
 Each course must show lesson sections, worked examples, common-mistake guidance,
 practice, code, diagrams, debugging, a capstone, interview material, revision
 and primary-source links. Every recorded checkpoint outcome is checked for a
 live lesson anchor and existing reproduction files.
 
 Courses: 34. Checkpoint outcomes verified: 200.
-Automated evidence only: physical-device, screen-reader, actual-zoom and
-hosted-service checks remain manual and are not claimed here.
+Automated evidence only: device-emulation, screen-reader, actual-zoom and
+hosted-service checks remain separate and are not claimed here.
+Regenerate before citing these counts after course edits.
 
 | Course | Sections | Words | Code | Diagrams | Sources | Outcomes | Result |
 | --- | ---: | ---: | ---: | ---: | ---: | ---: | --- |

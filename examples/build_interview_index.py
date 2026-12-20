@@ -41,7 +41,7 @@ def document(catalog, prompts):
             cards.append(f'''<article id="interview-{slug}">
 <h3>{label}</h3>
 <p><strong>Scenario:</strong> {scenario}</p>
-<p><strong>Beginner:</strong> {foundation}</p>
+<p><strong>Core idea:</strong> {foundation}</p>
 <p><strong>Practice:</strong> {practice}</p>
 <p><strong>Interview question:</strong> {question}</p>
 <details><summary>Compare your answer</summary><p>{answer}</p></details>
@@ -96,7 +96,7 @@ footer { padding-block:1rem } .skip { position:absolute; left:1rem; top:0; trans
 <p>Review your answer in three parts: mechanism, evidence, remaining risk. One exercise does not establish full-course mastery or interview readiness.</p></header>
 <nav aria-label="Course groups">
 """
-FOOTER = '\n</main><footer><p><a href="./practice.html">Return to runnable practice</a></p><p>Optional for frontend performance: <a href="https://www.youtube.com/watch?v=cmtfM4emG5k">Chrome for Developers: Optimizing INP</a>. Use <a href="https://web.dev/articles/optimize-long-tasks">the official long-task guide</a> to understand lab observations without presenting them as field INP.</p></footer><script defer src="./ui-standard.js?v=8"></script></body></html>\n'
+FOOTER = '\n</main><footer><p><a href="./practice.html">Return to runnable practice</a></p><p>Optional for frontend performance: <a href="https://www.youtube.com/watch?v=cmtfM4emG5k">Chrome for Developers: Optimizing INP</a>. Use <a href="https://web.dev/articles/optimize-long-tasks">the official long-task guide</a> to understand lab observations without presenting them as field INP.</p></footer><script defer src="./ui-standard.js?v=9"></script></body></html>\n'
 
 
 CROSS_STACK_MOCK = """<section id="cross-stack-incident" aria-labelledby="cross-stack-incident-title">
@@ -204,7 +204,7 @@ RELEASE_SKEW_MOCK = """<section id="release-skew-interview" aria-labelledby="rel
       <p><strong>Prevent:</strong> Revalidate the HTML entry; set long-lived immutable caching only for content-addressed assets. Retain old assets through a release overlap sized to observed session lifetimes and rollback needs; beyond that window, provide a tested refresh and draft-recovery path. Keep an old tab open during smoke testing, then exercise the lazy path in both old and fresh tabs immediately after deploy. Verify fallbacks for missing or invalid assets; a passing API probe cannot detect this failure.</p>
     </details>
     <h3>Run the loopback fixture</h3>
-    <p><a href="./examples/release-skew-interview.test.mjs" download>Download the test</a> and run <code>node --test examples/release-skew-interview.test.mjs</code> from the repository root. The test retains the first document's chunk reference, then sends real loopback requests after switching releases. Compare the retention and eager-eviction outcomes. It models an open tab using a saved reference, not an actual bundler, browser cache, service worker or CDN.</p>
+    <p><a href="./examples/release-skew-interview.test.mjs" download>Download the test</a>, place it under <code>examples/</code> in a local clone, and run <code>node --test examples/release-skew-interview.test.mjs</code> from the repository root. The test retains the first document's chunk reference, then sends real loopback requests after switching releases. Compare the retention and eager-eviction outcomes. It models an open tab using a saved reference, not an actual bundler, browser cache, service worker or CDN.</p>
     <p><strong>Score out of 8:</strong> Give up to 2 points each for separating HTML freshness from open-tab state, identifying a discriminating Network observation, ordering safe asset recovery, and covering both client generations in the smoke test.</p>
     <p>Primary references: <a href="https://vite.dev/guide/build.html#load-error-handling">Vite load error handling</a> and <a href="https://www.rfc-editor.org/rfc/rfc9111.html#section-5.2.2.4">RFC 9111 response <code>no-cache</code></a>.</p>
   </article>

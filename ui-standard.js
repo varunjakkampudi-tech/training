@@ -62,7 +62,7 @@
         sideNav.appendChild(a);
       });
       const footer=document.createElement('div'); footer.className='ui-sidebar-footer';
-      footer.innerHTML='<span class="ui-sidebar-dot" aria-hidden="true"></span><span>Self-paced learning library</span>';
+      footer.innerHTML='<span class="ui-sidebar-dot" aria-hidden="true"></span><span>34 courses · Practice · Interview practice</span>';
       sidebar.append(brand,sideNav,footer);
       document.body.prepend(skip,sidebar);
     }
@@ -104,7 +104,7 @@
           if (course && /^[a-z0-9][a-z0-9-]*$/i.test(saved.lessonId || '')) {
             const resume=document.createElement('section'); resume.className='ui-continue-card'; resume.setAttribute('aria-label','Continue reading');
             const copy=document.createElement('div'); copy.className='ui-continue-copy';
-            const eyebrow=document.createElement('span'); eyebrow.className='ui-eyebrow'; eyebrow.textContent='CONTINUE READING';
+            const eyebrow=document.createElement('span'); eyebrow.className='ui-eyebrow'; eyebrow.textContent='Continue';
             const heading=document.createElement('h2'); heading.textContent=course.title;
             const lesson=document.createElement('p'); lesson.textContent=saved.lesson || 'Resume your last lesson';
             const note=document.createElement('small'); note.textContent='This browser remembers the last lesson you opened. A visit is not a mastery or completion score.';

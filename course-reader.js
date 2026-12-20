@@ -19,7 +19,7 @@
   const select = element('select');
   select.setAttribute('aria-label','Choose a lesson');
   lessons.forEach((lesson, i) => select.add(new Option((i+1) + '. ' + labels[i],lesson.id)));
-  const mode = element('button','Full guide');
+  const mode = element('button','Show full guide');
   mode.type = 'button';
   const step = element('progress');
   step.max = lessons.length;
@@ -61,7 +61,7 @@
   menuButton.setAttribute('aria-expanded', 'false');
   const menu = element('div', '', 'reader-menu');
   menu.hidden = true;
-  const libraryLink = element('a', 'Back to library');
+  const libraryLink = element('a', 'Back to Courses');
   libraryLink.href = './index.html';
   menu.append(mode, libraryLink);
   header.append(home, courseHeading, outlineButton, size, focus, menuButton, menu);
@@ -202,14 +202,14 @@
     });
     step.value = index+1;
     step.hidden = all;
-    mode.textContent = all ? 'One lesson' : 'Full guide';
+    mode.textContent = all ? 'Show one lesson' : 'Show full guide';
     mode.setAttribute('aria-pressed', String(all));
     select.value = current.id;
     prev.href = index ? '#' + lessons[index-1].id : './index.html';
-    prev.textContent = index ? '← Previous' : '← Library';
+    prev.textContent = index ? '← Previous' : '← Courses';
     next.href = index+1 < lessons.length ? '#' + lessons[index+1].id : './index.html';
-    next.textContent = index+1 < lessons.length ? 'Next  →' : 'Back to library  →';
-    next.setAttribute('aria-label', index+1 < lessons.length ? 'Next lesson: ' + labels[index+1] : 'Back to library');
+    next.textContent = index+1 < lessons.length ? 'Next  →' : 'Back to Courses  →';
+    next.setAttribute('aria-label', index+1 < lessons.length ? 'Next lesson: ' + labels[index+1] : 'Back to Courses');
     pager.hidden = all;
     current.after(pager);
     if (move && target) {

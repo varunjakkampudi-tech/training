@@ -1,11 +1,15 @@
 # Scratch-to-professional syllabus audit
 
-This is the scope and gap map for the courses currently listed in the public catalog. The one unlisted guide is deliberately excluded. For current runnable evidence use the [curriculum matrix](./CURRICULUM.md), [practice index](./practice.html), and [learner evidence](./LEARNER-EVIDENCE.md). This audit does not change catalog status, republish unlisted guides, or assert all targets are already taught.
+This is the scope and gap map for the 34 courses listed in the public
+catalog. For current runnable evidence use the
+[curriculum matrix](./CURRICULUM.md), [practice index](./practice.html),
+and [learner evidence](./LEARNER-EVIDENCE.md). This map does not assert
+that every target is already taught.
 
 ## How to use and verify the audit
 
 - **Foundation / Build / Professional** name the planned skill families, not passed items. Use the primary reference to split each family into smaller outcomes, then read the actual lesson and examples before marking anything taught. A heading, link, badge, generated interview prompt, or large document alone is not evidence.
-- **Current exercise** links to one representative public practice point, not all evidence for the course. **Next closure** is the first material follow-up from a heading and current-evidence inventory, not a claim that everything else has passed. The full concept-by-concept review and version checks still need doing.
+- **Current exercise** links to one representative public practice point, not all evidence for the course. **Next closure** is the first material follow-up from a heading and current-evidence inventory, not a claim that everything else has passed. The full concept-by-concept review and version checks still need to be completed.
 - Close an individual outcome only when there is a clear explanation, one realistic example identifying failure modes, an appropriate exercise with expected results, and a review/interview prompt. Record whether the exercise actually ran. Mark hosted services, real devices, and manual assistive-technology work separately where local automation cannot verify them.
 - Baseline checked on 2026-12-09 against the public catalog at `67858f6`. Recount public rows, same-guide anchors and indexed practice with `python -B examples/check_training.py`. The baseline held 29 public guides; the later GCP incident course brought that checkpoint to **30/30** listed guides with staged targets, representative local practice and an explicit next closure. The reviewed catalog has **no full-course scratch-to-professional sign-off**. Count gaps and verified outcomes per course as the work advances, not release counts or assumed percentages.
 
@@ -52,7 +56,7 @@ The [learner syllabus](./syllabus-audit.html) exposes a first named subtopic evi
 | [ai-engineering](./ai-engineering.html) | ML, neural layers, tokens, transformers and next-token prediction | Prompt contracts, context, RAG, vectors, adaptation, tools, MCP and bounded workflows | Evals, grounding, guardrails, multimodal risk, defensive security and responsible operation | [Current exercise](./ai-engineering.html#lab) | The [threshold exercise](./ai-engineering.html#abstention-threshold-lab) separates validation and held-out fictional cases. Labeled model evaluation and authorized integration remain open. | [Google Machine Learning Crash Course](https://developers.google.com/machine-learning/crash-course) |
 | [agentic-ai-developer](./agentic-ai-developer.html) | Agent vs workflow, LangChain Core, LangGraph state/nodes/edges and tool contracts | Checkpoints/threads/memory, approval interrupts, grounded RAG, ReAct/reflection/multi-agent patterns and debugging labs | Evals per failure mode, guardrails, budgets, observability, deployment and responsible operation | [Offline lab](./agentic-ai-developer.html#run) | Local offline graph, tool bounds, approval resume, citation and abstention are verified on synthetic data. Next: versioned labeled eval with a real model, hosted checkpoint durability, streaming, human-in-the-loop operations and cost/latency evidence. | [LangGraph docs](https://langchain-ai.github.io/langgraph/) |
 
-## Resume-focused learning and interview route
+## Interview-focused learning and interview route
 
 Use this route for frontend/full-stack interviews and cloud incident-debugging practice. It links to current guide ownership without claiming course completion or exposing employer logs.
 

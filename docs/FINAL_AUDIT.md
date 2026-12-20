@@ -1,8 +1,11 @@
-# Final audit — 17 December 2026
+# Final audit — 17–20 December 2026
+
+Dated sections below are a historical record. Where an older section
+conflicts with the 20 December 2026 release snapshot, the snapshot governs.
 
 ## Verified
 
-- Catalog: 34 routes, 34 listed. Validator `python3 -B examples/check_training.py` PASS (2,105 revised-guide links; re-verified 18 Dec 2026, see batch note below).
+- Catalog: 34 course routes, 34 listed. Validator `python3 -B examples/check_training.py` PASS (2,105 revised-guide links; re-verified 18 Dec 2026, see batch note below).
 - All 34 courses individually syllabus cross-verified against Udemy/Coursera public syllabi, W3Schools, JavaTpoint/Tpoint Tech, official docs, and YouTube outlines (coverage references only; paywalled/in-video detail not claimed). See `docs/SYLLABUS_VERIFICATION.md`.
 - Every course has teacher-style lessons (what/why/example/common mistake/practice), diagram(s) with text equivalents, debugging playbook, capstone with runnable tests, interview Q&A, revision checklist.
 - Courses 1–14 received teacher-style deep-lesson retrofit on 17 Dec 2026.
@@ -10,10 +13,9 @@
 - Shared reference reader UI on all courses: dark top bar, sidebar with duration/numbered modules/lesson states, breadcrumb with % complete, code blocks, Previous/Next.
 - Premium repo: README with all 34 courses, MIT LICENSE, SECURITY, CONTRIBUTING, CODE_OF_CONDUCT, CHANGELOG, production checklist.
 - Unsafe public admin page removed (404 live); raw notes removed.
-- PR #306 closed as superseded (content already in develop/main; its tests pass).
 - Deployed develop → main; live GitHub Pages verified for sampled courses including Kafka, AWS DevOps, Git retrofit.
 
-## Remaining external/manual gates (not hidden)
+## External/manual gates and platform state (17–19 December 2026)
 
 - CI-on-push workflow enabled via web UI 17 Dec 2026 on develop (debc782) and main (852d0de): pull_request + push to develop/main.
 - Branches cleaned 17 Dec 2026: exactly 2 remain (`main`, `develop`); 322 stale branches deleted via GitHub UI.
@@ -27,7 +29,7 @@
 
 ## Batch note — 18 December 2026 (non-UI)
 
-Verified locally on `develop` (no push in this batch; push approval queued):
+Verified locally on `develop` in that batch:
 
 - Validator: `python3 -B examples/check_training.py` →
   `PASS: 34 catalog routes (34 listed); 2105 revised-guide links.`
@@ -35,13 +37,13 @@ Verified locally on `develop` (no push in this batch; push approval queued):
   → 215 tests, OK (skipped=2).
 - Node tests: `node --test examples/dsa-pattern-bridges.test.mjs
   examples/kruskal-forest.test.mjs` → 9 pass, 0 fail.
-- AWS deduplication analysis (`aws.html`, 868,338 bytes): no exact duplicate
+- AWS deduplication analysis (`aws.html`, 868,338 bytes at that snapshot (the file has since grown)): no exact duplicate
   sentences of 80+ characters (1,430 such sentences, all unique), no exact
   duplicate list items, no duplicate element ids. The repeated headings
   (Benefits/Use Cases/Memory Trick/Interview Questions) belong to different
   services, and the revision/one-line/memory-tricks/cheatsheet sections are
   deliberate recap formats with distinct wording. Nothing was provably safe
-  to delete, so 0 bytes were removed; this gate is closed as "analysed, no
+  to delete, so 0 bytes were removed; this gate is closed as "analyzed, no
   exact duplicates" rather than left open.
 - Exact-duplicate scan across all course HTML: only intentional repeats
   remain — one Next.js SSR/SSG/ISR answer shared by the rendering lesson and
@@ -55,7 +57,7 @@ Verified locally on `develop` (no push in this batch; push approval queued):
   real input attribute. The maintainer's name appears only inside GitHub
   URLs (unavoidable technical identifier), never in site copy or
   placeholders. All 34 catalog entries have status `done`. Fixed stale
-  counts: README and this checklist set said "33 listed" (now 34), and the
+  counts: the README and checklist said "33 listed" (now 34), and the
   production checklist still listed CI-on-push and branch cleanup as open
   although both were completed 17 Dec 2026.
 - Added `sitemap.xml` (39 URLs: home, 34 courses, learning-path, practice,
@@ -172,50 +174,55 @@ Read-only live check of the repository:
 - docs/VISUAL_QA.md records exact automated coverage and remaining manual gates.
 
 
-## Current develop snapshot — 20 December 2026
+## Release snapshot — 20 December 2026
 
-This note supersedes older browser and performance status above where
-dates or scope differ. Verified release snapshot: `develop` `d064565` with
-CI run #373 successful and `main` `4a87212` with CI run #374 and Pages
-deployment #422 successful; all five CI jobs passed on each branch. Later
-commits supersede those SHAs: documentation refreshes plus the ledger
-timeout fix (`a010f5b`, SQLite connect timeout 1.0s to 5.0s in
-`examples/python_incident_ledger.py` so overlapping ledger workers can
-serialise), since promoted to `main`. Read the live branch heads and
-Actions page for the current exact-head CI status.
+This note supersedes older status claims above where dates or scope
+differ. Verified release snapshot (20 Dec 2026): `develop` `4d952a0` with CI
+run #378 successful and `main` `2447383` with CI run #379 and Pages
+deployment #424 successful; all five CI jobs passed on each branch. Later
+commits supersede those SHAs; read the branch heads and Actions page for
+the current exact-head status.
 
 - 34 listed courses received an individual syllabus/reference review and are
   present on the deployed `main` site. This is not a per-outcome mastery
   sign-off. Automated depth evidence passes; manual gates remain open;
   use `SYLLABUS-DEPTH-AUDIT.md` for its stated scope and limits.
-- Browser CI checked 34 lessons across 14 viewport/color combinations
+- Browser CI checked 34 course pages across 14 viewport/color combinations
   (476 page loads), 68 doubled-default-font cases, and the reader/navigation
   interactions listed in `VISUAL_QA.md`.
 - Chromium captured 160 screenshots across all 40 top-level HTML routes at
-  1440, 768, 390 and 320 CSS px. The run reported zero overflow and console
-  errors. The artifact and its 7-day expiry are linked in `VISUAL_QA.md`.
+  1440, 768, 390 and 320 CSS px. The run reported zero page-level overflow, zero genuine
+  clipping, and zero console-error captures; 164 intentional-scrollable
+  items sit inside code/table regions. The artifact and its 7-day expiry are linked in `VISUAL_QA.md`.
 - Lighthouse 13.9.1 now runs in CI against five mobile hub routes and desktop
   home. Scores are synthetic local-runner measurements, not live PageSpeed
   or field metrics; see `PERFORMANCE.md`.
-- Still open: actual 200% browser zoom, physical iOS/Android review,
+- Still open: actual 200% browser zoom, exact-size device emulation,
   screen-reader speech/usability, live PageSpeed, and outcome-by-outcome
   content depth verification.
 - The course/app files in that snapshot are promoted to `main` and deployed
   to GitHub Pages. `develop` additionally holds seven reference/QA images
   that are intentionally not deployed (see `docs/VISUAL_QA.md`).
 
-The percentages reported in chat are a practical readiness estimate, not a
-formal release certification. Automated passing gates do not close the
+Automated passing gates do not close the
 manual, external, or learning-outcome evidence above.
 
 
-### Wording scan — 20 December 2026
+## Wording scan — 20 December 2026
 
-A temporary, pinned Codespell 2.4.3 pass covered the current HTML and
+A one-off Codespell 2.4.3 scan (not part of CI) covered the current HTML and
 Markdown. It reported one learner-copy spelling choice, now changed from
 “browseable” to “browsable” in `LEARNER-EVIDENCE.md`. The other hits were
 technical terms/identifiers or HTML-tag fragments (for example, CSS class
 `ans`, AWS CAF, MongoDB `$nin`, PostgreSQL BRIN, and words split by
 inline emphasis tags). This is a spelling scan, not a grammar, clarity,
-technical-accuracy or every-sentence editorial sign-off. The full course-copy
-review remains open and must not be counted complete from this result.
+technical-accuracy or every-sentence editorial sign-off.
+
+A separate editorial pass on 20 December 2026 covered the README, root and
+`docs/` Markdown, hub pages, catalog copy, course titles/meta descriptions,
+and shared reader/UI labels. It corrected stale status and counts, removed
+unsupported completion wording from titles, aligned catalog descriptions,
+standardized the Tech Learning Library title format and US spelling, and
+recorded the remaining manual gates explicitly. It was a wording and
+consistency pass, not an independent technical fact-check of every lesson
+sentence; that limit remains recorded above.
