@@ -357,15 +357,75 @@ teacher-style foundation lesson for its biggest named-but-not-taught gap:
   templates and structured output" (typed model step inside a graph
   node, validation limits, bounded repair retry).
 
-Known shallower items recorded for later passes, not claimed complete:
-signed Git commits; Linux LVM, SELinux/AppArmor depth and systemd
-timers; AWS disaster-recovery strategy names, analytics depth and Step
-Functions; DSA radix/counting sort, Bloom filters and NP-completeness;
-AI training-loop, CNN/RNN, diffusion, quantization and MLOps depth;
-agentic streaming modes, subgraphs, supervisor/swarm, tracing depth
-and deployment.
+Known shallower items recorded at that point for later passes, not
+claimed complete then: signed Git commits; Linux LVM, SELinux/AppArmor
+depth and systemd timers; AWS disaster-recovery strategy names,
+analytics depth and Step Functions; DSA radix/counting sort, Bloom
+filters and NP-completeness; AI training-loop, CNN/RNN, diffusion,
+quantization and MLOps depth; agentic streaming modes, subgraphs,
+supervisor/swarm, tracing depth and deployment. Batch 5 below records
+which of these were then expanded and which remain shallower.
 
-Verification after batch 4 (21 December 2026): catalog validator PASS
-(34 routes listed, 2,110 revised-guide links); depth audit PASS
+## Foundation-depth batch 5 — 21 December 2026
+
+The shallower list above was reconciled item by item against the course
+pages. All but two items gained a full teacher-style lesson (what/why,
+worked example, common mistakes, exercise, interview Q&A, primary
+references):
+
+- Git and Collaborative Engineering: "Signed commits and tags" (SSH
+  and GPG signing worked examples, local verification, server-side
+  enforcement).
+- Linux Administration: "LVM: grow storage without repartitioning",
+  "systemd timers: cron with logging, dependencies and catch-up", and
+  "SELinux: contexts, modes and fixing denials properly".
+- AWS: "Deep dive: disaster recovery — RTO, RPO and the four
+  strategies", "Deep dive: analytics on AWS — S3 data lake, Glue,
+  Athena, Redshift and Kinesis", and "Deep dive: AWS Step Functions —
+  state machines without spaghetti code".
+- DSA and Testing: "Sort by digits: radix sort on a stable
+  counting-sort base", "Bloom filters", and "P, NP, NP-complete and
+  NP-hard".
+- AI Foundations and Engineering: "Model training: the loop, loss,
+  optimizer and overfitting", "Convolutional neural networks (CNNs)",
+  "RNNs and sequence models", "Diffusion models", "Quantization", and
+  "MLOps: registry, serving, drift and monitoring".
+- Agentic AI with LangChain and LangGraph: "Streaming: tokens, state
+  updates and events", "Subgraphs: reusable graphs inside graphs",
+  "The supervisor pattern: one router, specialist workers", "Tracing
+  and observability", and "Deployment: API, persistence, scaling and
+  safety".
+
+Still shallower at that point, not claimed complete then: AppArmor
+(named alongside SELinux, no dedicated lesson yet) and the
+handoff/swarm pattern (covered comparatively inside the supervisor
+lesson, no dedicated worked example yet). Batch 6 below closes both.
+
+Verification after batches 4–5 (21 December 2026): catalog validator
+PASS (34 routes listed, 2,126 revised-guide links); depth audit PASS
 (34 courses, 200 checkpoint outcomes); copy scan PASS (40 pages,
-0 findings); accessibility/page-weight PASS (40 pages).
+0 findings); accessibility/page-weight PASS (40 pages). CI on the
+pushed head and promotion to main remain to be confirmed after push;
+manual gates recorded above remain open.
+
+## Foundation-depth batch 6 — 21 December 2026
+
+The two remaining shallower items from batch 5 gained full
+teacher-style lessons (what/why, worked example, common mistakes,
+exercise, interview Q&A, primary references):
+
+- Linux Administration: "AppArmor: profiles, modes and fixing
+  denials properly" (path-based profiles versus SELinux contexts,
+  enforce/complain/unconfined modes, profile syntax and globs,
+  worked document-root denial with narrow rules and reload,
+  aa-status/aa-complain/aa-logprof/aa-enforce troubleshooting order).
+- Agentic AI with LangChain and LangGraph: "Handoffs and swarm:
+  specialists pass control directly" (control/context/authority
+  transfer bounds, worked billing-to-technical handoff with
+  allowlist, hop budget, compact summary and active-agent resume,
+  ping-pong and prompt-injection failure paths).
+
+Verification after batch 6 (21 December 2026): catalog validator
+PASS (34 routes listed, 2,127 revised-guide links). CI on the
+pushed head and promotion to main remain to be confirmed after push;
+manual gates recorded above remain open.
