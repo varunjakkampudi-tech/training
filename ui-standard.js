@@ -148,3 +148,13 @@
   });
   addEventListener('pageshow', () => document.body.classList.remove('ui-leaving'));
 })();
+
+(() => {
+  // Keep skip links inside the banner landmark so all content sits in a
+  // landmark, while staying the first focusable element in that banner.
+  const banner = document.querySelector('.reader-header, body > header');
+  if (!banner) return;
+  document.querySelectorAll('a.skip, a.course-skip, a.skip-link, body > a[href="#main"], body > a[href="#content"]').forEach(a => {
+    if (!banner.contains(a)) banner.prepend(a);
+  });
+})();

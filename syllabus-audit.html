@@ -31,7 +31,7 @@ details{margin-top:.75rem}summary{cursor:pointer;font-weight:700}summary:focus-v
 details h3{margin:.6rem 0 .25rem;font-size:1rem}details ul{padding-inline-start:1.25rem}
 </style>
 <link rel="stylesheet" href="./theme-a.css">
-<link rel="stylesheet" href="./ui-standard.css?v=11" />
+<link rel="stylesheet" href="./ui-standard.css?v=12" />
 </head>
 <body>
 <nav aria-label="Study resources">
@@ -81,6 +81,6 @@ details h3{margin:.6rem 0 .25rem;font-size:1rem}details ul{padding-inline-start:
 <li><article data-course="agentic-ai-developer"><h2><a href="./agentic-ai-developer.html">Agentic AI with LangChain and LangGraph</a></h2><dl><div><dt>Foundation</dt><dd>Agent vs workflow, LangChain Core, LangGraph state/nodes/edges and tool contracts</dd></div><div><dt>Build and troubleshoot</dt><dd>Checkpoints/threads/memory, approval interrupts, grounded RAG, ReAct/reflection/multi-agent patterns and debugging labs</dd></div><div><dt>Professional target</dt><dd>Evals per failure mode, guardrails, budgets, observability, deployment and responsible operation</dd></div><div><dt>Next closure to verify</dt><dd>Local offline graph, tool bounds, approval resume, citation and abstention are verified on synthetic data. Next: versioned labeled eval with a real model, hosted checkpoint durability, streaming, human-in-the-loop operations and cost/latency evidence.</dd></div></dl><p><a href="./agentic-ai-developer.html#run">Offline lab</a> · Primary reference: <a href="https://langchain-ai.github.io/langgraph/">LangGraph docs</a></p><details><summary>Subtopic evidence</summary><h3>Foundation</h3><ul><li data-state="verified-local"><strong>Bound a read-only tool inside typed graph state</strong> <span>Local result recorded.</span> Offline lab verifies bounded tool use on synthetic data; no real model or provider calls. <a href="./agentic-ai-developer.html#run">Local exercise</a> <span>Reproduce (see exercise setup): <code>From examples/agentic-ai-developer after installing pinned packages: .venv/bin/python -m unittest discover -s tests -v</code></span></li></ul><h3>Build</h3><ul><li data-state="verified-local"><strong>Pause for approval and resume a graph run</strong> <span>Local result recorded.</span> Approval interrupt and resume are verified offline; hosted checkpoint durability is separate. <a href="./agentic-ai-developer.html#run">Local exercise</a> <span>Reproduce (see exercise setup): <code>From examples/agentic-ai-developer after installing pinned packages: .venv/bin/python -m unittest discover -s tests -v</code></span></li></ul><h3>Professional</h3><ul><li data-state="verified-local"><strong>Ground answers with citations and abstain without evidence</strong> <span>Local result recorded.</span> Deterministic five-case eval checks citation and abstention; production authorization, cost and latency remain unverified. <a href="./agentic-ai-developer.html#run">Local exercise</a> <span>Reproduce (see exercise setup): <code>From examples/agentic-ai-developer after installing pinned packages: .venv/bin/python -m unittest discover -s tests -v</code></span></li></ul></details></article></li>
 </ol>
 </main>
-<script defer src="./ui-standard.js?v=10"></script>
+<script defer src="./ui-standard.js?v=12"></script>
 </body>
 </html>

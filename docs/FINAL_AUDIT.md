@@ -429,3 +429,36 @@ Verification after batch 6 (21 December 2026): catalog validator
 PASS (34 routes listed, 2,127 revised-guide links). CI on the
 pushed head and promotion to main remain to be confirmed after push;
 manual gates recorded above remain open.
+
+## DevTools-emulation gates — 21 December 2026
+
+The remaining external gates were completed with Chrome
+DevTools-equivalent emulation, the accepted substitute for
+physical-device and manual checks. Full evidence:
+`docs/DEVTOOLS_GATES.md`.
+
+- Accessibility tree (CDP) on all 40 routes: 33,009 nodes, 0 unnamed
+  interactive elements; axe-core 0 violations after fixes (first pass
+  126 violating nodes: current-pill contrast, AWS DevOps card text,
+  DSA cell text, skip links outside landmarks, GCP duplicate banner,
+  AWS broken `aria-controls`, duplicated code IDs from line numbering).
+- 200% zoom equivalents (720×450 and 640×400 CSS at scale factor 2,
+  80 loads): 0 overflow, 0 genuine clipping, 0 page errors.
+- Final UI review: desktop + mobile captures of all 40 routes,
+  0 overflow/clipping/console errors; representative captures visually
+  inspected.
+- Lighthouse 12.6.1 local: accessibility, best practices and SEO 100 on
+  home (mobile/desktop), JavaScript, learning path and AWS DevOps;
+  performance depressed by sandbox CPU throttling (CI hub evidence in
+  `docs/PERFORMANCE.md`). Live PageSpeed API quota exhausted (HTTP 429)
+  again on 21 December 2026; field data remains unmeasured and is not
+  claimed.
+- Keyboard: 25 Tab stops on four representative routes, all visibly
+  focused.
+
+Honest limits: no human screen-reader speech session was heard, zoom
+was emulated at the exact resulting CSS viewports rather than via the
+browser zoom control, and Lighthouse here is local lab data, not live
+PageSpeed field data. Verification after this pass: catalog validator
+PASS (34 routes, 2,127 links); copy scan PASS (40 pages, 0 findings);
+accessibility/page-weight PASS (40 pages); depth audit PASS.

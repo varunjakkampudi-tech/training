@@ -2129,8 +2129,8 @@
 <link rel="stylesheet" href="./lesson-reflow.css">
 <script defer src="./lesson-reading.js"></script>
 <link rel="stylesheet" href="./course-reader.css?v=5">
-<script defer src="./course-reader.js?v=9"></script>
-<link rel="stylesheet" href="./ui-standard.css?v=11" />
+<script defer src="./course-reader.js?v=10"></script>
+<link rel="stylesheet" href="./ui-standard.css?v=12" />
 </head>
 <body>
   <button class="menu-btn" id="menuBtn" aria-label="Toggle menu">☰</button>
@@ -2199,7 +2199,7 @@
                         <div class="ghost-chip">⌑ <span>Bookmarks</span></div>
                         <div class="ghost-chip">▥ <span>Study Dashboard</span></div>
                     </div>
-                    <button id="mobileNavToggle" class="mobile-nav-toggle" aria-label="Open navigation menu" aria-haspopup="dialog" aria-expanded="false" aria-controls="sideNav">☰</button>
+                    <button id="mobileNavToggle" class="mobile-nav-toggle" aria-label="Open navigation menu" aria-haspopup="dialog" aria-expanded="false" aria-controls="nav">☰</button>
                 </div>
 
                 <div class="hero-panel panel">
@@ -13104,7 +13104,7 @@ ORDER BY events DESC;</code></pre>
         const overviewSection = document.getElementById('overview');
         const mobileNavToggle = document.getElementById('mobileNavToggle');
         const sidebarBackdrop = document.getElementById('sidebarBackdrop');
-        const sideNav = document.getElementById('sideNav');
+        const sideNav = document.getElementById('nav');
 
         const state = {
             currentModuleIndex: 0,
@@ -14013,6 +14013,6 @@ ORDER BY events DESC;</code></pre>
         });
       })();
     </script>
-<script defer src="./ui-standard.js?v=10"></script>
+<script defer src="./ui-standard.js?v=12"></script>
 </body>
 </html>

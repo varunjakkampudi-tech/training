@@ -31,19 +31,19 @@ nav{display:flex;gap:.45rem 1rem;flex-wrap:wrap}pre{background:#f3f7fa;border:1p
 figure{margin:1rem 0}figcaption{color:#365276}.note{background:#e8f4fb;border-left:.25rem solid #126689;padding:.7rem 1rem}
 </style>
 <link rel="stylesheet" href="./course-reader.css?v=5">
-<script defer src="./course-reader.js?v=9"></script>
-<link rel="stylesheet" href="./ui-standard.css?v=11" />
+<script defer src="./course-reader.js?v=10"></script>
+<link rel="stylesheet" href="./ui-standard.css?v=12" />
 </head>
 <body>
 <div class="lesson-shell">
 <a class="skip-link" href="#lesson-main">Skip to lesson</a>
-<header>
+<section aria-label="Course introduction">
   <nav aria-label="Study resources"><a href="./index.html">All courses</a><a href="./syllabus-audit.html">Course syllabi</a><a href="./observability-sre.html">General observability and SRE</a></nav>
   <h1>GCP Cloud Logging, Monitoring and Incident Debugging</h1>
   <p>Build from first principles to an evidence-backed Cloud Run incident investigation. You can run the capstone on your own computer without Google credentials, cloud services, billing, or employer data.</p>
   <p><b>Prerequisites:</b> <a href="./web-platform-foundations.html">HTTP and browser basics</a>, a terminal and Node 22+. Know requests, status codes and UTC times before using the lab. Using a Google Cloud project is optional and is not verified in this course.</p>
   <nav aria-label="On this page"><a href="#orient">Foundations</a><a href="#log-entry">Log entry</a><a href="#queries">Queries</a><a href="#trace-pivot-lab">Trace pivot lab</a><a href="#gcp-release-correlation-lab">Release correlation lab</a><a href="#exported-request-counts">Exported request counts</a><a href="#metrics">Metrics</a><a href="#log-metric-scope-lab">Log metric scope lab</a><a href="#gcp-latency-distribution-lab">Latency debugging lab</a><a href="#ratio-alignment-lab">Ratio alignment lab</a><a href="#alerts">Alerts and SLOs</a><a href="#alert-signal-gaps">Missing-signal lab</a><a href="#triage">Incident triage</a><a href="#governance">Access and retention</a><a href="#gcp-platform-operations">Collection and audit signals</a><a href="#gcp-ops-agent-triage">Ops Agent lab</a><a href="#alert-evidence-triage">Alert evidence lab</a><a href="#gcp-prometheus-lab">Managed Prometheus lab</a><a href="#gcp-profiler-lab">Profiler lab</a><a href="#gcp-deployment-audit-lab">Deployment audit lab</a><a href="#gcp-vpc-flow-lab">VPC flow lab</a><a href="#gcp-network-evidence-selection">Network evidence lab</a><a href="#aggregated-routing-lab">Routing lab</a><a href="#gcp-log-export-lab">Export analysis lab</a><a href="#gcp-incident-lab">Hands-on lab</a><a href="#interview">Interview checks</a><a href="#references">References</a></nav>
-</header>
+</section>
 <main id="lesson-main" tabindex="-1">
 <section id="orient"><h2>1. Orient yourself: service, project, region, revision and signal</h2>
   <p>A Google Cloud project is an administrative scope; a service may have several immutable deployed revisions and those revisions can receive different traffic. Start with the project you can read, the region, the service, the affected user operation, and a UTC time range. A broad search across unrelated projects may return a believable but irrelevant error.</p>
@@ -509,6 +509,6 @@ Same event window at 127s → event present in the fixture</code></pre>
 </section>
 <section id="depth-closure"><h2>Common mistakes, worked example and final project</h2><p><strong>Common mistake:</strong> treating GCP Cloud Logging, Monitoring and Incident Debugging as a list of commands or APIs to memorize. In production the failure is usually a broken invariant: state changes in the wrong order, an error path is untested, or a limit is assumed instead of measured. Name the invariant first, write the smallest example that can break it, and only then add the production safeguard.</p><p><strong>Worked example:</strong> take one topic from this course (GCP, Cloud Logging, Incident Debugging). State the input, the expected result and one failure case before running anything. Run the linked exercise, compare the observed result with the expected result, and record what the run did not prove. That boundary matters: a passing local exercise is evidence for the bounded case, not for hosted, multi-user or production-scale behavior.</p><p><strong>Practice:</strong> repeat the example with one changed constraint — a larger input, a missing permission, a timeout, or a duplicate request — and predict the result before you run it. If the prediction is wrong, debug in order: symptom, hypothesis, evidence, fix. Do not change code until the evidence identifies the layer that failed.</p><p><strong>Final project (capstone):</strong> build one small end-to-end slice using GCP Cloud Logging, Monitoring, and incident debugging. Acceptance checks: the happy path passes, one failure path is handled with a clear message, inputs are validated at the boundary, and a short revision checklist records the trade-off you chose and the alternative you rejected. Finish with two interview answers: one conceptual explanation and one scenario where your design would need to change.</p></section></main>
 </div>
-<script defer src="./ui-standard.js?v=10"></script>
+<script defer src="./ui-standard.js?v=12"></script>
 </body>
 </html>
