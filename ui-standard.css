@@ -359,3 +359,7 @@ button.copy:hover,button.copy:focus-visible{color:#fff!important;background:#0a6
  .reading-course main section.reader-enter{animation:none}
  body.ui-leaving main,body.ui-leaving>header{opacity:1;transform:none}
 }
+
+/* Current-item contrast: white text needs a darker teal than the accent. */
+.reader-outline a[aria-current]{background:#076b66!important;color:#fff!important}
+.ui-sidebar-link[aria-current]{background:#076b66!important;color:#fff!important}

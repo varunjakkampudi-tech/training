@@ -249,6 +249,7 @@
         if (i) lines.push([]);
         if (part.length) {
           const clone = node.cloneNode(false);
+          clone.removeAttribute('id');
           clone.append(...part);
           lines[lines.length - 1].push(clone);
         }

@@ -17,8 +17,8 @@
 <link rel="stylesheet" href="./lesson-reflow.css">
 <script defer src="./lesson-reading.js"></script>
 <link rel="stylesheet" href="./course-reader.css?v=5">
-<link rel="stylesheet" href="./ui-standard.css?v=11" />
-<script defer src="./course-reader.js?v=9"></script>
+<link rel="stylesheet" href="./ui-standard.css?v=12" />
+<script defer src="./course-reader.js?v=10"></script>
 <body><a class="skip" href="#content">Skip to course</a>
 <header><nav aria-label="Site"><a href="./">Training catalog</a> · <a href="./learning-path.html">Full-stack learning path</a></nav></header>
 <main id="content"><p>TECH LEARNING LIBRARY / WORKSHOP</p><h1>Observability and Site Reliability Engineering</h1>
@@ -220,5 +220,5 @@ Recovery       restore the affected stage    -&gt; matching alert group resolves
 <p><strong>Invariant:</strong> alert on user-visible harm at a rate that threatens the error budget, not on every internal wobble. The budget arithmetic decides the thresholds; habit does not.</p>
 <p><strong>Worked example.</strong> Checkout has a 99.9% success SLO over 30 days. The error budget is 0.1% of requests, equivalent to about 43 minutes of full outage in the window (30 × 24 × 60 × 0.001 ≈ 43.2). If the current error ratio is 2%, the burn rate is 2% ÷ 0.1% = 20×: at that rate the whole month's budget is gone in about 1.5 days, which deserves a page. A 0.2% error ratio burns at 2× and empties the budget in 15 days — a ticket, not a 3 a.m. page. A multi-window alert requires both a short window (fast detection) and a long window (confirmation the burn is real) to breach, plus a minimum traffic floor so three requests at night cannot page anyone. When the page fires, the runbook starts from the user symptom — which checkout step is failing, for whom, since when — then follows traces to the failing dependency and logs for the reason.</p>
 <p><strong>Practice (calculate first).</strong> (1) For a 99.95% SLO, what error ratio is a 10× burn, and how long until the budget is exhausted? (2) Two instances report p95 latencies of 200 ms and 900 ms: why is their average meaningless, and what histogram data lets you compute the true combined p95? (3) Traffic drops to near zero while the error ratio spikes: should the alert fire? Justify with the traffic floor.</p>
-<p><strong>Final project:</strong> instrument one service end to end — RED metrics, trace IDs propagated to logs, one SLO with a burn-rate alert at two severities, and a dashboard whose top panel is the user journey, not CPU. Drill it by injecting errors and timing detection to resolution.</p></section></main><footer><a href="./">Back to Training</a></footer><script defer src="./ui-standard.js?v=10"></script>
+<p><strong>Final project:</strong> instrument one service end to end — RED metrics, trace IDs propagated to logs, one SLO with a burn-rate alert at two severities, and a dashboard whose top panel is the user journey, not CPU. Drill it by injecting errors and timing detection to resolution.</p></section></main><footer><a href="./">Back to Training</a></footer><script defer src="./ui-standard.js?v=12"></script>
 </body></html>
