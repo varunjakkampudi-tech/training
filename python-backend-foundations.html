@@ -27,8 +27,8 @@ code{font-family:ui-monospace,monospace}li+li{margin-top:.35rem}
 <link rel="stylesheet" href="./lesson-reflow.css">
 <script defer src="./lesson-reading.js"></script>
 <link rel="stylesheet" href="./course-reader.css?v=5">
-<script defer src="./course-reader.js?v=8"></script>
-<link rel="stylesheet" href="./ui-standard.css?v=10" />
+<script defer src="./course-reader.js?v=9"></script>
+<link rel="stylesheet" href="./ui-standard.css?v=11" />
 </head>
 <body>
 <a href="#main">Skip to content</a>
@@ -210,7 +210,7 @@ A:                                                  rollback → fresh transacti
 <li><strong>Import error in prod only.</strong> venv/lock drift, PYTHONPATH, case-sensitive module.</li>
 <li><strong>Memory growing.</strong> Cache unbounded, generator materialized list, profiling.</li>
 </ol>
-</section>
+<h3>Worked debug: every async endpoint slows down together</h3><p>When unrelated endpoints share one slowdown, suspect the event loop before the database. Measure loop lag with a periodic timer that records how late it fires; if lag spikes match the latency spikes, something blocks the loop — a synchronous HTTP call, CPU-heavy parsing, or a blocking driver. Confirm by sampling stacks during the spike, then move the blocking work to a thread pool or an async client and re-measure the same lag metric. If loop lag stays flat while latency rises, move outward in order: connection-pool wait, query time from the database log, then downstream latency. Change one layer at a time and keep the before/after numbers; a fix without a measurement is a guess that happened to deploy.</p></section>
 <section id="python-capstone">
 <h2>Capstone project: typed service core</h2>
 <p>Run <a href="./examples/python-capstone/service.py">examples/python-capstone/service.py</a> tests: <code>python3 -m unittest discover -s examples/python-capstone</code> — validation, Decimal money, keyset pagination. Extend with FastAPI/Django adapter + PostgreSQL.</p>
@@ -221,7 +221,7 @@ A:                                                  rollback → fresh transacti
 <details><summary>Mutable default trap?</summary><p>Default evaluated once; use None sentinel/default_factory.</p></details>
 <details><summary>WSGI vs ASGI?</summary><p>Sync request/response vs async long-lived/WebSocket capable.</p></details>
 <details><summary>Decimal vs float money?</summary><p>Decimal exact base-10; float binary rounding errors.</p></details>
-</section>
+<h3>Reasoning follow-ups</h3><p><strong>When does async make a service slower?</strong> When the work is CPU-bound: coroutines still share one thread, so a 200 ms computation delays every other request on the loop, and the scheduling overhead is pure cost. Async wins when tasks mostly wait — on sockets, databases, or queues. A strong answer quantifies it: estimate the wait-to-compute ratio, then choose threads, processes, or async accordingly. <strong>Why is a unique constraint better than a lock in application code?</strong> The constraint holds across processes and restarts, exactly where in-process locks stop working; the code's job is handling the constraint's verdict, not preventing the race by hope.</p></section>
 <section id="python-revision">
 <h2>Revision checklist and sources</h2>
 <ul>
@@ -237,7 +237,19 @@ A:                                                  rollback → fresh transacti
 <li><a href="https://docs.python.org/3.12/tutorial/venv.html">virtual environments</a> and the <a href="https://packaging.python.org/en/latest/guides/writing-pyproject-toml/">Python Packaging guide to pyproject.toml</a>.</li>
 <li><a href="https://docs.python.org/3.12/library/asyncio-task.html">asyncio tasks and task groups</a>.</li>
 </ul></section>
-<section id="depth-closure"><h2>Common mistakes, worked example and final project</h2><p><strong>Common mistake:</strong> treating Python Backend Foundations as a list of commands or APIs to memorise. In production the failure is usually a broken invariant: state changes in the wrong order, an error path is untested, or a limit is assumed instead of measured. Name the invariant first, write the smallest example that can break it, and only then add the production safeguard.</p><p><strong>Worked example:</strong> take one topic from this course. State the input, the expected result and one failure case before running anything. Run the linked exercise, compare the observed result with the expected result, and record what the run did not prove. That boundary matters: a passing local exercise is evidence for the bounded case, not for hosted, multi-user or production-scale behaviour.</p><p><strong>Practice:</strong> repeat the example with one changed constraint — a larger input, a missing permission, a timeout, or a duplicate request — and predict the result before you run it. If the prediction is wrong, debug in order: symptom, hypothesis, evidence, fix. Do not change code until the evidence identifies the layer that failed.</p><p><strong>Final project (capstone):</strong> build one small end-to-end slice using this course’s material. Acceptance checks: the happy path passes, one failure path is handled with a clear message, inputs are validated at the boundary, and a short revision checklist records the trade-off you chose and the alternative you rejected. Finish with two interview answers: one conceptual explanation and one scenario where your design would need to change.</p></section></main>
-<script defer src="./ui-standard.js?v=9"></script>
+<section id="depth-closure"><p><strong>Common mistake:</strong> trusting a retry to be safe without an idempotency key and a uniqueness constraint — the worked example below shows the failure and the fix.</p><h2>Worked example: make incident ingestion safe to retry</h2>
+<p><strong>Invariant:</strong> one external <code>event_id</code> changes the incident count at most once, even when the sender retries, two workers race, or the process restarts after committing but before replying. That sentence, not the framework choice, decides the design.</p>
+<p><strong>Worked example.</strong> Validate the JSON at the boundary into a typed record, compute a fingerprint of the meaningful payload, then insert <code>(event_id, fingerprint, severity)</code> under a unique constraint on <code>event_id</code> in the same transaction that updates the count. Three outcomes follow deterministically: a new ID inserts and counts once; the same ID with the same fingerprint is a duplicate, so return the original result without counting again; the same ID with a different fingerprint is a conflict, so reject it loudly instead of silently overwriting history. A check-then-insert in application code is not enough, because two workers can both pass the check — the database constraint is the arbiter, and the code handles its verdict.</p>
+<pre tabindex="0"><code>try:
+    insert_event(event)          # unique(event_id), one transaction
+    return "accepted"
+except UniqueViolation:
+    existing = load_event(event.event_id)
+    if existing.fingerprint == event.fingerprint:
+        return "duplicate"       # safe retry, no second count
+    raise Conflict(event.event_id)</code></pre>
+<p><strong>Practice (predict first).</strong> (1) The process crashes after commit but before the HTTP response: what does the sender's retry return, and what is the count? (2) Two workers submit the same new event simultaneously: which line decides the winner? (3) Change the payload's optional <code>source</code> field only: is that a duplicate or a conflict under your fingerprint definition? Write the prediction, then run the lab and compare. If a prediction is wrong, name the layer that surprised you — validation, transaction boundary, or retry semantics — before changing code.</p>
+<p><strong>Final project:</strong> extend the typed service core with this ingestion path, a keyset-paginated list endpoint, and tests for duplicate, conflict, crash-after-commit retry, and a page boundary that neither repeats nor skips a row when a new incident arrives between pages. State explicitly what the tests do not prove: multi-region writes and exactly-once delivery from the sender.</p></section></main>
+<script defer src="./ui-standard.js?v=10"></script>
 </body>
 </html>

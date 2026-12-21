@@ -147,8 +147,8 @@
 <link rel="stylesheet" href="./lesson-reflow.css">
 <script defer src="./lesson-reading.js"></script>
 <link rel="stylesheet" href="./course-reader.css?v=5">
-<script defer src="./course-reader.js?v=8"></script>
-<link rel="stylesheet" href="./ui-standard.css?v=10" />
+<script defer src="./course-reader.js?v=9"></script>
+<link rel="stylesheet" href="./ui-standard.css?v=11" />
 </head>
 <body>
 
@@ -510,6 +510,11 @@ python examples/seo-migration-test.py</code></pre>
 <span class="tok-tag">&lt;link</span> rel=<span class="tok-str">"alternate"</span> hreflang=<span class="tok-str">"fr"</span> href=<span class="tok-str">"https://site.com/fr/"</span><span class="tok-tag">&gt;</span>
 <span class="tok-tag">&lt;link</span> rel=<span class="tok-str">"alternate"</span> hreflang=<span class="tok-str">"x-default"</span> href=<span class="tok-str">"https://site.com/"</span><span class="tok-tag">&gt;</span></pre></div>
       <div class="callout tip"><b>hreflang</b> tells Google which language/region version to show; use consistent, reciprocal tags and a URL structure (subdirectory/subdomain/ccTLD).</div>
+
+      <h3>Worked example: three locales that must agree with each other</h3>
+      <p>For <code class="inline">/us/</code>, <code class="inline">/gb/</code> and <code class="inline">/fr/</code> versions of one page, every version must list <b>all</b> versions — including itself — with the same set of tags, and each version's canonical must point to <b>itself</b>, not to the English page. If <code class="inline">/fr/</code> canonicalises to <code class="inline">/us/</code>, you are telling the search engine the French page is a duplicate, which contradicts the hreflang cluster and the French page can drop out.</p>
+      <div class="callout warn"><b>Common mistakes:</b> a one-way tag (<code class="inline">/us/</code> lists <code class="inline">/fr/</code> but <code class="inline">/fr/</code> never lists back — non-reciprocal tags are ignored); an invalid code such as <code class="inline">en-uk</code> (the region code is <code class="inline">en-GB</code>); and pointing hreflang at a URL that redirects or is <code class="inline">noindex</code> instead of the final indexable URL.</div>
+      <p><b>Practice:</b> build a 3×3 check for one page family — rows are the three URLs, columns are "canonical target", "hreflang set present" and "returns 200 and is indexable". Fill it from the rendered HTML, not from what the template was supposed to emit. <b>Debug:</b> if the wrong locale ranks in a country, check reciprocity and self-canonicals first, then whether the locales are actually translated and locally relevant — hreflang is a hint, and near-identical pages can still be clustered as duplicates.</p>
     </section>
 
     <!-- AUDIT -->
@@ -525,6 +530,8 @@ python examples/seo-migration-test.py</code></pre>
         <tr><td>Duplicate content</td><td>Canonical audit</td></tr>
       </table></div>
       <div class="callout warn"><b>Common issues:</b> noindex left on after launch, blocked JS/CSS in robots.txt, missing canonicals, redirect chains, slow LCP, orphan pages, thin content.</div>
+
+      <p><b>Practice — audit in dependency order:</b> (1) status code and indexability (200, no stray <code class="inline">noindex</code>, not blocked in robots.txt), (2) canonical and redirect target agree with the sitemap and internal links, (3) rendered title/headings/content match the raw HTML closely enough, (4) only then titles, structured data and Core Web Vitals. <b>Debug rule:</b> a page that fails step 1 cannot be fixed by step 4 — perfect structured data on a <code class="inline">noindex</code> page still will not rank. Record the first failing step as the finding, fix it, and re-check before reporting the rest.</p>
     </section>
 
     <!-- LINKS -->
@@ -536,6 +543,10 @@ python examples/seo-migration-test.py</code></pre>
         <li><code class="inline">rel="nofollow"</code>/<code class="inline">sponsored</code>/<code class="inline">ugc</code> for untrusted/paid/user links.</li>
         <li>Avoid link schemes (buying links) — penalties.</li>
       </ul>
+
+      <h3>Worked example: rescuing an orphan page</h3>
+      <p>A useful guide is indexed but gets no traffic and appears in no menu. Check how a crawler (and a reader) reaches it: if the only path is the XML sitemap, it is an orphan — sitemap inclusion helps discovery but passes no internal-link context about what the page is for. Fix it by linking from the closest hub page and one related article, with descriptive anchor text that names the topic (for example "hreflang setup for three locales"), not "click here" and not the same exact-match anchor repeated everywhere.</p>
+      <p><b>Practice:</b> pick five important pages, record the click depth from the home page (home → section → article = depth 2) and the number of internal links pointing to each. Any important page deeper than three clicks, or with zero internal links, gets a link from a relevant hub before you chase external backlinks. <b>Common mistake:</b> adding <code class="inline">rel="nofollow"</code> to your own internal links to "sculpt" authority — it does not redirect that authority to other pages; it mainly wastes the link. Reserve <code class="inline">nofollow</code>/<code class="inline">sponsored</code>/<code class="inline">ugc</code> for untrusted, paid or user-generated links.</p>
     </section>
 
     <!-- BEST PRACTICES -->
@@ -695,6 +706,6 @@ python examples/seo-migration-test.py</code></pre>
   document.getElementById("menuBtn").addEventListener("click", () => sidebar.classList.toggle("open"));
   document.querySelectorAll("#nav a[href^='#']").forEach(a => a.addEventListener("click", () => sidebar.classList.remove("open")));
 </script>
-<script defer src="./ui-standard.js?v=9"></script>
+<script defer src="./ui-standard.js?v=10"></script>
 </body>
 </html>

@@ -31,8 +31,8 @@ pre code{overflow-wrap:normal}figure{margin:1rem 0}figcaption{color:#cad8e4}li+l
 <link rel="stylesheet" href="./lesson-reflow.css">
 <script defer src="./lesson-reading.js"></script>
 <link rel="stylesheet" href="./course-reader.css?v=5">
-<script defer src="./course-reader.js?v=8"></script>
-<link rel="stylesheet" href="./ui-standard.css?v=10" />
+<script defer src="./course-reader.js?v=9"></script>
+<link rel="stylesheet" href="./ui-standard.css?v=11" />
 </head>
 <body>
 <a class="skip" href="#main">Skip to main content</a>
@@ -244,7 +244,7 @@ AWS/ECS rollout, SLOs, alert delivery, and end-user smoke tests are <em>not yet 
 <li><strong>Pipeline stuck awaiting approval.</strong> Notification channel, approver IAM, timeout policy.</li>
 <li><strong>Canary errors.</strong> Check alarm criteria and auto-rollback; compare against baseline-version metrics.</li>
 </ol>
-</section>
+<h3>Worked debug: CodeDeploy fails but the new version looks healthy</h3><p>Separate the three verdicts. First, the lifecycle hook logs: did the install or validate hook itself fail, for example a script exiting non-zero on a missing file? Second, the load balancer health check: is the target group marking new tasks unhealthy because the health path, port, or security group differs from the old task set? Third, IAM: can the deployment role register targets and read the artifact? A common trap is fixing the application when the hook script failed before the application ever started. Read the deployment events in time order, find the first failure rather than the loudest one, and reproduce that single step locally or in a sandbox account before redeploying.</p></section>
 <section id="awsdevops-capstone">
 <h2>Capstone project: deployment decision core</h2>
 <p>Run <a href="./examples/aws-devops-capstone/deploy.mjs">examples/aws-devops-capstone/deploy.mjs</a> — verified by <code>node --test examples/aws-devops-capstone.test.mjs</code>. Extend it with a real CodePipeline ECS blue-green deployment and alarm rollback in a sandbox account.</p>
@@ -255,7 +255,7 @@ AWS/ECS rollout, SLOs, alert delivery, and end-user smoke tests are <em>not yet 
 <details><summary>Why use OIDC for pipeline identity?</summary><p>Short-lived federated credentials, no stored access keys.</p></details>
 <details><summary>DR strategy by RTO/RPO?</summary><p>Backup and restore is cheapest and slowest; active-active is fastest and costliest.</p></details>
 <details><summary>Change set purpose?</summary><p>Preview CloudFormation resource changes before execution.</p></details>
-</section>
+<h3>Reasoning follow-ups</h3><p><strong>Why separate AWS accounts per environment?</strong> An account is the strongest blast-radius boundary AWS offers: IAM mistakes, quota exhaustion, and runaway automation in a development account cannot reach production resources, and billing and audit separate cleanly. The cost is cross-account plumbing, which pipelines and OIDC roles are built to handle. <strong>What must an OIDC trust policy actually restrict?</strong> Not just the identity provider — the subject claim must pin the repository, and ideally the branch or environment, plus the audience. A trust policy that accepts any token from the provider lets any repository assume the deploy role, which is a stored key with extra steps.</p></section>
 <section id="awsdevops-revision">
 <h2>Revision checklist and sources</h2>
 <ul>
@@ -272,7 +272,11 @@ AWS/ECS rollout, SLOs, alert delivery, and end-user smoke tests are <em>not yet 
 <li><a href="https://docs.aws.amazon.com/AmazonECS/latest/developerguide/deployment-circuit-breaker.html">ECS deployment circuit breaker</a></li>
 <li><a href="https://opentelemetry.io/docs/concepts/signals/">OpenTelemetry signals</a> and <a href="https://kubernetes.io/docs/tutorials/kubernetes-basics/">Kubernetes basics</a></li>
 </ul></section>
-<section id="depth-closure"><h2>Common mistakes, worked example and final project</h2><p><strong>Common mistake:</strong> treating AWS DevOps Study Track as a list of commands or APIs to memorize. In production the failure is usually a broken invariant: state changes in the wrong order, an error path is untested, or a limit is assumed instead of measured. Name the invariant first, write the smallest example that can break it, and only then add the production safeguard.</p><p><strong>Worked example:</strong> take one topic from this course (CI/CD, infrastructure as code, or ECS deployment and rollback). State the input, the expected result and one failure case before running anything. Run the linked exercise, compare the observed result with the expected result, and record what the run did not prove. That boundary matters: a passing local exercise is evidence for the bounded case, not for hosted, multi-user or production-scale behavior.</p><p><strong>Practice:</strong> repeat the example with one changed constraint — a larger input, a missing permission, a timeout, or a duplicate request — and predict the result before you run it. If the prediction is wrong, debug in order: symptom, hypothesis, evidence, fix. Do not change code until the evidence identifies the layer that failed.</p><p><strong>Final project (capstone):</strong> build one small end-to-end slice using CI/CD, infrastructure as code, and ECS deployment and rollback. Acceptance checks: the happy path passes, one failure path is handled with a clear message, inputs are validated at the boundary, and a short revision checklist records the trade-off you chose and the alternative you rejected. Finish with two interview answers: one conceptual explanation and one scenario where your design would need to change.</p></section></main>
-<script defer src="./ui-standard.js?v=9"></script>
+<section id="depth-closure"><h2>Worked example: promote one digest through a canary, or roll it back</h2>
+<p><strong>Invariant:</strong> the artifact that passed tests is byte-for-byte the artifact that reaches production, and every promotion step can be reversed without a data migration standing in the way.</p>
+<p><strong>Worked example.</strong> CI builds the image once and records its digest, for example <code>app@sha256:…</code>; staging and production both deploy that digest, never a rebuilt tag. Production shifts 5% of traffic to the new ECS task set for 15 minutes while alarms watch the 5xx rate and p95 latency <em>for the canary task set separately</em> — a blended average can hide a failing canary behind healthy old tasks. Suppose the canary serves 2,000 requests with 60 errors (3%) against a 0.5% baseline: that is a sixfold error increase on real traffic, so the deployment rolls traffic back to the previous task set automatically and the release stops for diagnosis. If instead the canary matches baseline, shift 25%, then 100%, keeping the old task set until the bake period ends. The database change shipped with this release only <em>adds</em> a nullable column (expand), so the old code still runs against the new schema during rollback; the column becomes required in a later release (contract) once no old code remains.</p>
+<p><strong>Practice (predict first).</strong> (1) The canary alarm fires but the overall service dashboard looks normal: which view do you trust, and why? (2) A release needs a column rename: sequence it across two releases so rollback stays possible at each step. (3) The pipeline rebuilds the image for production because a base image updated overnight: what evidence from staging still applies to the new digest? Answer in writing, then check against the release-decision lab.</p>
+<p><strong>Final project:</strong> write the deployment decision core for a service with a canary percentage, two alarm thresholds, a bake period, and three verdicts — promote, roll back, or stop for a human when evidence is missing or the data change is incompatible. Missing metrics must never read as success.</p></section></main>
+<script defer src="./ui-standard.js?v=10"></script>
 </body>
 </html>

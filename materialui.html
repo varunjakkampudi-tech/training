@@ -147,8 +147,8 @@
 <link rel="stylesheet" href="./lesson-reflow.css">
 <script defer src="./lesson-reading.js"></script>
 <link rel="stylesheet" href="./course-reader.css?v=5">
-<script defer src="./course-reader.js?v=8"></script>
-<link rel="stylesheet" href="./ui-standard.css?v=10" />
+<script defer src="./course-reader.js?v=9"></script>
+<link rel="stylesheet" href="./ui-standard.css?v=11" />
 </head>
 <body>
 
@@ -390,6 +390,11 @@
   helperText={errors.email &amp;&amp; <span class="tok-str">"Required"</span>}
 <span class="tok-tag">/&gt;</span></pre></div>
       <div class="callout tip"><b>Pair MUI</b> with React Hook Form or Formik for form state and validation; use <code class="inline">Controller</code> for components that aren't plain inputs (Select, Autocomplete, Switch).</div>
+
+      <h3>Worked example: why the Select needs a Controller but the TextField does not</h3>
+      <p>A <code class="inline">TextField</code> renders a real input, so spreading <code class="inline">register(...)</code> gives React Hook Form the <code class="inline">ref</code>, <code class="inline">name</code> and change/blur handlers it needs. A MUI <code class="inline">Select</code>, <code class="inline">Autocomplete</code> or <code class="inline">Switch</code> does not expose that plain-input contract — its value flows through props — so wrap it in <code class="inline">Controller</code> and pass <code class="inline">field.value</code>/<code class="inline">field.onChange</code> explicitly. Forgetting this is why a Select can look correct yet submit an empty or stale value.</p>
+      <div class="callout warn"><b>Common mistakes:</b> passing <code class="inline">value</code> without <code class="inline">onChange</code> (a read-only field and a React warning — use <code class="inline">defaultValue</code> for uncontrolled, or wire both); setting <code class="inline">error</code> with no <code class="inline">helperText</code>, so the field turns red with no explanation; and using the placeholder as the label, which disappears as soon as the user types.</div>
+      <p><b>Practice:</b> build a two-field form (email <code class="inline">TextField</code> + plan <code class="inline">Select</code> via <code class="inline">Controller</code>), submit it empty, and confirm each field shows a text error (not colour alone) and focus moves to the first invalid field. Then fix the values and confirm the submitted object contains both fields.</p>
     </section>
 
     <!-- FEEDBACK -->
@@ -413,6 +418,14 @@
 <span class="tok-tag">&lt;Drawer</span> variant=<span class="tok-str">"permanent"</span><span class="tok-tag">&gt;&lt;List&gt;&lt;ListItemButton&gt;</span>Home<span class="tok-tag">&lt;/ListItemButton&gt;&lt;/List&gt;&lt;/Drawer&gt;</span>
 
 <span class="tok-tag">&lt;Tabs</span> value={tab} onChange={(e,v)=&gt;setTab(v)}<span class="tok-tag">&gt;&lt;Tab</span> label=<span class="tok-str">"One"</span><span class="tok-tag">/&gt;&lt;/Tabs&gt;</span></pre></div>
+
+      <h3>Common mistakes in this exact layout</h3>
+      <ul>
+        <li><b>Tabs that never highlight:</b> the <code class="inline">Tabs</code> <code class="inline">value</code> must match one of the <code class="inline">Tab</code> values — if tabs use string values (<code class="inline">value="one"</code>) but state holds an index (<code class="inline">0</code>), nothing appears selected. Pick one scheme and keep state, URL and tab values in agreement.</li>
+        <li><b>Content hidden under a fixed AppBar:</b> <code class="inline">position="fixed"</code> removes the bar from the flow, so add a spacer (<code class="inline">&lt;Toolbar /&gt;</code>) or top padding equal to the bar height; <code class="inline">sticky</code> avoids the overlap but scrolls differently — choose deliberately.</li>
+        <li><b>A permanent Drawer on a phone:</b> it permanently eats screen width. Use <code class="inline">variant="temporary"</code> below the <code class="inline">md</code> breakpoint (with a menu button to open it) and <code class="inline">permanent</code> above it, and mark the current item with <code class="inline">selected</code> plus <code class="inline">aria-current="page"</code> so the state is not colour-only.</li>
+      </ul>
+      <p><b>Practice:</b> resize the layout from desktop to 360px wide and check three things — the drawer becomes temporary and closable with Escape, the selected tab stays selected after a reload (state restored from the URL), and no content is trapped under the AppBar. <b>Debug:</b> if a drawer will not close on mobile, check whether the same <code class="inline">open</code> state is shared between the temporary and permanent variants.</p>
     </section>
 
     <!-- DATA -->
@@ -707,23 +720,23 @@ node verify-forced-colors.mjs</code></pre>
 <h2>Teacher-style deep lessons</h2>
 <p>Each lesson: simple idea first, why it matters, common mistake, practice.</p>
 <h3>Lesson 1: Theme first</h3>
-<p>Palette/typography/spacing tokens drive components; dark mode via color schemes. <strong>Mistake:</strong> Hardcoded colors per component. <strong>Practice:</strong> minimal example, break deliberately, explain the fix.</p>
+<p>Palette/typography/spacing tokens drive components; dark mode via color schemes. <strong>Mistake:</strong> Hardcoded colors per component. <strong>Practice:</strong> change one palette token and list every component that updates; any component that does not is hardcoding a colour — fix it to read the token.</p>
 <h3>Lesson 2: sx vs styled</h3>
-<p>sx one-off, styled reusable, theme overrides global. <strong>Mistake:</strong> recreating sx objects in lists, causing unnecessary style work. <strong>Practice:</strong> minimal example, break deliberately, explain the fix.</p>
+<p>sx one-off, styled reusable, theme overrides global. <strong>Mistake:</strong> recreating sx objects in lists, causing unnecessary style work. <strong>Practice:</strong> render the same card with <code class="inline">sx</code> and with <code class="inline">styled</code>, then move the shared values into a theme variant and delete the duplication.</p>
 <h3>Lesson 3: Layout system</h3>
-<p>Box/Stack/Grid responsive props, container breakpoints. <strong>Mistake:</strong> nested grids fighting each other for space. <strong>Practice:</strong> minimal example, break deliberately, explain the fix.</p>
+<p>Box/Stack/Grid responsive props, container breakpoints. <strong>Mistake:</strong> nested grids fighting each other for space. <strong>Practice:</strong> build a sidebar + content layout that stacks below <code class="inline">md</code> using responsive props only — no hand-written media queries — and check it at 360px for horizontal scrolling.</p>
 <h3>Lesson 4: Forms</h3>
-<p>Use a controlled TextField, validation helper text, and accessible labels. <strong>Mistake:</strong> using the placeholder as the label. <strong>Practice:</strong> minimal example, break deliberately, explain the fix.</p>
+<p>Use a controlled TextField, validation helper text, and accessible labels. <strong>Mistake:</strong> using the placeholder as the label. <strong>Practice:</strong> submit the form empty and confirm the error is text (not colour alone), focus lands on the first invalid field, and the label is still visible after typing.</p>
 <h3>Lesson 5: Data display</h3>
-<p>Table vs DataGrid virtualization, server pagination/sorting. <strong>Mistake:</strong> paging 100k rows on the client. <strong>Practice:</strong> minimal example, break deliberately, explain the fix.</p>
+<p>Table vs DataGrid virtualization, server pagination/sorting. <strong>Mistake:</strong> paging 100k rows on the client. <strong>Practice:</strong> load 10,000 rows: first page on the client and feel the jank, then switch to server pagination/sorting and compare what the network actually transfers.</p>
 <h3>Lesson 6: Feedback</h3>
-<p>Dialog focus trap, Snackbar queue, Skeleton loading. <strong>Mistake:</strong> showing a critical error only as a toast. <strong>Practice:</strong> minimal example, break deliberately, explain the fix.</p>
+<p>Dialog focus trap, Snackbar queue, Skeleton loading. <strong>Mistake:</strong> showing a critical error only as a toast. <strong>Practice:</strong> trigger a save error and a save success together; the error must stay visible until dismissed, while the success may auto-hide — queue them so neither overwrites the other.</p>
 <h3>Lesson 7: Customization layers</h3>
-<p>Tokens → theme → variants → sx; document the design system. <strong>Mistake:</strong> copy-pasting and forking a component. <strong>Practice:</strong> minimal example, break deliberately, explain the fix.</p>
+<p>Tokens → theme → variants → sx; document the design system. <strong>Mistake:</strong> copy-pasting and forking a component. <strong>Practice:</strong> customise a Button through tokens, theme variant and <code class="inline">sx</code> in turn, and write down which layer a future design change should edit for each kind of change.</p>
 <h3>Lesson 8: SSR and Next</h3>
-<p>Emotion cache, hydration mismatch avoidance, verify the MUI major version. <strong>Mistake:</strong> a style flash (FOUC). <strong>Practice:</strong> minimal example, break deliberately, explain the fix.</p>
+<p>Emotion cache, hydration mismatch avoidance, verify the MUI major version. <strong>Mistake:</strong> a style flash (FOUC). <strong>Practice:</strong> render the page on the server with a saved dark preference and confirm there is no light flash and no hydration warning in the console.</p>
 <h3>Lesson 9: Accessibility and testing</h3>
-<p>Roles/labels, keyboard, contrast tokens, Testing Library queries. <strong>Mistake:</strong> an icon button with no aria-label. <strong>Practice:</strong> minimal example, break deliberately, explain the fix.</p>
+<p>Roles/labels, keyboard, contrast tokens, Testing Library queries. <strong>Mistake:</strong> an icon button with no aria-label. <strong>Practice:</strong> query the form by role and label in Testing Library (<code class="inline">getByRole</code>/<code class="inline">getByLabelText</code>); any control you cannot find that way is missing the name a screen-reader user needs too.</p>
 </section>
 
 </main>
@@ -756,6 +769,6 @@ node verify-forced-colors.mjs</code></pre>
   document.getElementById("menuBtn").addEventListener("click", () => sidebar.classList.toggle("open"));
   document.querySelectorAll("#guide-nav a[href^='#']").forEach(a => a.addEventListener("click", () => sidebar.classList.remove("open")));
 </script>
-<script defer src="./ui-standard.js?v=9"></script>
+<script defer src="./ui-standard.js?v=10"></script>
 </body>
 </html>

@@ -144,8 +144,8 @@
 <link rel="stylesheet" href="./lesson-reflow.css">
 <script defer src="./lesson-reading.js"></script>
 <link rel="stylesheet" href="./course-reader.css?v=5">
-<script defer src="./course-reader.js?v=8"></script>
-<link rel="stylesheet" href="./ui-standard.css?v=10" />
+<script defer src="./course-reader.js?v=9"></script>
+<link rel="stylesheet" href="./ui-standard.css?v=11" />
 </head>
 <body>
 
@@ -254,6 +254,17 @@ async def get_item(
 ):
     return {&quot;item_id&quot;: item_id, &quot;q&quot;: q, &quot;limit&quot;: limit}</pre></div>
       <div class="callout tip"><b>Type hints = validation.</b> FastAPI parses, validates, and coerces parameters from the type annotation, returning a clear 422 on bad input.</div>
+
+      <h3>Worked example: predict the status code before you run it</h3>
+      <p>Using the route above, predict each result first, then check it in the interactive docs (<code class="inline">/docs</code>) or with <code class="inline">curl</code>:</p>
+      <ul>
+        <li><code class="inline">GET /items/5</code> → <b>200</b>, with the defaults <code class="inline">q: null</code> and <code class="inline">limit: 10</code>.</li>
+        <li><code class="inline">GET /items/0</code> → <b>422</b>: the path value parses as an integer but breaks <code class="inline">Path(ge=1)</code>.</li>
+        <li><code class="inline">GET /items/abc</code> → <b>422</b>: the value cannot even be parsed as <code class="inline">int</code>. A non-integer id is a validation error here, not a 404 — the handler never runs.</li>
+        <li><code class="inline">GET /items/5?limit=101</code> → <b>422</b>: <code class="inline">le=100</code> caps the page size, so a client cannot ask for an unbounded result set.</li>
+      </ul>
+      <div class="callout warn"><b>Common mistake:</b> treating the default as the protection. <code class="inline">limit: int = 10</code> alone still lets a caller pass <code class="inline">limit=1000000</code>. The bound (<code class="inline">ge</code>/<code class="inline">le</code>), not the default, is what protects the database and the response size.</div>
+      <p><b>Practice:</b> add <code class="inline">offset: int = Query(0, ge=0)</code> to the route. Before running anything, write down the expected status for <code class="inline">?offset=-1</code>, <code class="inline">?offset=2.5</code> and <code class="inline">?offset=20&amp;limit=5</code>, then verify. <b>Debug habit:</b> when a 422 surprises you, read the <code class="inline">detail</code> array — each entry's <code class="inline">loc</code> (for example <code class="inline">["query", "limit"]</code>) names exactly which parameter failed and why, so fix that parameter instead of loosening every constraint.</p>
     </section>
 
     <!-- PYDANTIC -->
@@ -440,6 +451,8 @@ async def timing(request, call_next):
     response = await call_next(request)
     response.headers[&quot;X-Time&quot;] = str(time.perf_counter() - start)
     return response</pre></div>
+
+      <div class="callout warn"><b>Common mistake (CORS):</b> the API works in <code class="inline">curl</code> but the browser blocks it. That split is the clue — CORS is enforced by the browser, not the server. Debug the preflight: open the Network tab, find the <code class="inline">OPTIONS</code> request, and compare the page's exact origin (scheme + host + port, so <code class="inline">http://localhost:5173</code> is not <code class="inline">http://127.0.0.1:5173</code>) against <code class="inline">allow_origins</code>, and the requested method/headers against <code class="inline">allow_methods</code>/<code class="inline">allow_headers</code>. Middleware order matters too: the last middleware added runs first on the way in, so add CORS so it wraps the responses (including error responses) that the browser must be allowed to read.</div>
     </section>
 
     <!-- ERRORS -->
@@ -453,6 +466,20 @@ async def value_err(request, exc):
     # Do not echo str(exc): it can carry SQL, paths or user secrets.
     # Log the detail server-side with a correlation ID instead.
     return JSONResponse(status_code=400, content={&quot;error&quot;: &quot;Invalid value&quot;})</pre></div>
+
+      <h3>Common mistake: your own <code class="inline">except</code> swallows the 404</h3>
+      <p><code class="inline">HTTPException</code> works by being raised and caught by the framework's exception handler. Wrap the raise in a broad <code class="inline">try/except Exception</code> and your code catches it first, turning a clean 404 into a 500 (or worse, a 200 with an error body). Either let <code class="inline">HTTPException</code> propagate, or re-raise it explicitly before the generic handler:</p>
+      <div class="code"><div class="code-head"><span>Re-raise HTTPException, handle the rest</span><button class="copy">Copy</button></div><pre>try:
+    item = await load_item(item_id)
+    if item is None:
+        raise HTTPException(status_code=404, detail="Item not found")
+except HTTPException:
+    raise                      # framework turns this into the 404 response
+except Exception:
+    logger.exception("load_item failed")   # detail stays in the logs
+    raise HTTPException(status_code=500, detail="Internal error")</pre></div>
+      <p><b>Worked debug:</b> a route that should return 404 returns 500. Check in order — (1) is the raise inside a broad <code class="inline">except</code>? (2) does a custom handler for a base class (for example <code class="inline">Exception</code> or <code class="inline">ValueError</code>) shadow the response you expected? (3) is the client actually sending the id you think (path vs query)? Reproduce with <code class="inline">TestClient</code> and assert the status code, not just the body, so the regression stays caught.</p>
+      <p><b>Practice:</b> write three tests for one route — missing item → 404, invalid parameter → 422, dependency raising an unexpected error → 500 with no internal detail in the body. If the 500 test needs <code class="inline">raise_server_exceptions=False</code> on the test client, say why in a comment: by default the test client re-raises server exceptions instead of returning the response.</p>
     </section>
 
     <!-- DB -->
@@ -883,6 +910,6 @@ TRAINING_PG_BIN=/absolute/pg17/bin python -B examples/fastapi-mixed-schema.py</c
   document.getElementById("menuBtn").addEventListener("click", () => sidebar.classList.toggle("open"));
   document.querySelectorAll("#nav a[href^='#']").forEach(a => a.addEventListener("click", () => sidebar.classList.remove("open")));
 </script>
-<script defer src="./ui-standard.js?v=9"></script>
+<script defer src="./ui-standard.js?v=10"></script>
 </body>
 </html>

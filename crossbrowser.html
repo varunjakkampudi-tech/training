@@ -145,8 +145,8 @@
 <link rel="stylesheet" href="./lesson-reflow.css">
 <script defer src="./lesson-reading.js"></script>
 <link rel="stylesheet" href="./course-reader.css?v=5">
-<script defer src="./course-reader.js?v=8"></script>
-<link rel="stylesheet" href="./ui-standard.css?v=10" />
+<script defer src="./course-reader.js?v=9"></script>
+<link rel="stylesheet" href="./ui-standard.css?v=11" />
 </head>
 <body>
 
@@ -465,6 +465,10 @@ node --test examples/component-container-query.browser.cjs</pre></div>
         <li><b>Analytics-driven:</b> support what your users actually use.</li>
       </ul>
       <div class="code"><div class="code-head"><span>Playwright runs all 3 engines</span><button class="copy">Copy</button></div><pre>npx playwright test --project=chromium --project=firefox --project=webkit</pre></div>
+
+      <h3>Practice: turn "test in Safari" into a matrix you can finish</h3>
+      <p>From your analytics and Browserslist targets, write the matrix down before testing: engine (Blink/WebKit/Gecko) × viewport class (small phone, tablet, desktop) × input (touch, mouse, keyboard). Pick one smoke journey — load, search/filter, open the dialog, submit the form — and run that same journey in every cell, recording browser version, viewport and input with each result. A failure report that says only "broken on mobile" cannot be reproduced; "WebKit, 390px, touch: dialog opens but the close button is under the browser chrome" can.</p>
+      <p><b>Debug by isolating one variable:</b> same engine at a desktop width (is it the viewport?), same width in another engine (is it the engine?), mouse instead of touch (is it the input?). Change one thing at a time; the first change that makes the bug disappear names the layer to fix.</p>
     </section>
 
     <!-- TOOLS -->
@@ -602,7 +606,13 @@ node --test examples/component-container-query.browser.cjs</pre></div>
     <p>🌐 <b>Cross-Browser Compatibility — The Hands-On Guide</b> · Part of the Tech Learning Library. Engines, feature detection, polyfills, responsive design, testing, and interview questions.</p>
     <p style="margin-top:6px;"><a href="./index.html">← Back to Library</a></p>
   </footer>
-<section id="depth-closure"><h2>Common mistakes, worked example and final project</h2><p><strong>Common mistake:</strong> treating cross-browser compatibility as a list of commands or APIs to memorise. In production the failure is usually a broken invariant: state changes in the wrong order, an error path is untested, or a limit is assumed instead of measured. Name the invariant first, write the smallest example that can break it, and only then add the production safeguard.</p><p><strong>Worked example:</strong> take one topic from this course (polyfills or testing). State the input, the expected result and one failure case before running anything. Run the linked exercise, compare the observed result with the expected result, and record what the run did not prove. That boundary matters: a passing local exercise is evidence for the bounded case, not for hosted, multi-user or production-scale behaviour.</p><p><strong>Practice:</strong> repeat the example with one changed constraint — a larger input, a missing permission, a timeout, or a duplicate request — and predict the result before you run it. If the prediction is wrong, debug in order: symptom, hypothesis, evidence, fix. Do not change code until the evidence identifies the layer that failed.</p><p><strong>Final project (capstone):</strong> build one small end-to-end slice using polyfills and testing. Acceptance checks: the happy path passes, one failure path is handled with a clear message, inputs are validated at the boundary, and a short revision checklist records the trade-off you chose and the alternative you rejected. Finish with two interview answers: one conceptual explanation and one scenario where your design would need to change.</p></section></main>
+<section id="depth-closure"><h2>Common mistakes, worked example and final project</h2>
+<p><strong>Common mistakes:</strong> sniffing the user-agent string instead of detecting the feature; testing only desktop Chrome resized narrow and calling it mobile testing (engine, touch, browser chrome and storage rules all differ); assuming a polyfill fixes new <em>syntax</em> (syntax needs transpiling — a polyfill only adds a missing runtime API); and parsing a date-only string such as <code class="inline">"2026-12-21"</code> then formatting it locally, which can show the previous day in time zones behind UTC because date-only values are parsed as UTC midnight.</p>
+<p><strong>Worked example:</strong> a modal built on the native <code class="inline">&lt;dialog&gt;</code> element with a <code class="inline">backdrop-filter</code> blur. Detect, do not sniff: if <code class="inline">typeof dialog.showModal === "function"</code>, use it and get focus trapping and Escape handling from the platform; otherwise fall back to a plain panel with its own close button and focus return. In CSS, give the overlay a solid translucent background first, then enhance inside <code class="inline">@supports (backdrop-filter: blur(4px))</code> so an engine without the property still shows a readable overlay. The baseline works everywhere; the enhancement is layered on only where supported.</p>
+<p><strong>Practice:</strong> take one component and write its support decision down: the feature, the Baseline/Browserslist evidence, the fallback, and the test cell that proves the fallback (engine + viewport + input). Then disable the feature deliberately (for example block the polyfill) and confirm the fallback path still completes the task.</p>
+<p><strong>Debug order:</strong> console first (unsupported API or syntax error stops the whole script), then isolate engine vs viewport vs input as in the testing section, then check storage/cookie partitioning if the failure only happens in an in-app browser. Fix the layer the evidence names — do not add a polyfill for a layout bug.</p>
+<p><strong>Final project (capstone):</strong> extend the Baseline decision engine above with a real Browserslist config and a Playwright three-engine smoke journey. Acceptance checks: the journey passes in Chromium, Firefox and WebKit; one feature is forced into its fallback and still completes; and the support matrix records the engine, viewport and input for every result.</p>
+</section></main>
 
 <script>
   document.querySelectorAll(".code .copy").forEach(btn => {
@@ -632,6 +642,6 @@ node --test examples/component-container-query.browser.cjs</pre></div>
   document.getElementById("menuBtn").addEventListener("click", () => sidebar.classList.toggle("open"));
   document.querySelectorAll("#nav a[href^='#']").forEach(a => a.addEventListener("click", () => sidebar.classList.remove("open")));
 </script>
-<script defer src="./ui-standard.js?v=9"></script>
+<script defer src="./ui-standard.js?v=10"></script>
 </body>
 </html>

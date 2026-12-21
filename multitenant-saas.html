@@ -27,8 +27,8 @@ main{max-width:66rem;margin:auto;padding:1rem 1rem 4rem}h1{font-size:clamp(2rem,
 <link rel="stylesheet" href="./lesson-reflow.css">
 <script defer src="./lesson-reading.js"></script>
 <link rel="stylesheet" href="./course-reader.css?v=5">
-<script defer src="./course-reader.js?v=8"></script>
-<link rel="stylesheet" href="./ui-standard.css?v=10" />
+<script defer src="./course-reader.js?v=9"></script>
+<link rel="stylesheet" href="./ui-standard.css?v=11" />
 </head>
 <body>
 <header><a href="./index.html">← Tech Learning Library</a><h1>Multi-tenant SaaS design</h1><p class="lede">Design one product for many customer organizations without letting their data, jobs, files, or cached responses cross tenant boundaries.</p><p><strong>Audience:</strong> full-stack engineers preparing for senior interviews. <strong>Time:</strong> 60–90 minutes. <strong>Prerequisites:</strong> REST, relational data modeling, auth, and basic system design.</p></header>
@@ -168,18 +168,18 @@ Separate worker process -&gt; read persisted job
 <li><strong>Onboarding stuck.</strong> Provisioning workflow state, idempotent steps, compensation.</li>
 <li><strong>Billing mismatch.</strong> Metering event dedup, entitlement enforcement point, proration.</li>
 </ol>
-</section>
+<h3>Worked debug: Harbor sees Acme's report name after a deploy</h3><p>Reproduce with two tenants that share a report name, then walk every layer that could carry context across the boundary. A cache key built from the report name alone serves Acme's entry to Harbor; the key must include the verified tenant ID and an authorization version so permission changes invalidate it. A pooled database connection that kept the previous request's tenant setting leaks at the data layer; tenant context must be set transaction-locally and validated on the same connection that runs the query. A background export that captured the requester's identity at enqueue time but never rechecks it at delivery publishes to someone whose access was revoked. Fix the layer that owns each invariant, then add a two-tenant regression test per layer — request, cache, worker, delivery — because fixing one path proves nothing about the others.</p></section>
 <section id="saas-capstone">
 <h2>Capstone project: tenant guard core</h2>
 <p>Run <a href="./examples/multitenant-saas-capstone/tenant.mjs">examples/multitenant-saas-capstone/tenant.mjs</a> — server-verified tenant context, scoped repo, quota, verified by <code>node --test examples/multitenant-saas-capstone.test.mjs</code>. One context shape (tenant, user, roles, plan) is built from claims the server has verified, including current membership and plan entitlement, and both the repository and quota require it: missing context refuses to operate, and quota denies unknown plans or invalid units instead of falling back to another limit. Extend with Postgres RLS leak tests per table.</p>
-</section>
+<h3>Worked example: quota arithmetic for a noisy neighbor</h3><p>Give each tenant a token bucket for expensive exports: capacity 20 tokens, refill 1 token per minute. A tenant bursting 20 exports drains the bucket and then proceeds at one per minute, while other tenants keep their own buckets and full speed — fairness without a global lock. Pair the bucket with a concurrency cap per tenant so one customer cannot occupy every worker, and meter actual usage events with idempotency keys so a retried job is not billed or counted twice. Practice: a tenant submits 50 exports at once — how many start immediately, how long until the last one is admitted, and which metric would tell you the limit is hurting a legitimate customer rather than containing abuse?</p></section>
 <section id="saas-interview-qa">
 <h2>Interview Q&amp;A</h2>
 <details><summary>Silo vs pool?</summary><p>Isolation/cost/compliance trade-off per tier; bridge mixes.</p></details>
 <details><summary>Where does tenant ID come from?</summary><p>The client may select a candidate tenant (path, subdomain or claim), but the server verifies current membership and role for that tenant on every request and propagates only that verified context. A signed claim alone is not proof after membership is revoked.</p></details>
 <details><summary>RLS enough?</summary><p>One layer; also scoped queries, constraints, cache/queue isolation, leak tests.</p></details>
 <details><summary>Noisy neighbor controls?</summary><p>Quotas, rate limits, fair queues, cell isolation, per-tenant SLOs.</p></details>
-</section>
+<h3>Reasoning follow-ups</h3><p><strong>When does a whale tenant leave the shared pool?</strong> When its load, data volume, or compliance needs start dictating everyone else's experience: sustained noisy-neighbor impact despite quotas, a dedicated backup or residency requirement, or a blast radius the business cannot accept. The bridge model exists for this — move that tenant's data and workers to dedicated resources behind the same API, rather than redesigning the product. <strong>Why is a signed tenant claim not enough?</strong> A signature proves the claim was issued, not that it is still true; membership can be revoked after issuance. Verify current membership and role server-side on every request, and again when background work executes and delivers.</p></section>
 <section id="saas-revision">
 <h2>Revision checklist and sources</h2>
 <ul>
@@ -223,6 +223,6 @@ Separate worker process -&gt; read persisted job
 </section>
 <footer><p>Return to <a href="./index.html">all guides</a> or follow the <a href="./learning-path.html">full-stack learning path</a>.</p><p>Last reviewed: 2026-12-04. This guide is educational, not a substitute for a security review of a specific system.</p></footer>
 </main>
-<script defer src="./ui-standard.js?v=9"></script>
+<script defer src="./ui-standard.js?v=10"></script>
 </body>
 </html>

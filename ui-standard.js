@@ -7,7 +7,7 @@
   document.body.prepend(loader);
   const done = () => { loader.classList.add('done'); setTimeout(() => loader.remove(), reduced ? 0 : 300); };
   if (document.readyState === 'complete') done();
-  else { addEventListener('load', done, { once: true }); setTimeout(done, 1200); }
+  else { addEventListener('DOMContentLoaded', done, { once: true }); setTimeout(done, 700); }
   // Lazy reveal
   const targets = document.querySelectorAll('main section, .card, figure');
   if (reduced || !('IntersectionObserver' in window)) return;
@@ -122,4 +122,29 @@
     .forEach(([href,label,icon]) => { const a=document.createElement('a'); a.href='./'+href; a.innerHTML=icon+'<span>'+label+'</span>'; if(here===href)a.setAttribute('aria-current','page'); nav.appendChild(a); });
   document.body.appendChild(nav);
   const loaderMark = document.querySelector('#ui-loader .mark'); if (loaderMark) loaderMark.innerHTML = logo;
+})();
+
+(() => {
+  const reduced = matchMedia('(prefers-reduced-motion: reduce)').matches;
+  const prefetched = new Set();
+  const prefetch = href => {
+    if (prefetched.has(href)) return; prefetched.add(href);
+    const link = document.createElement('link'); link.rel = 'prefetch'; link.href = href; document.head.append(link);
+  };
+  const route = a => {
+    if (!a || a.target || a.hasAttribute('download')) return null;
+    const url = new URL(a.href, location.href);
+    if (url.origin !== location.origin || !/\.html$/.test(url.pathname)) return null;
+    if (url.pathname === location.pathname) return null;
+    return url;
+  };
+  document.addEventListener('pointerover', e => { const url = route(e.target.closest('a')); if (url) prefetch(url.href); }, {passive:true});
+  document.addEventListener('focusin', e => { const url = route(e.target.closest('a')); if (url) prefetch(url.href); });
+  document.addEventListener('click', e => {
+    if (reduced || e.defaultPrevented || e.button !== 0 || e.metaKey || e.ctrlKey || e.shiftKey || e.altKey) return;
+    const url = route(e.target.closest('a')); if (!url) return;
+    e.preventDefault(); document.body.classList.add('ui-leaving');
+    setTimeout(() => { location.href = url.href; }, 150);
+  });
+  addEventListener('pageshow', () => document.body.classList.remove('ui-leaving'));
 })();

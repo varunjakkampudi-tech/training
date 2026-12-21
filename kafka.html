@@ -153,8 +153,8 @@
 </style></noscript>
 <link rel="stylesheet" href="./course-reader.css?v=5">
 <link rel="stylesheet" href="./lesson-reflow.css">
-<script defer src="./course-reader.js?v=8"></script>
-<link rel="stylesheet" href="./ui-standard.css?v=10" />
+<script defer src="./course-reader.js?v=9"></script>
+<link rel="stylesheet" href="./ui-standard.css?v=11" />
 </head>
 <body>
 
@@ -689,6 +689,10 @@ audit:      read 0, 1, 2 separately without committing
         <tr><td><b>Protobuf</b></td><td>Compact, fast, strong typing, cross-language</td><td>Needs .proto + tooling</td></tr>
       </table></div>
       <div class="callout tip"><b>For real pipelines, use Avro or Protobuf with a Schema Registry</b> — smaller messages and, more importantly, safe schema evolution so producers and consumers can change independently without breaking each other.</div>
+
+      <h3>Worked example: evolving a schema without breaking consumers</h3>
+      <p>Version 1 of an <code class="inline">OrderPlaced</code> event has <code class="inline">orderId</code> and <code class="inline">total</code>. Adding <code class="inline">discount</code> as an <b>optional field with a default of 0</b> is backward compatible: new consumers reading old records fill in the default, and old consumers ignore the extra field. Adding <code class="inline">discount</code> as required with no default, renaming <code class="inline">total</code> to <code class="inline">amount</code>, or changing its type breaks one side or the other — and because records already in the topic keep the old shape for the whole retention period, the break surfaces when a consumer replays old data, not just on deploy day.</p>
+      <p><b>Practice:</b> for one event you own, classify three proposed changes — add optional field with default, remove a field, widen an <code class="inline">int</code> to a <code class="inline">long</code> — as safe or breaking under your registry's compatibility mode, and state the deploy order (consumers first or producers first) each one needs. <b>Common mistake:</b> deploying the producer with a breaking change first and discovering it from consumer deserialization errors; the registry compatibility check belongs in CI, before either side ships.</p>
     </section>
 
     <!-- 22 -->
@@ -1060,6 +1064,10 @@ Why: eliminates dual writes; every service stays eventually consistent via event
         <tr><td>Assuming exactly-once covers external systems</td><td>Make external writes idempotent; EOS is Kafka-internal</td></tr>
         <tr><td>Unsecured brokers</td><td>TLS + SASL + ACLs + network isolation</td></tr>
       </table></div>
+
+      <h3>Worked example: will this consumer group ever catch up?</h3>
+      <p>A topic has 12 partitions and the group has 4 consumers, so each consumer owns 3 partitions. The log-end offset is 1,000,000 and the committed offset is 940,000 on the lagging partition set, so lag is <b>60,000 records</b>. Producers add 2,000 records/second and the group processes 2,500/second, a net drain of 500/second — about <b>120 seconds</b> to catch up, if those rates hold. If processing were 1,800/second instead, lag would grow forever no matter how long you wait: the fix is more throughput (faster handler, or more consumers — but only up to 12, the partition count, and only if the lag is spread across partitions rather than concentrated on one hot key).</p>
+      <p><b>Practice:</b> given lag of 90,000, production of 3,000/second and consumption of 3,600/second, compute the catch-up time (150 seconds), then say what changes if one partition holds 80% of the lag. <b>Debug rule:</b> always split lag by partition before scaling — total lag hides the hot-partition case, where adding consumers does nothing because one partition can only be read by one group member at a time.</p>
     </section>
 
     <!-- 41 -->
@@ -1092,6 +1100,14 @@ Why: eliminates dual writes; every service stays eventually consistent via event
 <li><strong>Under-replicated partitions.</strong> Broker disk/network, ISR shrink, replica fetch lag.</li>
 <li><strong>Hot partition.</strong> Key distribution; null keys, celebrity key, custom partitioner trade-offs.</li>
 </ol>
+
+<h3>Debug scenario: duplicates after every deploy</h3>
+<ol>
+<li><strong>Symptom:</strong> each deployment reprocesses a few hundred records. Duplicates themselves are expected under at-least-once — the question is whether the handler tolerates them and why the replay window is so large.</li>
+<li><strong>Evidence:</strong> compare the committed offset with the last <em>processed</em> offset per partition; check whether commits happen on a timer (auto-commit) rather than after processing; and check group rebalances during the deploy — a consumer that exceeds <code class="inline">max.poll.interval.ms</code> is evicted and its partitions are reassigned, replaying everything since the last commit.</li>
+<li><strong>Fix:</strong> commit after processing, make the handler idempotent on the event ID (a unique key written in the same transaction as the business write), and keep poll-loop work inside the interval by reducing <code class="inline">max.poll.records</code> or offloading slow work. Verify by killing a consumer mid-batch in a test environment and confirming the redelivered records change nothing.</li>
+</ol>
+<p><strong>Practice:</strong> inject one poison record (valid envelope, unprocessable payload) into a test topic and prove the partition keeps moving: bounded retries, then the record lands in the dead-letter topic with its original key, partition and offset recorded for replay.</p>
 </section>
 <section id="kafka-capstone">
 <h2>Capstone project: idempotent consumer core</h2>
@@ -1207,6 +1223,6 @@ Why: eliminates dual writes; every service stays eventually consistent via event
     toggleTopics(false);
   }));
 </script>
-<script defer src="./ui-standard.js?v=9"></script>
+<script defer src="./ui-standard.js?v=10"></script>
 </body>
 </html>

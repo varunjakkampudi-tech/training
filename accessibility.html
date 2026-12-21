@@ -147,8 +147,8 @@
 <link rel="stylesheet" href="./lesson-reflow.css">
 <script defer src="./lesson-reading.js"></script>
 <link rel="stylesheet" href="./course-reader.css?v=5">
-<script defer src="./course-reader.js?v=8"></script>
-<link rel="stylesheet" href="./ui-standard.css?v=10" />
+<script defer src="./course-reader.js?v=9"></script>
+<link rel="stylesheet" href="./ui-standard.css?v=11" />
 </head>
 <body>
 <a class="course-skip" href="#course-content">Skip to course content</a>
@@ -438,6 +438,15 @@ python -B examples/verify-reservation-zoom.py</pre></div>
         <li><b>Video/audio:</b> captions (required AA), transcripts, and audio descriptions.</li>
         <li>Don't convey meaning with <b>color alone</b> or images of text.</li>
       </ul>
+
+      <h3>Worked example: the same image, four different alt texts</h3>
+      <ul>
+        <li>A chart of monthly signups → short alt naming the takeaway ("Signups rose from 200 in January to 900 in June") plus the data in a nearby table or description; "chart.png" tells the reader nothing.</li>
+        <li>A logo that is also the home link → alt names the destination ("Example Co — home"), because the link's purpose is what must be announced.</li>
+        <li>A decorative divider flourish next to a heading → <code class="inline">alt=""</code> so it is skipped entirely; describing it only adds noise.</li>
+        <li>An icon inside a button that already has visible text ("Save" with a disk icon) → <code class="inline">alt=""</code> / <code class="inline">aria-hidden="true"</code> on the icon, so the name is not announced twice.</li>
+      </ul>
+      <p><b>Practice:</b> take five images from a real page and write the alt for each <em>before</em> looking at the current markup, stating the decision (informative, functional, decorative, complex) in one line. <b>Common mistake:</b> starting alt text with "image of" — the screen reader already announces the role — or stuffing keywords into alt text, which makes the page worse for the people it is meant to serve.</p>
     </section>
 
     <!-- CONTRAST -->
@@ -450,6 +459,10 @@ python -B examples/verify-reservation-zoom.py</pre></div>
         <tr><td>UI components &amp; graphics</td><td>3 : 1</td></tr>
       </table></div>
       <div class="callout warn"><b>Don't rely on color alone</b> for state (e.g. error = red). Add an icon, text, or pattern so color-blind users get the message.</div>
+
+      <h3>Worked example: one shade of grey passes, the next fails</h3>
+      <p>On a white background, <code class="inline">#777777</code> body text measures about <b>4.48:1</b> — just under the 4.5:1 AA minimum for normal text, so it fails despite looking "almost dark enough". One step darker, <code class="inline">#767676</code>, measures about <b>4.54:1</b> and passes. The lesson is to measure, not eyeball: check the actual foreground/background pair (including text over images or gradients, where the lightest area behind the text decides), and remember the 3:1 allowance applies only to large text and to UI components/graphics such as input borders and focus indicators.</p>
+      <p><b>Practice:</b> audit one form: label text, placeholder text, helper text, error text, input border and focus indicator, in both light and dark themes. Placeholder text is not exempt from contrast needs just because it is a placeholder — and it must never be the only label. <b>Debug:</b> when a checker flags a pair you cannot see, inspect the computed colours; inherited opacity, a translucent overlay or a background image is usually the hidden half of the pair.</p>
     </section>
 
     <!-- MOTION -->
@@ -625,7 +638,13 @@ python -B examples/verify-reservation-zoom.py</pre></div>
     <p>♿ <b>Accessibility — The Hands-On Guide</b> · Part of the Tech Learning Library. WCAG, ARIA, keyboard, focus, screen readers, and interview questions.</p>
     <p style="margin-top:6px;"><a href="./index.html">← Back to Library</a></p>
   </footer>
-<section id="depth-closure"><h2>Common mistakes, worked example and final project</h2><p><strong>Common mistake:</strong> treating accessibility as a list of commands or APIs to memorize. In production the failure is usually a broken invariant: state changes in the wrong order, an error path is untested, or a limit is assumed instead of measured. Name the invariant first, write the smallest example that can break it, and only then add the production safeguard.</p><p><strong>Worked example:</strong> take one topic from this course (ARIA, WCAG). State the input, the expected result and one failure case before running anything. Run the linked exercise, compare the observed result with the expected result, and record what the run did not prove. That boundary matters: a passing local exercise is evidence for the bounded case, not for hosted, multi-user or production-scale behavior.</p><p><strong>Practice:</strong> repeat the example with one changed constraint — a larger input, a missing permission, a timeout, or a duplicate request — and predict the result before you run it. If the prediction is wrong, debug in order: symptom, hypothesis, evidence, fix. Do not change code until the evidence identifies the layer that failed.</p><p><strong>Final project (capstone):</strong> build one small end-to-end slice using ARIA, WCAG. Acceptance checks: the happy path passes, one failure path is handled with a clear message, inputs are validated at the boundary, and a short revision checklist records the trade-off you chose and the alternative you rejected. Finish with two interview answers: one conceptual explanation and one scenario where your design would need to change.</p></section></main>
+<section id="depth-closure"><h2>Common mistakes, worked example and final project</h2>
+<p><strong>Common mistakes:</strong> a clickable <code class="inline">&lt;div&gt;</code> instead of a <code class="inline">&lt;button&gt;</code> (no keyboard operation, no role, no focus); an <code class="inline">aria-label</code> that contradicts the visible text, which breaks voice-control users who speak what they see; removing the focus outline without replacing it; using placeholder text as the only label; and adding <code class="inline">role</code>/<code class="inline">aria-*</code> to fix what native HTML already does — the first rule of ARIA is to prefer the native element.</p>
+<p><strong>Worked example:</strong> after filtering a list, sighted users see "3 results" appear; a screen-reader user hears nothing unless the change is announced. Keep an empty live region in the page from the start — <code class="inline">&lt;p aria-live="polite"&gt;&lt;/p&gt;</code> — and update its text to "3 results" when filtering finishes. Inserting the region and its message into the DOM at the same moment is unreliable, because the region must exist before the change for the announcement to be picked up. Do not move focus for a status update; reserve focus moves for dialogs and error summaries.</p>
+<p><strong>Practice:</strong> run one complete journey three ways — keyboard only (can you reach, see and operate everything, and escape every dialog?), screen reader (does each control announce a sensible name, role and state?), and 400% zoom / 320 CSS-pixel width (does content reflow without horizontal scrolling or clipped controls?). Write down the first failure in each pass before fixing anything.</p>
+<p><strong>Debug order:</strong> inspect the accessibility tree for the control's computed name, role and state; compare it with the visible label; then check focus order against visual order. Most "screen reader bugs" are name/role mismatches in the markup, not screen-reader faults.</p>
+<p><strong>Final project (capstone):</strong> extend the static accessibility checker above, then prove the result manually: a keyboard-only journey, a screen-reader script for the main task, zoom/reflow and forced-colors checks. Acceptance checks: automated scan clean, every interactive element reachable and visibly focused, form errors announced and recoverable, and no information conveyed by colour alone.</p>
+</section></main>
 
 <script>
   document.querySelectorAll(".code .copy").forEach(btn => {
@@ -655,6 +674,6 @@ python -B examples/verify-reservation-zoom.py</pre></div>
   document.getElementById("menuBtn").addEventListener("click", () => sidebar.classList.toggle("open"));
   document.querySelectorAll("#nav a[href^='#']").forEach(a => a.addEventListener("click", () => sidebar.classList.remove("open")));
 </script>
-<script defer src="./ui-standard.js?v=9"></script>
+<script defer src="./ui-standard.js?v=10"></script>
 </body>
 </html>
