@@ -39,8 +39,21 @@
 <li><strong>Mappings</strong> are <code>key: value</code> pairs; <strong>sequences</strong> start with <code>- </code>. A job is a mapping, its steps are a sequence of mappings.</li>
 <li><strong>Strings</strong> usually need no quotes, but quote values YAML might read as another type: <code>"on"</code>, <code>"yes"</code>, <code>"1.20"</code> (a version, not the number 1.2) and anything containing <code>:</code> followed by a space. In YAML 1.1 parsers an unquoted <code>on:</code> key can become the boolean <code>true</code>; GitHub handles the workflow <code>on:</code> key correctly, but quoting it costs nothing and survives other tools.</li>
 <li><strong>Block scalars</strong> run multi-line scripts: <code>run: |</code> keeps line breaks, <code>run: &gt;</code> folds them into spaces. Use <code>|</code> for shell scripts.</li>
-<li><strong>Anchors</strong> (<code>&amp;name</code> / <code>*name</code>) reuse values in plain YAML, but GitHub Actions does not support them; use a matrix, a reusable workflow or a composite action instead.</li>
+<li><strong>Anchors and aliases</strong> reuse a whole YAML node inside one file: <code>&amp;name</code> defines the anchor on its first use and <code>*name</code> repeats that exact node later in the same document. GitHub Actions supports anchors and aliases in workflows, so older advice that they never work there is outdated. Define the anchor before the alias; an alias cannot reach into another workflow file.</li>
 </ol>
+<pre tabindex="0"><code>jobs:
+  build:
+    env: &amp;build_env        # anchor defined on first use
+      NODE_ENV: production
+    runs-on: ubuntu-latest
+    steps:
+      - run: npm run build
+  package:
+    env: *build_env          # alias: the same env mapping again
+    runs-on: ubuntu-latest
+    steps:
+      - run: npm run package</code></pre>
+<p>An alias substitutes the anchored node <em>as a whole</em> — there is no inherit-and-override-one-key step. In particular, do not rely on the YAML merge key (<code>&lt;&lt;: *name</code>) in GitHub Actions: GitHub documents anchors and aliases, not merge-key inheritance, so a workflow that needs a shared block with one value changed should repeat the block, use a matrix for varying inputs, or move the shared logic to a reusable workflow or composite action. Anchors also do not replace those mechanisms across files or repositories. Support differs by platform — for example, some other CI systems restrict or reject anchors — so check the target platform instead of assuming every YAML feature travels with the file.</p>
 <h3>A complete workflow, annotated</h3>
 <pre tabindex="0"><code>name: CI
 "on":                      # triggers: when does this run?
@@ -87,7 +100,7 @@ jobs:
 <p><strong>Common mistakes:</strong> interpolating untrusted text such as a pull-request title directly into a <code>run:</code> script (script injection — pass it through an <code>env:</code> variable instead); using <code>pull_request_target</code> and checking out the pull request head, which runs fork code with your token; forgetting <code>timeout-minutes</code>, so a hung job burns the full platform limit; and caching build outputs that should be immutable artifacts, then promoting the cache instead of the tested digest.</p>
 <p><strong>Exercise:</strong> add a <code>lint</code> job that runs in parallel with <code>test</code>, make <code>deploy</code> need both, and predict what happens when lint fails but tests pass. Then break the indentation of one step on purpose and read the parser error until you can locate the fault from the message alone.</p>
 <details><summary>Interview: why split test and deploy into separate jobs?</summary><p>Separate jobs get separate machines, tokens and permissions. The test job can run untrusted pull-request code with a read-only token; only the deploy job, gated by <code>needs</code>, branch and environment protection, can mint cloud credentials. One combined job would give every test step deploy rights.</p></details>
-<p><strong>References:</strong> <a href="https://docs.github.com/en/actions/reference/workflows-and-actions/workflow-syntax">GitHub Actions workflow syntax</a>, <a href="https://docs.github.com/en/actions/concepts/security/script-injections">script injection guidance</a>, <a href="https://yaml.org/spec/1.2.2/">YAML 1.2 specification</a>.</p></section>
+<p><strong>References:</strong> <a href="https://docs.github.com/en/actions/reference/workflows-and-actions/workflow-syntax">GitHub Actions workflow syntax</a>, <a href="https://docs.github.com/en/actions/reference/workflows-and-actions/reusing-workflow-configurations#yaml-anchors-and-aliases">YAML anchors and aliases in GitHub Actions</a>, <a href="https://docs.github.com/en/actions/concepts/security/script-injections">script injection guidance</a>, <a href="https://yaml.org/spec/1.2.2/">YAML 1.2 specification</a>.</p></section>
 
 <section id="lab"><h2>Run the lab</h2><p><a href="./examples/release-gate.test.mjs">Open the exercise</a>. From the repo root run node --test examples/release-gate.test.mjs. Then use the offline Terraform module linked below in a disposable copy: terraform init -backend=false, terraform validate and terraform plan. No cloud credentials or apply needed. Terraform and a live deployment must be verified separately.</p><p><strong>Evidence to keep:</strong> Runtime/tool versions, input, expected result, observed result and any limitation. Use synthetic data only.</p></section>
 <section id="terraform-stale-plan"><h2>Terraform: reject a reviewed plan when state changes</h2>
