@@ -30,7 +30,7 @@
 <header><a href="./index.html">Learning Library</a><h1>AI Foundations and Engineering</h1>
 <p>Build a library help desk assistant. Learn how models work, ground answers in policy, and test when the assistant should ask for help.</p>
 <p>Labs use Python 3.10+ and fictional data.</p></header>
-<nav aria-label="On this page"><ul><li><a href="#foundation">Model foundations</a></li><li><a href="#grouped-holdout-lab">Grouped holdout lab</a></li><li><a href="#retrieval">Grounded answers</a></li><li><a href="#orchestration">Tools and workflows</a></li><li><a href="#quality">Quality and risk</a></li><li><a href="#abstention-threshold-lab">Answer threshold lab</a></li><li><a href="#retrieval-ranking-lab">Retrieval ranking lab</a></li><li><a href="#embedding-cutover-lab">Embedding cutover lab</a></li><li><a href="#lab">Lab and interviews</a></li><li><a href="#sources">References</a></li></ul></nav>
+<nav aria-label="On this page"><ul><li><a href="#foundation">Model foundations</a></li><li><a href="#grouped-holdout-lab">Grouped holdout lab</a></li><li><a href="#retrieval">Grounded answers</a></li><li><a href="#orchestration">Tools and workflows</a></li><li><a href="#quality">Quality and risk</a></li><li><a href="#abstention-threshold-lab">Answer threshold lab</a></li><li><a href="#retrieval-ranking-lab">Retrieval ranking lab</a></li><li><a href="#embedding-cutover-lab">Embedding cutover lab</a></li><li><a href="#lab">Lab and interviews</a></li><li><a href="#model-training">Model training</a></li><li><a href="#cnn">CNNs</a></li><li><a href="#rnn-sequence-models">RNNs and sequences</a></li><li><a href="#diffusion-models">Diffusion models</a></li><li><a href="#quantization">Quantization</a></li><li><a href="#mlops">MLOps</a></li><li><a href="#sources">References</a></li></ul></nav>
 <main id="main" tabindex="-1">
 <div id="foundation"><section id="ml"><h2>1. Machine learning and generalization</h2>
 <p>Inputs are features; labels describe the outcome to predict. Supervised learning uses labeled examples, unsupervised learning looks for structure without task labels, and reinforcement learning evaluates actions by their rewards. A loss tells the optimizer what to improve, while evaluation measures whether that improvement transfers to unseen data. Split by time or entity when repeated examples would leak into an ordinary random split: messages from the same synthetic support ticket belong in the same split. Train on the training set, use validation to choose settings, then evaluate once on the untouched test set. A 95% accurate classifier that always predicts the majority class misses every minority example if only 5% are positives; compare precision and recall from a confusion matrix against an explicit baseline.</p>
@@ -294,6 +294,219 @@ print(classification_report(y_test, model.predict(X_test)))</code></pre><figcapt
 <p>Streaming, caching, routing between small and large models, batching, token budgets, fallback model. Cache only within the same authorization, tenant and policy version — never serve one user's private result to another — and a fallback model or provider must meet the same data-handling and safety requirements as the primary. <strong>Mistake:</strong> using the largest model for classification.</p>
 <h3>Lesson 9: ML foundations awareness</h3>
 <p>Train/validation/test split, overfitting, precision/recall, data leakage. <strong>Practice:</strong> explain why accuracy misleads on imbalanced data.</p>
+</section>
+
+<section id="model-training">
+<h2>Model training: the loop, loss, optimizer and overfitting</h2>
+<p><strong>What and why.</strong> Training is repeated, measured correction. The model makes predictions on a batch of examples, a <em>loss function</em> turns &ldquo;how wrong&rdquo; into one number, backpropagation computes how each parameter contributed to that number (its gradient), and an <em>optimizer</em> nudges every parameter a small step against its gradient. Repeat over many batches and the model usually gets less wrong on data like the training data. Nothing in this loop knows about your real goal directly: it only optimizes the loss you wrote, on the data you supplied, which is why loss choice, data quality and honest validation matter more than loop cleverness.</p>
+<p>Vocabulary first. A <em>batch</em> is the group of examples processed before one parameter update; an <em>epoch</em> is one pass over the training set. The <em>learning rate</em> scales each step: too small and training crawls or stalls, too large and the loss bounces or explodes to NaN. <em>SGD</em> steps along the (momentum-smoothed) gradient; <em>Adam/AdamW</em> also adapt the step size per parameter using running averages of gradients and squared gradients, which makes them forgiving defaults, especially for transformers. AdamW applies weight decay separately from the gradient step, which regularizes more predictably than folding decay into Adam's gradient. A <em>schedule</em> (warmup, then cosine or step decay) shrinks the learning rate over time so early steps explore and late steps settle.</p>
+<p>The loss must match the task. Mean squared error suits regression and punishes large errors quadratically. Cross-entropy suits classification: it is the negative log probability assigned to the true class, so predicting the true class with probability 0.8 costs about 0.223 while 0.2 costs about 1.609 &mdash; confident wrong answers are punished heavily, which is exactly the pressure you want. Class imbalance may justify class weights or a focal-style loss, but first check whether your metric, not the loss, is the real problem.</p>
+<h3>Worked example: one honest training loop</h3>
+<figure><pre tabindex="0"><code>import torch
+from torch import nn
+
+model = build_model()                      # your nn.Module
+loss_fn = nn.CrossEntropyLoss()
+opt = torch.optim.AdamW(model.parameters(), lr=3e-4, weight_decay=0.01)
+sched = torch.optim.lr_scheduler.CosineAnnealingLR(opt, T_max=total_steps)
+
+for epoch in range(epochs):
+    model.train()                          # dropout on, batch-norm updating
+    for x, y in train_loader:              # one batch
+        opt.zero_grad(set_to_none=True)    # gradients accumulate by default
+        loss = loss_fn(model(x), y)        # forward pass + loss
+        loss.backward()                    # backpropagation: fill .grad
+        nn.utils.clip_grad_norm_(model.parameters(), 1.0)
+        opt.step()                         # optimizer update
+        sched.step()
+    val_loss, val_acc = evaluate(model, val_loader)   # model.eval() inside
+    if val_loss &lt; best_val:
+        best_val = val_loss
+        torch.save(model.state_dict(), "best.pt")     # keep the best, not last</code></pre>
+<figcaption>The five verbs of every loop: zero, forward, backward, step, validate. Gradient clipping caps the total gradient norm so one bad batch cannot wreck the weights.</figcaption></figure>
+<p>Read the loop as a contract. <code>zero_grad</code> exists because PyTorch <em>accumulates</em> gradients; forgetting it silently trains on the sum of old gradients. <code>model.train()</code> versus <code>model.eval()</code> matters because dropout and batch normalization behave differently in each mode; evaluating in train mode gives noisy, pessimistic numbers. Gradient accumulation (several backward passes before one step) simulates a larger batch when memory is short, but then the loss must be divided by the accumulation count. Mixed precision (bfloat16/float16 autocast) speeds up large models, with loss scaling needed for float16 but generally not bfloat16.</p>
+<p><strong>Overfitting</strong> is memorizing the training set instead of learning the pattern: training loss keeps falling while validation loss turns and rises. The gap between the two curves is the signal, not either number alone. Countermeasures, roughly in order of value: more or better data, augmentation that preserves the label, early stopping on validation loss, weight decay, dropout, a smaller model, label smoothing, and cross-validation to check the result is not a lucky split. The opposite failure, <em>underfitting</em> (both losses high), means the model, features or training time are insufficient. A quick diagnostic: a healthy model should be able to overfit one tiny batch to near-zero loss; if it cannot, suspect a bug, a broken label pipeline or a far-too-small learning rate before tuning anything else.</p>
+<h3>Common mistakes</h3>
+<ul>
+<li>Tuning on the test set, or reporting the best epoch's test score: that is selection on the exam. Choose with validation, report test once.</li>
+<li>Comparing runs that changed data, seed and hyperparameters together, then crediting the hyperparameter.</li>
+<li>Treating a falling training loss as proof of quality while validation quietly worsens.</li>
+<li>Forgetting <code>model.eval()</code> and <code>torch.no_grad()</code> at evaluation, or preprocessing validation data with statistics fitted on it (leakage).</li>
+<li>Raising batch size for speed without adjusting learning rate or epochs, then concluding the model got worse.</li>
+</ul>
+<p><strong>Exercise.</strong> Train a small classifier twice: once with no regularization for many epochs, once with early stopping and weight decay. Plot or print train and validation loss per epoch, mark where they diverge, and state in one sentence which checkpoint you would ship and what evidence supports it. Then deliberately set the learning rate 100&times; too high and describe the failure signature.</p>
+<details><summary>Interview: training loss falls, validation loss rises after epoch 6. What do you do?</summary><p>That is overfitting. First confirm it is real: same preprocessing, eval mode, no leakage, and check per-class or per-slice validation errors. Then apply the cheapest effective lever &mdash; early stopping at the best validation checkpoint, augmentation, weight decay or dropout, more data, or a smaller model &mdash; changing one thing at a time and comparing on validation. Keep the test set untouched until the recipe is frozen.</p></details>
+<p><strong>References:</strong> <a href="https://developers.google.com/machine-learning/crash-course">Google Machine Learning Crash Course</a>; Kingma and Ba, <a href="https://arxiv.org/abs/1412.6980">Adam: A Method for Stochastic Optimization</a>; Loshchilov and Hutter, <a href="https://arxiv.org/abs/1711.05101">Decoupled Weight Decay Regularization (AdamW)</a>.</p>
+</section>
+
+<section id="cnn">
+<h2>Convolutional neural networks (CNNs) for images and grids</h2>
+<p><strong>What and why.</strong> A fully connected layer treats every pixel as an unrelated input, so a cat in the top-left and a cat in the bottom-right are completely different patterns to learn, with a huge weight count. A convolution instead slides a small learned filter (kernel), say 3&times;3, across the image and computes a dot product at every position. Two ideas make this powerful: <em>locality</em> (nearby pixels are related) and <em>weight sharing</em> (the same edge detector is reused everywhere, so the network is roughly translation-equivariant: shift the input and the feature map shifts with it). Early layers learn edges and textures, middle layers parts, later layers object-level combinations. The same idea applies to audio spectrograms and other grid-shaped signals.</p>
+<p>Four knobs control geometry. <em>Kernel size</em> is the filter window. <em>Stride</em> is how far it jumps each step; stride 2 halves the spatial size. <em>Padding</em> adds a border so edge pixels are covered and size can be preserved. <em>Channels</em> are parallel feature maps: a layer with 64 filters outputs 64 maps, and the next layer mixes all of them. Output size per dimension is <code>floor((W + 2P &minus; K) / S) + 1</code>. Pooling (max or average) shrinks maps and adds small-shift tolerance; modern networks often downsample with strided convolutions instead and end with global average pooling before the classifier, which removes the giant flatten-and-dense layer.</p>
+<h3>Worked example: shape arithmetic you can check by hand</h3>
+<figure><pre tabindex="0"><code>import torch
+from torch import nn
+
+net = nn.Sequential(
+    nn.Conv2d(3, 32, kernel_size=3, padding=1),   # 32x32x3  -&gt; 32x32x32
+    nn.BatchNorm2d(32), nn.ReLU(),
+    nn.Conv2d(32, 64, kernel_size=3, stride=2, padding=1),  # -&gt; 16x16x64
+    nn.BatchNorm2d(64), nn.ReLU(),
+    nn.Conv2d(64, 128, kernel_size=3, stride=2, padding=1), # -&gt; 8x8x128
+    nn.BatchNorm2d(128), nn.ReLU(),
+    nn.AdaptiveAvgPool2d(1),                       # -&gt; 1x1x128
+    nn.Flatten(),
+    nn.Linear(128, 10),                            # 10 class scores
+)
+print(net(torch.randn(2, 3, 32, 32)).shape)        # torch.Size([2, 10])</code></pre>
+<figcaption>PyTorch tensors are NCHW: batch, channels, height, width. Check every layer's output shape before training; most CNN bugs are shape bugs.</figcaption></figure>
+<p>Each output unit sees a limited patch of the input called its <em>receptive field</em>, which grows with depth, kernel size and stride. If the decision needs global context (counting objects, comparing distant regions) and the receptive field never covers it, no amount of training fixes that; add depth, dilation, larger kernels, or attention. Residual connections (ResNet-style skip paths) let very deep CNNs train by giving gradients a shortcut. Vision transformers are the main alternative when large data and compute are available; CNNs remain strong, efficient defaults for smaller datasets and edge deployment, and transfer learning from a pretrained backbone usually beats training from scratch.</p>
+<h3>Common mistakes</h3>
+<ul>
+<li>Augmenting validation/test images, or normalizing with mean/std computed over the whole dataset instead of the training split only.</li>
+<li>Random train/test splits when near-duplicate images (same patient, same product shoot) leak across the split; split by entity.</li>
+<li>Judging by overall accuracy on imbalanced classes while the rare, important class is never predicted.</li>
+<li>Destroying the signal with augmentation: flipping a digit, cropping out the lesion, or color-jittering away the diagnostic cue.</li>
+<li>Flattening a large feature map into a dense layer with millions of parameters when global pooling would do.</li>
+</ul>
+<p><strong>Exercise.</strong> For a 224&times;224 input, compute output sizes for: 7&times;7 stride 2 padding 3, then 3&times;3 stride 2 padding 1 pooling, then three 3&times;3 stride 1 padding 1 convolutions. Verify with code. Then explain, in two sentences, why doubling channels usually costs more compute than doubling spatial size in early layers.</p>
+<details><summary>Interview: why does weight sharing help, and what does a CNN not give you?</summary><p>Sharing means one filter learns a pattern once and applies it everywhere, cutting parameters and letting evidence from every position train the same detector; the feature map shifts with the input. It does not give true invariance to rotation, scale or viewpoint &mdash; augmentation, architecture or data must supply that &mdash; and pooling only tolerates small shifts.</p></details>
+<p><strong>References:</strong> He et al., <a href="https://arxiv.org/abs/1512.03385">Deep Residual Learning for Image Recognition</a>; Ioffe and Szegedy, <a href="https://arxiv.org/abs/1502.03167">Batch Normalization</a>; Stanford <a href="https://cs231n.github.io/convolutional-networks/">CS231n convolutional networks notes</a>.</p>
+</section>
+
+<section id="rnn-sequence-models">
+<h2>RNNs and sequence models: state that carries the past</h2>
+<p><strong>What and why.</strong> Some data is ordered: text, speech, sensor streams, transactions. A recurrent neural network processes one step at a time and carries a hidden state forward: <code>h_t = f(W_x x_t + W_h h_{t&minus;1} + b)</code>. The same weights are reused at every step, so sequences of any length fit the same model, and the hidden state is a learned summary of everything seen so far. Training unrolls the recurrence over time and backpropagates through the unrolled steps (backpropagation through time), which is also the weakness: gradients multiplied through hundreds of steps tend to vanish (early steps stop learning) or explode (training destabilizes, hence gradient clipping).</p>
+<p><em>LSTM</em> and <em>GRU</em> cells add gates &mdash; learned valves deciding what to write, keep, forget and read &mdash; giving the state a protected path across long gaps. That is why they dominated sequence modeling before transformers. Attention then removed the bottleneck of squeezing a whole sequence into one vector, and transformers process all positions in parallel with attention instead of recurrence. RNNs still earn their place for streaming inputs where output is needed step by step with tiny memory, small-data time-series problems, and on-device models where constant per-step cost matters. Choose by constraints, not fashion.</p>
+<h3>Worked example: classify variable-length sequences correctly</h3>
+<figure><pre tabindex="0"><code>import torch
+from torch import nn
+from torch.nn.utils.rnn import pack_padded_sequence
+
+class SeqClassifier(nn.Module):
+    def __init__(self, vocab, emb=64, hidden=128, classes=3):
+        super().__init__()
+        self.embed = nn.Embedding(vocab, emb, padding_idx=0)
+        self.lstm = nn.LSTM(emb, hidden, batch_first=True)
+        self.head = nn.Linear(hidden, classes)
+
+    def forward(self, tokens, lengths):
+        x = self.embed(tokens)                       # (B, T, emb)
+        packed = pack_padded_sequence(
+            x, lengths.cpu(), batch_first=True, enforce_sorted=False)
+        _, (h_last, _) = self.lstm(packed)           # padding never processed
+        return self.head(h_last[-1])                 # (B, classes)</code></pre>
+<figcaption>Packing stops padded positions from contaminating the final state. The classifier reads the last real step's hidden state, not the last column of the padded tensor.</figcaption></figure>
+<p>Direction matters. A <em>bidirectional</em> RNN reads the sequence forward and backward and is legitimate for offline tasks like labeling a complete sentence, but it leaks the future in forecasting or live streaming, where tomorrow's value must not inform today's prediction. The same leakage thinking applies to shuffling: shuffle whole sequences between epochs, never timesteps within a sequence. State must also reset between independent sequences; carrying hidden state across unrelated customers or patients is both a correctness and a privacy bug. For time series, split train/validation by time, and fit scalers on the past only.</p>
+<h3>Common mistakes</h3>
+<ul>
+<li>Letting padding tokens update the state, then wondering why longer padding changes predictions.</li>
+<li>Bidirectional models or centered features in a forecasting task: silent future leakage, great offline score, useless live.</li>
+<li>Random row splits on time-ordered data, so the model trains on the future and tests on the past.</li>
+<li>Feeding raw, unscaled sensor values with wildly different ranges into tanh/sigmoid gates, saturating them.</li>
+<li>Using an RNN for a long-document problem where a transformer or even bag-of-words baseline is simpler and stronger; always run the simple baseline.</li>
+</ul>
+<p><strong>Exercise.</strong> Train a small LSTM to predict the next value of a synthetic sine-plus-noise series with a time-based split. Then add one leaked feature (the next value itself) and watch validation error collapse; write down how you would detect this class of bug in a real pipeline review.</p>
+<details><summary>Interview: why do plain RNNs struggle with long dependencies, and how do LSTMs and transformers each respond?</summary><p>Backpropagation through time multiplies many Jacobians, so gradients vanish or explode and early information fades from the state. LSTMs add gated cell state with an additive path that preserves information and gradients over longer spans. Transformers drop recurrence: attention connects any two positions directly, shortening the gradient path and allowing parallel training, at quadratic cost in sequence length for dense attention.</p></details>
+<p><strong>References:</strong> Cho et al., <a href="https://arxiv.org/abs/1406.1078">Learning Phrase Representations using RNN Encoder-Decoder (GRU)</a>; Sutskever et al., <a href="https://arxiv.org/abs/1409.3215">Sequence to Sequence Learning with Neural Networks</a>; Vaswani et al., <a href="https://arxiv.org/abs/1706.03762">Attention Is All You Need</a>.</p>
+</section>
+
+<section id="diffusion-models">
+<h2>Diffusion models: generate by learning to remove noise</h2>
+<p><strong>What and why.</strong> A diffusion model learns to reverse a corruption process. In the forward direction, fixed noise is added to a training image step by step until only Gaussian noise remains; this direction needs no learning. The network is trained on the reverse question: given a noisy image and the noise level (timestep), predict the noise that was added, or equivalently the clean image. Generation starts from pure noise and applies the network repeatedly, removing a little predicted noise each step, so structure emerges gradually: layout first, details last. Conditioning &mdash; a text prompt, a class, a depth map &mdash; steers every denoising step, which is why prompt wording and guidance strength visibly change results.</p>
+<p>Two practical ideas make this affordable. <em>Latent diffusion</em> runs the process in a compressed latent space from an autoencoder instead of pixel space, cutting compute enormously; the decoder renders latents back to pixels at the end. <em>Fast samplers</em> (DDIM and successors) take larger, smarter steps so generation needs tens of network evaluations instead of a thousand. <em>Classifier-free guidance</em> blends a conditional and an unconditional prediction; raising its scale follows the prompt more strictly but past a point produces oversaturated, artifact-heavy images and less diversity. The denoiser itself is often a U-Net with cross-attention to text embeddings, or increasingly a transformer (DiT-style).</p>
+<h3>Worked example: the training target and the sampling loop</h3>
+<figure><pre tabindex="0"><code># Training (illustrative): predict the noise that was added.
+t = sample_timesteps(batch)                    # random noise level per image
+noise = torch.randn_like(x0)
+x_t = sqrt_alpha_bar[t] * x0 + sqrt_one_minus_alpha_bar[t] * noise
+loss = mse(model(x_t, t, prompt_embedding), noise)
+
+# Sampling (illustrative): start from noise, denoise in steps.
+x = torch.randn(latent_shape)
+for t in reversed(timesteps):
+    eps_cond = model(x, t, prompt_embedding)
+    eps_uncond = model(x, t, empty_embedding)
+    eps = eps_uncond + guidance_scale * (eps_cond - eps_uncond)
+    x = sampler_step(x, eps, t)                # DDIM / DDPM update
+image = vae_decoder(x)</code></pre>
+<figcaption>One network, two loops. Training teaches noise prediction at every level; sampling chains those predictions from pure noise to an image.</figcaption></figure>
+<p>Judge diffusion systems like any other model: fixed prompt suites, human preference checks, failure slices (hands, text in images, counting, specific styles), and safety filters on both prompt and output. Metrics such as FID compare distributions, not whether a given image is correct or lawful to use. A seed makes sampling reproducible on the same stack; it does not make the output good, original, or rights-cleared. Training data provenance and licensing are product decisions, not afterthoughts, and generated media should be labeled where your policy or the law requires it.</p>
+<h3>Common mistakes</h3>
+<ul>
+<li>Cranking guidance to force prompt compliance and shipping the resulting artifacts; fix the prompt or model instead.</li>
+<li>Comparing models on cherry-picked prompts/seeds instead of a fixed evaluation set with the same sampler settings.</li>
+<li>Assuming more sampling steps always help; returns flatten and latency/cost keep rising &mdash; measure the curve.</li>
+<li>Treating a generated image as evidence: diffusion outputs are plausible samples, not records of reality.</li>
+<li>Ignoring the text encoder's limits: long prompts get truncated or diluted, so key constraints belong early and explicit.</li>
+</ul>
+<p><strong>Exercise.</strong> With any image model you can access, run one prompt at guidance scales low, medium and high with the same seed, then three seeds at the medium setting. Write down what guidance changed versus what the seed changed, and pick production settings with a cost/latency note.</p>
+<details><summary>Interview: how does diffusion generation differ from a GAN or an autoregressive model?</summary><p>A GAN learns a one-shot mapping from noise to image against a discriminator: fast sampling, trickier training, possible mode collapse. Autoregressive models generate token by token, each conditioned on previous tokens. Diffusion iteratively refines the whole image from noise using a learned denoiser: stable training and strong quality/coverage, paid for with many sampling steps unless a fast sampler or distillation is used.</p></details>
+<p><strong>References:</strong> Ho et al., <a href="https://arxiv.org/abs/2006.11239">Denoising Diffusion Probabilistic Models</a>; Rombach et al., <a href="https://arxiv.org/abs/2112.10752">High-Resolution Image Synthesis with Latent Diffusion Models</a>; Song et al., <a href="https://arxiv.org/abs/2010.02502">Denoising Diffusion Implicit Models</a>.</p>
+</section>
+
+<section id="quantization">
+<h2>Quantization: smaller, faster models with INT8 and friends</h2>
+<p><strong>What and why.</strong> Quantization stores weights (and sometimes activations) in fewer bits: FP32 &rarr; FP16/BF16 &rarr; INT8 &rarr; INT4. A 7-billion-parameter model needs roughly 28&nbsp;GB at FP32, 14&nbsp;GB at FP16, 7&nbsp;GB at INT8 and 3.5&nbsp;GB at INT4 for weights alone, before overhead. Because inference is often limited by memory bandwidth &mdash; streaming weights from memory to compute &mdash; fewer bytes can also mean faster tokens, <em>if</em> the hardware and kernels actually accelerate the low-precision format. The cost is approximation error: values are rounded to a coarse grid, and some layers (embeddings, norms, first/last layers) are far more sensitive than others.</p>
+<p>The mapping is affine: <code>real &asymp; scale &times; (int &minus; zero_point)</code>. With symmetric INT8, zero_point is 0 and scale is <code>max_abs / 127</code>; a weight of 0.83 with max_abs 1.27 gives scale 0.01 and stores as 83, reconstructing to 0.83. One outlier weight stretches the scale and wastes precision on everything else, which is why per-channel or per-group scales (a separate scale for each output channel or small block of weights) preserve accuracy far better than one scale per tensor. <em>Weight-only</em> quantization (common for LLM serving, e.g. INT4 weights with FP16 activations) mainly saves memory and bandwidth; <em>weight-and-activation</em> INT8 can use integer arithmetic end to end but must handle activation ranges that change per input.</p>
+<h3>Worked example: PTQ versus QAT, and a scale by hand</h3>
+<figure><pre tabindex="0"><code>import torch
+
+w = torch.tensor([0.83, -0.41, 0.07, 1.27])
+scale = w.abs().max() / 127                 # symmetric INT8 scale = 0.01
+q = torch.round(w / scale).clamp(-128, 127).to(torch.int8)
+print(q)                                    # tensor([ 83, -41,   7, 127])
+print(q.float() * scale)                    # dequantized, close to w
+
+# PTQ: calibrate activation ranges on representative data, then convert.
+# QAT: train with fake-quantization in the loop so weights adapt.</code></pre>
+<figcaption>Rounding to a grid is the whole trick; the engineering is choosing grids (scales, granularity, which layers) that lose the least task quality.</figcaption></figure>
+<p><em>Post-training quantization (PTQ)</em> converts a trained model directly: dynamic PTQ quantizes weights ahead and activations on the fly, static PTQ first calibrates activation ranges on representative data. Methods like GPTQ and AWQ improve weight-only PTQ by choosing rounding that accounts for layer sensitivity. <em>Quantization-aware training (QAT)</em> inserts fake-quantization during training (with a straight-through estimator for gradients) so the model adapts to rounding; it usually recovers more accuracy at low bit-widths but costs a training run. Rule of thumb: try PTQ first, measure on your real evaluation set including important slices, and reach for QAT or mixed precision (sensitive layers kept in FP16) when PTQ misses the quality bar.</p>
+<h3>Common mistakes</h3>
+<ul>
+<li>Assuming 4&times; smaller means 4&times; faster: without matching kernels/hardware you may only save memory, or even slow down.</li>
+<li>Calibrating PTQ on training data or a narrow sample that does not resemble production inputs.</li>
+<li>Checking only average perplexity/accuracy while a language, dialect or rare-class slice quietly degrades.</li>
+<li>Quantizing every layer uniformly, including sensitive embeddings and output heads, to hit a size number.</li>
+<li>Forgetting KV-cache and activation memory in the budget; weights are not the whole footprint.</li>
+</ul>
+<p><strong>Exercise.</strong> Take a small model you can run. Record size, latency and evaluation score at FP16, then INT8 PTQ, then INT4 weight-only if supported. Present the three rows with one quality slice broken out, and state which you would ship for a phone, a laptop and a server, and why.</p>
+<details><summary>Interview: PTQ or QAT for an INT8 edge model that lost 3 points of accuracy?</summary><p>First improve PTQ: per-channel scales, better calibration data, mixed precision for sensitive layers, and check the loss is not one broken slice. If still short and you can afford training, QAT typically recovers much of the gap because weights adapt to rounding. Decide by measured quality at the target latency on the target device, not by bit-width ideology.</p></details>
+<p><strong>References:</strong> Jacob et al., <a href="https://arxiv.org/abs/1712.05877">Quantization and Training of Neural Networks for Efficient Integer-Arithmetic-Only Inference</a>; Frantar et al., <a href="https://arxiv.org/abs/2210.17323">GPTQ: Accurate Post-Training Quantization for Generative Pre-trained Transformers</a>; <a href="https://huggingface.co/docs/peft/en/developer_guides/quantization">Hugging Face PEFT quantization guide</a>.</p>
+</section>
+
+<section id="mlops">
+<h2>MLOps: registry, serving, drift and monitoring</h2>
+<p><strong>What and why.</strong> A trained model file is not a product. MLOps is the discipline that makes models reproducible, deployable and observable: versioned data and code, tracked experiments, a <em>model registry</em> that records which artifact is approved for what, serving infrastructure with safe rollout, and monitoring that notices when the world changes under the model. The failure it prevents is familiar: a notebook model nobody can rebuild, silently degrading for months because nobody watched its inputs or outcomes.</p>
+<p>The registry is the source of truth. Each entry binds the artifact to its training data snapshot, code commit, hyperparameters, evaluation report, owner and approval state (staging, production, archived). Promotion is a gate, not a file copy: the candidate must beat the current production model on the frozen evaluation set, pass slice and safety checks, and have a rollback target. Serving then chooses a pattern: batch scoring for periodic jobs, online request/response for interactive use, streaming for event-driven scoring. Roll out with shadow mode (score real traffic, serve old answers, compare), then canary (small percentage live), watching error rate, latency and prediction distribution before full promotion. Feature computation must be identical in training and serving &mdash; a shared pipeline or feature store exists precisely to prevent train/serve skew, the bug where offline metrics look great and live inputs are subtly different.</p>
+<h3>Worked example: a promotion gate as code</h3>
+<figure><pre tabindex="0"><code>candidate = registry.get("ticket-router", version=42)
+production = registry.get("ticket-router", alias="production")
+
+checks = {
+    "eval_beats_production": candidate.metrics["f1"] &gt;= production.metrics["f1"],
+    "no_slice_regression": candidate.worst_slice_drop &lt;= 0.01,
+    "latency_p95_ms": candidate.latency_p95_ms &lt;= 300,
+    "data_snapshot_recorded": candidate.data_snapshot is not None,
+    "rollback_available": production is not None,
+}
+if all(checks.values()):
+    registry.set_alias("ticket-router", "production", version=42)
+else:
+    raise SystemExit(f"Promotion blocked: {checks}")</code></pre>
+<figcaption>Promotion criteria written as code are auditable and repeatable. &ldquo;It looked better in the notebook&rdquo; is neither.</figcaption></figure>
+<p><strong>Drift</strong> is change over time. <em>Data (covariate) drift</em>: input distribution shifts, e.g. a new product line changes ticket wording. <em>Concept drift</em>: the relationship between inputs and outcome changes, e.g. a policy change makes yesterday's correct routing wrong. <em>Label drift</em>: outcome frequencies shift. Monitor in layers: infrastructure (errors, latency, saturation), inputs (missing rates, ranges, distribution distance such as population stability index against a reference window), predictions (class balance, confidence distribution), and outcomes when labels arrive (accuracy by slice, with delay accounted for). Drift is a trigger to investigate and possibly retrain with fresh labeled data and the same promotion gate &mdash; never an automatic retrain-and-deploy, which can learn from corrupted or adversarial data. Alert thresholds come from your baseline variability and error budget, not from a magic constant copied from a blog.</p>
+<h3>Common mistakes</h3>
+<ul>
+<li>Deploying from a notebook with unrecorded data and library versions; the model cannot be reproduced or audited.</li>
+<li>Monitoring only uptime and latency while prediction quality rots unobserved.</li>
+<li>Retraining on a fixed calendar regardless of drift, or never retraining because no one owns the trigger.</li>
+<li>No rollback plan, so a bad model stays live while people debug under pressure.</li>
+<li>Logging raw personal data into monitoring stores &ldquo;for debugging&rdquo;; aggregate, sample and redact by design.</li>
+</ul>
+<p><strong>Exercise.</strong> Design the lifecycle for a ticket-routing classifier: registry fields, promotion checks with thresholds, shadow/canary plan, three drift signals with reference windows, retraining trigger, and rollback steps. One page, every claim tied to a measurable signal.</p>
+<details><summary>Interview: accuracy dropped two weeks after launch. How do you investigate?</summary><p>Separate the layers: check serving errors and feature pipeline changes first, then input drift against the training/reference distribution, prediction distribution shifts, and per-slice outcome accuracy once labels land. Correlate with product, policy or upstream data changes. If it is genuine drift, collect fresh labeled data, retrain, and promote through the same evaluation and canary gate; if a pipeline bug, fix and consider rollback to the last known-good model.</p></details>
+<p><strong>References:</strong> Sculley et al., <a href="https://research.google/pubs/hidden-technical-debt-in-machine-learning-systems/">Hidden Technical Debt in Machine Learning Systems</a>; <a href="https://www.nist.gov/itl/ai-risk-management-framework">NIST AI Risk Management Framework</a>; <a href="https://developers.google.com/machine-learning/crash-course">Google Machine Learning Crash Course</a>.</p>
 </section>
 
 <section id="sources"><h2>References and study paths</h2>

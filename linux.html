@@ -173,15 +173,18 @@
     <span class="section-title">Resources</span>
     <a href="#networking">Networking</a>
     <a href="#storage">Disk &amp; Storage</a>
+    <a href="#lvm">LVM: grow storage safely</a>
     <a href="#deleted-open-log">Deleted log storage lab</a>
     <a href="#logs">Logs &amp; Journald</a>
     <span class="section-title">Automation</span>
     <a href="#text">Text Processing</a>
     <a href="#scripting">Shell Scripting</a>
     <a href="#cron">Cron &amp; Scheduling</a>
+    <a href="#systemd-timers">systemd timers</a>
     <span class="section-title">Security &amp; Ops</span>
     <a href="#ssh">SSH &amp; Access</a>
     <a href="#firewall">Firewall &amp; Hardening</a>
+    <a href="#selinux">SELinux contexts &amp; denials</a>
     <a href="#monitoring">Monitoring &amp; Troubleshooting</a>
     <span class="section-title">Interview</span>
     <a href="#inode-triage">Inode exhaustion lab</a>
@@ -466,6 +469,38 @@ WantedBy=multi-user.target</pre></div>
       <div class="callout warn"><b>Full disk?</b> <code class="inline">df -h</code> shows which filesystem is full, and <code class="inline">du -sh /var/* | sort -h</code> finds the largest directories. Watch out for large logs, <code class="inline">/tmp</code>, and deleted-but-open files (<code class="inline">lsof | grep deleted</code>).</div>
     </section>
 
+    <!-- LVM -->
+    <section id="lvm">
+      <h2><span class="num"></span> LVM: grow storage without repartitioning</h2>
+      <p><strong>What and why:</strong> a plain partition is a fixed slice of one disk; when <code class="inline">/var</code> fills up, growing it means moving partitions around or migrating data. The Logical Volume Manager (LVM) inserts a pooling layer between disks and filesystems so space can be added, moved and resized while the system runs. Think of it as three layers. A <strong>physical volume (PV)</strong> is a disk or partition handed to LVM. A <strong>volume group (VG)</strong> pools one or more PVs into a single reservoir of space. A <strong>logical volume (LV)</strong> is a virtual block device carved out of that pool — it is what you format with a filesystem and mount, appearing as <code class="inline">/dev/&lt;vg&gt;/&lt;lv&gt;</code>. Space is allocated in fixed-size chunks called extents, which is why an LV can grow onto a newly added disk without the filesystem caring which physical disk holds which part.</p>
+      <div class="code"><div class="code-head"><span>Read the three layers before touching anything</span><button class="copy">Copy</button></div><pre>lsblk                 # disks, partitions, and LVs in one tree
+sudo pvs              # physical volumes: which disks feed LVM, free space each
+sudo vgs              # volume groups: total size and VFree (unallocated pool)
+sudo lvs              # logical volumes: name, VG, size
+df -hT /var           # the filesystem on top: type (ext4/xfs/...), space actually usable</pre></div>
+      <p>The number that decides whether you can grow is <code class="inline">VFree</code> in <code class="inline">vgs</code> — pool space not yet given to any LV. <code class="inline">df</code> alone cannot tell you that: a full filesystem inside an LV with free pool space beside it is a five-minute fix, while a full filesystem in a VG with zero <code class="inline">VFree</code> needs a bigger disk or a new PV first.</p>
+      <h3>Worked example: extend /var by 10 GB, safely</h3>
+      <p>Scenario: <code class="inline">df -h /var</code> shows 98% used, <code class="inline">lvs</code> shows the LV is <code class="inline">vg0/var</code>, and <code class="inline">vgs</code> shows 25 GB free in <code class="inline">vg0</code>. Growing is two steps that must both happen: make the <em>block device</em> bigger, then make the <em>filesystem</em> bigger to fill it. The <code class="inline">-r</code> flag does both in one command.</p>
+      <div class="code"><div class="code-head"><span>Extend LV + filesystem together, then verify</span><button class="copy">Copy</button></div><pre>sudo vgs vg0                          # confirm VFree is at least 10 GB
+sudo lvextend -r -L +10G /dev/vg0/var # grow LV by 10 GB AND resize its filesystem
+df -h /var                            # verify: size grew, use% dropped
+sudo lvs vg0/var                      # verify the LV size matches</pre></div>
+      <p>Without <code class="inline">-r</code> you must grow the filesystem yourself, and the command depends on its type: ext4 uses <code class="inline">sudo resize2fs /dev/vg0/var</code>, XFS uses <code class="inline">sudo xfs_growfs /var</code> (the mount point, not the device), Btrfs uses <code class="inline">sudo btrfs filesystem resize max /var</code>. All three grow online while mounted. If the pool itself is empty, add space underneath first: attach or enlarge the disk, grow its partition if it has one, then <code class="inline">sudo pvresize /dev/sda3</code> (existing PV grew) or <code class="inline">sudo pvcreate /dev/sdb</code> plus <code class="inline">sudo vgextend vg0 /dev/sdb</code> (new disk) — only after confirming with <code class="inline">lsblk</code> that the device is really the empty one, because <code class="inline">pvcreate</code> wipes its signatures. Creating from scratch in a lab VM is the same three verbs in order: <code class="inline">pvcreate</code>, <code class="inline">vgcreate vg0 /dev/sdb</code>, <code class="inline">lvcreate -L 5G -n data vg0</code>, then <code class="inline">mkfs.ext4 /dev/vg0/data</code> and mount it (persist by UUID or LV path in <code class="inline">/etc/fstab</code>).</p>
+      <div class="callout warn"><b>Before any resize:</b> confirm you have a working backup or a cloud snapshot of the volume. Extending is routine and online, but it is still storage surgery on a live system — and an LVM snapshot is <em>not</em> a backup, since it lives in the same VG on the same disks.</div>
+      <p><strong>Common mistakes:</strong></p>
+      <ul>
+        <li>Growing the LV and forgetting the filesystem, then reporting &ldquo;LVM did not work&rdquo; because <code class="inline">df</code> is unchanged. The device grew; the filesystem still thinks it is the old size. Use <code class="inline">lvextend -r</code> or run the filesystem grow command.</li>
+        <li><code class="inline">lvextend -l +100%FREE</code> on the first LV that fills, silently consuming the whole pool so the next LV has nothing. Allocate what the service needs plus headroom, and keep some <code class="inline">VFree</code> in reserve.</li>
+        <li>Running <code class="inline">pvcreate</code> on the wrong device. It destroys the signatures that identify existing data. Always cross-check serial/size in <code class="inline">lsblk</code> and <code class="inline">blkid</code> first, especially in cloud VMs where device names shift.</li>
+        <li>Trying to shrink casually. Shrinking means filesystem first, then LV, usually offline for ext4 — and XFS cannot shrink at all. Growing is safe and online; shrinking is a planned migration, not an afternoon fix.</li>
+        <li>Thin-provisioning the pool beyond the physical disks and never monitoring it. Thin LVs can promise more space than exists; when the pool truly fills, writes fail across every thin LV at once.</li>
+      </ul>
+      <p><strong>Exercise:</strong> on your current machine, run <code class="inline">lsblk</code>, <code class="inline">sudo pvs</code>, <code class="inline">sudo vgs</code> and <code class="inline">sudo lvs</code> read-only and draw the PV → VG → LV → mount-point chain for <code class="inline">/</code>. State how much you could grow the root filesystem right now without adding a disk, and which single number proves it. In a disposable VM with a spare virtual disk, build a VG and a 2 GB LV, put files on it, extend it by 1 GB with <code class="inline">-r</code>, and verify with <code class="inline">df -h</code> that the files survived and the space grew.</p>
+      <details class="qa"><summary>/var is 98% full. How do you decide between lvextend and adding a disk?</summary><div class="ans"><p>Check the pool first: <code class="inline">vgs</code> shows <code class="inline">VFree</code>. If free pool space covers the growth you need, <code class="inline">lvextend -r</code> finishes the job online. If <code class="inline">VFree</code> is near zero, space must enter the VG first — enlarge the cloud disk and <code class="inline">pvresize</code>, or add a disk with <code class="inline">pvcreate</code> and <code class="inline">vgextend</code> — and only then extend the LV and filesystem.</p></div></details>
+      <details class="qa"><summary>What is the difference between a PV, a VG and an LV?</summary><div class="ans"><p>A physical volume is a real disk or partition given to LVM. A volume group pools one or more PVs into one reservoir of extents. A logical volume is a virtual block device carved from that pool; you format and mount the LV. Filesystems live on LVs, LVs live in VGs, VGs are built from PVs.</p></div></details>
+      <p>Primary references: <a href="https://man7.org/linux/man-pages/man8/lvm.8.html">lvm(8)</a>, <a href="https://man7.org/linux/man-pages/man8/lvextend.8.html">lvextend(8)</a>, <a href="https://man7.org/linux/man-pages/man8/pvresize.8.html">pvresize(8)</a> and <a href="https://man7.org/linux/man-pages/man8/xfs_growfs.8.html">xfs_growfs(8)</a> man pages.</p>
+    </section>
+
     <section id="deleted-open-log">
       <h2><span class="num"></span> Disk incident lab: a deleted log that still holds space</h2>
       <p>You rotated a log on the filesystem that is full. The old name is gone, so <code class="inline">du</code> cannot reach the old inode, but the logging process may still have it open. A pathname is a directory entry; an inode holds the file's metadata and data references; a file descriptor is a process’s handle. Once the last directory link is removed, the old inode remains accessible through open references until those references are released.</p>
@@ -562,6 +597,61 @@ echo <span class="tok-str">"Done ✓"</span></pre></div>
       <div class="callout"><b>Alternatives:</b> systemd <b>timers</b> (better logging/dependencies), <code class="inline">at</code> for one-off jobs, <code class="inline">anacron</code> for machines that are not always running. A script run by root's cron must not be writable by unprivileged users, and frequent jobs should use a lock (for example <code class="inline">flock</code>) so overlapping runs cannot corrupt shared output.</div>
     </section>
 
+    <!-- SYSTEMD TIMERS -->
+    <section id="systemd-timers">
+      <h2><span class="num"></span> systemd timers: cron with logging, dependencies and catch-up</h2>
+      <p><strong>What and why:</strong> a systemd timer is a <code class="inline">.timer</code> unit that starts a matching <code class="inline">.service</code> unit on a schedule — <code class="inline">backup.timer</code> activates <code class="inline">backup.service</code>. Compared with cron, the job itself becomes a normal service: its output lands in the journal, it can declare dependencies (<code class="inline">After=network-online.target</code>), run as a chosen user with sandboxing options and resource limits, and systemd will not start a second copy while one instance is already running. The feature cron users feel most is <strong>catch-up</strong>: with <code class="inline">Persistent=true</code>, a calendar job missed while the machine was off runs shortly after boot instead of being silently skipped — exactly what nightly backups and certificate renewals need on laptops and small VMs.</p>
+      <div class="lesson-table-scroll" tabindex="0" role="group" aria-label="Scrollable table: cron versus systemd timers"><table>
+        <tr><th>Question</th><th>cron</th><th>systemd timer</th></tr>
+        <tr><td>Where is the output?</td><td>Mail, or wherever you redirect it</td><td>Journal: <code>journalctl -u backup.service</code></td></tr>
+        <tr><td>Machine off at run time?</td><td>Job is skipped (anacron aside)</td><td><code>Persistent=true</code> runs it after boot</td></tr>
+        <tr><td>Dependencies and ordering</td><td>None — time only</td><td>Full unit dependencies, mounts, network</td></tr>
+        <tr><td>Overlapping runs</td><td>Possible; guard with <code>flock</code></td><td>One instance at a time by design</td></tr>
+        <tr><td>Test the job now</td><td>Copy the line into a shell (different environment)</td><td><code>systemctl start backup.service</code> — same environment</td></tr>
+        <tr><td>Next run visible?</td><td>Read the crontab and calculate</td><td><code>systemctl list-timers</code> shows next and last</td></tr>
+      </table></div>
+      <h3>Worked example: a weekday backup timer</h3>
+      <div class="code"><div class="code-head"><span>/etc/systemd/system/backup.service — the job</span><button class="copy">Copy</button></div><pre>[Unit]
+Description=Nightly backup
+After=network-online.target
+Wants=network-online.target
+
+[Service]
+Type=oneshot
+ExecStart=/usr/local/bin/backup.sh
+User=backup
+Nice=10</pre></div>
+      <div class="code"><div class="code-head"><span>/etc/systemd/system/backup.timer — the schedule</span><button class="copy">Copy</button></div><pre>[Unit]
+Description=Run backup on weekday nights
+
+[Timer]
+OnCalendar=Mon..Fri 02:30
+Persistent=true
+RandomizedDelaySec=15m
+
+[Install]
+WantedBy=timers.target</pre></div>
+      <div class="code"><div class="code-head"><span>Enable the timer (not the service), then inspect</span><button class="copy">Copy</button></div><pre>sudo systemctl daemon-reload
+sudo systemctl enable --now backup.timer   # enable the TIMER
+systemctl list-timers backup.timer         # NEXT, LEFT, LAST, PASSED
+sudo systemctl start backup.service        # run the job once, right now, to test it
+journalctl -u backup.service -n 50         # output and exit status of recent runs
+systemd-analyze calendar "Mon..Fri 02:30" --iterations=3   # sanity-check any schedule</pre></div>
+      <p><strong>Reading <code class="inline">OnCalendar</code>:</strong> the format is <code class="inline">Weekday Year-Month-Day Hour:Minute:Second</code>, and every part you omit defaults to &ldquo;every&rdquo;. So <code class="inline">daily</code> means midnight every day, <code class="inline">*-*-* 02:00:00</code> is 02:00 daily, <code class="inline">Mon..Fri 02:30</code> is weekday 02:30, <code class="inline">*:0/15</code> is every 15 minutes, and <code class="inline">Sun *-*-1..7 03:00</code> is the first Sunday of the month. Always verify a new expression with <code class="inline">systemd-analyze calendar</code> before enabling it — it prints the next elapses in plain language. Timers can also be relative instead of calendrical: <code class="inline">OnBootSec=10min</code> (ten minutes after boot), <code class="inline">OnUnitActiveSec=1h</code> (an hour after the service last started) — combine <code class="inline">OnBootSec</code> with <code class="inline">OnUnitActiveSec</code> for &ldquo;every hour, starting shortly after boot&rdquo;. <code class="inline">RandomizedDelaySec</code> spreads a fleet of machines so they do not all hit a server at 02:30:00 sharp. Note <code class="inline">Persistent=true</code> only applies to calendar timers, and user timers (<code class="inline">systemctl --user</code>) only run while that user has a session unless lingering is enabled.</p>
+      <p><strong>Common mistakes:</strong></p>
+      <ul>
+        <li>Enabling the <code class="inline">.service</code> instead of the <code class="inline">.timer</code> — the job then runs once at boot (or fails for lack of an <code class="inline">[Install]</code> section) and never on schedule. The timer is the thing you enable; the service needs no <code class="inline">[Install]</code> section at all.</li>
+        <li>Forgetting <code class="inline">systemctl daemon-reload</code> after editing unit files, then debugging a schedule systemd has not re-read.</li>
+        <li>Relative paths or shell syntax in <code class="inline">ExecStart</code>. It is not a shell: use an absolute path to the executable, and call a script if you need pipes or redirection.</li>
+        <li>Assuming a missed run will catch up without <code class="inline">Persistent=true</code> — by default it will not — or setting <code class="inline">Persistent=true</code> on a monotonic (<code class="inline">OnBootSec</code>) timer where it has no effect.</li>
+        <li>Leaving the old cron entry in place after migrating, so the job runs twice. Remove one scheduler and confirm with <code class="inline">list-timers</code> plus <code class="inline">crontab -l</code>.</li>
+      </ul>
+      <p><strong>Exercise:</strong> create a user timer that appends the date to <code class="inline">~/timer-lab.log</code> every two minutes (<code class="inline">OnCalendar=*:0/2</code>), enable it with <code class="inline">systemctl --user enable --now</code>, and watch <code class="inline">systemctl --user list-timers</code> predict each run before checking the log. Then disable it, wait past one scheduled time, re-enable with <code class="inline">Persistent=true</code> added, and observe the catch-up run. Finish by converting one line from your own crontab into a timer pair and checking the schedule with <code class="inline">systemd-analyze calendar</code>.</p>
+      <details class="qa"><summary>When would you still choose cron over a systemd timer?</summary><div class="ans"><p>Portability and simplicity: cron exists on non-systemd systems and containers, a one-line crontab is quicker for a trivial personal job, and per-user crontabs need no unit files. Choose a timer when you want journal logging, dependencies, sandboxing, resource limits, no-overlap guarantees, or <code class="inline">Persistent=true</code> catch-up after downtime.</p></div></details>
+      <details class="qa"><summary>The timer is enabled but the job never runs. How do you debug it?</summary><div class="ans"><p>Work the chain: <code class="inline">systemctl list-timers --all</code> — is the timer loaded, and when does it next elapse? <code class="inline">systemctl status backup.timer</code> — is it active and enabled? Then run the job directly with <code class="inline">systemctl start backup.service</code> and read <code class="inline">journalctl -u backup.service</code>: that separates &ldquo;the schedule never fired&rdquo; from &ldquo;the job fired and failed&rdquo;, which are different bugs.</p></div></details>
+      <p>Primary references: <a href="https://man7.org/linux/man-pages/man5/systemd.timer.5.html">systemd.timer(5)</a>, <a href="https://man7.org/linux/man-pages/man7/systemd.time.7.html">systemd.time(7)</a> (calendar syntax) and <a href="https://man7.org/linux/man-pages/man1/systemd-analyze.1.html">systemd-analyze(1)</a> man pages.</p>
+    </section>
+
     <!-- SSH -->
     <section id="ssh">
       <h2><span class="num"></span> SSH &amp; Remote Access</h2>
@@ -590,6 +680,49 @@ echo <span class="tok-str">"Done ✓"</span></pre></div>
         <li>Use <b>fail2ban</b> against brute force; SELinux/AppArmor for mandatory access control (MAC).</li>
         <li>Grant least-privilege sudo; audit with <code class="inline">auditd</code>.</li>
       </ul>
+    </section>
+
+    <!-- SELINUX -->
+    <section id="selinux">
+      <h2><span class="num"></span> SELinux: contexts, modes and fixing denials properly</h2>
+      <p><strong>What and why:</strong> classic Unix permissions (discretionary access control) ask only <em>who</em> you are: if the web server runs as a user that can read a file, it can read <em>every</em> file that user can read — including, after a compromise, things the web server was never meant to touch. SELinux adds mandatory access control on top: every process and every file carries a <strong>context</strong>, and a system-wide policy decides which process contexts may access which file contexts, regardless of permissions. Both checks must pass — a file can be world-readable (<code class="inline">chmod 777</code>) and still be denied by SELinux, which is why &ldquo;I chmodded everything and it still says Permission denied&rdquo; is the classic SELinux symptom. It is the default on RHEL, Fedora, Rocky and AlmaLinux; Ubuntu and Debian use AppArmor for the same job, so check which one your distribution runs before debugging.</p>
+      <p><strong>Reading a context:</strong> a context looks like <code class="inline">system_u:object_r:httpd_sys_content_t:s0</code> — user, role, <strong>type</strong>, level. For everyday administration the type is the field that matters (this is called type enforcement): the web server process runs in the <code class="inline">httpd_t</code> domain and policy allows it to read files labelled <code class="inline">httpd_sys_content_t</code>, but not files labelled <code class="inline">home_t</code> or <code class="inline">default_t</code>. Inspect labels before changing anything:</p>
+      <div class="code"><div class="code-head"><span>See the labels and the mode</span><button class="copy">Copy</button></div><pre>id -Z                    # your shell's context
+ls -Z /var/www/html      # file contexts (compare a working file with a broken one)
+ps -eZ | grep httpd      # process contexts / domains
+getenforce               # Enforcing, Permissive, or Disabled
+sestatus                 # mode, policy name, and config details</pre></div>
+      <p><strong>The three modes:</strong> <em>enforcing</em> blocks and logs violations — the production setting. <em>Permissive</em> allows everything but logs what would have been denied, which makes it a diagnostic tool: <code class="inline">sudo setenforce 0</code> switches to permissive until reboot (or <code class="inline">setenforce 1</code> back), so if the problem vanishes in permissive and an AVC denial appears in the log, SELinux is your culprit and the log tells you exactly what to fix. <em>Disabled</em> turns it off entirely via <code class="inline">/etc/selinux/config</code> and a reboot — never the fix for a production denial, because re-enabling later triggers a full filesystem relabel and every mislabelled file you created meanwhile breaks at once.</p>
+      <h3>Worked example: web server cannot read its new document root</h3>
+      <p>Scenario: you move a site to <code class="inline">/srv/www</code>, permissions are <code class="inline">755</code>/<code class="inline">644</code>, yet the browser gets 403 and the error log says permission denied. Files under <code class="inline">/var/www/html</code> carry <code class="inline">httpd_sys_content_t</code>; your new directory probably carries a generic label the web server domain cannot read. The durable fix has two steps — record the correct label in policy, then apply it:</p>
+      <div class="code"><div class="code-head"><span>Label it in policy, apply it, verify</span><button class="copy">Copy</button></div><pre>ls -Zd /srv/www /var/www/html        # compare: spot the wrong type
+sudo semanage fcontext -a -t httpd_sys_content_t "/srv/www(/.*)?"
+                                     # policy rule: this path and everything under it
+sudo restorecon -Rv /srv/www         # relabel existing files to match policy
+ls -Z /srv/www                       # verify the type changed
+curl -I http://localhost/            # verify the site now serves</pre></div>
+      <p>Why both commands? <code class="inline">semanage fcontext</code> writes the rule into policy so the label survives relabels and reboots; <code class="inline">restorecon</code> applies policy labels to the files that already exist. The quick alternative, <code class="inline">chcon -t httpd_sys_content_t</code>, changes labels immediately but records nothing — the next <code class="inline">restorecon</code> or full relabel silently undoes it. Use <code class="inline">chcon</code> only as a five-minute test to confirm your diagnosis, then make it permanent with <code class="inline">semanage</code>. Two related tools complete the kit: <strong>booleans</strong> are policy switches for common choices — <code class="inline">getsebool -a | grep httpd</code> lists them, <code class="inline">sudo setsebool -P httpd_can_network_connect on</code> allows the web server to make outbound connections, with <code class="inline">-P</code> making it persistent. And a service binding to a non-standard port needs the port labelled too: <code class="inline">sudo semanage port -a -t http_port_t -p tcp 8081</code>.</p>
+      <h3>Troubleshooting a denial, in order</h3>
+      <ol>
+        <li>Confirm it is SELinux: note the time, reproduce the failure, and look for a fresh AVC denial — <code class="inline">sudo ausearch -m AVC -ts recent</code> or <code class="inline">sudo journalctl -t setroubleshoot --since "-10 min"</code>. If <code class="inline">setroubleshoot</code> is installed, <code class="inline">sealert</code> translates the denial into plain language with suggested fixes.</li>
+        <li>Read the denial's key fields: which process type (<code class="inline">scontext</code>) tried which action on which file type (<code class="inline">tcontext</code>), and the path involved. That tells you whether the label, a boolean, or the application's behaviour is wrong.</li>
+        <li>Fix the label or boolean first — most denials are mislabelled files, especially content moved with <code class="inline">mv</code> from a home directory (move preserves the old context; copy usually inherits the destination's). Relabel with <code class="inline">restorecon</code> after correcting policy.</li>
+        <li>Only if policy genuinely lacks a rule your application needs, generate one with <code class="inline">audit2allow</code> — and read what it proposes before installing. Blindly piping denials into <code class="inline">audit2allow -M</code> can grant a compromised process exactly the access SELinux was denying it, which defeats the purpose.</li>
+        <li>Re-test in enforcing mode and confirm no new AVC appears. Leaving the box in permissive &ldquo;because it works now&rdquo; is an unfinished fix.</li>
+      </ol>
+      <p><strong>Common mistakes:</strong></p>
+      <ul>
+        <li>Disabling SELinux (or leaving it permissive) instead of fixing one label — you lose protection for every service on the box to solve a single path's problem, and re-enabling later is painful.</li>
+        <li><code class="inline">chmod 777</code> as the first response. Permissions and SELinux are separate gates; widening one does nothing for the other and leaves the file exposed.</li>
+        <li>Using <code class="inline">chcon</code> as the permanent fix, then watching the site break again after a relabel because policy was never told.</li>
+        <li>Forgetting that <code class="inline">mv</code> preserves context: files developed in <code class="inline">~/site</code> and moved into the web root keep their home-directory label. <code class="inline">restorecon -Rv</code> on the destination after deploying fixes it.</li>
+        <li>Installing <code class="inline">audit2allow</code> output unread. It proposes the minimum rule that silences the denial you fed it — which may be precisely the access an attacker was probing for.</li>
+      </ul>
+      <p><strong>Exercise:</strong> in a Fedora/RHEL-family VM, check <code class="inline">getenforce</code>, then compare <code class="inline">ls -Z</code> on <code class="inline">/var/www/html</code>, your home directory and <code class="inline">/tmp</code>, and write down each type. Create <code class="inline">/srv/lab/index.html</code>, predict whether a web server could read it from its label alone, then label it correctly with <code class="inline">semanage fcontext</code> + <code class="inline">restorecon</code> and verify. Finally, list the <code class="inline">httpd</code> booleans and explain in one sentence what flipping <code class="inline">httpd_can_network_connect</code> would allow and when a reverse proxy would need it.</p>
+      <details class="qa"><summary>Permissions are 777 but the service still gets Permission denied. Why?</summary><div class="ans"><p>Two independent gates must both allow access: discretionary permissions (owner/group/other bits) and SELinux mandatory policy (process type versus file type). If the file's type is one the service's domain may not read, SELinux denies it no matter how open the permission bits are. Check <code class="inline">ls -Z</code> and look for an AVC denial with <code class="inline">ausearch -m AVC -ts recent</code>, then fix the label with <code class="inline">semanage fcontext</code> and <code class="inline">restorecon</code>.</p></div></details>
+      <details class="qa"><summary>What is the difference between chcon and semanage fcontext + restorecon?</summary><div class="ans"><p><code class="inline">chcon</code> changes a file's label directly and immediately, but records nothing in policy, so any relabel restores the policy label and undoes your change. <code class="inline">semanage fcontext</code> records the intended label for a path in policy, and <code class="inline">restorecon</code> applies policy labels to existing files — together they are the permanent fix. Use <code class="inline">chcon</code> only to test a diagnosis quickly.</p></div></details>
+      <details class="qa"><summary>Enforcing, permissive, disabled — when is each appropriate?</summary><div class="ans"><p>Enforcing is the production mode: violations are blocked and logged. Permissive allows everything but logs would-be denials, so it is a short diagnostic step to confirm SELinux is the cause and capture the AVC you need to fix. Disabled removes the protection entirely and makes re-enabling expensive (full relabel); it is not an acceptable fix for a denial on a production system.</p></div></details>
+      <p>Primary references: <a href="https://docs.fedoraproject.org/en-US/quick-docs/selinux-getting-started/">Fedora: SELinux getting started</a>, <a href="https://man7.org/linux/man-pages/man8/semanage.8.html">semanage(8)</a>, <a href="https://man7.org/linux/man-pages/man8/restorecon.8.html">restorecon(8)</a> and <a href="https://man7.org/linux/man-pages/man8/audit2allow.8.html">audit2allow(8)</a> man pages.</p>
     </section>
 
     <!-- MONITORING -->

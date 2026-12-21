@@ -2159,6 +2159,10 @@
       <a href="#module-11">11 · Well-Architected</a>
       <a href="#module-12">12 · Hands-On: Lambda &amp; API GW</a>
       <a href="#module-13">13 · Messaging Deep Dive</a>
+      <span class="section-title">Deep dives</span>
+      <a href="#disaster-recovery">Disaster recovery: RTO &amp; RPO</a>
+      <a href="#analytics-data-lake">Analytics: data lake to Redshift</a>
+      <a href="#step-functions">Step Functions state machines</a>
       <span class="section-title">Revision Hub</span>
       <a href="#comparisons">Comparison Tables</a>
       <a href="#architecture-flows">Architecture Flows</a>
@@ -12919,6 +12923,174 @@ Return  Query DB
 <p>CloudWatch metrics/logs/alarms, CloudTrail audit, budgets/tagging, right-sizing. <strong>Mistake:</strong> no billing alarm.</p>
 <h3>Lesson 9: Well-Architected review</h3>
 <p>Operational excellence, security, reliability, performance, cost, sustainability trade-offs per workload.</p>
+</section>
+
+<section class="section section-anchor" id="disaster-recovery" data-searchable>
+<h2>Deep dive: disaster recovery — RTO, RPO and the four strategies</h2>
+<p><strong>What and why.</strong> High availability keeps a system running through small failures inside one Region (an instance dies, an Availability Zone is impaired). Disaster recovery (DR) answers a bigger question: if a whole Region, account or data set is lost or corrupted, how do we bring the business back, how fast, and with how much data missing? Every DR design is a trade between three numbers the business must choose first: cost, recovery time and data loss. Engineers who start with services instead of those numbers either overspend or discover during an incident that the plan never met the requirement.</p>
+<h3>Step 1: agree RTO and RPO before choosing anything</h3>
+<ul>
+<li><strong>RTO (Recovery Time Objective)</strong> — the maximum acceptable time from declaring the disaster to the service working again. RTO of 4 hours means users may be down for up to 4 hours.</li>
+<li><strong>RPO (Recovery Point Objective)</strong> — the maximum acceptable data loss, measured backwards in time. RPO of 15 minutes means you may lose the last 15 minutes of writes, so backups or replication must be at most 15 minutes behind.</li>
+</ul>
+<p>Worked example: an order system takes 1,000 orders an hour. The business says losing more than about 250 orders is unacceptable and being down more than 2 hours costs more than the DR system. That translates to RPO ≤ 15 minutes and RTO ≤ 2 hours. A nightly backup gives RPO of up to 24 hours — it fails the requirement no matter how reliable the backup job is. Continuous replication (for example a cross-Region read replica or DynamoDB global tables) can meet a 15-minute RPO; restoring infrastructure from infrastructure-as-code plus promoting the replica can meet a 2-hour RTO. Notice the numbers, not the brand names, did the deciding.</p>
+<h3>Step 2: the four standard strategies</h3>
+<div class="lesson-table-scroll" tabindex="0" role="group" aria-label="Scrollable table: four disaster recovery strategies"><table>
+<thead><tr><th>Strategy</th><th>What runs in the recovery Region</th><th>Typical RTO / RPO</th><th>Cost shape</th></tr></thead>
+<tbody>
+<tr><td><strong>Backup and restore</strong></td><td>Nothing running; backups/snapshots copied across Regions (AWS Backup, S3 Cross-Region Replication, RDS snapshot copy)</td><td>Hours / hours</td><td>Lowest — storage only</td></tr>
+<tr><td><strong>Pilot light</strong></td><td>Core data layer replicated and running (database replica); app servers off or minimal, scaled up on failover</td><td>Tens of minutes / minutes</td><td>Low–medium</td></tr>
+<tr><td><strong>Warm standby</strong></td><td>A scaled-down but fully working copy serving no (or little) production traffic</td><td>Minutes / seconds–minutes</td><td>Medium — duplicate, smaller</td></tr>
+<tr><td><strong>Multi-site active/active</strong></td><td>Full production in two or more Regions, traffic split by Route 53 or Global Accelerator</td><td>Near zero / near zero</td><td>Highest — everything twice, plus conflict handling</td></tr>
+</tbody></table></div>
+<p>The pattern to remember: as RTO and RPO shrink towards zero, cost rises steeply, because you pay for idle capacity and for keeping two copies of data consistent. Multi-site also creates a new problem — if both Regions accept writes, the same record can change in both places, so you need conflict resolution (DynamoDB global tables use last-writer-wins per item; relational systems usually keep one writer Region). Choose the cheapest strategy that meets the agreed numbers, per workload: a payment ledger and a marketing blog rarely deserve the same tier.</p>
+<h3>Step 3: build the pieces and prove them with drills</h3>
+<p>A practical pilot-light build: replicate data continuously (Aurora Global Database or RDS cross-Region replica, S3 replication with versioning), keep the application defined in CloudFormation/Terraform so it can be created in the recovery Region in minutes, pre-create the things that are slow or quota-limited (VPC, IAM roles, KMS keys — remember encrypted snapshots need the key available in the target Region), and put health-checked DNS (Route 53 failover routing) in front. AWS Elastic Disaster Recovery (DRS) continuously replicates servers for lift-and-shift workloads that cannot be rebuilt from code.</p>
+<p>Then drill. An untested backup is a hope, not a plan. Schedule game days: restore a backup into an isolated account and run smoke tests; fail traffic to the standby Region and time it against the RTO; check the replica lag against the RPO. AWS Resilience Hub assesses whether a workload meets its RTO/RPO policy, and AWS Fault Injection Service injects failures (stop instances, impair an AZ) in a controlled way. Measure two things every drill: actual time to recover and actual data loss. If either exceeds the objective, the design — not the drill — is wrong.</p>
+<h3>Common mistakes</h3>
+<ul>
+<li><strong>Backups that were never restored.</strong> Corrupt, incomplete or un-decryptable backups are discovered during the disaster. Restore-test on a schedule.</li>
+<li><strong>Forgetting the small dependencies:</strong> DNS TTLs set to hours, secrets and certificates only in the primary Region, KMS keys not shared, service quotas of zero in the recovery Region, a hard-coded Region in application config.</li>
+<li><strong>Replication that replicates the damage.</strong> Accidental deletion or ransomware encrypting data replicates faithfully. Keep point-in-time, versioned, ideally immutable (S3 Object Lock) backups separate from replication.</li>
+<li><strong>One tier for everything.</strong> Paying active/active prices for a system the business could lose for a day.</li>
+<li><strong>Failover without failback.</strong> Plan how traffic and data return to the primary Region, or the next incident finds you running in the wrong place with no replica.</li>
+</ul>
+<h3>Exercise</h3>
+<p>Classify each workload and name a strategy: (a) internal wiki, RTO 24 h, RPO 24 h; (b) checkout API, RTO 30 min, RPO 5 min; (c) global game leaderboard, RTO near zero, small write conflicts acceptable; (d) nightly reporting database, RTO 8 h, RPO 1 h.</p>
+<details><summary>Exercise answers</summary><p>(a) Backup and restore — daily backups copied cross-Region. (b) Pilot light or warm standby: continuously replicated database (RPO), app tier scaled up or already running small (RTO 30 min usually needs warm standby if provisioning is slow — measure in a drill). (c) Multi-site active/active with DynamoDB global tables and last-writer-wins. (d) Backup and restore with hourly snapshots, or pilot light if restore time threatens the 8-hour RTO.</p></details>
+<h3>Interview Q&amp;A</h3>
+<details><summary>What is the difference between RTO and RPO?</summary><p>RTO is how long the service may be down; RPO is how much data, measured in time, may be lost. RTO drives how much infrastructure must be pre-running; RPO drives backup frequency or replication lag.</p></details>
+<details><summary>Pilot light vs warm standby?</summary><p>Pilot light keeps only the data layer live in the recovery Region and builds/scales the app tier during failover — cheaper, slower. Warm standby keeps a small working copy of everything, so failover is mostly scaling up and switching traffic — faster, costlier.</p></details>
+<details><summary>How do you know a DR plan works?</summary><p>Drills with measured recovery time and data loss compared against the RTO/RPO objectives: restore tests, failover game days, fault injection, and fixing what the drill exposes (quotas, keys, DNS, runbooks).</p></details>
+<p><strong>References:</strong> <a href="https://docs.aws.amazon.com/whitepapers/latest/disaster-recovery-workloads-on-aws/disaster-recovery-options-in-the-cloud.html">Disaster Recovery of Workloads on AWS</a> · <a href="https://docs.aws.amazon.com/wellarchitected/latest/reliability-pillar/plan-for-disaster-recovery-dr.html">Well-Architected Reliability Pillar — plan for disaster recovery</a> · <a href="https://docs.aws.amazon.com/drs/latest/userguide/what-is-drs.html">AWS Elastic Disaster Recovery</a></p>
+</section>
+
+<section class="section section-anchor" id="analytics-data-lake" data-searchable>
+<h2>Deep dive: analytics on AWS — S3 data lake, Glue, Athena, Redshift and Kinesis</h2>
+<p><strong>What and why.</strong> Operational databases answer “what is this order right now?” Analytics answers “how did sales trend by city over two years?” — scanning huge history, aggregating, and tolerating seconds-to-minutes latency. Running those scans on the production database slows down customers, so data is copied into an analytics store shaped for scanning: a <strong>data lake</strong> on Amazon S3, queried by Athena or loaded into Redshift, catalogued and cleaned by AWS Glue, and fed in real time by Kinesis when the business cannot wait for a nightly batch.</p>
+<h3>The pieces, in data-flow order</h3>
+<ul>
+<li><strong>Amazon S3 data lake</strong> — cheap object storage holding raw files in zones: <em>raw/bronze</em> (as received), <em>cleaned/silver</em> (typed, deduplicated), <em>curated/gold</em> (business-ready aggregates). Store analytical data as Parquet or ORC: columnar formats let a query read only the columns it needs and compress well, often cutting scanned bytes by 5–10× versus CSV/JSON. AWS Lake Formation adds table/column-level permissions and governance over the lake.</li>
+<li><strong>AWS Glue</strong> — serverless ETL and the Data Catalog. Crawlers inspect S3 data and register tables/partitions in the catalog; Glue jobs (managed Apache Spark) transform raw data into cleaned Parquet; Glue DataBrew and Studio help build jobs visually. Athena, Redshift Spectrum and EMR all read the same catalog, so a table defined once is queryable everywhere.</li>
+<li><strong>Amazon Athena</strong> — serverless SQL directly over S3. No cluster to run; you pay per terabyte scanned. Perfect for ad-hoc questions and infrequent queries. Because cost follows bytes scanned, file format and partitioning <em>are</em> the cost optimisation.</li>
+<li><strong>Amazon Redshift</strong> — a columnar, massively parallel data warehouse for repeated, complex, dashboard-grade queries by many users. Data is loaded (COPY from S3) or queried in place via Spectrum; Redshift Serverless removes cluster sizing. Choose Redshift when the same heavy queries run all day and need predictable performance; choose Athena when queries are occasional and you want zero idle cost.</li>
+<li><strong>Amazon Kinesis</strong> — real-time streaming. Kinesis Data Streams ingests ordered records per shard (partition key decides ordering and distribution); consumers process with Lambda or Managed Service for Apache Flink; Amazon Data Firehose buffers and delivers streams into S3/Redshift/OpenSearch with almost no code, which is how “fresh within minutes” data lands in the lake.</li>
+</ul>
+<h3>Worked example: partitioning decides the Athena bill</h3>
+<p>Clickstream events land in S3 as JSON, 100 GB a day. An analyst asks for yesterday’s events for one country. Unpartitioned JSON: Athena scans the whole table — say 30 days × 100 GB = 3 TB scanned for one question. Now redesign: Firehose or a Glue job writes Parquet partitioned by date and country, using Hive-style prefixes <code>s3://lake/events/dt=2026-12-20/country=IN/…</code>. The same query with <code>WHERE dt='2026-12-20' AND country='IN'</code> prunes to one partition, and Parquet reads only the needed columns — scanned data drops from terabytes to a few hundred megabytes, and the bill drops with it. The rules that follow: partition by the columns you filter on most (usually date first), keep partitions big enough to avoid the small-files problem (thousands of tiny files slow every query — compact them with a Glue job), and never scan raw JSON repeatedly when a one-time conversion to Parquet pays for itself.</p>
+<pre tabindex="0"><code>-- Athena over the partitioned Parquet lake (partition pruning in action)
+SELECT country, COUNT(*) AS events, COUNT(DISTINCT user_id) AS users
+FROM lake.events
+WHERE dt = '2026-12-20'          -- partition filter: reads one day only
+GROUP BY country
+ORDER BY events DESC;</code></pre>
+<h3>Common mistakes</h3>
+<ul>
+<li><strong>Querying raw CSV/JSON forever.</strong> Athena charges by bytes scanned; columnar Parquet plus compression is the single biggest saving.</li>
+<li><strong>Over-partitioning</strong> (for example by user_id): millions of tiny partitions and files make queries slower and catalog operations painful. Partition by low-cardinality filters such as date and region.</li>
+<li><strong>Small-files sprawl</strong> from streaming delivery every few seconds; set Firehose buffering sensibly and compact periodically.</li>
+<li><strong>Using Redshift as a data lake or Athena as a dashboard engine</strong> for hundreds of concurrent users — match the tool to query pattern, not fashion.</li>
+<li><strong>No schema discipline:</strong> producers changing JSON fields silently; use the Glue catalog/schema registry and validate at ingestion.</li>
+<li><strong>Hot Kinesis shard:</strong> a partition key with one dominant value (for example a single celebrity account) overloads one shard while others idle; choose a high-cardinality key.</li>
+</ul>
+<h3>Exercise</h3>
+<p>Choose the service: (a) analyst runs three ad-hoc SQL queries a week over 5 TB in S3; (b) finance dashboard, 200 users, same complex joins every morning; (c) fraud team needs transactions queryable within a minute of happening; (d) nightly job converts raw JSON logs to cleaned Parquet and updates the catalog.</p>
+<details><summary>Exercise answers</summary><p>(a) Athena — pay per scan, no idle cluster; convert to partitioned Parquet first. (b) Redshift (Serverless) — predictable performance under concurrency. (c) Kinesis Data Streams + Firehose into S3 (or Flink for in-stream detection), then Athena/Redshift over the fresh partitions. (d) Glue ETL job + crawler/catalog.</p></details>
+<h3>Interview Q&amp;A</h3>
+<details><summary>Athena vs Redshift — how do you choose?</summary><p>Athena: serverless, pay per byte scanned, best for ad-hoc/infrequent queries over S3. Redshift: provisioned or serverless warehouse with data loaded/organised for repeated complex queries and many concurrent users. Many lakes use both over the same S3 data.</p></details>
+<details><summary>How do you cut Athena cost?</summary><p>Parquet/ORC columnar format, compression, partition pruning on filter columns, selecting only needed columns, and compacting small files — all reduce bytes scanned, which is what is billed.</p></details>
+<details><summary>What does Glue actually do?</summary><p>Three things: the Data Catalog (shared table/partition metadata), crawlers that discover schemas in S3, and serverless Spark ETL jobs that clean/convert data between lake zones.</p></details>
+<p><strong>References:</strong> <a href="https://docs.aws.amazon.com/athena/latest/ug/what-is.html">Amazon Athena</a> · <a href="https://docs.aws.amazon.com/glue/latest/dg/what-is-glue.html">AWS Glue</a> · <a href="https://docs.aws.amazon.com/redshift/latest/mgmt/welcome.html">Amazon Redshift</a> · <a href="https://docs.aws.amazon.com/streams/latest/dev/introduction.html">Amazon Kinesis Data Streams</a></p>
+</section>
+
+<section class="section section-anchor" id="step-functions" data-searchable>
+<h2>Deep dive: AWS Step Functions — state machines without spaghetti code</h2>
+<p><strong>What and why.</strong> Real workflows are rarely one function call: validate the order, charge the card, wait for a human approval, ship, notify — with retries when a downstream API hiccups and a different path when payment is declined. Written as one Lambda, that becomes nested try/catch, hand-rolled retry loops and state saved in a database “just in case” the process dies mid-way. Step Functions moves the flow itself into a <strong>state machine</strong>: you declare states and transitions in JSON (Amazon States Language), AWS runs them durably, retries and branches for you, and every execution is visible step by step in the console — which is also the audit trail.</p>
+<h3>The building blocks</h3>
+<ul>
+<li><strong>Task</strong> — do work: invoke Lambda, call an AWS API directly (DynamoDB, SQS, SNS, ECS…), or wait for a callback from an external system with a task token (human approval pattern).</li>
+<li><strong>Choice</strong> — branch on the data (amount &gt; limit → manual review).</li>
+<li><strong>Parallel</strong> — run branches concurrently and join.</li>
+<li><strong>Map</strong> — run a sub-workflow per item in a list; Distributed Map scales to huge item counts in S3.</li>
+<li><strong>Wait, Pass, Succeed, Fail</strong> — delay, transform/pass data, end well, end with an error.</li>
+</ul>
+<h3>Standard vs Express workflows</h3>
+<div class="lesson-table-scroll" tabindex="0" role="group" aria-label="Scrollable table: Step Functions Standard versus Express"><table>
+<thead><tr><th></th><th>Standard</th><th>Express</th></tr></thead>
+<tbody>
+<tr><td>Duration</td><td>Up to 1 year</td><td>Up to 5 minutes</td></tr>
+<tr><td>Execution semantics</td><td>Exactly-once state transitions</td><td>At-least-once (design tasks idempotently)</td></tr>
+<tr><td>Billing</td><td>Per state transition</td><td>Per request + duration/memory</td></tr>
+<tr><td>History</td><td>Full execution history in console/API</td><td>Logs to CloudWatch; no per-execution console history for async</td></tr>
+<tr><td>Use for</td><td>Orders, approvals, long/business-critical flows needing audit</td><td>High-volume short event processing, streaming, IoT</td></tr>
+</tbody></table></div>
+<h3>Worked example: an order workflow with retry and catch</h3>
+<p>Read the JSON top to bottom: charge the card (retry transient failures with exponential backoff, catch a declined card and route to a notify state), then branch on amount for manual review. <code>ResultPath</code> merges each task’s output into the state instead of replacing it — the most common beginner bug is losing the original input because a task overwrote it.</p>
+<pre tabindex="0"><code>{
+  "Comment": "Order workflow: charge, maybe review, ship",
+  "StartAt": "ChargeCard",
+  "States": {
+    "ChargeCard": {
+      "Type": "Task",
+      "Resource": "arn:aws:lambda:ap-south-1:123456789012:function:charge-card",
+      "ResultPath": "$.payment",
+      "Retry": [{
+        "ErrorEquals": ["States.TaskFailed", "States.Timeout"],
+        "IntervalSeconds": 2,
+        "MaxAttempts": 3,
+        "BackoffRate": 2.0,
+        "JitterStrategy": "FULL"
+      }],
+      "Catch": [{
+        "ErrorEquals": ["CardDeclined"],
+        "ResultPath": "$.error",
+        "Next": "NotifyDeclined"
+      }],
+      "Next": "NeedsReview"
+    },
+    "NeedsReview": {
+      "Type": "Choice",
+      "Choices": [{
+        "Variable": "$.amount",
+        "NumericGreaterThan": 50000,
+        "Next": "ManualReview"
+      }],
+      "Default": "ShipOrder"
+    },
+    "ManualReview": {
+      "Type": "Task",
+      "Resource": "arn:aws:states:::sqs:sendMessage.waitForTaskToken",
+      "Parameters": {
+        "QueueUrl": "https://sqs.ap-south-1.amazonaws.com/123456789012/approvals",
+        "MessageBody": {
+          "orderId.$": "$.orderId",
+          "token.$": "$$.Task.Token"
+        }
+      },
+      "ResultPath": "$.review",
+      "Next": "ShipOrder"
+    },
+    "ShipOrder": { "Type": "Pass", "End": true },
+    "NotifyDeclined": { "Type": "Pass", "End": true }
+  }
+}</code></pre>
+<p>Error handling rules of thumb: retry only errors that can succeed later (throttling, timeouts, 5xx) with backoff and jitter so retries do not stampede; catch business errors (card declined, validation failed) and route them, do not retry them; set <code>TimeoutSeconds</code> on tasks so a hung dependency fails into your Catch instead of hanging the execution; and make every task idempotent — a retry after “charged but response lost” must not charge twice, so pass an idempotency key such as the order ID to the payment call.</p>
+<h3>Common mistakes</h3>
+<ul>
+<li><strong>Retrying everything,</strong> including validation errors — three attempts at an impossible request, then a confusing failure. Match <code>ErrorEquals</code> precisely; reserve <code>States.ALL</code> for a final safety-net Catch.</li>
+<li><strong>Losing state</strong> by forgetting <code>ResultPath</code>/<code>OutputPath</code>, or passing huge payloads between states (256 KB limit) instead of storing data in S3/DynamoDB and passing references.</li>
+<li><strong>Non-idempotent tasks under retry,</strong> especially with Express at-least-once semantics.</li>
+<li><strong>Using Step Functions as a queue or scheduler:</strong> it orchestrates; SQS buffers work, EventBridge Scheduler triggers on time.</li>
+<li><strong>One giant state machine</strong> for the whole business; split by bounded workflow and compose with nested executions.</li>
+</ul>
+<h3>Exercise</h3>
+<p>Extend the example: (a) add a Parallel state after shipping that sends email and SMS notifications concurrently; (b) make <code>ShipOrder</code> a Task with a 60-second timeout whose failure routes to <code>NotifyDeclined</code>-style compensation; (c) state which workflow type you would pick if this ran 50,000 times a minute with no approval step, and why.</p>
+<details><summary>Exercise answers</summary><p>(a) A <code>Parallel</code> state with two branches, each a Task (SNS publish / SES send), then <code>End: true</code>. (b) <code>"Type": "Task", "TimeoutSeconds": 60</code> with <code>Catch: [{ "ErrorEquals": ["States.Timeout", "States.TaskFailed"], "Next": "Compensate" }]</code> where Compensate refunds/notifies. (c) Express — short, very high volume, billed per request/duration; make tasks idempotent because execution is at-least-once. If audit history per order is legally required, Standard despite the volume.</p></details>
+<h3>Interview Q&amp;A</h3>
+<details><summary>When Step Functions instead of chaining Lambdas or SQS?</summary><p>When the flow has branching, parallelism, waits/human approval, long duration or a need for visible execution history and built-in retry/catch. SQS alone buffers work but does not orchestrate; chained Lambdas hide the flow in code and lose state on failure.</p></details>
+<details><summary>Standard vs Express in one line each?</summary><p>Standard: exactly-once, up to a year, full history, billed per transition — business workflows. Express: at-least-once, up to 5 minutes, billed per request/duration — high-volume event processing.</p></details>
+<details><summary>How do you handle a step that fails halfway through a multi-step transaction?</summary><p>Retry transient errors with backoff; for permanent failure use Catch to run compensation states (refund, release reservation) — the saga pattern — with idempotency keys on every external effect.</p></details>
+<p><strong>References:</strong> <a href="https://docs.aws.amazon.com/step-functions/latest/dg/welcome.html">AWS Step Functions Developer Guide</a> · <a href="https://docs.aws.amazon.com/step-functions/latest/dg/concepts-error-handling.html">Error handling in Step Functions</a> · <a href="https://states-language.net/spec.html">Amazon States Language specification</a></p>
 </section>
 
 <section id="depth-closure"><h2>Common mistakes, worked example and final project</h2><p><strong>Common mistake:</strong> treating AWS as a list of commands or APIs to memorize. In production the failure is usually a broken invariant: state changes in the wrong order, an error path is untested, or a limit is assumed instead of measured. Name the invariant first, write the smallest example that can break it, and only then add the production safeguard.</p><p><strong>Worked example:</strong> take one topic from this course (EC2, Serverless, IaC). State the input, the expected result and one failure case before running anything. Run the linked exercise, compare the observed result with the expected result, and record what the run did not prove. That boundary matters: a passing local exercise is evidence for the bounded case, not for hosted, multi-user or production-scale behavior.</p><p><strong>Practice:</strong> repeat the example with one changed constraint — a larger input, a missing permission, a timeout, or a duplicate request — and predict the result before you run it. If the prediction is wrong, debug in order: symptom, hypothesis, evidence, fix. Do not change code until the evidence identifies the layer that failed.</p><p><strong>Final project (capstone):</strong> build one small end-to-end slice using EC2, Serverless, IaC. Acceptance checks: the happy path passes, one failure path is handled with a clear message, inputs are validated at the boundary, and a short revision checklist records the trade-off you chose and the alternative you rejected. Finish with two interview answers: one conceptual explanation and one scenario where your design would need to change.</p></section></main>
