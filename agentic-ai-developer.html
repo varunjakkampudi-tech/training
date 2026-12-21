@@ -190,6 +190,53 @@ python3 -m venv .venv
 <details><summary>How would you add a real model later?</summary><p>Define a model interface, version prompt and schema, retain this dispatcher as the sole executor, and evaluate fixed held-out examples including prompt-injection and denied-tool cases. Keep provider credentials server-side — never in prompts, graph state or tool results — and review data flow, retention and per-resource authorization separately.</p></details>
 <h3>Reasoning follow-ups</h3><p><strong>When is an agent the wrong tool?</strong> When the steps are known in advance and correctness is checkable: a deterministic pipeline is cheaper, faster, and testable, and adding a model only adds variance. Reach for an agent when the path genuinely depends on intermediate results and a human would otherwise make those branching decisions. <strong>Why not split every task across many agents?</strong> Each handoff loses context, multiplies token cost and latency, and creates a new interface where errors compound; a single agent with well-scoped tools and explicit state usually beats a committee. Justify multi-agent designs by isolation or genuinely separate expertise, and measure against the single-agent baseline.</p></section>
 
+<section id="foundation-lcel-structured-output"><h2>Foundation lesson: LCEL chains, prompt templates and structured output</h2>
+<p><strong>Why:</strong> a graph node often contains one model step, and that step needs a contract at both ends: named inputs going in, and a typed value coming out that ordinary code can check. LangChain Expression Language (LCEL) composes that step with the pipe operator — <code>prompt | model | parser</code> — because each piece is a <em>Runnable</em> with the same <code>invoke</code> interface. A chain always runs the same steps in the same order; it is not an agent and it cannot branch, loop or pause. When the path itself must change, that is the LangGraph layer from the earlier sections, with a chain like this one sitting inside a node.</p>
+<div class="table-scroll" tabindex="0" role="region" aria-label="Scrollable LCEL chain parts table"><table><thead><tr><th scope="col">Part</th><th scope="col">Input → output</th><th scope="col">Rule</th></tr></thead><tbody>
+<tr><th scope="row">Prompt template</th><td>Dictionary of named values → list of role-tagged messages</td><td><code>ChatPromptTemplate.from_messages</code> keeps system instructions separate from the human turn. Untrusted text (a ticket, a retrieved passage) goes in as a variable value, never spliced into the system message, and never containing secrets. A missing variable fails before any model call; literal braces in the template text must be doubled.</td></tr>
+<tr><th scope="row">Chat model</th><td>Messages → <code>AIMessage</code> (content, tool calls, usage metadata)</td><td>One interface across providers, so the provider can change without rewriting the chain. Set timeout and output limits in configuration; a model reply is a proposal, not a verified fact.</td></tr>
+<tr><th scope="row">Output parser</th><td><code>AIMessage</code> → string or validated object</td><td><code>StrOutputParser</code> for plain text. A schema parser such as <code>PydanticOutputParser</code> parses model text and validates fields, so it can fail at runtime. Where the provider supports it, prefer native structured output (<code>model.with_structured_output(Schema)</code>, or <code>response_format=Schema</code> on an agent, returned under <code>structured_response</code>) over asking for JSON in prose and parsing hope.</td></tr>
+<tr><th scope="row">The chain itself</th><td>Dictionary → final parsed value</td><td>Because every part is a Runnable, the composed chain also gets <code>stream</code>, <code>batch</code> and async variants. Streaming text chunks is fine; never treat partially streamed structured data as a final validated object.</td></tr>
+</tbody></table></div>
+<p><strong>Worked example.</strong> Classify a support ticket into typed fields the rest of the program can branch on. The stand-in model returns one fixed reply, so the chain runs offline with only <code>langchain-core</code> and Pydantic; swapping in a real chat model changes one line and nothing else.</p>
+<pre tabindex="0"><code>from typing import Literal
+
+from langchain_core.language_models.fake_chat_models import FakeListChatModel
+from langchain_core.output_parsers import PydanticOutputParser
+from langchain_core.prompts import ChatPromptTemplate
+from pydantic import BaseModel, Field
+
+
+class Triage(BaseModel):
+    category: Literal["billing", "technical", "other"]
+    urgency: int = Field(ge=1, le=5)   # 1 = low, 5 = highest
+    needs_human: bool
+
+
+parser = PydanticOutputParser(pydantic_object=Triage)
+prompt = ChatPromptTemplate.from_messages([
+    ("system", "Classify the support ticket. {format_instructions}"),
+    ("human", "{ticket}"),
+]).partial(format_instructions=parser.get_format_instructions())
+
+model = FakeListChatModel(responses=[
+    '{"category": "billing", "urgency": 4, "needs_human": true}'
+])
+
+chain = prompt | model | parser
+result = chain.invoke({"ticket": "I was charged twice for one order."})
+print(result)
+# Triage(category='billing', urgency=4, needs_human=True)
+</code></pre>
+<p>Read the pipe left to right: the dictionary fills the template variables, the messages go to the model, and the parser turns the reply into a validated <code>Triage</code> object whose fields are already range-checked. Downstream code can now write <code>if result.needs_human:</code> instead of searching prose for the word “urgent”. Note what validation does <em>not</em> prove: <code>urgency=4</code> is well-formed, not correct, and it authorizes nothing. A refund still needs the policy check and approval gate from the tools section. When parsing or validation fails, the honest options are a bounded repair retry with the error fed back, a safe fallback, or routing to a human — each with a hard attempt cap, because every retry is another paid model call.</p>
+<p><strong>Common mistakes.</strong> Building the prompt with an f-string, which mixes untrusted text into instructions and breaks on braces in user input. Asking the model to “return JSON” and calling <code>json.loads</code> on whatever comes back, with no schema and no failure path. Making every schema field a free-form string, which validates nothing. Trusting a parsed field as permission to act. Copying older tutorials that use <code>LLMChain</code> or <code>AgentExecutor</code> against a current install — check the API against the version you pinned, as this course does for its project.</p>
+<p><strong>Exercise.</strong> Predict first, then run: (1) change the stand-in reply to <code>"urgency": 9</code> and name the exact failure; (2) call the chain with an empty dictionary and explain why no model call happens; (3) add a <code>summary</code> field limited to a short string and update the reply; (4) replace the parser with <code>StrOutputParser</code> and state what downstream code loses. Then write the two tests you would keep: one valid classification, one invalid reply that must take the fallback path.</p>
+<details><summary>Interview: chain or graph — how do you choose?</summary><p>A chain when the steps are fixed and only the data changes: prompt, model, parse. A graph when execution must branch on intermediate results, loop with a bound, checkpoint, or pause for a human. The two compose: a node in the graph can run a chain.</p></details>
+<details><summary>Interview: output parser or native structured output?</summary><p>A text parser validates after generation, so malformed output is a runtime failure you must handle. Native structured output constrains generation to the schema through the provider or a tool call, which fails less often, but the result still needs validation and still is not proof the values are true or authorized.</p></details>
+<details><summary>Interview: what does the Runnable interface buy you?</summary><p>One calling convention — <code>invoke</code>, <code>stream</code>, <code>batch</code> and async forms — across prompts, models, parsers and composed chains, so pieces swap without glue code and a chain can be tested with a stand-in model offline.</p></details>
+<p>Official documentation: <a href="https://docs.langchain.com/oss/python/langchain/models">Models</a>, <a href="https://docs.langchain.com/oss/python/langchain/messages">Messages</a> and <a href="https://docs.langchain.com/oss/python/langchain/structured-output">Structured output</a>.</p>
+</section>
+
 <section id="teacher-deep-lessons">
 <h2>Teacher-style deep lessons</h2>
 <p>Each lesson: simple idea first, why it matters, worked example, common mistake, practice.</p>

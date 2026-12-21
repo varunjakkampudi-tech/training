@@ -151,6 +151,7 @@ th{background:#162b42}caption{padding:.7rem}
 <li><a data-number="25" href="#resource-budget-meet">Meet in the middle</a></li>
 <li><a data-number="26" href="#resource-budget-choice">Solver selection</a></li>
 <li><a data-number="27" href="#source-audit">Syllabus review</a></li>
+<li><span class="group">Testing</span><a href="#testing-pyramid-mocking-coverage">Pyramid, mocks, coverage</a></li>
 </ul></nav><main id="main"><section id="begin"><span class="lesson">Foundations · 01 / 27</span><h2>Find the first ticket at or past a deadline</h2>
 <p>A support dashboard sorts waits in minutes. Which ticket has waited <strong>at least 5 minutes</strong>? Two tickets have exactly that wait. Find the first one.</p>
 <p>An array stores values in numbered positions, starting at zero. Start with all positions in play. Compare the middle value to the deadline and rule out part of the array. The highlighted cells are still candidates for the next comparison.</p>
@@ -600,6 +601,55 @@ node --test examples/maintenance-plan-budget-choice.test.mjs</code></pre>
 </tbody></table></div>
 <p><strong>Public outlines:</strong> <a href="https://www.udemy.com/course/js-algorithms-and-data-structures-masterclass/">Colt Steele’s Udemy masterclass</a> lists Big O, arrays/objects, recursion, search/sort, trees/heaps, graphs, Dijkstra and dynamic programming; absence claims above mean “not listed in the public outline checked,” not “never mentioned in private course material.” Coursera’s <a href="https://www.coursera.org/learn/data-structures/">Data Structures</a>; <a href="https://www.coursera.org/learn/algorithms-graphs-data-structures">Graph Search, Shortest Paths, and Data Structures</a>, and <a href="https://www.coursera.org/learn/algorithms-on-strings">Algorithms on Strings</a> course outlines cover the comparison topics including red-black trees, tries, KMP, suffix structures and BWT. The <a href="https://www.w3schools.com/dsa/dsa_syllabus.php">W3Schools DSA syllabus</a> and <a href="https://www.w3schools.com/dsa/">topic index</a> list AVL trees, graph traversal, max-flow, Huffman, and DP topics; its DSA examples use Python, C and Java, so they inform topic coverage rather than JavaScript runtime behavior. The source list is a topic comparison, not a claim that the courses use identical depth or programming language.</p>
 </section>
+<section id="testing-pyramid-mocking-coverage"><h2>Foundation lesson: the testing pyramid, test doubles and coverage</h2>
+<p><strong>Why:</strong> the algorithms in this course are only half the job. In production the same logic sits behind a clock, a database and a notification service, and a test that calls the real ones is slow, flaky and sometimes dangerous. This lesson teaches how to split tests by scope, replace collaborators you do not own, and read a coverage report without being fooled by it.</p>
+<h3>1. Split tests by scope: the pyramid</h3>
+<p>Write many small tests, fewer medium ones and very few large ones. Small tests run in milliseconds and point at the exact broken rule; large tests prove the pieces are wired together but fail for many possible reasons, so each one must earn its place.</p>
+<div class="lesson-table-scroll" tabindex="0" aria-label="Scrollable testing pyramid table"><table><caption>Choose the smallest scope that can prove the claim</caption><thead><tr><th scope="col">Level</th><th scope="col">What is real</th><th scope="col">What it proves</th><th scope="col">Example here</th></tr></thead><tbody>
+<tr><th scope="row">Unit (many)</th><td>One function; collaborators replaced</td><td>Logic and boundary rules</td><td>An overdue ticket notifies once; a ticket not yet due notifies never</td></tr>
+<tr><th scope="row">Integration (fewer)</th><td>Several of your modules plus a real test database or local server</td><td>Queries, serialization and wiring agree</td><td>Saved tickets reload in due-time order with no duplicates across pages</td></tr>
+<tr><th scope="row">End-to-end (few)</th><td>The running app, driven like a user</td><td>A critical journey works start to finish</td><td>Sign in, create a ticket, see it in the overdue list</td></tr>
+</tbody></table></div>
+<p>Rule of thumb: if a bug can be caught by a unit test, do not pay for a browser test to catch it. Push each check down to the cheapest level that still exercises the real code path; keep end-to-end tests for journeys whose failure would stop the product.</p>
+<h3>2. Replace collaborators with test doubles</h3>
+<ul>
+<li><strong>Stub:</strong> returns a canned answer, so your code can run. It proves your code handles that answer, including errors and timeouts you feed it on purpose.</li>
+<li><strong>Spy / mock:</strong> records how it was called. Assert on the calls only when the call itself is the behaviour, such as sending exactly one notification to the right owner.</li>
+<li><strong>Fake:</strong> a small working substitute, such as an in-memory store. Useful when many tests need realistic behaviour without a database.</li>
+</ul>
+<p>Prefer passing collaborators in as arguments (dependency injection) over reaching for globals: the test then hands in a double without patching modules, and the production caller hands in the real service. Never mock the code you are testing, and do not mock so much that the test only proves your mocks agree with each other — that is what the integration level is for.</p>
+<h3>3. Worked example with the built-in Node test runner</h3>
+<p>Save this as <code>overdue.mjs</code>. The clock reading (<code>now</code>) and the sender (<code>send</code>) arrive as arguments, so a test controls both:</p>
+<pre tabindex="0"><code>export function notifyIfOverdue(ticket, now, send) {
+  if (ticket.dueAt &gt; now) return false;
+  send(ticket.owner, `Ticket ${ticket.id} is overdue`);
+  return true;
+}</code></pre>
+<p>Save this beside it as <code>overdue.test.mjs</code>. Each test follows arrange, act, assert, and <code>t.mock.fn()</code> creates a recording double that the runner restores when the test ends:</p>
+<pre tabindex="0"><code>import test from 'node:test';
+import assert from 'node:assert/strict';
+import { notifyIfOverdue } from './overdue.mjs';
+
+test('overdue ticket notifies its owner once', (t) =&gt; {
+  const send = t.mock.fn();
+  assert.equal(notifyIfOverdue({ id: 7, owner: 'ops', dueAt: 100 }, 100, send), true);
+  assert.equal(send.mock.callCount(), 1);
+  assert.deepEqual(send.mock.calls[0].arguments, ['ops', 'Ticket 7 is overdue']);
+});
+
+test('ticket not yet due sends nothing', (t) =&gt; {
+  const send = t.mock.fn();
+  assert.equal(notifyIfOverdue({ id: 8, owner: 'ops', dueAt: 101 }, 100, send), false);
+  assert.equal(send.mock.callCount(), 0);
+});</code></pre>
+<p>Run <code>node --test overdue.test.mjs</code>. Note the boundary choice: due exactly at <code>now</code> counts as overdue, and the first test pins that decision down. Change <code>&gt;</code> to <code>&gt;=</code> and watch it fail — a test you have never seen fail proves nothing.</p>
+<h3>4. Coverage: a map of untested code, not a score</h3>
+<p>Run <code>node --test --experimental-test-coverage overdue.test.mjs</code> (the flag is still marked experimental, so check your Node version). The report shows line, branch and function percentages plus uncovered line numbers. Both branches of the <code>if</code> run here, so all three read 100% — yet nothing checks a missing owner, a repeated call notifying twice, or a sender that throws. Coverage tells you which code never ran; it cannot tell you whether the assertions were strong. Use uncovered lines to find forgotten error paths, set a floor that catches regressions, and never delete a meaningful assertion or add a meaningless one just to raise the number.</p>
+<p><strong>Common mistakes:</strong> calling the real network, database or clock in a unit test, so results depend on the day and the connection; sharing mutable state between tests, so they pass alone and fail together; asserting on private implementation details, so every refactor breaks tests that should still pass; waiting with real timers instead of controlling time; and chasing 100% coverage while the boundary cases stay untested.</p>
+<p><strong>Exercise:</strong> add a test where <code>send</code> throws, and decide what <code>notifyIfOverdue</code> should do before you write it. Then add one integration-style test using a fake in-memory store: save three tickets, reload the overdue ones, and assert the order. Finally, remove the second unit test, rerun coverage, and explain which percentage dropped and why the branch figure matters more than the line figure here.</p>
+<details><summary>Interview Q&amp;A: mock, stub or fake — and when is mocking harmful?</summary><p>A stub supplies canned answers, a mock also records and asserts on calls, and a fake is a simplified working implementation. Mocking is harmful when it replaces the very behaviour under test or so many collaborators that the test passes while the real wiring is broken; keep mocks at system boundaries such as time, network and notifications, and cover the wiring with a few integration tests.</p></details>
+<details><summary>Interview Q&amp;A: your suite has 100% line coverage. Is it well tested?</summary><p>Not necessarily. Every line ran, but assertions may be weak, boundaries untested and error paths exercised without checking the outcome. Ask about branch coverage, boundary and failure cases, and whether deliberately breaking the code makes tests fail.</p></details>
+<p><strong>Primary references:</strong> <a href="https://nodejs.org/api/test.html">Node.js test runner documentation</a> (suites, hooks, mocking and coverage) and <a href="https://developer.mozilla.org:443/en-US/docs/Learn_web_development/Extensions/Testing/Introduction">MDN introduction to testing</a>.</p></section>
 <section id="teacher-deep-lessons">
 <h2>Teacher-style deep lessons</h2>
 <p>Each lesson gives the simple idea first, then why it matters, a worked example, a common mistake, and practice. All examples are in JavaScript.</p>

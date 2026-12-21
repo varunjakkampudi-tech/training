@@ -326,3 +326,46 @@ mentioned in earlier dated entries above is superseded — device checking
 is done with Chrome DevTools device emulation. Remaining manual gates are
 screen-reader speech, actual 200% zoom, live PageSpeed field data and the
 owner UI review; automated gates do not close them.
+
+## Foundation-depth batch 4 — 21 December 2026
+
+Syllabus comparison for the remaining seven courses against official
+documentation, Udemy and Coursera public outlines, W3Schools and Tpoint
+Tech topic lists (coverage comparison only). Each course gained one
+teacher-style foundation lesson for its biggest named-but-not-taught gap:
+
+- DSA and Testing: "the testing pyramid, test doubles and coverage"
+  (unit/integration/end-to-end levels, stub/spy/fake rules, worked
+  node:test mocking example, coverage limits).
+- AWS: "AWS AI services — Bedrock, SageMaker AI and purpose-built AI
+  APIs" (three-layer decision table, purpose-built service map, RAG with
+  citations and token-cost arithmetic, quality gate).
+- Linux Administration: "POSIX ACLs — sharing beyond owner, group and
+  other" (entry types, mask rules, default ACL inheritance, worked
+  setfacl/getfacl grant-verify-remove flow).
+- Backend System Design: "Object (blob) storage and direct uploads"
+  (store comparison, presigned valet-key grants, upload state machine,
+  multipart and lifecycle cleanup, worked capacity arithmetic).
+- Git and Collaborative Engineering: "Trunk-based development vs
+  GitFlow — choose a branching workflow" (comparison table, worked
+  hotfix commands for both models).
+- AI Foundations and Engineering: "Classical ML baselines,
+  preprocessing and metrics" (algorithm map, leakage-safe preprocessing,
+  confusion-matrix metrics with a verified worked example, runnable
+  scikit-learn pipeline).
+- Agentic AI with LangChain and LangGraph: "LCEL chains, prompt
+  templates and structured output" (typed model step inside a graph
+  node, validation limits, bounded repair retry).
+
+Known shallower items recorded for later passes, not claimed complete:
+signed Git commits; Linux LVM, SELinux/AppArmor depth and systemd
+timers; AWS disaster-recovery strategy names, analytics depth and Step
+Functions; DSA radix/counting sort, Bloom filters and NP-completeness;
+AI training-loop, CNN/RNN, diffusion, quantization and MLOps depth;
+agentic streaming modes, subgraphs, supervisor/swarm, tracing depth
+and deployment.
+
+Verification after batch 4 (21 December 2026): catalog validator PASS
+(34 routes listed, 2,110 revised-guide links); depth audit PASS
+(34 courses, 200 checkpoint outcomes); copy scan PASS (40 pages,
+0 findings); accessibility/page-weight PASS (40 pages).

@@ -213,6 +213,66 @@ After a supervised rollout: validate signals → pause/disable → verify known-
 <details><summary>Debugging interview: Strong retrieval, weak answers. What first?</summary><p>Use the exact same ranked evidence to inspect chunk boundaries, prompt context allocation and claim-to-citation correctness separately. Fix the first verified failing boundary, then replay the same test cases.</p></details>
 <details><summary>Design interview: Should the model see an account ID?</summary><p>Usually no. The service already knows the authenticated account; derive access there and send only the minimum data the model needs. A model-generated identity never controls authorization.</p></details>
 </section>
+<section id="classical-ml-baselines"><h2>Foundation lesson: Classical ML baselines, preprocessing and metrics</h2>
+<p><strong>Why:</strong> Not every prediction needs a large language model. When the input is a table of numbers and categories &mdash; ticket age, account type, previous orders &mdash; a classical model is usually cheaper, faster, easier to explain and easier to test than a language model, and it sets the bar any larger system must beat. These algorithms are also the vocabulary underneath neural networks: logistic regression is one neuron with a sigmoid, and the metrics below are how you tell whether any model, large or small, actually works.</p>
+<h3>First name the task</h3>
+<p>Each row is one example, each column is a <strong>feature</strong>, and the answer you predict is the <strong>label</strong>. Predicting a number (delivery time in minutes) is <strong>regression</strong>. Predicting a category (urgent or not urgent) is <strong>classification</strong>. Grouping rows with no label at all (similar customers) is <strong>clustering</strong>. The task decides the algorithm family and the metric; choosing the metric after seeing results invites self-deception.</p>
+<table>
+<thead><tr><th scope="col">Algorithm</th><th scope="col">Task</th><th scope="col">Simple idea</th><th scope="col">Watch out</th></tr></thead>
+<tbody>
+<tr><td>Linear regression</td><td>Regression</td><td>Fit a weighted sum of features to the number.</td><td>Scale features; outliers pull the line hard.</td></tr>
+<tr><td>Logistic regression</td><td>Classification</td><td>Weighted sum, then a sigmoid turns it into a probability between 0 and 1.</td><td>Scale features; a straight boundary may underfit curved patterns.</td></tr>
+<tr><td>Decision tree</td><td>Both</td><td>Ask yes/no questions about features until each leaf predicts one answer.</td><td>Deep trees memorize noise; limit depth or leaf size.</td></tr>
+<tr><td>Random forest / gradient boosting</td><td>Both</td><td>Many trees vote (forest) or each new tree fixes the previous errors (boosting).</td><td>Strong on tables, but harder to explain one prediction.</td></tr>
+<tr><td>k-nearest neighbours (kNN)</td><td>Both</td><td>Copy the answer of the k most similar past rows.</td><td>Distance is meaningless until features are scaled; slow on huge data.</td></tr>
+<tr><td>Support vector machine (SVM)</td><td>Classification</td><td>Draw the boundary with the widest margin between classes.</td><td>Scale features; sensitive to the chosen kernel and penalty.</td></tr>
+<tr><td>Naive Bayes</td><td>Classification</td><td>Combine per-feature probabilities as if features were independent.</td><td>The independence assumption is false, yet it is a fast, honest baseline for text counts.</td></tr>
+<tr><td>k-means</td><td>Clustering</td><td>Place k centres, assign each row to the nearest, move centres to the mean, repeat.</td><td>Scale features; you must choose k and check the groups mean something.</td></tr>
+</tbody>
+</table>
+<p>Regularization (L1, L2, or a depth limit for trees) penalizes complexity so the model fits the pattern instead of the noise. Tune that penalty on validation data or cross-validation, never on the final test set.</p>
+<h3>Preprocessing: turn raw rows into honest features</h3>
+<ul>
+<li><strong>Missing values:</strong> fill numbers with the training median and categories with the training mode, or add a &ldquo;was missing&rdquo; flag when missingness itself carries signal. Never fill with a value computed from the whole dataset.</li>
+<li><strong>Categories:</strong> one-hot encoding turns a nominal category such as city into one 0/1 column per value, with no fake ordering. Ordinal encoding (1, 2, 3) is only honest when the order is real, such as low, medium, high. Decide in advance what an unseen category at prediction time does.</li>
+<li><strong>Scaling:</strong> standardization replaces a value x with (x &minus; mean) / standard deviation, using training statistics. If training ages average 40 with standard deviation 10, age 60 becomes (60 &minus; 40) / 10 = 2.0, meaning two standard deviations above the mean. Linear models, logistic regression, kNN, SVMs and neural networks need comparable scales; trees split on thresholds, so scaling usually does not change them.</li>
+<li><strong>Feature engineering:</strong> build features only from information available at prediction time &mdash; days since last order, not the refund issued after the outcome. A feature that secretly contains the answer is leakage, and it inflates every score.</li>
+<li><strong>Fit on training data only:</strong> every imputer, encoder and scaler learns its numbers from the training split, then applies them unchanged to validation, test and live data. Put preprocessing and model in one pipeline object so this cannot drift apart.</li>
+</ul>
+<h3>Metrics: read the confusion matrix, not just accuracy</h3>
+<p>For a yes/no classifier, count true positives (TP), false positives (FP), false negatives (FN) and true negatives (TN). Precision = TP / (TP + FP) asks &ldquo;of the rows flagged, how many were right?&rdquo; Recall = TP / (TP + FN) asks &ldquo;of the real positives, how many did we catch?&rdquo; The F1 score is their harmonic mean, 2 &times; precision &times; recall / (precision + recall), useful when both errors matter. ROC-AUC measures ranking quality across all thresholds; precision-recall AUC is usually more informative when positives are rare. A probability becomes a decision only after you choose a threshold, and that threshold should reflect the real cost of each error type. For regression, report MAE (average absolute error, in the original units), RMSE (which punishes large errors more) and R&sup2; (fraction of variance explained; it can be negative when the model is worse than predicting the mean).</p>
+<p><strong>Worked example.</strong> Of 1,000 tickets, 50 are truly urgent. A model flags 70 tickets: TP = 40, FP = 30, FN = 10, TN = 920. Accuracy is (40 + 920) / 1,000 = 96%, which sounds excellent &mdash; until you notice that flagging nothing at all scores 950 / 1,000 = 95% accuracy with recall 0. The honest numbers are precision = 40 / 70 &asymp; 57%, recall = 40 / 50 = 80%, and F1 &asymp; 67%. Whether that trade is acceptable depends on the cost of a missed urgent ticket versus a false alarm, not on the accuracy headline.</p>
+<figure><pre tabindex="0"><code>from sklearn.compose import ColumnTransformer
+from sklearn.impute import SimpleImputer
+from sklearn.linear_model import LogisticRegression
+from sklearn.metrics import classification_report
+from sklearn.pipeline import Pipeline
+from sklearn.preprocessing import OneHotEncoder, StandardScaler
+
+numeric = Pipeline([("fill", SimpleImputer(strategy="median")),
+                    ("scale", StandardScaler())])
+categorical = Pipeline([("fill", SimpleImputer(strategy="most_frequent")),
+                        ("encode", OneHotEncoder(handle_unknown="ignore"))])
+prepare = ColumnTransformer([("num", numeric, ["age_days", "prior_orders"]),
+                             ("cat", categorical, ["channel", "region"])])
+model = Pipeline([("prepare", prepare),
+                  ("classifier", LogisticRegression(max_iter=1000))])
+model.fit(X_train, y_train)          # preprocessing learns from training rows only
+print(classification_report(y_test, model.predict(X_test)))</code></pre><figcaption>One pipeline object: the same fitted preprocessing is applied to test and live rows, so training and serving cannot silently disagree.</figcaption></figure>
+<h3>Common mistakes</h3>
+<ul>
+<li>Reporting accuracy on imbalanced data and never comparing against the majority-class baseline.</li>
+<li>Scaling or imputing with statistics from the full dataset before splitting, which leaks test information into training.</li>
+<li>Ordinal-encoding nominal categories, teaching the model that one city is &ldquo;twice&rdquo; another.</li>
+<li>Reaching for a language model on clean tabular data before a logistic regression or boosted-tree baseline exists.</li>
+<li>Tuning the decision threshold on the test set, then reporting that same test score as evidence.</li>
+</ul>
+<p><strong>Exercise:</strong> Take any labelled table you control. Split it once, fit the pipeline above, and record accuracy, precision, recall and F1 next to the majority-class baseline. Then move the decision threshold from 0.5 to 0.3 and 0.7 using predicted probabilities, and write down which error grew, which shrank, and which threshold you would ship given a stated cost for each error. Swap logistic regression for a random forest in the same pipeline and compare on the identical test rows.</p>
+<details><summary>Interview: Why is logistic regression used for classification if it has &ldquo;regression&rdquo; in the name?</summary><p>It regresses a weighted sum of features, then passes that score through a sigmoid to produce a probability for the positive class. Training maximizes the likelihood of the observed labels (equivalently, minimizes cross-entropy loss), and a threshold on the probability makes the class decision.</p></details>
+<details><summary>Interview: Why scale features for kNN but usually not for a decision tree?</summary><p>kNN compares distances, so a feature measured in thousands dominates one measured in fractions unless both are standardized. A tree only asks whether a feature is above or below a threshold, and monotone rescaling does not change which rows fall on each side, so its splits are effectively unchanged.</p></details>
+<details><summary>Interview: A classifier is 96% accurate. What do you ask next?</summary><p>What fraction of rows are positive, and what does the majority-class baseline score? Then ask for the confusion matrix, precision and recall per class, the threshold used, and whether preprocessing and threshold selection were fitted without touching the test set.</p></details>
+<p>Primary references: <a href="https://scikit-learn.org/stable/data_transforms.html">scikit-learn dataset transformations</a>, <a href="https://scikit-learn.org/stable/common_pitfalls.html#data-leakage">scikit-learn data leakage guidance</a> and the <a href="https://developers.google.com/machine-learning/crash-course">Google Machine Learning Crash Course</a>.</p>
+</section>
 <section id="teacher-deep-lessons">
 <h2>Teacher-style deep lessons</h2>
 <p>Each lesson: simple idea first, why it matters, worked example, common mistake, practice.</p>

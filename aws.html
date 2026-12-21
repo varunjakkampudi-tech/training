@@ -12833,6 +12833,71 @@ Return  Query DB
           <p>☁️ <b>AWS — The Complete Study Guide</b> · Part of the Tech Learning Library. Cloud foundations, compute, storage, networking, databases, security, serverless, cost, architecture, and interview recap.</p>
           <p style="margin-top:6px;"><a href="./index.html">← Back to Library</a></p>
         </footer>
+<section id="foundation-ai-services-bedrock-sagemaker">
+<h2>Foundation lesson: AWS AI services — Bedrock, SageMaker AI and purpose-built AI APIs</h2>
+<p><strong>Why:</strong> “Add AI” is not one design decision. A support chatbot that answers from your manuals, a fraud model trained on your transactions, and a button that reads text from an invoice need three different kinds of service. Choosing the wrong layer wastes months: you either train a model when one API call was enough, or you ask a general model to do a precise, repeatable job it was never measured for. Learn the three layers first, then the service names become easy to place.</p>
+<h3>The three layers — decide the layer before the service</h3>
+<div class="lesson-table-scroll" tabindex="0" role="group" aria-label="Scrollable table: three layers of AWS AI services"><table>
+<thead><tr><th>Layer</th><th>Question it answers</th><th>Main services</th><th>You supply</th><th>Typical cost shape</th></tr></thead>
+<tbody>
+<tr><td><strong>1. Purpose-built AI APIs</strong></td><td>“Do this one known task on my input.”</td><td>Rekognition, Textract, Comprehend, Transcribe, Polly, Translate, Lex</td><td>An image, document, audio file or text</td><td>Per image, page, minute or character processed</td></tr>
+<tr><td><strong>2. Foundation models</strong></td><td>“Generate, summarise, classify or converse, using a large pre-trained model.”</td><td>Amazon Bedrock; Amazon Q assistants for ready-made use</td><td>A prompt, plus optionally your documents for retrieval</td><td>Mainly per input and output token; check current model pricing</td></tr>
+<tr><td><strong>3. Custom machine learning</strong></td><td>“Learn a pattern from <em>my</em> labelled data and predict it reliably.”</td><td>Amazon SageMaker AI</td><td>Training data, features, evaluation data, deployment choices</td><td>Training time plus endpoint/inference capacity</td></tr>
+</tbody></table></div>
+<p><strong>Memory hook:</strong> purpose-built API = a specialist tool; Bedrock = a capable generalist you brief with a prompt; SageMaker AI = a workshop where you build and operate your own model. Start at the simplest layer that can meet a measured quality target, and move down only when evidence says you must.</p>
+<h3>Layer 1: purpose-built AI APIs — one input type, one job</h3>
+<div class="lesson-table-scroll" tabindex="0" role="group" aria-label="Scrollable table: purpose-built AWS AI services"><table>
+<thead><tr><th>Input</th><th>Service</th><th>It returns</th><th>Example use</th></tr></thead>
+<tbody>
+<tr><td>Image or video</td><td>Amazon Rekognition</td><td>Objects, scenes, text, faces and moderation labels</td><td>Flag unsafe uploads; tag product photos</td></tr>
+<tr><td>Scanned document</td><td>Amazon Textract</td><td>Text plus forms, tables and key-value pairs</td><td>Read invoice number, date and total</td></tr>
+<tr><td>Text</td><td>Amazon Comprehend</td><td>Language, entities, key phrases, sentiment, topics</td><td>Route feedback by sentiment and product mentioned</td></tr>
+<tr><td>Audio</td><td>Amazon Transcribe</td><td>Speech-to-text with timestamps</td><td>Searchable call recordings and captions</td></tr>
+<tr><td>Text</td><td>Amazon Polly</td><td>Synthesised speech</td><td>Read an order status aloud in an IVR flow</td></tr>
+<tr><td>Text</td><td>Amazon Translate</td><td>Text in another language</td><td>Localise product descriptions</td></tr>
+<tr><td>Conversation</td><td>Amazon Lex</td><td>Intents and slots from voice or text chat</td><td>“Book a table for four” → intent + party size</td></tr>
+</tbody></table></div>
+<p>Rule: if the task has a fixed input type and a structured output (labels, fields, transcript), try the purpose-built API before a general model. Structured output is easier to validate, test and price than free-form generated text.</p>
+<h3>Layer 2: Amazon Bedrock — foundation models through one API</h3>
+<p>A <strong>foundation model (FM)</strong> is a large model pre-trained on broad data. Amazon Bedrock gives managed, serverless access to foundation models from Amazon and other providers through AWS APIs, so your application sends a prompt and receives generated output without running model servers. Four ideas matter more than any model name:</p>
+<ul>
+<li><strong>Prompt and tokens.</strong> A prompt is the instruction plus context you send. Models read and write in <em>tokens</em> (pieces of words); input and output tokens usually drive cost and latency, so a shorter, clearer prompt with only the needed context is an engineering feature, not a style choice.</li>
+<li><strong>Retrieval-augmented generation (RAG).</strong> A model does not know your private manuals. With Bedrock Knowledge Bases, your documents are split into chunks, converted to embeddings (numeric representations of meaning) and stored for search; at question time the relevant chunks are retrieved and placed in the prompt, so the answer is grounded in your text and can cite it. RAG updates knowledge by updating documents — no retraining.</li>
+<li><strong>Guardrails.</strong> Bedrock Guardrails filter inputs and outputs: denied topics, harmful content and sensitive information can be blocked or masked consistently across models. Guardrails reduce risk; they do not make output automatically correct.</li>
+<li><strong>Agents and tools.</strong> An agent lets a model plan steps and call tools (your APIs or Lambda functions) to fetch data or take action. Every tool is a permission boundary: give the agent the smallest IAM role that can do the job, require confirmation for irreversible actions, and log each tool call.</li>
+</ul>
+<p><strong>Evaluation rule:</strong> never judge a model by three impressive demos. Build a small test set of real questions with expected answers, score every model or prompt change against it, and track quality, latency and token cost together. Model choice is an experiment, not a brand preference.</p>
+<h3>Layer 3: Amazon SageMaker AI — build, train and operate your own model</h3>
+<p>Choose SageMaker AI when the pattern lives in your data: churn risk, demand forecast, fraud score, or a custom classifier. The lifecycle is the lesson: prepare and label data → train → evaluate on data the model never saw → register the approved model version → deploy to an endpoint (real-time, serverless, asynchronous or batch) → monitor predictions for drift, because real data changes and yesterday’s accuracy decays. If you cannot describe your labelled data and your evaluation metric, you are not ready for this layer yet — collect data or start at layer 1 or 2.</p>
+<h3>Decision rules you can apply in an exam or a design meeting</h3>
+<ul>
+<li>Fixed task, structured result (read this invoice, transcribe this call) → <strong>purpose-built API</strong>.</li>
+<li>Generate or converse, knowledge from your documents, no training data → <strong>Bedrock, with RAG</strong> when answers must come from your content.</li>
+<li>Predict a measurable outcome from your historical labelled data → <strong>SageMaker AI</strong>.</li>
+<li>Ready-made assistant for staff or developers, minimal building → consider <strong>Amazon Q</strong> before building your own chat layer.</li>
+<li>Regulated or sensitive data → decide data residency, encryption with KMS, IAM least privilege, logging and human approval <em>before</em> choosing the model; check current service terms for how inputs are handled.</li>
+</ul>
+<h3>Worked example: a support assistant that must not invent policy</h3>
+<p><strong>Problem:</strong> customers ask “Can I return this after 40 days?” The correct answer depends on the current returns policy, which changes. <strong>Design:</strong> policy documents live in Amazon S3; a Bedrock Knowledge Base indexes them; API Gateway and Lambda receive the question, retrieve the matching policy chunks, and ask the model to answer <em>only</em> from those chunks with a citation, or say it does not know and offer a human handoff. Guardrails block requests for other customers’ data, and the Lambda execution role can read only that knowledge base.</p>
+<p><strong>Why not fine-tune or train?</strong> The knowledge changes monthly; updating a document in S3 is cheaper and safer than retraining, and citations let support staff verify answers. <strong>Cost check:</strong> if a question sends about 1,200 input tokens (instruction + retrieved chunks) and returns 150 output tokens, 10,000 questions use about 12 million input and 1.5 million output tokens — multiply by the current per-token price of the chosen model before launch, then set a budget alarm. <strong>Quality check:</strong> 50 real questions with approved answers; the assistant ships only if it answers the answerable ones correctly and declines the rest instead of guessing.</p>
+<h3>Common mistakes</h3>
+<ul>
+<li><strong>Training first.</strong> Building a custom model for a task a purpose-built API or a prompt already solves.</li>
+<li><strong>Trusting fluent output.</strong> Generated text can be confident and wrong; ground it with retrieval, citations, validation and a decline path.</li>
+<li><strong>Sending everything.</strong> Dumping whole documents into every prompt raises cost, latency and data exposure; retrieve only relevant chunks and redact secrets.</li>
+<li><strong>No evaluation set.</strong> Changing model or prompt with no fixed test questions means quality regressions ship silently.</li>
+<li><strong>Over-privileged agents.</strong> An agent with broad IAM permissions turns a prompt mistake into a production incident; scope tools tightly and confirm destructive actions.</li>
+<li><strong>Ignoring drift and cost.</strong> Custom models decay as data shifts, and token usage grows with traffic; monitor both with alarms, like any other workload.</li>
+</ul>
+<h3>Exercise</h3>
+<p>Classify each need into layer 1, 2 or 3 and name the service: (a) extract totals from scanned bills; (b) summarise long support chats; (c) predict which subscribers will cancel next month from two years of labelled history; (d) answer staff questions from internal handbooks with citations; (e) caption recorded training videos; (f) detect unsafe images in uploads.</p>
+<details><summary>Exercise answers</summary><p>(a) Layer 1 — Textract. (b) Layer 2 — Bedrock foundation model. (c) Layer 3 — SageMaker AI, because the pattern must be learned from your labelled data. (d) Layer 2 — Bedrock Knowledge Bases (RAG) with Guardrails. (e) Layer 1 — Transcribe. (f) Layer 1 — Rekognition moderation labels, with human checking for borderline cases.</p></details>
+<h3>Interview Q&amp;A</h3>
+<details><summary>Bedrock or SageMaker AI — how do you choose?</summary><p>Bedrock when a pre-trained foundation model plus prompting or RAG meets the quality target and I do not want to operate model infrastructure. SageMaker AI when I must train or heavily customise a model on my own labelled data and control its lifecycle, evaluation and deployment.</p></details>
+<details><summary>What problem does RAG solve, and what does it not solve?</summary><p>RAG grounds answers in current, private documents without retraining, and enables citations. It does not guarantee correctness: poor documents, bad chunking or weak retrieval still produce wrong answers, so evaluation and a decline path remain necessary.</p></details>
+<details><summary>How do you control cost and risk in a generative AI feature?</summary><p>Measure tokens per request, retrieve minimal context, cache where safe, pick the smallest model that passes the evaluation set, set budget alarms, apply Guardrails and least-privilege IAM, log prompts and tool calls appropriately, and keep a human approval step for irreversible actions.</p></details>
+<p><strong>Read next in the AWS documentation:</strong> <a href="https://docs.aws.amazon.com/decision-guides/latest/decision-guides/bedrock-or-sagemaker.html">Amazon Bedrock or Amazon SageMaker AI?</a> · <a href="https://docs.aws.amazon.com/decision-guides/latest/decision-guides/genai-guide.html">Choosing a generative AI service</a> · <a href="https://docs.aws.amazon.com/whitepapers/latest/aws-overview/machine-learning.html">Machine learning and AI services overview</a> · <a href="https://docs.aws.amazon.com/aws-certification/latest/cloud-practitioner-02/clf-02-in-scope-services.html">Cloud Practitioner in-scope services</a> · <a href="https://docs.aws.amazon.com/aws-certification/latest/solutions-architect-associate-03/saa-03-in-scope-services.html">Solutions Architect Associate in-scope services</a>. Service names, model availability and pricing change; check the current documentation before designing around them.</p>
+</section>
 <section id="teacher-deep-lessons">
 <h2>Teacher-style deep lessons</h2>
 <p>Each lesson: simple idea first, why it matters, worked example, common mistake, practice. Check current service limits and pricing before relying on them.</p>
