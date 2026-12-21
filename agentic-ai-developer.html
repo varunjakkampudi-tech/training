@@ -36,7 +36,7 @@
 <div class="shell">
 <aside class="toc" aria-label="Course contents"><a href="./index.html">Tech Learning Library</a><h2>Agentic AI Developer</h2>
 <nav aria-label="On this page"><ul>
-<li><a href="#start">Start here</a></li><li><a href="#matrix">Coverage comparison</a></li><li><a href="#concepts">LangChain and LangGraph</a></li><li><a href="#state">State and reducers</a></li><li><a href="#memory">Checkpointing</a></li><li><a href="#tools">Tools and approval</a></li><li><a href="#rag">RAG</a></li><li><a href="#patterns">Agent patterns</a></li><li><a href="#evals">Evaluation</a></li><li><a href="#debug">Debugging labs</a></li><li><a href="#run">Run project and tests</a></li><li><a href="#interview">Interview Q&amp;A</a></li><li><a href="#sources">Sources</a></li>
+<li><a href="#start">Start here</a></li><li><a href="#matrix">Coverage comparison</a></li><li><a href="#concepts">LangChain and LangGraph</a></li><li><a href="#state">State and reducers</a></li><li><a href="#memory">Checkpointing</a></li><li><a href="#tools">Tools and approval</a></li><li><a href="#rag">RAG</a></li><li><a href="#patterns">Agent patterns</a></li><li><a href="#evals">Evaluation</a></li><li><a href="#debug">Debugging labs</a></li><li><a href="#run">Run project and tests</a></li><li><a href="#interview">Interview Q&amp;A</a></li><li><a href="#streaming">Streaming</a></li><li><a href="#subgraphs">Subgraphs</a></li><li><a href="#supervisor-pattern">Supervisor pattern</a></li><li><a href="#tracing-observability">Tracing</a></li><li><a href="#deployment">Deployment</a></li><li><a href="#sources">Sources</a></li>
 </ul></nav></aside>
 <main id="main" class="content" tabindex="-1">
 <header id="start"><p class="topline">Dedicated track · synthetic local labs</p><h1>Agentic AI Developer</h1>
@@ -258,6 +258,203 @@ print(result)
 <p>Task success and tool-call accuracy with denominators and slices, cost per task, trace inspection, held-out regression dataset kept out of tuning, plus adversarial cases for injection, denied tools and forged approval. Validate any model judge against human labels. <strong>Mistake:</strong> assuming a demo that works once is production-ready, or a perfect score on a handful of known cases quoted as general accuracy.</p>
 <h3>Lesson 9: Failure handling</h3>
 <p>Timeouts, bounded retry with backoff only for transient failures of idempotent operations, fallback model/tool held to the same authorization and data-handling rules, partial-result honesty, stop conditions. Never retry a denied authorization, and after a timeout reconcile whether the effect happened before retrying — a timeout does not prove it did not.</p>
+</section>
+
+<section id="streaming">
+<h2>Streaming: tokens, state updates and events</h2>
+<p><strong>What and why.</strong> An agent run can take many seconds: model calls, tool calls, retries. Streaming sends progress as it happens instead of one silent wait, which cuts <em>perceived</em> latency, lets a UI show &ldquo;searching orders&hellip;&rdquo; honestly, and lets users cancel early. But &ldquo;streaming&rdquo; is three different things. <em>Token streaming</em> emits model output piece by piece. <em>State/update streaming</em> emits graph progress: which node ran, what changed. <em>Event streaming</em> emits fine-grained lifecycle events (chain start, tool start/end, model chunks) for tracing-style UIs and debugging. Pick the coarsest stream that serves the user; every extra event is bandwidth, code and a chance to leak internals.</p>
+<p>In LangGraph, <code>graph.astream(...)</code> (async) and <code>graph.stream(...)</code> (sync) accept a <code>stream_mode</code>. The modes you will actually use: <code>"values"</code> yields the full state after each step; <code>"updates"</code> yields only each node's state changes, keyed by node name; <code>"messages"</code> yields LLM message chunks with metadata, which is how token streaming reaches the UI; <code>"custom"</code> yields whatever your nodes emit through the stream writer, ideal for progress notes; <code>"checkpoints"</code>, <code>"tasks"</code> and <code>"debug"</code> expose persistence and execution detail for tooling. Pass a list of modes and each item arrives as a <code>(mode, chunk)</code> pair. Separately, <code>astream_events(..., version="v2")</code> emits the full Runnable event stream (on_chat_model_stream, on_tool_start, and so on) when you need that granularity. Mode names and event shapes are version-sensitive: check them against your installed LangGraph version before shipping.</p>
+<h3>Worked example: tokens plus progress, one loop</h3>
+<figure><pre tabindex="0"><code>async def run_agent(graph, question, thread_id):
+    config = {"configurable": {"thread_id": thread_id},
+              "recursion_limit": 25}
+    async for mode, chunk in graph.astream(
+        {"messages": [("user", question)]},
+        config=config,
+        stream_mode=["messages", "updates", "custom"],
+    ):
+        if mode == "messages":
+            token, metadata = chunk
+            if token.content:
+                yield {"type": "token", "text": token.content}
+        elif mode == "custom":
+            yield {"type": "progress", "text": chunk["note"]}
+        elif mode == "updates":
+            for node in chunk:            # which node just finished
+                yield {"type": "node_done", "node": node}
+    yield {"type": "done"}</code></pre>
+<figcaption>One async generator a web framework can forward as Server-Sent Events. Inside a node, the stream writer emits custom progress such as &ldquo;checked 3 of 5 sources&rdquo;.</figcaption></figure>
+<p>Streaming changes your safety surface. Never stream raw tool arguments, retrieved private records, system prompts or chain-of-thought-style internals to the client; stream the answer and sanitized progress only. Partial structured output is not validated output: if the contract is JSON, buffer and validate before acting on it, however nice progressive rendering looks. Handle disconnects: when the client goes away, cancel the run (or deliberately let it finish and persist the result) instead of burning tokens for nobody, and apply backpressure so a slow client cannot force unbounded buffering. A streamed &ldquo;done&rdquo; must mean the final state was checkpointed, not merely that tokens stopped.</p>
+<h3>Common mistakes</h3>
+<ul>
+<li>Streaming tokens from every internal model call (router, grader, summarizer) so the UI shows scratch work as if it were the answer; filter by node/metadata.</li>
+<li>Treating the first streamed token as success in metrics; measure time-to-first-token and total completion separately.</li>
+<li>No cancellation path: closed tabs keep expensive runs alive.</li>
+<li>Acting on partially streamed tool calls or JSON before the complete, validated object exists.</li>
+<li>Buffering everything in a proxy or framework response, silently defeating the stream; test through the real deployment path.</li>
+</ul>
+<p><strong>Exercise.</strong> Add <code>stream_mode=["messages", "updates"]</code> to a small graph with one tool node. Log what each mode yields, mark which items are safe to show a user, then simulate a client disconnect mid-run and prove the run is cancelled or checkpointed, not orphaned.</p>
+<details><summary>Interview: values vs updates vs messages &mdash; which do you send to a chat UI?</summary><p>Messages for token-by-token answer text, custom events for sanitized progress, and updates if the UI needs node-level status. Values (full state each step) is heavy and risks leaking internal state; keep it server-side for debugging or state synchronization you control. Whatever you send, filter internal model calls and never expose tool payloads or prompts.</p></details>
+<p><strong>References:</strong> Official LangChain: <a href="https://docs.langchain.com/oss/python/langgraph/overview">LangGraph overview</a>; <a href="https://docs.langchain.com/oss/python/langgraph/graph-api">Graph API and state</a>; <a href="https://docs.langchain.com/oss/python/langchain/messages">Messages</a>. Verify streaming mode names against your installed version.</p>
+</section>
+
+<section id="subgraphs">
+<h2>Subgraphs: reusable graphs inside graphs</h2>
+<p><strong>What and why.</strong> A subgraph is a compiled graph used as a node inside a parent graph. It is the agent equivalent of extracting a function: a research loop, a refund flow, a document-review pipeline can be built, tested and versioned once, then composed into several parents. Encapsulation is the point &mdash; the parent sees inputs and outputs, not every internal retry &mdash; and different teams can own different subgraphs. Reach for one when a cluster of nodes has a clear contract and is reused or independently testable; a subgraph around two trivial nodes is ceremony.</p>
+<p>State is the contract. If parent and subgraph share the same state schema (or the subgraph's keys are a subset), you can add the compiled subgraph directly as a node. If schemas differ, wrap it in a node function that translates parent state to subgraph input, invokes the subgraph, and maps the result back &mdash; this wrapper is also where you enforce what data crosses the boundary, so credentials and unrelated private fields never enter the subgraph. Reducers still apply per key, so decide deliberately which keys append (messages, evidence) and which overwrite (status). Persistence composes: a checkpointer on the parent persists subgraph state as part of the thread, and interrupts inside a subgraph (a human approval step, say) pause the whole run and resume through the same thread. When streaming, <code>subgraphs=True</code> includes subgraph events with a namespace path so the UI can tell which nested graph produced them.</p>
+<h3>Worked example: a research subgraph with a narrow contract</h3>
+<figure><pre tabindex="0"><code>from langgraph.graph import StateGraph, START, END
+from typing import TypedDict
+
+class ResearchState(TypedDict):
+    question: str
+    evidence: list[str]
+    summary: str
+
+def search(state: ResearchState) -&gt; dict:
+    return {"evidence": lookup(state["question"])}      # read-only tool
+
+def summarize(state: ResearchState) -&gt; dict:
+    return {"summary": condense(state["evidence"])}
+
+research = StateGraph(ResearchState)
+research.add_node("search", search)
+research.add_node("summarize", summarize)
+research.add_edge(START, "search")
+research.add_edge("search", "summarize")
+research.add_edge("summarize", END)
+research_graph = research.compile()
+
+# Parent has a different schema, so translate at the boundary:
+def research_node(parent_state) -&gt; dict:
+    out = research_graph.invoke(
+        {"question": parent_state["user_question"], "evidence": [], "summary": ""})
+    return {"research_summary": out["summary"]}   # only this crosses back</code></pre>
+<figcaption>The wrapper is a security and clarity boundary: the subgraph receives one question, the parent receives one summary, nothing else leaks either way.</figcaption></figure>
+<p>Test subgraphs standalone with fixture inputs before wiring them in; a failing parent test then tells you whether the contract or the internals broke. Keep recursion and step budgets in mind across nesting: the parent's recursion limit must accommodate the subgraph's internal steps. Name nodes and state keys uniquely enough that traces stay readable, because &ldquo;agent&rdquo; inside &ldquo;agent&rdquo; inside &ldquo;agent&rdquo; is undebuggable at 2 a.m.</p>
+<h3>Common mistakes</h3>
+<ul>
+<li>Sharing one giant state schema everywhere, so every subgraph can read and mutate everything; the boundary stops meaning anything.</li>
+<li>Key collisions where a subgraph overwrites a parent key (or appends via a reducer) unintentionally.</li>
+<li>Passing the caller's credentials or full conversation into a subgraph that only needs one field.</li>
+<li>Forgetting that interrupts and checkpoints nest: resuming with the wrong thread or config after a subgraph approval pause.</li>
+<li>Debugging only through the parent, with no standalone subgraph tests or trace namespaces.</li>
+</ul>
+<p><strong>Exercise.</strong> Extract one flow from a graph you have (or the support agent in this course) into a subgraph with a translated state contract. Write two standalone tests for it, then stream the parent with subgraph events enabled and identify which events came from inside.</p>
+<details><summary>Interview: subgraph as a node directly, or wrapped in a function &mdash; how do you choose?</summary><p>Directly when schemas genuinely match and full state sharing is intended; it also gives native checkpoint/interrupt/streaming composition. Wrapped when schemas differ or you want a narrow, auditable boundary controlling exactly what enters and leaves. The wrapper costs a little boilerplate and buys isolation, which is usually the right trade for anything touching tools or private data.</p></details>
+<p><strong>References:</strong> Official LangChain: <a href="https://docs.langchain.com/oss/python/langgraph/graph-api">Graph API and state</a>; <a href="https://docs.langchain.com/oss/python/langgraph/persistence">Persistence and checkpointing</a>; <a href="https://docs.langchain.com/oss/python/langgraph/interrupts">Interrupts and human-in-the-loop</a>.</p>
+</section>
+
+<section id="supervisor-pattern">
+<h2>The supervisor pattern: one router, specialist workers</h2>
+<p><strong>What and why.</strong> In the supervisor pattern, one coordinating agent (or deterministic router) receives the task, delegates subtasks to specialist workers &mdash; researcher, coder, billing, reviewer &mdash; collects their results, and decides what happens next until the task is done. Specialists get narrow prompts, narrow tools and only the context they need, which usually beats one mega-agent with forty tools and a confused prompt. The supervisor is a traffic controller, not a worker: if it starts doing the research itself, the pattern has collapsed.</p>
+<p>Know the alternatives before reaching for it. A <em>deterministic router</em> (plain code classifying and dispatching) is cheaper and more predictable when the routing rule is knowable. A <em>handoff/swarm</em> pattern lets agents pass control to each other directly, which suits conversational flows where the current specialist should own the dialogue. A single agent with good tools beats all of them when the task is not actually separable. Multi-agent designs multiply cost, latency and failure modes; each added agent must justify itself with measurably better task success, not architecture enthusiasm. Libraries such as LangGraph's supervisor helpers can build this graph for you, but the pattern is simple enough to implement explicitly, which keeps routing decisions inspectable.</p>
+<h3>Worked example: explicit routing with hard bounds</h3>
+<figure><pre tabindex="0"><code>from langgraph.types import Command
+from typing import Literal
+
+WORKERS = {"researcher", "coder", "reviewer"}
+MAX_TURNS = 12
+
+def supervisor(state) -&gt; Command[Literal["researcher", "coder",
+                                         "reviewer", "__end__"]]:
+    if state["turns"] &gt;= MAX_TURNS:
+        return Command(goto="__end__",
+                       update={"status": "budget_exhausted"})
+    decision = route(state["task"], state["results"])  # model or rules
+    nxt = decision.next_worker
+    if nxt == "FINISH" or nxt not in WORKERS:          # allowlist, always
+        return Command(goto="__end__", update={"status": "done"})
+    return Command(goto=nxt,
+                   update={"turns": state["turns"] + 1,
+                           "assignment": decision.instructions})
+
+# Each worker returns Command(goto="supervisor", update={...result...}).
+# Workers hold only their own tools; the supervisor holds none.</code></pre>
+<figcaption>The supervisor's output is validated against an allowlist in code. A model proposing a worker name is a suggestion, never authority.</figcaption></figure>
+<p>Context management decides whether this works. Workers should receive a scoped assignment and return a compact result (findings, artifacts, confidence, open questions), not dump their full scratch history into shared state; the supervisor routes on summaries. Authority does not transfer with delegation: a worker acting for a user still needs per-tool, per-record authorization checked in code, and approval gates for writes stay exactly where they were. Termination needs three bounds: maximum turns, a cost/time budget, and a no-progress check (same worker, same assignment, same result) so two agents cannot ping-pong forever.</p>
+<h3>Common mistakes</h3>
+<ul>
+<li>A supervisor that also has every tool and does the work itself, paying multi-agent cost for single-agent behavior.</li>
+<li>Unbounded routing loops with no turn, cost or no-progress limit.</li>
+<li>Workers sharing full conversation state, so context bloats and private data spreads to specialists that never needed it.</li>
+<li>Trusting worker output as fact in the final answer without validation or citation checks.</li>
+<li>Adding agents to fix a prompt or tool-design problem that one well-scoped agent would solve.</li>
+</ul>
+<p><strong>Exercise.</strong> Sketch a supervisor with two workers for a task you know. Define each worker's tools, input assignment and result schema, the supervisor's routing inputs, and the three termination bounds. Then argue in three sentences why this beats one agent &mdash; or conclude it does not.</p>
+<details><summary>Interview: supervisor vs handoffs &mdash; when does each fit?</summary><p>Supervisor when a central coordinator should plan, delegate, verify and synthesize, and workers are interchangeable specialists; control always returns to one place, which simplifies budgets and auditing. Handoffs when the conversation itself should transfer &mdash; the receiving agent owns the user dialogue until it hands back or onward. If routing is rule-based, skip both and write a deterministic router.</p></details>
+<p><strong>References:</strong> Official LangChain: <a href="https://docs.langchain.com/oss/python/langgraph/overview">LangGraph overview</a>; <a href="https://docs.langchain.com/oss/python/langgraph/graph-api">Graph API and state</a>; <a href="https://docs.langchain.com/oss/python/langchain/tools">Tools</a>.</p>
+</section>
+
+<section id="tracing-observability">
+<h2>Tracing and observability: see every run, learn from failures</h2>
+<p><strong>What and why.</strong> Agent failures are rarely a single wrong line; they are a wrong turn three steps into a run. Tracing records the whole execution as a tree of runs/spans &mdash; graph, nodes, model calls, tool calls &mdash; each with inputs, outputs, latency, token counts and errors, so you can replay exactly where a run diverged. LangSmith is LangChain's tracing/evaluation platform for this; the concepts transfer to any OpenTelemetry-style backend. Observability is the wider practice: traces plus metrics (latency percentiles, error rates, cost per task), structured logs, and feedback signals, all correlated by thread and run IDs.</p>
+<p>Setup is deliberately small: enable tracing in configuration (for LangSmith, environment variables such as <code>LANGSMITH_TRACING=true</code>, an API key from your secret store, and a project name; older <code>LANGCHAIN_*</code> names exist in some versions, so confirm against your installed version), then attach metadata to every run: thread ID, graph version, prompt version, model name, and a hashed or internal user/tenant identifier. Tags separate environments and experiments. That metadata is what turns a pile of traces into answers: &ldquo;did the new prompt raise tool-error rate for billing tasks?&rdquo; becomes a filter, not an investigation.</p>
+<h3>Worked example: traceable run configuration</h3>
+<figure><pre tabindex="0"><code>import os
+os.environ["LANGSMITH_TRACING"] = "true"          # key via secret store
+os.environ["LANGSMITH_PROJECT"] = "support-agent-prod"
+
+config = {
+    "configurable": {"thread_id": thread_id},
+    "recursion_limit": 25,
+    "run_name": "support-agent",
+    "tags": ["prod", "graph-v14"],
+    "metadata": {
+        "tenant_id": tenant_id,                   # internal id, not email
+        "prompt_version": "support-prompt-7",
+        "model": model_name,
+    },
+}
+result = graph.invoke({"messages": [("user", question)]}, config=config)</code></pre>
+<figcaption>Version everything that can change behavior. A trace without graph/prompt/model versions cannot be compared with yesterday's.</figcaption></figure>
+<p>Traces earn their keep in a loop: inspect failures, label them, promote the interesting ones into a regression dataset, evaluate candidate changes against that dataset before release, and watch production traces for the same failure signatures. User feedback (thumbs, corrections, task completion) attached to runs is gold, provided it is consented and stored lawfully. Privacy is a design constraint, not a cleanup step: prompts and tool results can contain personal data and secrets, so redact or mask before export, sample high-volume traffic, set retention limits, and restrict who can open production traces. A trace is evidence about one run, not an evaluation; a hundred inspected successes still need a denominator.</p>
+<h3>Common mistakes</h3>
+<ul>
+<li>Logging raw prompts, documents and tool payloads with personal data into a third-party tracer by default.</li>
+<li>Traces with no version metadata, making before/after comparisons impossible.</li>
+<li>Watching average latency while p95 and tool-error rate degrade unnoticed.</li>
+<li>Collecting traces nobody reviews: no failure labeling, no dataset, no eval gate.</li>
+<li>Treating a model judge's trace scores as ground truth without validating against human labels.</li>
+</ul>
+<p><strong>Exercise.</strong> Instrument a small graph with tracing (LangSmith or plain structured logs). Run one success and one induced failure (bad tool argument). From the trace alone, write the root-cause sentence and the regression test you would add.</p>
+<details><summary>Interview: an agent intermittently gives wrong answers in production. How do traces help?</summary><p>Filter traces by outcome/feedback and version metadata, open failing runs, and find the first diverging step: bad retrieval, wrong tool, wrong arguments, ignored evidence, or synthesis error. Cluster failures by that step, turn representative cases into a labeled regression dataset, fix the responsible layer, and gate the release on the dataset plus a canary watch on the same signals.</p></details>
+<p><strong>References:</strong> Official LangChain: <a href="https://docs.langchain.com/langsmith/evaluation">LangSmith evaluation workflow</a>; <a href="https://docs.langchain.com/oss/python/langgraph/test">Testing graphs</a>; <a href="https://docs.langchain.com/oss/python/langgraph/overview">LangGraph overview</a>.</p>
+</section>
+
+<section id="deployment">
+<h2>Deployment: API, persistence, scaling and safety</h2>
+<p><strong>What and why.</strong> A graph that runs only in a notebook is not yet a product. Deployment means other people can call it safely, concurrently, and repeatedly: an API boundary with authentication, durable persistence so threads survive restarts, stateless workers you can scale, budgets that stop runaway runs, and a release process with evaluation gates and rollback. You can serve a compiled graph behind your own FastAPI service, or use a managed LangGraph server/platform that exposes assistants, threads and runs as API resources; the responsibilities below apply either way, only their owner changes.</p>
+<p>Persistence first. The checkpointer stores thread state after each step, which is what makes multi-turn conversations, human-in-the-loop interrupts and resume-after-crash work. In-memory checkpointers are for development and tests; production uses a durable store (for example a Postgres-backed checkpointer) shared by all workers, with migrations as state schemas evolve. Long-term memory (user preferences, facts) belongs in a separate store with its own retention and deletion rules, not smuggled into thread state. A <code>thread_id</code> identifies a conversation; it is not authentication. The server must derive the caller from credentials, verify the thread belongs to that caller/tenant, and never trust a client-supplied user ID.</p>
+<h3>Worked example: a minimal, guarded API endpoint</h3>
+<figure><pre tabindex="0"><code>from fastapi import FastAPI, Depends, HTTPException
+
+app = FastAPI()
+
+@app.post("/threads/{thread_id}/messages")
+async def send_message(thread_id: str, body: MessageIn,
+                       caller=Depends(authenticate)):   # verified identity
+    if not owns_thread(caller, thread_id):              # tenant isolation
+        raise HTTPException(404)                        # do not confirm existence
+    config = {"configurable": {"thread_id": thread_id},
+              "recursion_limit": 25,
+              "metadata": {"tenant_id": caller.tenant_id}}
+    result = await graph.ainvoke(
+        {"messages": [("user", body.text)]}, config=config)
+    return {"reply": result["messages"][-1].content}</code></pre>
+<figcaption>Authentication, ownership, step budget and trace metadata are set server-side on every call. Streaming variants return the astream generator as Server-Sent Events.</figcaption></figure>
+<p>Scaling follows from statelessness: if state lives in the checkpointer and store, any worker can serve any thread, so you scale horizontally behind a load balancer and keep workers free of local session state. Long runs should not pin a web request open indefinitely: accept the job, run it in a worker/queue, and stream or poll for progress, with cancellation supported. Protect the system with per-tenant rate limits, token/cost budgets per run and per day, timeouts on model and tool calls, bounded retries only for transient failures of idempotent operations, and idempotency keys on write tools so a retried request cannot refund, send or charge twice. Safety controls deploy with the graph: tool allowlists per node, approval interrupts before side effects, input/output validation, secrets only in a secret store (never in state, prompts or traces), and sandboxed execution for any code-running tool. Release like software: version the graph and prompts, run the evaluation suite in CI, canary the new version on a slice of traffic while watching task success, latency, cost and error signals, and keep one-command rollback to the previous version.</p>
+<h3>Common mistakes</h3>
+<ul>
+<li>Shipping an in-memory checkpointer: threads vanish on restart and break across multiple workers.</li>
+<li>Treating <code>thread_id</code> as a password; anyone who guesses it reads or continues another user's conversation.</li>
+<li>Synchronous, unbounded runs in the request path with no timeout, budget or cancellation.</li>
+<li>Retrying non-idempotent write tools after timeouts, duplicating real-world side effects.</li>
+<li>Deploying prompt/graph changes with no evaluation gate, canary or rollback because &ldquo;it is just a prompt&rdquo;.</li>
+</ul>
+<p><strong>Exercise.</strong> Write the deployment checklist for the support agent in this course: checkpointer choice, auth and thread ownership, budgets and limits, streaming/cancellation behavior, evaluation gate, canary signals and rollback steps. Mark which items a managed platform would own versus your code.</p>
+<details><summary>Interview: how do you scale a LangGraph agent to many concurrent users?</summary><p>Make workers stateless: durable shared checkpointer and store, any worker serves any thread, horizontal scaling behind a load balancer. Move long runs to a queue with streaming/polling and cancellation. Add per-tenant rate and cost budgets, timeouts, bounded retries and idempotent writes. Watch p95 latency, task success, tool errors and cost per task by version, and canary every graph/prompt release.</p></details>
+<p><strong>References:</strong> Official LangChain: <a href="https://docs.langchain.com/oss/python/langgraph/persistence">Persistence and checkpointing</a>; <a href="https://docs.langchain.com/oss/python/langgraph/interrupts">Interrupts and human-in-the-loop</a>; <a href="https://docs.langchain.com/oss/python/langgraph/test">Testing graphs</a>.</p>
 </section>
 
 <section id="sources"><h2>Primary and comparison sources</h2>

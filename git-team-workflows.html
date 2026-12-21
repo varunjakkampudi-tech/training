@@ -126,6 +126,7 @@ nav:has(#contents[aria-expanded=true]){box-shadow:0 1rem 3rem #0009}
 <li><a data-number="14" href="#patch-equivalence">Patch equivalence</a></li>
 <li><a data-number="15" href="#reflog-rescue">Reflog rescue</a></li>
 <li><a data-number="16" href="#release">Release project and interview</a></li>
+<li><a data-number="17" href="#signed-commits-tags">Signed commits and tags</a></li>
 <li><a data-number="↗" href="#sources">References</a></li>
 </ul></nav>
 <main id="main" tabindex="-1">
@@ -509,6 +510,67 @@ git branch -d hotfix/billing-timeout</code></pre>
 <details><summary>What must be true before trunk-based development works?</summary><p>The trunk stays releasable: fast automated tests on every merge, small changes, feature flags for incomplete work, and a team habit of fixing a broken trunk immediately. Without those, frequent merging just breaks the shared branch more often.</p></details>
 <details><summary>A hotfix merged to main but the bug returned in the next release. What went wrong?</summary><p>The fix never reached the branch the release was built from — typically <code>develop</code> in GitFlow, or trunk when the fix was made only on a release branch. Verify with <code>git branch --contains &lt;fix-sha&gt;</code> and check every line that will ship next, then merge or cherry-pick the fix and test on that line.</p></details>
 <p>Read further in the official documentation: <a href="https://git-scm.com/book/en/v2/Git-Branching-Branching-Workflows">Pro Git: branching workflows</a>, <a href="https://git-scm.com/docs/gitworkflows">gitworkflows</a>, <a href="https://git-scm.com/docs/git-branch">git branch</a> and <a href="https://git-scm.com/docs/git-tag">git tag</a>.</p>
+</section>
+<section id="signed-commits-tags"><h2>Signed commits and tags: prove who made this, and that it was not changed</h2>
+<p><strong>What and why:</strong> the author and committer lines in a commit are plain text. Anyone can run <code>git config user.email</code> with somebody else's address and produce a commit that <em>claims</em> to be theirs — Git never checks. A signature fixes that gap. When you sign, Git hashes the commit object (tree, parents, author, committer, message) and your private key produces a cryptographic signature over it, stored in the commit as a <code>gpgsig</code> header. Change one byte afterwards — a different tree, a reworded message, a new parent — and verification fails. So a valid signature proves two things: this exact object was approved by whoever holds that private key, and it has not been altered since. It does <em>not</em> prove the code is safe, reviewed or correct, and it only identifies a person if you obtained their public key through a channel you trust. Teams require signatures where provenance matters: release tags, regulated codebases, and protection against a compromised account quietly pushing commits under a maintainer's name.</p>
+<h3>Two key systems: SSH signing and GPG signing</h3>
+<p>Git supports both. <strong>SSH signing</strong> (Git 2.34+) reuses the key technology you already use for push access and is the simpler setup for most teams. <strong>GPG (OpenPGP) signing</strong> is the older system, still common in Linux-kernel-style and distribution workflows, with expiry dates, subkeys and a web of trust. The commands after setup are identical; only the key plumbing differs. Prefer a <em>dedicated</em> signing key rather than reusing your authentication key, so revoking one capability does not break the other — on GitHub a key must also be added specifically as a <em>signing</em> key, separate from its authentication entry.</p>
+<h3>Worked example: sign with an SSH key</h3>
+<pre tabindex="0"><code># 1. Create a dedicated signing key (set a passphrase; keep the private half private)
+ssh-keygen -t ed25519 -f ~/.ssh/id_ed25519_signing -C "you@example.com"
+
+# 2. Tell Git to sign with it, for every commit and annotated tag
+git config --global gpg.format ssh
+git config --global user.signingkey ~/.ssh/id_ed25519_signing.pub
+git config --global commit.gpgsign true
+git config --global tag.gpgsign true
+
+# 3. Commit and tag as usual — signing now happens automatically
+git commit -m "Route billing tickets to Finance"
+git tag -s v1.4.1 -m "Billing timeout fix" HEAD   # -s = signed annotated tag
+# (git tag -a makes an unsigned annotated tag; a lightweight tag is just a
+#  pointer to a commit and cannot carry a signature at all.)</code></pre>
+<p>Add the public key (<code>~/.ssh/id_ed25519_signing.pub</code>) to your hosting account as a signing key, and make sure the email on the key and in <code>user.email</code> matches a verified email on that account — that match is what earns the host's &ldquo;Verified&rdquo; badge. Signing a single commit without the global setting is <code>git commit -S</code>; <code>git commit --no-gpg-sign</code> skips it once.</p>
+<h3>Worked example: sign with a GPG key</h3>
+<pre tabindex="0"><code>gpg --full-generate-key                    # choose a key type, expiry, passphrase
+gpg --list-secret-keys --keyid-format=long # find the long key ID after "sec"
+git config --global gpg.format openpgp     # this is the default format
+git config --global user.signingkey &lt;YOUR_LONG_KEY_ID&gt;
+git config --global commit.gpgsign true
+git commit -S -m "Route billing tickets to Finance"
+gpg --armor --export &lt;YOUR_LONG_KEY_ID&gt;    # public key: share this, never the secret</code></pre>
+<p>Publish that armored public key to your host account and, for GPG, to a keyserver or your project page so others can fetch it. Note the expiry date you set: signatures made while the key was valid stay checkable, but once the key expires new commits stop verifying as fully good until you extend or replace it — calendar a renewal reminder.</p>
+<h3>Verify: never trust the badge alone, check it yourself</h3>
+<pre tabindex="0"><code>git log --show-signature -1          # full verification output for one commit
+git log --format='%h %G? %GS %s'     # one line per commit with a status code
+git verify-commit HEAD               # exit code 0 only if the signature is good
+git verify-tag v1.4.1                # same check for a signed tag</code></pre>
+<p>The <code>%G?</code> code is the part to memorise: <code>G</code> good signature, <code>B</code> bad signature, <code>U</code> good signature with unknown validity (you do not trust the key yet), <code>X</code> signature expired, <code>Y</code> key expired, <code>R</code> key revoked, <code>E</code> cannot be checked (key or configuration missing), <code>N</code> no signature. For SSH verification Git needs to know which keys belong to whom, so each verifier keeps an <em>allowed signers</em> file — one line per person, principal first (usually their email), then the public key:</p>
+<pre tabindex="0"><code># ~/.config/git/allowed_signers — build it from keys received over a trusted channel
+you@example.com ssh-ed25519 AAAAC3NzaC1lZDI1NTE5AAAAI...your-public-key...
+teammate@example.com ssh-ed25519 AAAAC3NzaC1lZDI1NTE5AAAAI...their-public-key...
+
+git config --global gpg.ssh.allowedSignersFile ~/.config/git/allowed_signers
+git verify-commit HEAD   # now reports "Good git signature for you@example.com"</code></pre>
+<p>Without that file, SSH-signed commits show <code>E</code> (cannot check) even though they are perfectly signed — the most common &ldquo;signing is broken&rdquo; false alarm. For GPG the equivalent step is importing the signer's public key into your keyring and deciding whether you trust it; until then you get <code>U</code> rather than <code>G</code>.</p>
+<h3>Enforcement: make it a server rule, not a habit</h3>
+<ul><li><strong>Hosting rules are the real gate.</strong> On GitHub, a branch ruleset or branch-protection rule can require signed commits, so unsigned commits are rejected at merge/push time no matter what a laptop is configured to do. Tag rulesets can similarly protect release tags from being moved or deleted. Equivalent server-side hooks exist on self-hosted Git (<code>pre-receive</code> checking each pushed commit).</li>
+<li><strong>A local hook is only a reminder.</strong> A <code>commit-msg</code> or <code>pre-commit</code> hook runs on the author's machine and can be skipped with <code>--no-verify</code> or simply not installed. Useful for catching your own mistakes, worthless as a security control.</li>
+<li><strong>Merges create new commits.</strong> Squash-merge and rebase-merge on a host produce a brand-new commit, which the host signs with its own key; the original author's signature does not carry over. A true merge commit you create locally should be signed too (<code>git merge -S</code>, or automatically with <code>commit.gpgsign</code>).</li>
+<li><strong>Roll out in stages.</strong> First sign your own commits and tags, publish keys and an allowed-signers file for the team, watch for <code>E</code>/<code>N</code> in logs, and only then switch on the require-signed rule — enabling it first locks out everyone whose setup is not ready, including release automation, whose bot key must be registered as well.</li></ul>
+<h3>Common mistakes</h3>
+<ul><li><strong>Believing the author line.</strong> Unsigned history can claim any author. If provenance matters, check <code>%G?</code>, not the name.</li>
+<li><strong>Rebasing or amending signed commits and expecting the signature to survive.</strong> Amend, rebase and cherry-pick create new commit objects; the old signature is dropped (or would fail), and the new commit is signed by <em>you</em> if signing is on. That is correct behaviour — you are now vouching for the rewritten commit — but it changes who the signer of record is.</li>
+<li><strong>Missing the Verified badge and assuming signing failed.</strong> Usually the commit email does not match a verified email on the account, or the key was added as an authentication key instead of a signing key. Verify locally with <code>git verify-commit</code> to separate a real signing problem from a host-display problem.</li>
+<li><strong>Committing or sharing the private key.</strong> Signing proves possession of the private key; if it leaks, anyone can sign as you. Keep it passphrase-protected, never in a repository, and revoke/replace it immediately if exposed — past signatures then need re-examination, which is exactly why key custody matters.</li>
+<li><strong>Treating a signature as a code review.</strong> It attests origin and integrity, not quality. Signed malware is still malware; review and tests remain separate gates.</li></ul>
+<h3>Exercise</h3>
+<p>In a disposable repository, generate a throwaway SSH signing key, configure signing locally (use <code>git config</code> without <code>--global</code> so your real setup is untouched), and make two commits — one signed, one with <code>--no-gpg-sign</code>. Predict the <code>%G?</code> code for each before running <code>git log --format='%h %G? %GS %s'</code>, first without an allowed-signers file, then after creating one with your test key. Create a signed tag and verify it. Finally, amend the signed commit's message and explain, in one sentence, why the signature had to change and who the signer is now. Delete the throwaway key when done.</p>
+<h3>Interview Q&amp;A</h3>
+<details><summary>Git already records the author. What does a signature add?</summary><p>The author field is unauthenticated text anyone can set to any value. A signature is computed with the signer's private key over the exact commit object, so it proves the key holder approved that precise tree, parents and message, and that none of it changed afterwards. Identity still depends on trusting that the public key really belongs to the named person.</p></details>
+<details><summary>A teammate's signed commits show status E on your machine but Verified on GitHub. What is wrong?</summary><p>Probably nothing with their signing. <code>E</code> means your Git cannot check the signature — for SSH signing you have no <code>gpg.ssh.allowedSignersFile</code> entry mapping their email to their public key, or for GPG you have not imported their key. GitHub can verify because they registered the key there. Add the key through a trusted channel and re-check.</p></details>
+<details><summary>How do you enforce signed commits for a whole team?</summary><p>Server-side: a hosting ruleset/branch-protection rule requiring signed commits (and protected tags for releases), because local hooks and config can be bypassed or missing. Prepare first — everyone signs, keys are registered, automation/bot keys are included, allowed-signers files are distributed — then enable the rule so nobody is locked out mid-release.</p></details>
+<p>Read further in the official documentation: <a href="https://git-scm.com/book/en/v2/Git-Tools-Signing-Your-Work">Pro Git: signing your work</a>, <a href="https://git-scm.com/docs/git-config">git config</a> (search <code>gpg.format</code> and <code>allowedSignersFile</code>), <a href="https://git-scm.com/docs/git-verify-commit">git verify-commit</a>, <a href="https://git-scm.com/docs/git-verify-tag">git verify-tag</a> and <a href="https://docs.github.com/en/authentication/managing-commit-signature-verification/signing-commits">GitHub: signing commits</a>.</p>
 </section>
 <section id="teacher-deep-lessons">
 <h2>Teacher-style deep lessons</h2>

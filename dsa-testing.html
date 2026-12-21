@@ -152,6 +152,9 @@ th{background:#162b42}caption{padding:.7rem}
 <li><a data-number="26" href="#resource-budget-choice">Solver selection</a></li>
 <li><a data-number="27" href="#source-audit">Syllabus review</a></li>
 <li><span class="group">Testing</span><a href="#testing-pyramid-mocking-coverage">Pyramid, mocks, coverage</a></li>
+<li><span class="group">Advanced</span><a href="#radix-sort">Radix sort</a></li>
+<li><a href="#bloom-filters">Bloom filters</a></li>
+<li><a href="#complexity-classes">P, NP and NP-hard</a></li>
 </ul></nav><main id="main"><section id="begin"><span class="lesson">Foundations · 01 / 27</span><h2>Find the first ticket at or past a deadline</h2>
 <p>A support dashboard sorts waits in minutes. Which ticket has waited <strong>at least 5 minutes</strong>? Two tickets have exactly that wait. Find the first one.</p>
 <p>An array stores values in numbered positions, starting at zero. Start with all positions in play. Compare the middle value to the deadline and rule out part of the array. The highlighted cells are still candidates for the next comparison.</p>
@@ -671,6 +674,149 @@ test('ticket not yet due sends nothing', (t) =&gt; {
 <p>Define the state, transition, base case and order. Examples: coin change, LIS, edit distance, knapsack. Move from memoized recursion to tabulation, then optimize space. <strong>Mistake:</strong> coding before defining the state.</p>
 <h3>Lesson 9: Backtracking and greedy proof</h3>
 <p>Choose/explore/unchoose with pruning: subsets, permutations, N-Queens. Greedy needs an exchange argument; for interval scheduling, that is earliest finish first. <strong>Practice:</strong> prove or find counterexample.</p>
+</section>
+
+<section id="radix-sort">
+<h2>Sort by digits: radix sort on a stable counting-sort base</h2>
+<p><strong>What and why.</strong> Comparison sorts (merge sort, quicksort) cannot beat O(n log n) comparisons in the worst case — that is a proven lower bound <em>for sorting by comparing pairs</em>. Radix sort escapes the bound by not comparing whole keys at all: it sorts digit by digit, using the structure of the keys. When keys are fixed-width numbers or strings and n is large, that turns sorting into a few linear passes. The price is extra memory and a hard requirement you must understand first: every digit pass must be <strong>stable</strong>.</p>
+<h3>1. The base pass: counting sort</h3>
+<p>Counting sort sorts integers in a small range [0, k) in O(n + k): count how many of each value exist, prefix-sum the counts into starting positions, then place each element. Placing elements while scanning the input <em>backwards</em> (or equivalently, using start positions and scanning forwards) preserves the relative order of equal keys — that is stability. Radix sort reuses this pass once per digit position, least significant digit (LSD) first. LSD-first works only because stability guarantees that when we later sort by a more significant digit, elements with the same higher digit keep the order the lower digits already established. Break stability and the whole algorithm silently returns wrong answers.</p>
+<h3>2. Worked example, traced</h3>
+<figure><pre tabindex="0" aria-label="Radix sort trace by digit position"><code>Input            [170, 45, 75, 90, 802, 24, 2, 66]
+After ones pass  [170, 90, 802, 2, 24, 45, 75, 66]   digits 0,0,2,2,4,5,5,6
+After tens pass  [802, 2, 24, 45, 66, 170, 75, 90]   digits 0,0,2,4,6,7,7,9
+After hundreds   [2, 24, 45, 66, 75, 90, 170, 802]   sorted</code></pre><figcaption>Check the tens pass: 170 and 75 both have tens digit 7, and 170 stays before 75 because the ones pass put 170 (ones 0) before 75 (ones 5). That preserved order is stability doing real work.</figcaption></figure>
+<h3>3. Complexity and choosing the base</h3>
+<p>With d digit positions and base b (bucket count), time is O(d · (n + b)) and extra space is O(n + b) for the output buffer and counts. Base 10 means d = number of decimal digits; base 256 (one byte per pass) means a 32-bit integer needs exactly 4 passes with 256 buckets — usually the practical choice. A larger base means fewer passes but bigger count arrays and worse cache behaviour; a smaller base means more passes. Radix sort wins when d is small and fixed (IDs, timestamps, fixed-width keys, n in the millions) and loses when keys are long strings with big d or n is small enough that a built-in comparison sort’s constants win. It is not in-place, and it does not sort arbitrary objects without extracting a numeric/string key.</p>
+<pre tabindex="0"><code>// LSD radix sort for non-negative 32-bit integers, one byte per pass.
+function radixSort(input) {
+  let a = Uint32Array.from(input);
+  let b = new Uint32Array(a.length);
+  for (let shift = 0; shift &lt; 32; shift += 8) {
+    const count = new Uint32Array(257); // count[d + 1] tallies digit d
+    for (const x of a) count[((x &gt;&gt;&gt; shift) &amp; 0xff) + 1]++;
+    for (let d = 0; d &lt; 256; d++) count[d + 1] += count[d]; // start positions
+    for (const x of a) b[count[(x &gt;&gt;&gt; shift) &amp; 0xff]++] = x; // stable: forward scan
+    [a, b] = [b, a]; // swap buffers; after 4 passes result is back in a
+  }
+  return a;
+}
+console.log([...radixSort([170, 45, 75, 90, 802, 24, 2, 66])]);
+// [2, 24, 45, 66, 75, 90, 170, 802]</code></pre>
+<p>Negative numbers: flip the sign bit (<code>x ^ 0x80000000</code>) before sorting as unsigned, flip back after — or split negatives, sort by absolute value descending, and concatenate. Floating-point keys can be transformed similarly, but in practice reach for the built-in sort unless profiling proves radix is needed.</p>
+<h3>Common mistakes</h3>
+<ul>
+<li><strong>Unstable digit pass</strong> (for example placing elements into buckets but iterating buckets carelessly, or using an unstable sort per digit): lower-digit order is destroyed and results are wrong only sometimes — the worst kind of bug.</li>
+<li><strong>Sorting most-significant digit first</strong> with the LSD method; MSD radix exists but needs recursion into buckets, a different algorithm.</li>
+<li><strong>Claiming O(n) unconditionally:</strong> it is O(d · (n + b)); if keys grow with n, d is not a constant.</li>
+<li><strong>Forgetting the extra O(n) buffer</strong> in memory-constrained settings.</li>
+</ul>
+<h3>Exercise</h3>
+<p>(a) Trace LSD radix (base 10) on [329, 457, 657, 839, 436, 720, 355]. (b) How many passes and buckets for 64-bit integers at base 2<sup>16</sup>? (c) Your keys are 40-character strings, n = 5,000: radix or built-in sort, and why?</p>
+<details><summary>Exercise answers</summary><p>(a) Ones: [720, 355, 436, 457, 657, 329, 839]; tens: [720, 329, 436, 839, 355, 457, 657]; hundreds: [329, 355, 436, 457, 657, 720, 839]. (b) 4 passes, 65,536 buckets — count array is 256 KB as 32-bit counters, so cache pressure is the trade-off versus 8 byte-passes. (c) Built-in comparison sort: d = 40 passes over only 5,000 items wastes work; comparisons usually decide on early characters.</p></details>
+<h3>Interview Q&amp;A</h3>
+<details><summary>How does radix sort beat the O(n log n) lower bound?</summary><p>The bound applies to comparison sorts. Radix sort never compares keys; it buckets by digit, so its cost depends on key width d, giving O(d · (n + b)) — linear when d and b are fixed.</p></details>
+<details><summary>Why must each pass be stable?</summary><p>LSD radix relies on lower-digit order surviving later passes among equal higher digits. An unstable pass scrambles that order and the final result is not sorted.</p></details>
+<p><strong>References:</strong> <a href="https://xlinux.nist.gov/dads/HTML/radixSort.html">NIST Dictionary of Algorithms — radix sort</a> · <a href="https://ocw.mit.edu/courses/6-046j-design-and-analysis-of-algorithms-spring-2015/">MIT 6.046J Design and Analysis of Algorithms</a></p>
+</section>
+
+<section id="bloom-filters">
+<h2>Bloom filters: “definitely not there” in a few bits per item</h2>
+<p><strong>What and why.</strong> A Bloom filter is a probabilistic set-membership test that uses a bit array and k hash functions. Adding an item sets k bits; testing an item checks those k bits. If any bit is 0, the item was <em>definitely never added</em>. If all are 1, the item is <em>probably</em> present — other items may have set those bits by coincidence, a false positive. There are no false negatives. That one-sided error is exactly what big systems need as a cheap gatekeeper: before an expensive disk/database lookup, ask the filter; “definitely not” saves the lookup, and the occasional false positive just costs one wasted lookup. Databases (LSM-tree stores), CDNs and browsers have all used this trick.</p>
+<h3>1. Sizing: the maths that makes it practical</h3>
+<p>For n expected items and target false-positive rate p, the optimal bit-array size and hash count are:</p>
+<figure><pre tabindex="0" aria-label="Bloom filter sizing formulas and a worked example"><code>m = -n · ln p / (ln 2)²        bits
+k = (m / n) · ln 2              hash functions
+
+Worked example: n = 1,000,000 items, p = 1% (0.01)
+m = 1,000,000 × 4.6052 / 0.4805 ≈ 9,585,000 bits ≈ 1.2 MB
+k = 9.585 × 0.693 ≈ 6.6  →  use 7 hash functions
+Rule of thumb: ~9.6 bits/item for 1%, ~14.4 bits/item for 0.1%</code></pre><figcaption>Compare 1.2 MB with storing a million keys in a hash set — tens of megabytes. The saving is the point; the 1% false positives are the price.</figcaption></figure>
+<p>Two consequences matter in practice. First, the filter must be sized for the n you will actually insert: overfill it and the false-positive rate climbs steeply, because more bits end up set. Second, plain Bloom filters cannot delete items (clearing bits might remove another item’s evidence); counting Bloom filters use small counters instead of bits when deletion is required, at several times the memory.</p>
+<h3>2. Implementation sketch</h3>
+<p>You do not need k independent hash functions: derive k positions from two hashes with double hashing, <code>pos_i = (h1 + i · h2) mod m</code>, which is provably as good in practice. The sketch below uses a simple string hash pair for teaching; production code should use a fast, well-distributed hash (MurmurHash, xxHash) with different seeds.</p>
+<pre tabindex="0"><code>class BloomFilter {
+  constructor(expectedItems, falsePositiveRate = 0.01) {
+    const n = expectedItems, p = falsePositiveRate;
+    this.m = Math.ceil(-n * Math.log(p) / Math.LN2 ** 2);
+    this.k = Math.max(1, Math.round((this.m / n) * Math.LN2));
+    this.bits = new Uint8Array(Math.ceil(this.m / 8));
+  }
+  #positions(item) {
+    let h1 = 0x811c9dc5, h2 = 0x01000193; // FNV-style seeds
+    for (let i = 0; i &lt; item.length; i++) {
+      const c = item.charCodeAt(i);
+      h1 = Math.imul(h1 ^ c, 0x01000193) &gt;&gt;&gt; 0;
+      h2 = Math.imul(h2 ^ (c + i), 0x85ebca6b) &gt;&gt;&gt; 0;
+    }
+    const out = [];
+    for (let i = 0; i &lt; this.k; i++) out.push((h1 + i * h2) % this.m);
+    return out;
+  }
+  add(item) {
+    for (const pos of this.#positions(item)) this.bits[pos &gt;&gt; 3] |= 1 &lt;&lt; (pos &amp; 7);
+  }
+  mightContain(item) { // false = definitely absent; true = probably present
+    return this.#positions(item).every(
+      (pos) =&gt; (this.bits[pos &gt;&gt; 3] &amp; (1 &lt;&lt; (pos &amp; 7))) !== 0);
+  }
+}
+const seen = new BloomFilter(1_000_000, 0.01);
+seen.add("order-123");
+console.log(seen.mightContain("order-123")); // true
+console.log(seen.mightContain("order-999")); // almost certainly false</code></pre>
+<h3>Common mistakes</h3>
+<ul>
+<li><strong>Treating “probably present” as “present”</strong> — for example rejecting a new username because the filter said it exists. Always confirm positives against the real store.</li>
+<li><strong>Undersizing</strong> for growth: inserting 10× the planned n turns a 1% filter into a near-useless one. Monitor fill ratio; rebuild bigger, or use a scalable Bloom filter.</li>
+<li><strong>Weak/correlated hashes:</strong> if h2 is often 0 or positions cluster, false positives exceed theory. Use a quality hash and double hashing correctly.</li>
+<li><strong>Expecting deletion or iteration:</strong> a Bloom filter cannot list its items or remove them (counting variant aside).</li>
+</ul>
+<h3>Exercise</h3>
+<p>(a) Size a filter for n = 10 million, p = 0.1%: bits, bytes, k. (b) A cache uses a Bloom filter before disk reads; 90% of lookups are for absent keys. Explain the saving and the cost of the 1% false positives. (c) Why can’t you delete by clearing the item’s k bits?</p>
+<details><summary>Exercise answers</summary><p>(a) m = 10<sup>7</sup> × 6.9078 / 0.4805 ≈ 143.8 million bits ≈ 18 MB; k ≈ 14.4 × 0.693 ≈ 10. (b) 90% of lookups are answered “absent” from memory with no disk read; of the absent-key lookups, ~1% falsely proceed to disk and find nothing — a small wasted-read tax. (c) Those bits may also be the evidence for other items; clearing them creates false negatives, breaking the filter’s core guarantee.</p></details>
+<h3>Interview Q&amp;A</h3>
+<details><summary>Where would you use a Bloom filter in a real system?</summary><p>As a pre-check before expensive lookups: LSM-tree SSTable reads, cache admission (“only cache items seen twice”), checking whether a URL/username might exist before querying the database, or deduplication where occasional false “seen” is acceptable.</p></details>
+<details><summary>False positives but no false negatives — why?</summary><p>Adding sets bits and bits are never cleared, so a present item’s bits are always all 1. An absent item can still find all its bits set by other items — hence false positives only.</p></details>
+<p><strong>References:</strong> <a href="https://dl.acm.org/doi/10.1145/362686.362692">Bloom (1970), “Space/time trade-offs in hash coding with allowable errors”</a> · <a href="https://github.com/RedisBloom/RedisBloom">RedisBloom — production Bloom filters</a></p>
+</section>
+
+<section id="complexity-classes">
+<h2>P, NP, NP-complete and NP-hard: knowing when to stop searching for a fast exact algorithm</h2>
+<p><strong>What and why.</strong> Some problems have fast algorithms; for others, decades of effort by thousands of researchers have found none, and there is strong evidence none exists. Complexity classes are the map of that territory. Knowing the map saves you from two career-grade mistakes: spending weeks hunting an exact polynomial algorithm for an NP-hard problem, and using a slow exponential brute force for a problem that actually has a polynomial solution.</p>
+<h3>1. The classes, precisely</h3>
+<ul>
+<li><strong>P</strong> — decision problems solvable in polynomial time: sorting, shortest paths (Dijkstra), bipartite matching, primality testing. “Polynomial” means running time grows like n<sup>c</sup> for some constant c — tractable as inputs scale.</li>
+<li><strong>NP</strong> — decision problems whose “yes” answers can be <em>verified</em> in polynomial time given a certificate (witness). For “is there a route visiting every city within 1,000 km?” (travelling salesperson, decision version), a proposed route is checked in milliseconds, even though finding it may take forever. Every P problem is in NP (solve it, then “verify”); whether P = NP is the famous open question — most researchers believe P ≠ NP.</li>
+<li><strong>NP-complete</strong> — the hardest problems in NP: in NP, and every NP problem reduces to them in polynomial time. SAT was proved first (Cook–Levin); then 3-SAT, Hamiltonian cycle, graph colouring, subset sum, knapsack (decision), travelling salesperson (decision). A polynomial algorithm for <em>any one</em> NP-complete problem would give polynomial algorithms for all of NP, proving P = NP. That is why nobody expects one.</li>
+<li><strong>NP-hard</strong> — at least as hard as NP-complete, but not necessarily in NP. Optimisation versions live here: “find the <em>shortest</em> route” (TSP optimisation) is NP-hard, because its answer is not a yes/no certificate you can verify as optimal in polynomial time. The halting problem is NP-hard and undecidable — far beyond NP.</li>
+</ul>
+<h3>2. Reductions: how hardness is proved</h3>
+<p>A polynomial-time reduction from problem A to problem B transforms any instance of A into an instance of B, in polynomial time, preserving the yes/no answer. If you could solve B fast, you could solve A fast (transform, then solve). So: to prove B is hard, reduce a known-hard A <em>to</em> B. Example sketch: reduce 3-SAT to graph 3-colouring — build gadgets so the formula is satisfiable exactly when the graph is 3-colourable. The direction is the classic exam trap: reducing B to A shows B is <em>no harder than</em> A, the opposite of what you want. Reductions are also practical tools: if your scheduling problem can be encoded as SAT/ILP, a mature solver may handle your instance sizes fine even though the problem is NP-complete in the worst case.</p>
+<h3>3. Coping in practice: the engineer’s toolbox</h3>
+<ul>
+<li><strong>Check the real input size.</strong> NP-hard with n = 25 may be fine with meet-in-the-middle or branch-and-bound; n = 10,000 will not be. Worst-case class ≠ your instance.</li>
+<li><strong>Approximation algorithms</strong> with proven ratios: greedy set cover (ln n factor), 2-approximation for metric TSP via MST, FPTAS for knapsack. Some problems (general TSP) admit no constant-factor approximation unless P = NP — know which you have.</li>
+<li><strong>Heuristics and metaheuristics:</strong> local search, simulated annealing, genetic algorithms — no guarantees, often excellent in practice; validate against lower bounds or exact solutions on small cases.</li>
+<li><strong>Exact solvers:</strong> encode as SAT, ILP or CP-SAT (for example OR-Tools) and let decades of solver engineering prune the search.</li>
+<li><strong>Exploit structure:</strong> parameterised algorithms (fast when some parameter k is small, e.g. vertex cover in O(2<sup>k</sup> · n)), special cases that are polynomial (2-SAT is in P while 3-SAT is NP-complete; bipartite vertex cover is polynomial while general vertex cover is NP-complete), and dynamic programming over subsets O(2<sup>n</sup> · n²) for TSP when n ≈ 20.</li>
+<li><strong>Reframe the requirement:</strong> “good route in 5 seconds” instead of “provably shortest route” is often the actual business need.</li>
+</ul>
+<p>Worked example: delivery routing for 15 stops — Held–Karp DP O(2<sup>15</sup> · 15²) ≈ 7 million states, exact answer instantly. Same problem, 500 stops: exact is hopeless; use a heuristic (nearest neighbour + 2-opt improvement) or a routing solver, and report the gap against a lower bound instead of claiming optimality. The problem class did not change; the right engineering response did.</p>
+<h3>Common mistakes</h3>
+<ul>
+<li><strong>“NP means non-polynomial.”</strong> NP means nondeterministic polynomial (verifiable in polynomial time). Many NP problems are also in P.</li>
+<li><strong>Calling an optimisation problem “NP-complete.”</strong> NP-complete is for decision problems in NP; optimisation versions are NP-hard.</li>
+<li><strong>Reduction in the wrong direction</strong> when arguing hardness.</li>
+<li><strong>Giving up at “NP-hard”</strong> without checking instance size, structure, approximation or solvers — or, opposite error, brute-forcing 2<sup>n</sup> in production with no budget or timeout.</li>
+</ul>
+<h3>Exercise</h3>
+<p>(a) Classify: sorting; “does this graph have a Hamiltonian cycle?”; “find the shortest Hamiltonian cycle”; “is this number prime?”. (b) A colleague reduces your new problem X to 3-SAT and declares X NP-complete. What is wrong? (c) Your exact scheduler handles 30 jobs; marketing wants 3,000. Give two concrete responses.</p>
+<details><summary>Exercise answers</summary><p>(a) P; NP-complete; NP-hard; P (AKS primality, and fast practical tests). (b) Reducing X to 3-SAT only shows X is no harder than 3-SAT (X ∈ NP, roughly); to prove X hard, reduce a known NP-complete problem <em>to</em> X, and also show X ∈ NP. (c) Any two of: heuristic/approximation with measured quality, CP-SAT/ILP solver with time limit returning best-so-far, decompose by structure (per-region/per-day subproblems), parameterise on the small dimension, renegotiate “optimal” to “within x% of a lower bound”.</p></details>
+<h3>Interview Q&amp;A</h3>
+<details><summary>What would P = NP actually mean?</summary><p>Every problem whose solution can be verified quickly could also be solved quickly — SAT, TSP and thousands of others would have polynomial algorithms, with deep consequences for optimisation and for cryptography that relies on hard search problems. No such algorithm is known; the consensus is P ≠ NP, unproven.</p></details>
+<details><summary>Your feature needs an NP-hard optimisation. What do you do?</summary><p>Bound the instance size, look for structure/special cases, try an exact solver with a time budget, otherwise ship an approximation or heuristic with quality measured against lower bounds, and make the trade-off explicit to the product owner.</p></details>
+<p><strong>References:</strong> <a href="https://complexityzoo.net/Complexity_Zoo">Complexity Zoo</a> · <a href="https://ocw.mit.edu/courses/6-046j-design-and-analysis-of-algorithms-spring-2015/">MIT 6.046J — NP-completeness lectures</a></p>
 </section>
 
 <section id="revision-checklist"><h2>Revision checklist and sources</h2><p>Before calling this course finished, be able to do each of these without looking:</p><ul><li>State the time and space complexity of each pattern you used, including the worst case.</li><li>Re-derive binary search on an answer space and list its invariants.</li><li>Write one failing test first, then the smallest fix, for a boundary case you missed.</li><li>Explain how you would prove a solution correct beyond the sample inputs.</li></ul><p>Re-check version-specific behaviour against the official documentation linked in this course before teaching or shipping it.</p></section>
