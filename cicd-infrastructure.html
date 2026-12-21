@@ -17,7 +17,7 @@
 <link rel="stylesheet" href="./lesson-reflow.css">
 <script defer src="./lesson-reading.js"></script>
 <link rel="stylesheet" href="./course-reader.css?v=5">
-<link rel="stylesheet" href="./ui-standard.css?v=12" />
+<link rel="stylesheet" href="./ui-standard.css?v=13" />
 <script defer src="./course-reader.js?v=10"></script>
 <body><a class="skip" href="#content">Skip to course</a>
 <header><nav aria-label="Site"><a href="./">Training catalog</a> · <a href="./learning-path.html">Full-stack learning path</a></nav></header>
@@ -226,5 +226,5 @@ python -B examples/oci-deploy-identity.py</code></pre>
 <p><strong>Invariant:</strong> what was tested is what ships, identified by digest rather than a movable tag, and every gate fails closed — missing evidence stops the release instead of waving it through.</p>
 <p><strong>Worked example.</strong> A push to the protected branch runs tests and scans in a job holding a read-only token; pull-request code never receives deploy credentials. The build job produces one image, records its <code>sha256</code> digest, and signs the build evidence. Staging deploys that digest; production promotion is a separate job, gated by environment approval, which mints short-lived cloud credentials through OIDC with a trust policy scoped to this repository, branch, and environment — no stored cloud keys exist to leak. The infrastructure change riding along was reviewed as a Terraform plan against a specific state version; if state moved after review, the plan is stale and must be regenerated, because applying it would act on a world that no longer matches the review. Canary metrics then decide promotion, and absent or stale metrics hold the release: silence is not health.</p>
 <p><strong>Practice (predict first).</strong> (1) A lint job fails while tests pass and deploy needs both: what runs, and what token did the lint job hold? (2) You share a step block between two jobs with a YAML anchor and need one value changed in the second job: an alias substitutes the anchored node as a whole, so what are your correct options instead of expecting merge-key override? (3) The canary dashboard stops reporting mid-rollout: promote, hold, or roll back — and what evidence decides?</p>
-<p><strong>Final project:</strong> build this pipeline for a small service — protected branch, read-only test job, digest-pinned artifact with signed evidence, OIDC deploy job behind an environment gate, a reviewed-plan check for infrastructure, and a canary decision that treats missing metrics as a hold.</p></section></main><footer><a href="./">Back to Training</a></footer><script defer src="./ui-standard.js?v=12"></script>
+<p><strong>Final project:</strong> build this pipeline for a small service — protected branch, read-only test job, digest-pinned artifact with signed evidence, OIDC deploy job behind an environment gate, a reviewed-plan check for infrastructure, and a canary decision that treats missing metrics as a hold.</p></section></main><footer><a href="./">Back to Training</a></footer><script defer src="./ui-standard.js?v=13"></script>
 </body></html>

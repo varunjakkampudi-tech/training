@@ -137,7 +137,7 @@ HEADER = """<!doctype html>
     footer {{ margin-top: 2rem; }}
   </style>
 <link rel="stylesheet" href="./theme-a.css">
-<link rel="stylesheet" href="./ui-standard.css?v=12" />
+<link rel="stylesheet" href="./ui-standard.css?v=13" />
 </head>
 <body>
   <header>
@@ -158,7 +158,7 @@ HEADER = """<!doctype html>
 FOOTER = """
   </main>
   <footer><a href="./index.html">Return to all guides</a></footer>
-<script defer src="./ui-standard.js?v=12"></script>
+<script defer src="./ui-standard.js?v=13"></script>
 </body>
 </html>
 """

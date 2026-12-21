@@ -154,7 +154,7 @@
   // landmark, while staying the first focusable element in that banner.
   const banner = document.querySelector('.reader-header, body > header');
   if (!banner) return;
-  document.querySelectorAll('a.skip, a.course-skip, a.skip-link, body > a[href="#main"], body > a[href="#content"]').forEach(a => {
-    if (!banner.contains(a)) banner.prepend(a);
+  document.querySelectorAll('a.skip, a.course-skip, a.skip-link, body > a[href="#main"]:not(.ui-skip-link), body > a[href="#content"]:not(.ui-skip-link)').forEach(a => {
+    if (!banner.contains(a)) { a.classList.add('ui-moved-skip-link'); banner.prepend(a); }
   });
 })();
