@@ -327,3 +327,35 @@ nav[aria-label="Course groups"] a:focus-visible,main a:focus-visible,header a:fo
 a[href="./index.html"],a[href="./"]{display:inline-flex!important;align-items:center;min-height:44px!important;padding-block:.35rem}
 button.copy{min-width:44px;min-height:44px;padding:.55rem .8rem}
 .reading-course .reader-pager a:last-child{background:#06554f!important;border-color:#06554f!important;color:#fff!important}
+
+/* God-mode interaction polish: smooth routes, visible hover/focus everywhere */
+body main{animation:ui-page-in .22s ease both}
+@keyframes ui-page-out{to{opacity:0;transform:translateY(-4px)}}
+@keyframes ui-page-in{from{opacity:0;transform:translateY(8px)}}
+html{scroll-behavior:smooth}
+body.ui-leaving main,body.ui-leaving>header{opacity:0;transform:translateY(-4px)}
+body main,body>header{transition:opacity .16s ease,transform .16s ease}
+.reading-course main section{transition:opacity .22s ease,transform .22s ease}
+.reading-course main section.reader-enter{animation:ui-lesson-in .28s ease both}
+@keyframes ui-lesson-in{from{opacity:0;transform:translateY(10px)}to{opacity:1;transform:none}}
+/* Light-surface links/buttons: never white-on-light on hover (DSA/Git footer bug) */
+:where(main,footer) a:not(.catalog-action,.ui-resume-link):hover,
+:where(main,footer) a:not(.catalog-action,.ui-resume-link):focus-visible{color:#064f4e!important;background:#dff3ef!important;text-decoration:underline!important;text-underline-offset:.18em}
+.reading-course .reader-pager a:first-child:hover,.reading-course .reader-pager a:first-child:focus-visible{color:#0f1e33!important;background:#e9f5f3!important}
+.reading-course .reader-pager a:last-child:hover,.reading-course .reader-pager a:last-child:focus-visible{color:#fff!important;background:#084f4e!important}
+:where(main,footer) button:not(.copy,.reader-code-wrap-button):hover,
+:where(main,footer) button:not(.copy,.reader-code-wrap-button):focus-visible{color:#0f1e33!important;background:#dff3ef!important}
+button.copy:hover,button.copy:focus-visible{color:#fff!important;background:#0a6e6d!important}
+#ui-bottom-nav a:hover,#ui-bottom-nav a:focus-visible{color:#064f4e!important;background:#dff3ef!important}
+.reader-outline a:hover,.reader-outline a:focus-visible{color:#fff!important;background:#1a2f49!important}
+.reader-outline a[aria-current]:hover{color:#fff!important;background:#084f4e!important}
+.ui-sidebar-link:hover,.ui-sidebar-link:focus-visible{color:#fff!important;background:#1a2f49!important}
+.catalog-action:hover,.catalog-action:focus-visible{color:#0f1e33!important;background:#dff3ef!important}
+.catalog-action--primary:hover,.catalog-action--primary:focus-visible,.ui-resume-link:hover,.ui-resume-link:focus-visible{color:#fff!important;background:#084f4e!important}
+@media(prefers-reduced-motion:reduce){
+ html{scroll-behavior:auto}
+ body main{animation:none}
+ body main,body>header,.reading-course main section{transition:none}
+ .reading-course main section.reader-enter{animation:none}
+ body.ui-leaving main,body.ui-leaving>header{opacity:1;transform:none}
+}

@@ -28,8 +28,8 @@
 </style>
 <link rel="stylesheet" href="./course-reader.css?v=5">
 <link rel="stylesheet" href="./lesson-reflow.css">
-<script defer src="./course-reader.js?v=8"></script>
-<link rel="stylesheet" href="./ui-standard.css?v=10" />
+<script defer src="./course-reader.js?v=9"></script>
+<link rel="stylesheet" href="./ui-standard.css?v=11" />
 </head>
 <body>
 <a class="skip" href="#main">Skip to course content</a>
@@ -154,7 +154,7 @@ raw, calls = call_read_only_tool(
 <li><strong>RAG cites a missing passage.</strong> In a scratch copy, replace the citation with a made-up ID. The validation node must abstain. Inspect retrieved IDs before tuning ranking thresholds.</li>
 </ol>
 <p>Run a targeted failing case first, restore the implementation, then run the whole suite. Do not weaken a test to make broken behavior pass.</p>
-</section>
+<h3>Worked debug: the agent answers confidently with the wrong order</h3><p>Read the trace as a state diff, not a transcript. Check in order: which thread ID resumed, what the retrieval node actually returned (evidence IDs, not the model's summary of them), the exact tool arguments the model proposed, and whether a policy node validated those arguments against the authenticated user before execution. The usual root causes are mundane: a stale checkpoint from another session, retrieval returning a similar customer's document because the filter was applied after ranking instead of before, or tool arguments copied from conversation text instead of verified state. Fix the layer that owns the invariant — identity filtering belongs in the tool and retriever, never in the prompt — and add the failing trace to the evaluation set so the bug stays fixed.</p></section>
 
 <section id="run"><h2>9. Run the project</h2>
 <p>The project pins <code>langchain-core==1.9.5</code> and <code>langgraph==1.3.3</code>. Python 3.11–3.13 is the declared supported range. Installation downloads packages and installing a project can run build code, so install only from a checkout and package index you trust, and review version changes before upgrading. A virtual environment isolates dependencies; it is not a security sandbox. After installation the deterministic demo, tests and evaluator run offline and call no model.</p>
@@ -188,7 +188,7 @@ python3 -m venv .venv
 <details><summary>A graph repeats a tool. What do you inspect?</summary><p>Check active node and edge, checkpoint state, counter update/reducer and recursion ceiling. Reproduce one trace, fix the first wrong transition and add a regression test.</p></details>
 <details><summary>Why abstain instead of answering from model memory?</summary><p>If the product requires source-grounded facts, no allowed evidence means that contract cannot be met. Ask for clarification or route to an appropriate human path.</p></details>
 <details><summary>How would you add a real model later?</summary><p>Define a model interface, version prompt and schema, retain this dispatcher as the sole executor, and evaluate fixed held-out examples including prompt-injection and denied-tool cases. Keep provider credentials server-side — never in prompts, graph state or tool results — and review data flow, retention and per-resource authorization separately.</p></details>
-</section>
+<h3>Reasoning follow-ups</h3><p><strong>When is an agent the wrong tool?</strong> When the steps are known in advance and correctness is checkable: a deterministic pipeline is cheaper, faster, and testable, and adding a model only adds variance. Reach for an agent when the path genuinely depends on intermediate results and a human would otherwise make those branching decisions. <strong>Why not split every task across many agents?</strong> Each handoff loses context, multiplies token cost and latency, and creates a new interface where errors compound; a single agent with well-scoped tools and explicit state usually beats a committee. Justify multi-agent designs by isolation or genuinely separate expertise, and measure against the single-agent baseline.</p></section>
 
 <section id="teacher-deep-lessons">
 <h2>Teacher-style deep lessons</h2>
@@ -230,9 +230,13 @@ python3 -m venv .venv
 </section>
 <section id="revision-checklist"><h2>Revision checklist and sources</h2><p>Before considering Agentic AI complete, be able to do each of these without looking:</p><ul><li>Draw the agent loop and mark where state, tools and human approval live.</li><li>Explain how you bound steps, cost and tool permissions so a run always terminates safely.</li><li>Describe tracing and evaluation for a multi-step run that gave a wrong answer.</li><li>State which tasks should stay deterministic code instead of an agent.</li></ul><p>Re-check version-specific behavior against the official documentation linked in this course before teaching or shipping it.</p></section>
 <footer class="footer"><p>Part of the Tech Learning Library.</p><p><a href="#main">Back to top</a> · <a href="./ai-engineering.html">AI foundations course</a></p></footer>
-<section id="depth-closure"><h2>Common mistakes, worked example and final project</h2><p><strong>Common mistake:</strong> treating Agentic AI with LangChain and LangGraph as a list of commands or APIs to memorize. In production the failure is usually a broken invariant: state changes in the wrong order, an error path is untested, or a limit is assumed instead of measured. Name the invariant first, write the smallest example that can break it, and only then add the production safeguard.</p><p><strong>Worked example:</strong> take one topic from this course (LangChain, LangGraph, Agents, RAG, Evaluations). State the input, the expected result and one failure case before running anything. Run the linked exercise, compare the observed result with the expected result, and record what the run did not prove. That boundary matters: a passing local exercise is evidence for the bounded case, not for hosted, multi-user or production-scale behavior.</p><p><strong>Practice:</strong> repeat the example with one changed constraint — a larger input, a missing permission, a timeout, or a duplicate request — and predict the result before you run it. If the prediction is wrong, debug in order: symptom, hypothesis, evidence, fix. Do not change code until the evidence identifies the layer that failed.</p><p><strong>Final project (capstone):</strong> build one small end-to-end slice using LangChain, LangGraph, Agents, RAG, Evaluations. Acceptance checks: the happy path passes, one failure path is handled with a clear message, inputs are validated at the boundary, and a short revision checklist records the trade-off you chose and the alternative you rejected. Finish with two interview answers: one conceptual explanation and one scenario where your design would need to change.</p></section></main>
+<section id="depth-closure"><h2>Worked example: a support agent that can look, but must ask before it acts</h2>
+<p><strong>Invariant:</strong> the model proposes; deterministic code disposes. Reading is cheap and reversible, so read-only tools run freely; anything that changes money, data, or another person's state passes an explicit approval gate and an idempotency check.</p>
+<p><strong>Worked example.</strong> A customer asks for a refund. The graph state carries the conversation, the retrieved order evidence, and a step counter. A read-only <code>get_order</code> tool fetches the order; a policy node — plain code, not a prompt — checks the refund window and amount limit. Within policy, the graph interrupts before <code>issue_refund</code> and shows a human the order ID, amount, and evidence; the checkpoint saves the thread state so approval can resume hours later on another process. On resume, the refund tool sends an idempotency key derived from the order and refund reason, so a retried resume cannot refund twice. The run is bounded three ways: a maximum step count, a token/cost budget, and a tool allowlist per node, so a confused loop terminates with a clear failure instead of spending indefinitely.</p>
+<p><strong>Practice (break it on purpose).</strong> In a scratch copy: (1) remove the reducer that appends events and watch earlier trace steps vanish; (2) point a conditional edge back to the lookup node and observe the recursion limit stop the run; (3) resume the same approval twice and prove only one refund is issued; (4) ask about a second customer's order in the same thread and verify the tool layer, not the prompt, refuses. Predict each outcome before running it.</p>
+<p><strong>Final project:</strong> build this agent with an evaluation set split by failure mode — wrong retrieval, wrong tool arguments, policy violation, and ungrounded answer — and report each slice separately. A single blended accuracy number hides which layer to fix.</p></section></main>
 </div>
-<script defer src="./ui-standard.js?v=9"></script>
+<script defer src="./ui-standard.js?v=10"></script>
 </body>
 </html>
 

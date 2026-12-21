@@ -168,7 +168,8 @@
     try { return document.getElementById(decodeURIComponent(location.hash.slice(1))); }
     catch { return null; }
   };
-  function show(target, move) {
+  const reducedMotion = matchMedia('(prefers-reduced-motion: reduce)');
+  function show(target, move, smooth = true) {
     const chapter = lessons.findIndex(item => item.contains(target));
     if (chapter >= 0) index = chapter;
     else if (!target || target === main) index = 0;
@@ -213,10 +214,17 @@
     pager.hidden = all;
     current.after(pager);
     if (move && target) {
-      const dest = target === current ? bar : target;
-      if (!target.hasAttribute('tabindex') && !target.matches('a,button,input,select,summary')) target.tabIndex = -1;
-      target.focus({preventScroll:true});
-      dest.scrollIntoView({block:'start'});
+      // Next/Previous/outline: land at the very top of the topic heading,
+      // below the sticky header + reader bar (scroll-margin in CSS).
+      const heading = target === current ? (current.querySelector('h2,h3') || current) : target;
+      if (!heading.hasAttribute('tabindex') && !heading.matches('a,button,input,select,summary')) heading.tabIndex = -1;
+      current.classList.remove('reader-enter'); void current.offsetWidth; current.classList.add('reader-enter');
+      requestAnimationFrame(() => {
+        const offset = header.getBoundingClientRect().height + bar.getBoundingClientRect().height + 12;
+        const top = Math.max(0, heading.getBoundingClientRect().top + scrollY - offset);
+        scrollTo({top, behavior: smooth && !reducedMotion.matches ? 'smooth' : 'auto'});
+        heading.focus({preventScroll:true});
+      });
     }
   }
   select.onchange = () => {
@@ -226,7 +234,7 @@
   mode.onclick = () => {
     all = !all;
     show(lessons[index],false);
-    bar.scrollIntoView({block:'start'});
+    bar.scrollIntoView({block:'start', behavior: reducedMotion.matches ? 'auto' : 'smooth'});
   };
   window.addEventListener('hashchange', () => show(getTarget(),true));
   document.addEventListener('click', e => {
@@ -293,5 +301,5 @@
   }
   document.body.classList.add('reading-course');
   const target = getTarget();
-  show(target, !!target);
+  show(target, !!target, false);
 })();
