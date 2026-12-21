@@ -23,13 +23,72 @@
 <header><nav aria-label="Site"><a href="./">Training catalog</a> · <a href="./learning-path.html">Full-stack learning path</a></nav></header>
 <main id="content"><p>TECH LEARNING LIBRARY / WORKSHOP</p><h1>CI/CD and Infrastructure as Code</h1>
 <p><strong>Case study:</strong> Learn CI/CD pipelines, quality gates, artifacts, infrastructure as code, safe rollouts, rollback, and release evidence.</p><p><strong>Prerequisites:</strong> A modern browser and a local copy of this repo; command-line exercises list any additional runtimes. Start with the first lesson before attempting the production checks.</p>
-<nav aria-label="On this page" style="padding:0"><a href="#flow">System diagram</a> · <a href="#lessons">Lessons</a> · <a href="#lab">Lab</a> · <a href="#terraform-stale-plan">Saved plans</a> · <a href="#artifact-recovery">Artifact recovery</a> · <a href="#release-provenance-lab">Signed evidence</a> · <a href="#stale-release-generation">Stale job</a> &middot; <a href="#sources">References</a></nav>
+<nav aria-label="On this page" style="padding:0"><a href="#flow">System diagram</a> · <a href="#lessons">Lessons</a> · <a href="#pipeline-yaml">Pipeline YAML</a> · <a href="#lab">Lab</a> · <a href="#terraform-stale-plan">Saved plans</a> · <a href="#artifact-recovery">Artifact recovery</a> · <a href="#release-provenance-lab">Signed evidence</a> · <a href="#stale-release-generation">Stale job</a> &middot; <a href="#sources">References</a></nav>
 <section id="flow"><h2>System diagram</h2><ol class="flow"><li>Pull request</li><li>Tests</li><li>Build one immutable artifact</li><li>Stage</li><li>Smoke test</li><li>Promote or restore</li></ol><p>A release record binds a revision to an artifact digest. Promotion is a state change on that exact artifact, not a rebuild.</p></section>
 <div id="lessons"><section id="lesson-1"><h2>1. Release inputs and artifacts</h2><p>Continuous integration validates small changes. Continuous delivery produces a deployable artifact; automatic production deployment is a separate choice. Keep the same digest across environments and pin dependencies. Never mistake a tag for immutable content.</p><p><strong>Check your understanding:</strong> Describe what a release record must contain for another operator to recover the previous artifact.</p></section>
 <section id="lesson-2"><h2>2. Pipeline permissions and OIDC</h2><p>Separate untrusted build/test jobs from trusted deploy jobs. Grant token-minting only to the deploy job; constrain cloud trust by exact repository and protected environment or branch, plus the intended audience. Short-lived credentials reduce exposure but do not replace least privilege.</p><p><strong>Check your understanding:</strong> Draw the trust boundary between PR validation and promotion. List the identity you expect to see in deployment logs without logging tokens.</p></section>
 <section id="lesson-3"><h2>3. Infrastructure plans and state</h2><p>Terraform configuration describes desired resources; state maps configuration addresses to real instances. Keep team state access-controlled with backend locking where supported. Treat plans and state as sensitive artifacts. Review replacements and drift before applying; a successful plan is not a successful rollout.</p><p><strong>Check your understanding:</strong> Run the provider-free example in a disposable copy. Explain why this does not verify a remote backend or access policy. Then try the <a href="#terraform-stale-plan">saved-plan replay</a>.</p></section>
 <section id="lesson-4"><h2>4. Rollout and rollback</h2><p>Stage a small change and observe readiness, smoke checks and service-level indicators. Record a known-good digest. Application rollback cannot undo all schema/data changes; use expand, migrate, contract and compare compatibility before restoration.</p><p><strong>Check your understanding:</strong> Fail the smoke test and show that production promotion is denied. Explain which database changes can be rolled forward only.</p></section>
 <section id="lesson-5"><h2>5. Operations and recovery</h2><p>Serialize changes to the same environment, make releases rerunnable, test restore procedures and decide who may override a failed guard: overrides are named, time-boxed and audited, and must never bypass artifact-identity, signature or digest checks. Time-box diagnosis against customer impact and record evidence after recovery.</p><p><strong>Check your understanding:</strong> Write a release report with digest, approval, environment, timing and recovery decision.</p></section></div>
+
+<section id="pipeline-yaml"><h2>Foundation lesson: read and write a pipeline in YAML</h2>
+<p><strong>Why:</strong> every pipeline in this course is declared in YAML, yet YAML itself is where beginners lose hours: a file that looks right, fails to parse, or silently runs the wrong jobs. Learn the shape once and GitHub Actions, GitLab CI and Azure Pipelines all become variations on it.</p>
+<h3>YAML in five rules</h3>
+<ol>
+<li><strong>Indentation is structure.</strong> Two spaces per level, never tabs. A step indented one space too far belongs to the previous step, not the job.</li>
+<li><strong>Mappings</strong> are <code>key: value</code> pairs; <strong>sequences</strong> start with <code>- </code>. A job is a mapping, its steps are a sequence of mappings.</li>
+<li><strong>Strings</strong> usually need no quotes, but quote values YAML might read as another type: <code>"on"</code>, <code>"yes"</code>, <code>"1.20"</code> (a version, not the number 1.2) and anything containing <code>:</code> followed by a space. In YAML 1.1 parsers an unquoted <code>on:</code> key can become the boolean <code>true</code>; GitHub handles the workflow <code>on:</code> key correctly, but quoting it costs nothing and survives other tools.</li>
+<li><strong>Block scalars</strong> run multi-line scripts: <code>run: |</code> keeps line breaks, <code>run: &gt;</code> folds them into spaces. Use <code>|</code> for shell scripts.</li>
+<li><strong>Anchors</strong> (<code>&amp;name</code> / <code>*name</code>) reuse values in plain YAML, but GitHub Actions does not support them; use a matrix, a reusable workflow or a composite action instead.</li>
+</ol>
+<h3>A complete workflow, annotated</h3>
+<pre tabindex="0"><code>name: CI
+"on":                      # triggers: when does this run?
+  pull_request:
+  push:
+    branches: [main]
+permissions:               # default token rights for every job
+  contents: read
+concurrency:               # cancel superseded runs on the same ref
+  group: ci-${{ github.ref }}
+  cancel-in-progress: true
+jobs:
+  test:                    # job id; jobs run in parallel by default
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    strategy:
+      fail-fast: false     # let every matrix leg report
+      matrix:
+        node: ["20", "22"] # quoted: versions are strings
+    steps:                 # steps run in order, share one workspace
+      - uses: actions/checkout@v4        # pin to a full commit SHA for supply-chain safety
+      - uses: actions/setup-node@v4
+        with:
+          node-version: ${{ matrix.node }}
+          cache: npm
+      - run: npm ci
+      - run: npm test
+      - uses: actions/upload-artifact@v4
+        if: failure()      # keep evidence only when it matters
+        with:
+          name: test-logs-${{ matrix.node }}
+          path: logs/
+  deploy:
+    needs: test            # the dependency edge: no green test, no deploy
+    if: github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    environment: production  # protection rules and scoped secrets live here
+    permissions:
+      contents: read
+      id-token: write      # only this job may mint an OIDC token
+    steps:
+      - run: ./deploy.sh   # short-lived cloud credentials, no stored keys</code></pre>
+<p>Read it as a graph, not a script: <code>on</code> decides <em>whether</em>, <code>needs</code> decides <em>order between jobs</em>, steps decide order <em>inside</em> a job, and each job gets a fresh machine unless you pass files through artifacts or cache. Secrets come from <code>${{ secrets.NAME }}</code> and are masked in logs, but masking is not protection against a step that deliberately prints a transformed value, so never run untrusted code in a job that holds deploy secrets.</p>
+<p><strong>Common mistakes:</strong> interpolating untrusted text such as a pull-request title directly into a <code>run:</code> script (script injection — pass it through an <code>env:</code> variable instead); using <code>pull_request_target</code> and checking out the pull request head, which runs fork code with your token; forgetting <code>timeout-minutes</code>, so a hung job burns the full platform limit; and caching build outputs that should be immutable artifacts, then promoting the cache instead of the tested digest.</p>
+<p><strong>Exercise:</strong> add a <code>lint</code> job that runs in parallel with <code>test</code>, make <code>deploy</code> need both, and predict what happens when lint fails but tests pass. Then break the indentation of one step on purpose and read the parser error until you can locate the fault from the message alone.</p>
+<details><summary>Interview: why split test and deploy into separate jobs?</summary><p>Separate jobs get separate machines, tokens and permissions. The test job can run untrusted pull-request code with a read-only token; only the deploy job, gated by <code>needs</code>, branch and environment protection, can mint cloud credentials. One combined job would give every test step deploy rights.</p></details>
+<p><strong>References:</strong> <a href="https://docs.github.com/en/actions/reference/workflows-and-actions/workflow-syntax">GitHub Actions workflow syntax</a>, <a href="https://docs.github.com/en/actions/concepts/security/script-injections">script injection guidance</a>, <a href="https://yaml.org/spec/1.2.2/">YAML 1.2 specification</a>.</p></section>
+
 <section id="lab"><h2>Run the lab</h2><p><a href="./examples/release-gate.test.mjs">Open the exercise</a>. From the repo root run node --test examples/release-gate.test.mjs. Then use the offline Terraform module linked below in a disposable copy: terraform init -backend=false, terraform validate and terraform plan. No cloud credentials or apply needed. Terraform and a live deployment must be verified separately.</p><p><strong>Evidence to keep:</strong> Runtime/tool versions, input, expected result, observed result and any limitation. Use synthetic data only.</p></section>
 <section id="terraform-stale-plan"><h2>Terraform: reject a reviewed plan when state changes</h2>
 <p><strong>Scenario:</strong> An operator reviews an infrastructure plan, but a different deployment writes to the same state before approval. A saved plan records a specific proposal; it is not a fresh assessment of the new state.</p>

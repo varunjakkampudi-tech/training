@@ -42,7 +42,7 @@ pre code{overflow-wrap:normal}figure{margin:1rem 0}figcaption{color:#cad8e4}li+l
 <p>Take a small incident ticketing API from a local process to a repeatable release, then prove you can detect failure, restore service, and explain the trade-offs. Use this track alongside the <a href="./aws.html">AWS reference</a>, not instead of it.</p>
 <p class="note"><strong>Study plan:</strong> 2 hours a day, five days per week. Spend 25 minutes reading, 65 building, 20 verifying, and 10 recording what you observed. Core weeks take 120 hours; four optional weeks bring the track to 160 hours. No paid AWS deployment is required for the local labs. Hosted evidence is a separate milestone.</p>
 </header>
-<nav aria-label="On this page"><a href="#weeks">Weekly plan</a><a href="#release">Release flow</a><a href="#lab">Local lab</a><a href="#http-rollout">HTTP rollout lab</a><a href="#incident">Incident drill</a><a href="#release-incident">Release incident lab</a><a href="#exit">Capstone scorecard</a><a href="#sources">References</a></nav>
+<nav aria-label="On this page"><a href="#weeks">Weekly plan</a><a href="#iam-foundations">IAM foundations</a><a href="#release">Release flow</a><a href="#lab">Local lab</a><a href="#http-rollout">HTTP rollout lab</a><a href="#incident">Incident drill</a><a href="#release-incident">Release incident lab</a><a href="#exit">Capstone scorecard</a><a href="#sources">References</a></nav>
 <main id="main" tabindex="-1">
 <section id="weeks"><h2>Weekly plan</h2>
 <p>Move on only when you can reproduce the evidence independently. Keep a short engineering journal with commands, setup assumptions, failure symptoms, observed output, and unresolved questions.</p>
@@ -61,6 +61,48 @@ pre code{overflow-wrap:normal}figure{margin:1rem 0}figcaption{color:#cad8e4}li+l
 <article><h3>12. Operate and defend the capstone</h3><p>Assemble the architecture, an operating dashboard, a release runbook and a cost/cleanup note. Defend your reliability decisions and identify what you have not deployed or measured.</p><p><strong>Build and prove:</strong> Demonstrate a known-good release, failed release, rollback, isolated restore and post-incident prevention. Use the <a href="#exit">scorecard</a> to distinguish local evidence from hosted evidence.</p></article>
 <article><h3>13–16. Optional depth</h3><p><strong>13:</strong> Kubernetes Pods, Deployments, Services, requests/limits, readiness versus liveness, and a <a href="./kubernetes-orchestration.html#live-rollout">verified disposable Kubernetes rollout</a>. <strong>14:</strong> Compare ECS, EKS and Lambda; write an ADR including operating burden and expected traffic. <strong>15:</strong> Test burst load, retry storms, queue backlog, and stop conditions without real user data. <strong>16:</strong> Run a time-boxed incident and rehearse a senior interview: explain one change you rejected and the evidence for that decision.</p></article>
 </div></section>
+
+<section id="iam-foundations"><h2>Foundation lesson: IAM policies, roles and trust</h2>
+<p><strong>Why:</strong> week 5 names IAM, but every later lab assumes you can read a policy and predict its effect. IAM is an evaluation engine, not a list of permissions you accumulate: learn how a request is decided and most "AccessDenied" mysteries disappear.</p>
+<h3>How a request is decided</h3>
+<ol>
+<li><strong>Explicit deny wins.</strong> Any applicable policy with <code>Effect: Deny</code> ends the evaluation: denied, whatever else allows.</li>
+<li><strong>Guardrails cap the maximum.</strong> Service control policies (SCPs) in AWS Organizations, permission boundaries and session policies do not grant anything; they set a ceiling that identity policies cannot exceed.</li>
+<li><strong>An allow must exist.</strong> An identity-based policy, a resource-based policy, or both (same account: either can allow; cross-account: both sides must allow) must match the action, resource and conditions.</li>
+<li><strong>Otherwise, implicit deny.</strong> No matching allow means denied, with no policy to blame.</li>
+</ol>
+<h3>Identity policy versus trust policy</h3>
+<p>A role carries two different documents. The <strong>trust policy</strong> says <em>who may assume the role</em>; the <strong>permissions policy</strong> says <em>what the assumed session may do</em>. Confusing them is the classic beginner error: a generous permissions policy is safe only if the trust policy is narrow.</p>
+<pre tabindex="0"><code>{
+  "Version": "2012-10-17",
+  "Statement": [{
+    "Effect": "Allow",
+    "Principal": { "Federated": "arn:aws:iam::111122223333:oidc-provider/token.actions.githubusercontent.com" },
+    "Action": "sts:AssumeRoleWithWebIdentity",
+    "Condition": {
+      "StringEquals": {
+        "token.actions.githubusercontent.com:aud": "sts.amazonaws.com",
+        "token.actions.githubusercontent.com:sub": "repo:example-org/example-repo:environment:production"
+      }
+    }
+  }]
+}</code></pre>
+<p>The <code>sub</code> condition is the security boundary: it pins assumption to one repository <em>and</em> one protected environment. A wildcard here (<code>repo:example-org/*</code>) lets any repository in the organisation deploy. The permissions policy then stays small and resource-scoped:</p>
+<pre tabindex="0"><code>{
+  "Version": "2012-10-17",
+  "Statement": [{
+    "Effect": "Allow",
+    "Action": ["ecs:UpdateService", "ecs:DescribeServices"],
+    "Resource": "arn:aws:ecs:ap-south-1:111122223333:service/prod/api",
+    "Condition": { "StringEquals": { "aws:RequestedRegion": "ap-south-1" } }
+  }]
+}</code></pre>
+<p><strong>Working method:</strong> start from the actions the workload actually calls (CloudTrail shows them), scope <code>Resource</code> to specific ARNs wherever the service supports it, add conditions for region, tags or source, and review with IAM Access Analyzer policy checks and unused-access findings. Prefer roles with short-lived credentials over IAM users and long-lived access keys; a key in CI is a credential that never expires and cannot be scoped to a branch.</p>
+<p><strong>Common mistakes:</strong> attaching <code>AdministratorAccess</code> "temporarily"; debugging a deny by adding allows when an SCP or boundary is the ceiling; trusting an entire AWS account (<code>Principal: arn:aws:iam::111122223333:root</code>) when one role was meant; and forgetting that <code>iam:PassRole</code> is itself a privilege-escalation path that must be scoped to the roles and services intended.</p>
+<p><strong>Exercise:</strong> predict, then verify in the IAM policy simulator: (a) identity policy allows <code>s3:GetObject</code> on one bucket, SCP denies <code>s3:*</code> — result? (b) trust policy allows your repository but the permissions policy is empty — what can the session do? (c) resource policy on a bucket allows another account, but that account has no identity allow — result?</p>
+<details><summary>Interview: SCP versus permission boundary?</summary><p>Both cap maximum permissions without granting any. An SCP applies to whole accounts or organisational units and is managed centrally; a permission boundary attaches to one user or role, typically so developers can create roles safely without exceeding their own ceiling. A request must fit under both, plus earn an actual allow.</p></details>
+<p><strong>References:</strong> <a href="https://docs.aws.amazon.com/IAM/latest/UserGuide/reference_policies_evaluation-logic.html">IAM policy evaluation logic</a>, <a href="https://docs.aws.amazon.com/IAM/latest/UserGuide/id_roles_create_for-idp_oidc.html">OIDC role trust</a>, <a href="https://docs.aws.amazon.com/IAM/latest/UserGuide/access_policies_boundaries.html">permission boundaries</a>.</p></section>
+
 <section id="cloudformation-lint"><h2>CloudFormation workshop: reject a broken queue template before cloud access</h2>
 <p>Use a tiny receipts queue and dead-letter queue to practice gating an infrastructure change. Read the
 <a href="./examples/cloudformation-lint/queue.json">template</a>, then run the
