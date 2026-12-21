@@ -17,7 +17,7 @@
 <link rel="stylesheet" href="./lesson-reflow.css">
 <script defer src="./lesson-reading.js"></script>
 <link rel="stylesheet" href="./course-reader.css?v=5">
-<link rel="stylesheet" href="./ui-standard.css?v=12" />
+<link rel="stylesheet" href="./ui-standard.css?v=13" />
 <script defer src="./course-reader.js?v=10"></script>
 <body><a class="skip" href="#content">Skip to course</a>
 <header><nav aria-label="Site"><a href="./">Training catalog</a> · <a href="./learning-path.html">Full-stack learning path</a></nav></header>
@@ -212,5 +212,5 @@ kubectl rollout undo deployment/api</code></pre><p>Use <code>maxUnavailable: 0</
 <p><strong>Invariant:</strong> at every moment of the rollout, enough ready Pods serve traffic, and only ready Pods receive it. Readiness gates traffic; liveness only restarts a wedged process — confusing the two turns a slow dependency into a restart loop.</p>
 <p><strong>Worked example.</strong> A Deployment runs 10 replicas with <code>maxSurge: 25%</code> and <code>maxUnavailable: 25%</code>: Kubernetes may run up to 13 Pods (10 + ceil(2.5)) and must keep at least 8 available (10 − floor(2.5)). New Pods join the Service only after their readiness probe passes, so a bad image that never becomes ready stalls the rollout with the old version still serving — the safe failure. A PodDisruptionBudget with <code>minAvailable: 8</code> separately protects voluntary disruptions such as node drains, which is why a drain can stall when unhealthy Pods already consume the disruption budget. Scaling follows its own arithmetic: an HPA targeting 60% CPU utilization (relative to requests) with 6 Pods currently at 90% computes ceil(6 × 90 ÷ 60) = 9 desired replicas — and if the metrics pipeline is down, it holds position rather than guessing.</p>
 <p><strong>Practice (predict first).</strong> (1) Replicas drop to 3 with the same percentages: how many Pods may surge, and how many must stay available? (2) The readiness probe checks a downstream database that is briefly down: what happens to every Pod, and what should the probe check instead? (3) A Service returns no endpoints after a label change: which two objects do you compare first?</p>
-<p><strong>Final project:</strong> deploy an app with probes, resource requests and limits, a disruption budget, an HPA, and a NetworkPolicy; then break it three ways — bad image, missing ConfigMap, selector mismatch — and diagnose each from events, previous-container logs, and EndpointSlices before touching the manifest.</p></section></main><footer><a href="./">Back to Training</a></footer><script defer src="./ui-standard.js?v=12"></script>
+<p><strong>Final project:</strong> deploy an app with probes, resource requests and limits, a disruption budget, an HPA, and a NetworkPolicy; then break it three ways — bad image, missing ConfigMap, selector mismatch — and diagnose each from events, previous-container logs, and EndpointSlices before touching the manifest.</p></section></main><footer><a href="./">Back to Training</a></footer><script defer src="./ui-standard.js?v=13"></script>
 </body></html>

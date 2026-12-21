@@ -32,7 +32,7 @@ pre code{overflow-wrap:normal}figure{margin:1rem 0}figcaption{color:#cad8e4}li+l
 <script defer src="./lesson-reading.js"></script>
 <link rel="stylesheet" href="./course-reader.css?v=5">
 <script defer src="./course-reader.js?v=10"></script>
-<link rel="stylesheet" href="./ui-standard.css?v=12" />
+<link rel="stylesheet" href="./ui-standard.css?v=13" />
 <style>main article{background:#12263b!important;color:#e8f1fb!important}main article h3{color:#ffffff!important}main article p,main article li,main article strong{color:#e8f1fb!important}main article a{color:#9cdef4!important}</style>
 </head>
 <body>
@@ -278,6 +278,6 @@ AWS/ECS rollout, SLOs, alert delivery, and end-user smoke tests are <em>not yet 
 <p><strong>Worked example.</strong> CI builds the image once and records its digest, for example <code>app@sha256:…</code>; staging and production both deploy that digest, never a rebuilt tag. Production shifts 5% of traffic to the new ECS task set for 15 minutes while alarms watch the 5xx rate and p95 latency <em>for the canary task set separately</em> — a blended average can hide a failing canary behind healthy old tasks. Suppose the canary serves 2,000 requests with 60 errors (3%) against a 0.5% baseline: that is a sixfold error increase on real traffic, so the deployment rolls traffic back to the previous task set automatically and the release stops for diagnosis. If instead the canary matches baseline, shift 25%, then 100%, keeping the old task set until the bake period ends. The database change shipped with this release only <em>adds</em> a nullable column (expand), so the old code still runs against the new schema during rollback; the column becomes required in a later release (contract) once no old code remains.</p>
 <p><strong>Practice (predict first).</strong> (1) The canary alarm fires but the overall service dashboard looks normal: which view do you trust, and why? (2) A release needs a column rename: sequence it across two releases so rollback stays possible at each step. (3) The pipeline rebuilds the image for production because a base image updated overnight: what evidence from staging still applies to the new digest? Answer in writing, then check against the release-decision lab.</p>
 <p><strong>Final project:</strong> write the deployment decision core for a service with a canary percentage, two alarm thresholds, a bake period, and three verdicts — promote, roll back, or stop for a human when evidence is missing or the data change is incompatible. Missing metrics must never read as success.</p></section></main>
-<script defer src="./ui-standard.js?v=12"></script>
+<script defer src="./ui-standard.js?v=13"></script>
 </body>
 </html>

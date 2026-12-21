@@ -363,3 +363,9 @@ button.copy:hover,button.copy:focus-visible{color:#fff!important;background:#0a6
 /* Current-item contrast: white text needs a darker teal than the accent. */
 .reader-outline a[aria-current]{background:#076b66!important;color:#fff!important}
 .ui-sidebar-link[aria-current]{background:#076b66!important;color:#fff!important}
+
+/* Page skip links moved into the banner stay out of the header layout and
+   appear only on keyboard focus, including pages whose own skip link had
+   no visually-hidden styling. */
+.ui-moved-skip-link{position:fixed!important;z-index:1200;top:.6rem;left:.6rem;transform:translateY(-220%);padding:.65rem .9rem;border-radius:.5rem;background:#fff!important;color:#0f1e33!important;box-shadow:var(--ui-shadow);text-decoration:none}
+.ui-moved-skip-link:focus{transform:none}
