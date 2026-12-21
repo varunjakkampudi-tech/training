@@ -453,6 +453,63 @@ git worktree remove "$fix"</code></pre>
 <p>Check the manuals for <a href="https://git-scm.com/docs/gitignore">ignore rules</a>, <a href="https://git-scm.com/docs/git-check-ignore">rule diagnosis</a>, <a href="https://git-scm.com/docs/git-worktree">linked worktrees</a>, <a href="https://git-scm.com/docs/git-rebase">interactive rebase</a>, <a href="https://git-scm.com/docs/githooks">hooks</a> and <a href="https://git-scm.com/docs/git-submodule">submodules</a>.</p>
 <a class="next" href="#sources"><span><small>Further reading</small>References</span></a>
 </section>
+<section id="foundation-branching-workflows"><h2>Foundation lesson: Trunk-based development vs GitFlow — choose a branching workflow</h2>
+<p><strong>Why:</strong> Branch commands tell you how to move pointers; a branching workflow tells a team where work starts, how long it may stay separate, which branch can ship, and where a hotfix must land. Without that agreement, two correct merges can still produce an unreleasable main branch or a fix that reaches production but disappears from the next release. Pick the workflow from your release reality, not from habit.</p>
+<h3>The three shapes in one picture</h3>
+<pre tabindex="0"><code>Trunk-based:   main --a--b--c--d--&gt;   (tiny branches merge back within a day or two)
+GitHub Flow:   main --a------M--&gt;      (one short feature branch, pull request, merge, deploy)
+                      \--f--/
+GitFlow:       main --------M----&gt;     (releases and hotfixes only)
+               develop --a--b--c--&gt;   (features integrate here first)</code></pre>
+<table><thead><tr><th scope="col">Question</th><th scope="col">Trunk-based</th><th scope="col">GitHub Flow</th><th scope="col">GitFlow</th></tr></thead><tbody>
+<tr><th scope="row">Long-lived branches</th><td>One trunk, usually <code>main</code></td><td>One, <code>main</code></td><td>Two: <code>main</code> and <code>develop</code></td></tr>
+<tr><th scope="row">Feature branch lifetime</th><td>Hours to about two days; unfinished work hides behind a feature flag</td><td>Short; deleted after the pull request merges</td><td>Until merged into <code>develop</code>; can live longer</td></tr>
+<tr><th scope="row">What ships</th><td>Any green trunk commit, deployed continuously</td><td><code>main</code> after merge</td><td>A release branch stabilised, merged to <code>main</code> and tagged</td></tr>
+<tr><th scope="row">Hotfix path</th><td>Fix on trunk, deploy, cherry-pick to a release branch only if one exists</td><td>Short branch from <code>main</code>, merge back to <code>main</code></td><td>Branch from <code>main</code>, merge to <code>main</code> <em>and</em> back to <code>develop</code></td></tr>
+<tr><th scope="row">Fits best</th><td>One deployable product, strong automated tests, frequent releases</td><td>Web service deploying often, simple release needs</td><td>Versioned or installed software, several supported versions, scheduled releases</td></tr>
+<tr><th scope="row">Main cost</th><td>Needs feature flags and fast, trustworthy CI; trunk must stay green</td><td>No staging line for a long stabilisation phase</td><td>More merges, longer-lived divergence, fixes must be applied in two places</td></tr>
+</tbody></table>
+<h3>Rules that make any workflow work</h3>
+<ul><li><strong>One branch is the source of truth for shipping.</strong> Name it, protect it, and require passing checks before anything lands there.</li>
+<li><strong>Branch from the integration target, not from a stale copy.</strong> Fetch first, then branch, so conflicts surface while they are small.</li>
+<li><strong>Shorter branches, smaller conflicts.</strong> A branch that lives for weeks diverges in code and in assumptions; integrate in slices instead.</li>
+<li><strong>A hotfix is not finished until every line that will ship next contains it.</strong> In GitFlow that means merging back to <code>develop</code>; with release branches it means cherry-picking and testing on each supported line.</li>
+<li><strong>Tag what shipped.</strong> An annotated tag on the exact release commit lets you rebuild or bisect that version later; a branch name keeps moving.</li></ul>
+<h3>Worked commands: the same urgent fix, two workflows</h3>
+<p>Trunk-based — fix lands on the trunk and deploys from there:</p>
+<pre tabindex="0"><code>git fetch origin
+git switch -c fix/billing-timeout origin/main
+# edit, test, commit in small steps
+git push -u origin fix/billing-timeout
+# open a pull request into main; after checks pass and it merges:
+git switch main
+git pull --ff-only
+git tag -a v1.4.1 -m "Billing timeout fix" HEAD</code></pre>
+<p>GitFlow — the hotfix starts from <code>main</code> and must return to both long-lived branches:</p>
+<pre tabindex="0"><code>git fetch origin
+git switch -c hotfix/billing-timeout origin/main
+# edit, test, commit
+git switch main
+git merge --no-ff hotfix/billing-timeout
+git tag -a v1.4.1 -m "Billing timeout fix" HEAD
+git switch develop
+git merge --no-ff hotfix/billing-timeout
+git branch -d hotfix/billing-timeout</code></pre>
+<p>Notice the extra merge in GitFlow. Skip it and the next release, built from <code>develop</code>, quietly reintroduces the bug. That double-landing duty is the price of two long-lived branches — worth paying only when your release model truly needs them.</p>
+<h3>Common mistakes</h3>
+<ul><li><strong>Adopting GitFlow for a continuously deployed web app.</strong> The <code>develop</code> branch becomes a waiting room; merges pile up and nobody knows which commit is live.</li>
+<li><strong>Calling long-lived feature branches trunk-based.</strong> Trunk-based means frequent integration; a three-week branch is the opposite, whatever it is named.</li>
+<li><strong>Merging trunk into a feature branch only at the end.</strong> One giant conflict replaces many small ones. Sync often, or split the work.</li>
+<li><strong>Fixing production on a release branch but not on trunk.</strong> The fix ships once and regresses in the next release.</li>
+<li><strong>Using branches instead of feature flags for unfinished work.</strong> Half-built features kept off trunk for weeks cannot be tested with everything else.</li></ul>
+<h3>Exercise</h3>
+<p>In a practice repository, run the billing fix both ways: first as a short branch into <code>main</code>, then rebuild the history with <code>main</code> plus <code>develop</code> and land the hotfix on both. Draw both graphs with <code>git log --graph --oneline --all</code>. Then answer in writing: your team ships a web service daily but supports one installed version for a year — which workflow, and where does a security fix land? A sound answer uses trunk-based development for the service and a maintained release branch with cherry-picked, separately tested fixes for the installed version.</p>
+<h3>Interview Q&amp;A</h3>
+<details><summary>When would you choose GitFlow over trunk-based development?</summary><p>When releases are versioned and supported in parallel — installed software, firmware, or a product where customers upgrade on their own schedule. Release and hotfix branches let you stabilise and patch one version without shipping unfinished work. If one version deploys continuously and tests are strong, trunk-based development integrates sooner and removes the double-merge cost.</p></details>
+<details><summary>What must be true before trunk-based development works?</summary><p>The trunk stays releasable: fast automated tests on every merge, small changes, feature flags for incomplete work, and a team habit of fixing a broken trunk immediately. Without those, frequent merging just breaks the shared branch more often.</p></details>
+<details><summary>A hotfix merged to main but the bug returned in the next release. What went wrong?</summary><p>The fix never reached the branch the release was built from — typically <code>develop</code> in GitFlow, or trunk when the fix was made only on a release branch. Verify with <code>git branch --contains &lt;fix-sha&gt;</code> and check every line that will ship next, then merge or cherry-pick the fix and test on that line.</p></details>
+<p>Read further in the official documentation: <a href="https://git-scm.com/book/en/v2/Git-Branching-Branching-Workflows">Pro Git: branching workflows</a>, <a href="https://git-scm.com/docs/gitworkflows">gitworkflows</a>, <a href="https://git-scm.com/docs/git-branch">git branch</a> and <a href="https://git-scm.com/docs/git-tag">git tag</a>.</p>
+</section>
 <section id="teacher-deep-lessons">
 <h2>Teacher-style deep lessons</h2>
 <p>Each lesson: simple idea first, why it matters, worked example, common mistake, practice.</p>
