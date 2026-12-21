@@ -296,3 +296,33 @@ accessibility/page-weight budget PASS (40 pages); depth audit PASS
 Manual gates (device emulation, screen reader, 200% zoom, live PageSpeed)
 and Varun's UI review remain open as recorded above; automated gates do
 not close them.
+
+## Foundation-depth batch 3 — 21 December 2026
+
+Three more named-but-not-taught foundations closed. CI/CD gained
+"Foundation lesson: read and write a pipeline in YAML": YAML structure
+rules and quoting traps, an annotated complete GitHub Actions workflow
+(triggers, permissions, concurrency, matrix, needs, environment, OIDC),
+script-injection and pull_request_target warnings, and a job-splitting
+interview answer. AWS DevOps gained "Foundation lesson: IAM policies,
+roles and trust": policy evaluation order (explicit deny, SCP/boundary
+ceilings, allow, implicit deny), trust versus permissions policy with an
+OIDC sub-condition example, a resource-scoped permissions example, and
+PassRole and wildcard-trust warnings. Multi-tenant SaaS gained
+"Foundation lesson: plans, metering and billing without double charges":
+plan/entitlement/metering/billing separation, idempotent append-only usage
+events with a uniqueness-enforced schema, a worked proration calculation,
+webhook-driven subscription state with a dunning ladder, integer minor
+units, and daily reconciliation.
+
+Verification after this batch (21 December 2026): catalog validator PASS
+(34 routes listed, 2,109 revised-guide links); copy scan PASS (40 pages,
+0 findings); accessibility/page-weight budget PASS (40 pages); depth
+audit PASS (34 courses, 200 checkpoint outcomes). CI on the pushed head
+and promotion to main remain to be confirmed after push.
+
+Manual-gate wording clarification: physical-device (iOS/Android) testing
+mentioned in earlier dated entries above is superseded — device checking
+is done with Chrome DevTools device emulation. Remaining manual gates are
+screen-reader speech, actual 200% zoom, live PageSpeed field data and the
+owner UI review; automated gates do not close them.
